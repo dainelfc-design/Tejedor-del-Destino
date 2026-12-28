@@ -1,0 +1,794 @@
+# TEJEDOR DE DESTINO — REGLAMENTO MAESTRO PROVISIONAL
+
+**Proyecto:** Tejedor de Destino  
+**Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
+**Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
+**Fecha de consolidación:** 2026-12-28  
+**Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
+
+> Este documento reúne las decisiones de diseño que constan en la documentación de Fateweaver y en las conversaciones de diseño. No autoriza a inventar reglas para rellenar huecos. Las cuestiones sin definición suficiente se marcan expresamente como pendientes.
+
+## 0. Convenciones de estado
+
+- **CONFIRMADO:** decisión explícita del diseño o regla recogida en la documentación vigente.
+- **ARQUITECTURA OBLIGATORIA:** requisito técnico o de interfaz que debe respetar la reconstrucción.
+- **PENDIENTE DE PRECISAR:** existe una regla o intención, pero falta información para implementarla sin asumir.
+- **POR DISEÑAR:** no existe una decisión cerrada.
+
+Cuando una regla de este documento entre en conflicto con una implementación antigua, prevalece la regla documentada aquí. El código anterior se considera histórico y no debe reutilizarse como fuente de reglas.
+
+---
+
+# PARTE I — IDENTIDAD Y PRINCIPIOS DEL JUEGO
+
+## 1. Concepto
+
+Fateweavers son hijos de los dioses del destino. Antes de recibir su nombre inmortal deben superar una prueba ancestral. Cada personaje afronta una mazmorra vinculada al destino, donde sus decisiones, dados y equipo representan los hilos con los que teje su propia existencia.
+
+Lema del mundo: **«Nadie puede tejer el destino de otros antes de tejer el suyo».**
+
+## 2. Objetivo de diseño
+
+La experiencia buscada es un dungeon crawler compacto, de aproximadamente **20–30 minutos**, con preparación y limpieza rápidas. Debe conservar la exploración y las decisiones tácticas que hacen atractiva una mazmorra, pero reducir el espacio de mesa, la cantidad de componentes, la carga de iconos y la complejidad de Tiny Epic Dungeons.
+
+Principios:
+- Exploración y descubrimiento como núcleo de la experiencia.
+- Reglas consistentes y fáciles de consultar.
+- Dados y equipo como motor principal de las acciones.
+- Progresión y decisiones significativas sin exceso de seguimiento.
+- Interfaz clara, con información contextual y sin controles que no correspondan al estado real del personaje.
+- No copiar literalmente sistemas de otros juegos.
+
+---
+
+# PARTE II — ARQUITECTURA CENTRAL DE LA APLICACIÓN
+
+## 3. La ficha del personaje es la fuente única de verdad
+
+**ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
+
+El combate, la exploración, el inventario, la progresión y la interfaz no deben mantener copias independientes del equipamiento, dados, efectos o estadísticas del personaje. Cada subsistema consulta y actualiza la misma ficha.
+
+### 3.1. Contenido de la ficha
+
+La estructura lógica de la ficha debe contemplar:
+
+**Identidad**
+- Identificador del personaje.
+- Raza seleccionada.
+- Clase, si corresponde al sistema final.
+- Nombre, si se utiliza.
+- Características y efectos raciales.
+
+**Dados**
+- Dados iniciales concedidos por la raza/personaje.
+- Dados actuales de la partida.
+- Color y valor de cada dado.
+- Estado de cada dado: disponible, asignado, agotado u otro estado que se defina.
+- Relances disponibles.
+- Modificadores que alteren el conjunto de dados.
+
+**Ranuras de equipo**
+- Mano principal.
+- Mano secundaria.
+- Armadura.
+- Espacios de accesorios.
+- Cualquier ranura adicional concedida por efectos.
+
+**Estado y recursos**
+- HP actual y máximo.
+- XP actual y nivel, si corresponde.
+- Recursos adicionales que se definan.
+- Posición actual en la mazmorra.
+
+**Efectos activos**
+- Efectos raciales.
+- Bonificaciones de conjuntos.
+- Efectos permanentes de accesorios.
+- Efectos permanentes de armaduras, armas y escudos.
+- Efectos temporales, estados, penalizaciones y modificadores de turno.
+
+**Referencias de equipo**
+- Identificador de la pieza equipada.
+- Datos de catálogo que describen la pieza.
+- Estado de activación o carga cuando una pieza tenga un estado propio, si esa mecánica se incorpora.
+- Nunca duplicar manualmente en la ficha valores que ya pertenecen al catálogo; almacenar la referencia y calcular los valores derivados.
+
+### 3.2. Reglas de las ranuras de manos
+
+- Un arma de una mano ocupa una mano y puede combinarse con equipo compatible en la otra.
+- Un arma de dos manos ocupa ambas manos.
+- Un arma de dos manos impide equipar otra arma o un escudo de mano secundaria.
+- Los escudos ocupan exclusivamente la mano secundaria.
+- El Escudo Ligero es una elección inicial legal como pieza de una mano, pero no puede ocupar la mano principal como arma.
+- La armadura ocupa su ranura de armadura, separada de las manos.
+- Los accesorios ocupan espacios de accesorio.
+- El número de espacios de accesorio puede aumentar por el conjunto Mago.
+
+La validación de compatibilidad debe realizarse en la ficha/personaje al equipar o desequipar. No debe depender de que una pantalla o modal recuerde aplicar una restricción.
+
+### 3.3. Presentación obligatoria del equipo en combate
+
+La interfaz de combate debe mostrar exclusivamente el equipo que realmente está equipado en la ficha:
+
+- **Arma a dos manos:** mostrar únicamente esa arma en la sección de armas. No mostrar una segunda arma ni un escudo.
+- **Arma de una mano + arma de una mano:** mostrar ambas armas, cada una con su espacio de asignación.
+- **Arma de una mano + escudo:** mostrar el arma principal y el escudo en la mano secundaria.
+- **Armadura:** mostrar siempre la armadura equipada con su espacio de dado de defensa.
+- **Accesorios y conjuntos:** sus efectos se aplican desde la ficha; la interfaz puede mostrar un resumen de efectos activos, pero no crear ranuras de ataque que no correspondan.
+
+La interfaz no debe ofrecer una pieza no equipada ni permitir asignar dados a un espacio inexistente.
+
+### 3.4. Separación de datos, estado y cálculos
+
+La aplicación debe separar:
+
+1. **Catálogos:** definiciones de razas, equipo, enemigos, habitaciones, efectos y demás contenido estático.
+2. **Estado del personaje/partida:** equipo equipado, HP, dados actuales, XP, posición, enemigos activos, trampas desactivadas, objetivos, etc.
+3. **Valores calculados:** ataque, defensa, alcance efectivo, bonificaciones de conjuntos, espacios disponibles y efectos acumulados.
+
+Los valores calculados se derivan de catálogos y estado actual. No se mantienen copias manuales que puedan quedar desactualizadas.
+
+### 3.5. Responsabilidad de los subsistemas
+
+- **Combate:** consulta ficha y catálogo; determina qué piezas pueden actuar, valida dados, alcance y objetivos, calcula ataques/defensa y actualiza el estado.
+- **Exploración:** consulta dados, efectos y recursos de la ficha; actualiza posición y estado.
+- **Inventario:** valida ranuras y modifica el equipo de la ficha.
+- **Progresión:** modifica XP, nivel y efectos que correspondan.
+- **Interfaz:** representa el estado real; no decide reglas de juego por su cuenta.
+
+Ningún subsistema puede inventar, duplicar o mantener por separado información que pertenece al personaje.
+
+---
+
+# PARTE III — PREPARACIÓN Y ESTRUCTURA DE LA MAZMORRA
+
+## 4. Preparación inicial
+
+### 4.1. Selección de equipo inicial
+
+- Al inicio, el jugador escoge **dos piezas de una mano** o **una pieza de dos manos**.
+- El Escudo Ligero cuenta como pieza de una mano para esta elección, pero solo puede ocupar la mano secundaria.
+- La **Armadura Ligera** se equipa automáticamente al comienzo.
+- La Armadura Ligera no forma parte de la selección inicial y nunca entra en el mazo de equipo.
+
+### 4.2. Mazo de equipo
+
+El mazo se construye con:
+- Piezas del equipo base que no fueron escogidas al inicio, excepto la Armadura Ligera.
+- Todas las piezas de los conjuntos Guerrero, Ladrón y Mago.
+- Todo el equipo sin conjunto.
+
+Todas esas piezas se mezclan en un único mazo. Las piezas iniciales escogidas se excluyen del mazo. Cada pieza debe estar en una única zona: equipada, mazo o descarte.
+
+### 4.3. Recompensas y descarte de equipo
+
+- Al escoger la recompensa Equipo, si quedan cartas en el mazo, se roba una pieza nueva.
+- El jugador decide si la equipa o la descarta.
+- Si la equipa y el espacio correspondiente está ocupado, la pieza sustituida pasa al descarte.
+- El descarte no se baraja para reponer el mazo.
+- Si el mazo está agotado, la recompensa Equipo permite escoger una pieza del descarte, como la interacción Buscar.
+- Si el mazo y el descarte están vacíos, no se puede obtener equipo por esa vía.
+- Buscar permite recuperar una pieza del descarte y equiparla. La pieza sustituida vuelve al descarte.
+
+## 5. Construcción del mapa
+
+### 5.1. Catálogo de habitaciones
+
+Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas su nombre, entradas y tipo/interacción. La selección aleatoria debe seleccionar cartas completas; no se sortean por separado las entradas, el nombre ni la interacción.
+
+Distribución de entradas:
+
+| Configuración | Cantidad |
+|---|---:|
+| Sur + Este | 2 |
+| Sur + Oeste | 2 |
+| Norte + Este + Oeste | 4 |
+| Sur + Norte + Este | 4 |
+| Norte + Sur + Este + Oeste | 8 |
+| **Total** | **20** |
+
+Distribución de interacciones:
+
+| Configuración de entradas | Trampas | Enemigos | Solo interacción | Total |
+|---|---:|---:|---:|---:|
+| Sur + Este | 1 | 0 | 1 | 2 |
+| Sur + Oeste | 0 | 1 | 1 | 2 |
+| Norte + Este + Oeste | 1 | 1 | 2 | 4 |
+| Sur + Norte + Este | 1 | 2 | 1 | 4 |
+| Norte + Sur + Este + Oeste | 3 | 2 | 3 | 8 |
+| **Total** | **6** | **6** | **8** | **20** |
+
+### 5.2. Selección y pilas
+
+- Seleccionar aleatoriamente **13 habitaciones normales** de las 20, sin repetición.
+- Dividirlas en tres pilas independientes:
+  - **Pila 1:** 3 habitaciones normales + Cámara del Juez (4 cartas).
+  - **Pila 2:** 5 habitaciones normales + Objetivo I (6 cartas).
+  - **Pila 3:** 5 habitaciones normales + Objetivo II (6 cartas).
+- Barajar cada pila de manera independiente.
+- La Cámara del Juez no tiene posición fija dentro de la primera pila: puede ocupar cualquiera de sus cuatro posiciones.
+- Los dos objetivos se mezclan en sus respectivas pilas y tampoco tienen posición fija.
+- Colocar las 16 cartas resultantes siguiendo la disposición en espiral definida para la mazmorra.
+
+**PENDIENTE DE PRECISAR:** recuperar e incorporar el diagrama/orden exacto de coordenadas y orientación de la espiral, incluida la posición inicial y el tratamiento de la entrada. No se debe reconstruir a partir de una suposición.
+
+### 5.3. Catálogo de habitaciones normales
+
+| ID | Nombre | Interacción principal | Interacción secundaria |
+|---:|---|---|---|
+| 1 | Cámara de los Dardos | Trampa: Dardos | Desactivar Dardos |
+| 2 | Cámara de Recuperación | Buscar | Ninguna |
+| 3 | Vestíbulo del Guardián Errante | Generar enemigo aleatorio | Buscar |
+| 4 | Cámara de los Portales | Teletransportación | Ninguna |
+| 5 | Cámara de la Llama Azul | Trampa: Bola de fuego | Desactivar Bola de fuego |
+| 6 | Cruce del Acechador | Generar enemigo aleatorio | Buscar |
+| 7 | Cámara del Derrumbe | Trampa: Derrumbe | Desactivar Derrumbe |
+| 8 | Fuente de la Vida | Fuente de curación | Ninguna |
+| 9 | Sala del Vigía | Generar enemigo aleatorio | Buscar |
+| 10 | Cámara de las Púas | Trampa: Foso de púas | Desactivar Foso |
+| 11 | Observatorio del Porvenir | Previsión Lejana | Ninguna |
+| 12 | Cámara del Cazador | Generar enemigo aleatorio | Buscar |
+| 13 | Sala del Destino Inestable | Trampa: Inestabilidad del destino | Desactivar trampa |
+| 14 | Cruce de la Sombra | Generar enemigo aleatorio | Buscar |
+| 15 | Cámara de la Roca Rodante | Trampa: Roca rodante | Desactivar Roca |
+| 16 | Cámara de la Muerte Súbita | Destino Mortal | Ninguna |
+| 17 | Altar del Intercambio Vital | Convertidor de destino | Ninguna |
+| 18 | Cámara del Devorador | Generar enemigo aleatorio | Buscar |
+| 19 | Forja del Destino | Forzar destino | Ninguna |
+| 20 | Santuario del Retorno | Revertir el destino | Ninguna |
+
+Las entradas concretas de cada habitación son las del catálogo ROOMs vigente y deben conservarse literalmente en los datos de habitación.
+
+---
+
+# PARTE IV — DADOS, ACCIONES Y HABITACIONES
+
+## 6. Uso de dados y acciones
+
+Los dados son el recurso que el jugador asigna a las acciones de su turno. Cada acción debe validar el color, valor, cantidad y disponibilidad que indique su regla.
+
+**PENDIENTE DE PRECISAR:** consolidar en una sección única el procedimiento general de tirada, asignación, relances, combinaciones, dados no combinados y agotamiento. La documentación consultada contiene reglas particulares, pero no un reglamento general completo. No inferir aquí el orden global de fases.
+
+## 7. Interacciones de habitación
+
+### 7.1. Buscar
+
+- Agotar un dado para tomar una carta de equipo de la pila de descarte y equiparla en un espacio disponible.
+- Si el espacio está ocupado, se debe descartar la pieza equipada que ocupa ese espacio para equipar la nueva.
+- El equipo recuperado debe quedar equipado; no se puede recuperar para guardarlo sin equipar.
+
+### 7.2. Teletransportación
+
+- Agotar un dado de cualquier color con valor **3 o menos** para teletransportarse a cualquier habitación revelada.
+- No se puede elegir la habitación que contiene el portal desde el que se inicia la teletransportación.
+- Se puede elegir una habitación con cualquier cantidad de enemigos.
+- Si el destino tiene una trampa activa, se resuelve la prueba de esa trampa.
+- Si el destino tiene enemigos, se entra automáticamente en combate. Si hay varios, el jugador elige con cuál enfrentarse durante ese turno.
+- La teletransportación no consume ni cuenta como puntos de movimiento.
+
+### 7.3. Fuente de curación
+
+- Agotar cualquier dado para recuperar 2 HP.
+- Si el dado agotado es rojo y tiene valor 4 o más, recuperar 3 HP en lugar de 2.
+- Nunca superar el HP máximo.
+- Siempre está disponible y puede utilizarse varias veces en el mismo turno; cada activación requiere agotar un dado válido.
+
+### 7.4. Previsión Lejana
+
+- Agotar dos dados azules de cualquier valor para revelar cualquier habitación aún no revelada, sin importar su ubicación.
+- Si contiene un enemigo, generar un enemigo aleatorio en esa habitación.
+- Si contiene una trampa, no resolver la prueba al revelarla. La trampa queda activa y se resuelve normalmente si el jugador entra después.
+- Las interacciones normales quedan disponibles cuando el jugador visite la habitación.
+- Revelar a distancia no causa el daño de 1 HP asociado a descubrir un enemigo entrando en una habitación no revelada y no inicia combate inmediatamente.
+
+### 7.5. Destino Mortal
+
+- Agotar dos dados cualesquiera, cada uno con valor 4 o más, para eliminar un enemigo normal activo en cualquier habitación.
+- Otorga la recompensa correspondiente por derrotarlo.
+- No puede utilizarse contra élites ni contra el Juez.
+- Elige un único enemigo por activación, incluso si hay varios en una habitación.
+- Puede utilizarse varias veces en un turno si se puede pagar cada activación.
+
+### 7.6. Convertidor de destino
+
+- Pagar 2 HP para relanzar uno de los dados agotados y activarlo con el nuevo valor.
+- Puede utilizarse incluso sobre un dado que no formó parte de una combinación al comienzo del turno.
+- No puede utilizarse si el jugador tiene 2 HP o menos antes de pagar.
+- Puede repetirse mientras el jugador tenga HP suficiente para pagar cada uso.
+
+### 7.7. Forzar destino
+
+- Pagar 4 XP para revelar dos cartas del mazo de equipo no descubierto, elegir una y descartar la otra.
+- No se puede realizar si el mazo está vacío o contiene una sola carta.
+- Equipar la carta elegida es opcional.
+- Si el jugador decide equiparla y la ranura correspondiente está ocupada, debe descartar la pieza que la ocupa.
+- Puede descartar ambas cartas reveladas y conservar el equipo actual, sin comprobar ranuras.
+- El mazo no se repone ni se vuelve a barajar al agotarse; las cartas descartadas se recuperan mediante Buscar.
+
+### 7.8. Revertir el destino
+
+- Agotar dos dados cualesquiera de valor 4 o más para retroceder el marcador del track de tiempo un espacio.
+- Retrocede el marcador, pero no deshace la tirada ni obliga a relanzar. El jugador permanece en el mismo turno en curso.
+- El jugador conserva HP, XP, dados, equipo y demás estados actuales.
+- Si el espacio al que retrocede contiene un evento de generación o activación, el evento se ejecuta nuevamente.
+- Si retrocede a un turno anterior al que activó un fortalecimiento, el fortalecimiento activo pasa a ser el último fortalecimiento anterior que corresponda.
+- Si el espacio al que retrocede es un evento de fortalecimiento, no se activa un fortalecimiento nuevo por el retroceso. El fortalecimiento global comprueba cuál es el último fortalecimiento activo señalado en el track.
+
+---
+
+# PARTE V — TRAMPAS
+
+## 8. Reglas generales
+
+- Cada trampa tiene una prueba de activación y una interacción independiente para intentar desactivarla.
+- Superar la prueba evita la consecuencia negativa de esa activación, pero **no desactiva** la trampa.
+- Si sigue activa, volver a entrar en la habitación obliga a resolver de nuevo la prueba.
+- Cada trampa solo puede desactivarse una vez.
+- Al desactivarla con éxito, el jugador obtiene una recompensa: elegir una pieza de equipo o +2 XP.
+- La recompensa se adjudica realmente al estado de la partida; no basta con mostrar un mensaje.
+- Una vez desactivada, deja de activarse al entrar y no ofrece más interacción ni recompensa.
+
+## 9. Pruebas y desactivación
+
+| Trampa | Prueba para superar activación | Fallo | Dado para desactivar |
+|---|---|---|---|
+| Dardos | Un dado verde de cualquier valor, o cualquier otro color con valor ≥4 | 3 daño | Verde con valor ≥4 |
+| Bola de fuego | Un dado azul de cualquier valor, o cualquier color con valor ≥4 | 3 daño | Azul con valor ≥4 |
+| Roca rodante | Un dado rojo de cualquier valor, o cualquier color con valor ≥4 | 3 daño | Rojo con valor ≥4 |
+| Foso de púas | Cualquier dado con valor ≥4 | 2 daño | Cualquier dado con valor ≥5 |
+| Derrumbe | Cualquier dado con valor ≥4 | El turno termina inmediatamente, sin importar los dados restantes | Cualquier dado con valor ≥4 |
+| Inestabilidad del destino | Cualquier dado con valor ≥4 | Elegir: 3 daño o agotar 2 dados cualesquiera | Cualquier dado con valor ≥5 |
+
+### 9.1. Modificador del conjunto Ladrón
+
+Con dos piezas del conjunto Ladrón, el valor requerido del dado para desactivar trampas se reduce en 1. Aplicar el modificador a la prueba de desactivación; no alterar por ello la prueba de activación.
+
+**PENDIENTE DE PRECISAR:** confirmar si el modificador puede reducir requisitos por debajo de 1 y cómo se muestra el umbral modificado en cada interacción.
+
+---
+
+# PARTE VI — ENEMIGOS Y COMBATE
+
+## 10. Generación de enemigos
+
+Los enemigos pueden generarse de tres maneras:
+
+### 10.1. Al entrar en una habitación no revelada
+
+- Si la habitación contiene el símbolo de enemigo, generar inmediatamente un enemigo de la pila en esa posición.
+- El jugador pierde inmediatamente 1 HP.
+- Se inicia combate de inmediato.
+
+### 10.2. Al revelar con Previsión o Previsión Lejana
+
+- Si la habitación contiene el símbolo de enemigo, generar inmediatamente un enemigo en esa posición.
+- El jugador no pierde HP.
+- No se inicia combate mientras el jugador no se encuentre en esa habitación.
+- El enemigo revelado puede ser objetivo de ataques remotos si está dentro del alcance y se cumplen las condiciones del ataque.
+
+### 10.3. Evento del track de objetivos
+
+- Generar un enemigo de la pila en la Cámara del Juez.
+- Si el jugador está en esa cámara, entra inmediatamente en combate.
+- No se pierde HP por esta generación.
+
+El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación no revelada.
+
+## 11. Activación y movimiento de enemigos
+
+- Los enemigos se activan al cambiar de turno, antes de que el jugador lance sus nuevos dados.
+- Cada enemigo se mueve hacia el jugador por el camino más corto.
+- La velocidad indica la distancia máxima que puede recorrer en esa activación.
+- Si hay varios caminos igualmente cortos, puede escoger cualquiera.
+- Si durante el movimiento alcanza una posición desde la que puede atacar, interrumpe el movimiento y ataca.
+- Si termina su movimiento dentro de su rango de ataque, ataca.
+- Si queda fuera de rango, no ataca durante esa activación.
+- Puede atravesar habitaciones ocupadas por otros enemigos y terminar en una habitación que ya tenga enemigos, incluida la del jugador.
+- Los enemigos que comparten habitación conservan fichas y estadísticas independientes. No se fusionan ni suman sus HP.
+- El jugador combate contra un enemigo cada vez. Al derrotarlo, resuelve su recompensa; los demás enemigos vivos siguen disponibles.
+- Si varios enemigos atacan durante la misma activación, sus ataques se resuelven simultáneamente. El orden de procesamiento no permite reacciones entre ataques.
+
+## 12. Tipos de ataque de enemigos
+
+### Cuerpo a cuerpo
+- Rango 0.
+- Solo ataca si comparte habitación con el jugador.
+- Si empieza la activación en la habitación del jugador, ataca inmediatamente y permanece allí.
+
+### A distancia
+- Requiere línea recta y línea de visión hacia el jugador dentro del rango.
+- Si empieza su activación en la misma habitación que el jugador, se mueve una habitación alejándose y luego intenta atacar desde esa posición.
+- Si no tiene línea de visión, no puede atacar.
+
+### Mágico
+- Requiere un camino directo hasta el objetivo, de distancia igual o inferior al rango.
+- El camino puede cambiar de dirección.
+- No requiere línea de visión.
+- Si empieza la activación en la habitación del jugador, ataca inmediatamente y permanece allí.
+
+## 13. Daño de activación
+
+- Se usa el valor de contraataque correspondiente al tipo de ataque de activación.
+- El daño se aplica automáticamente al jugador.
+- El jugador no puede bloquearlo.
+- Como la activación ocurre antes de lanzar los dados nuevos, no puede usar esos dados para defenderse.
+- Los ataques de varios enemigos en la misma activación se aplican en conjunto.
+
+## 14. Combate iniciado por el jugador
+
+### 14.1. Decisión al comienzo del turno
+
+Si el jugador comienza su turno en una habitación con uno o más enemigos, decide al inicio si combate o no.
+
+- Si combate, selecciona un enemigo de esa habitación al que pueda atacar con su equipo y las reglas de alcance.
+- No puede atacar a distancia a un enemigo que comparte habitación con él.
+- Si solo tiene armas a distancia, no puede iniciar combate contra enemigos en su misma habitación.
+- Si decide no combatir, puede interactuar con la habitación y moverse normalmente.
+- Esta decisión no impide iniciar combate más tarde durante el mismo turno.
+- Por ejemplo, puede usar primero la Fuente de la Vida y luego iniciar combate si permanece en esa habitación.
+
+Si entra mediante movimiento en una habitación ocupada por enemigos, entra automáticamente en combate y el movimiento se interrumpe. Debe seleccionar un enemigo que pueda atacar con el equipo disponible y dentro del alcance correspondiente.
+
+### 14.2. Objetivos remotos
+
+**CONFIRMADO:** el alcance de armas a distancia y mágicas permite seleccionar enemigos revelados en otras habitaciones dentro del alcance correspondiente. No limitar la lista de objetivos a la habitación actual.
+
+- Los enemigos revelados y no derrotados son candidatos a objetivo remoto cuando cumplen alcance y condiciones del tipo de ataque.
+- El jugador puede seleccionar la habitación completa o el icono del enemigo; la selección no debe depender de pulsar un icono pequeño o difícil de alcanzar.
+- Las reglas de alcance deben consultar el catálogo de la pieza equipada.
+- La penalización de rango 0 solo afecta a ataques físicos a distancia, no a los ataques mágicos.
+
+### 14.3. Asignación de dados a equipo
+
+- Las armas físicas pueden activarse usando uno o dos dados: dos dados pueden combinarse para producir su suma, o un único dado puede utilizarse cuando satisface el límite y valor exigido por el arma.
+- Los límites de valor individual y de suma de cada arma se respetan siempre.
+- Las armas mágicas son la excepción: requieren comprometer dos dados azules, conforme a la definición de la pieza.
+- Los espacios de asignación que se muestran deben corresponder exactamente al equipo de la ficha.
+- La interfaz debe calcular resultados utilizando los datos del catálogo, no reglas copiadas en cada modal.
+
+### 14.4. Penalización por distancia corta
+
+Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo está en rango 0, es decir, en la misma habitación. No se aplica a rango 1 ni a ataques mágicos.
+
+### 14.5. Contraataque durante el combate del jugador
+
+- Un enemigo contraataca como máximo una vez por ronda, aunque el jugador utilice varias armas.
+- Se comparan los valores totales generados por los ataques cuerpo a cuerpo, a distancia y mágicos del jugador. Se elige el tipo con el valor más alto.
+- Si hay empate, se elige el tipo cuyo valor de contraataque en la ficha del enemigo sea mayor.
+- Si esos valores también empatan, se elige el tipo que causaría más daño efectivo al jugador después de aplicar su defensa.
+- El daño del contraataque es el valor de contraataque del enemigo más el valor del dado de mayor valor utilizado en el ataque del jugador correspondiente.
+- Si el ataque del jugador derrota al enemigo, este no contraataca.
+
+**Regla de línea de visión adicional confirmada en conversaciones:** para que un enemigo pueda devolver un ataque mágico del jugador, debe tener línea de visión hacia el jugador. Si el ataque mágico del jugador dobla una esquina y el enemigo no tiene línea de visión, no puede devolver el golpe. La línea de visión es condición del contraataque mágico enemigo; no debe convertirse en requisito general para que el ataque mágico del jugador alcance su objetivo.
+
+### 14.6. Continuar o terminar combate
+
+Al derrotar un enemigo:
+- Resolver su recompensa.
+- Si quedan dados disponibles, el jugador puede terminar el turno o continuar combatiendo.
+- Si termina, pierde los dados restantes.
+- Si continúa, selecciona otro enemigo en la misma habitación o dentro del alcance de sus armas, respetando tipo y alcance.
+- Un ataque físico a distancia no puede dirigirse a un enemigo en la misma habitación.
+
+## 15. Recompensas por derrotar enemigos
+
+Elegir una opción:
+1. **+2 XP**.
+2. **Equipo:** obtener una pieza nueva del mazo de equipo.
+
+Al elegir Equipo:
+- Robar la carta superior y revelarla.
+- Decidir si equiparla o descartarla.
+- Si se equipa y la ranura está ocupada, la pieza sustituida pasa al descarte.
+- Si el mazo está agotado, aplicar la regla confirmada de recuperación desde el descarte como Buscar.
+
+## 16. Enemigos básicos definidos
+
+Todos tienen 1 HP.
+
+| Enemigo | Defensa | Contraataque cuerpo a cuerpo | Contraataque a distancia | Contraataque mágico | Velocidad | Tipo de activación | Rango |
+|---|---:|---:|---:|---:|---:|---|---:|
+| Esqueleto Guerrero | 5 | 2 | 1 | 1 | 2 | Cuerpo a cuerpo | 0 |
+| Esqueleto Arquero | 4 | 1 | 2 | 1 | 3 | A distancia | 2 |
+| Esqueleto Hechicero | 4 | 1 | 1 | 2 | 2 | Mágico | 3 |
+| Esqueleto Guardián | 6 | 2 | 1 | 1 | 2 | Cuerpo a cuerpo | 0 |
+| Necrófago | 5 | 2 | 1 | 2 | 2 | Cuerpo a cuerpo | 0 |
+| Espectro | 4 | 2 | 2 | 2 | 4 | Mágico | 2 |
+| Esqueleto Lancero | 4 | 2 | 2 | 1 | 2 | A distancia | 1 |
+| Banshee | 5 | 1 | 2 | 2 | 4 | A distancia | 3 |
+| Brujo Corrupto | 4 | 1 | 1 | 3 | 2 | Mágico | 2 |
+
+**PENDIENTE DE PRECISAR:** catálogo completo de élites, enemigos adicionales, reglas de fortalecimiento y fichas del Juez/guardianes. El documento de jefes de la rama consultada está vacío.
+
+---
+
+# PARTE VII — CATÁLOGO COMPLETO DE EQUIPO
+
+## 17. Reglas generales del equipo
+
+- Respetar tipo, manos, ranuras, requisitos, límites, alcance y efecto de cada pieza.
+- Ataque es una puntuación que se compara con la defensa enemiga.
+- Daño puro se aplica directamente e ignora la defensa enemiga.
+- +1 ataque y +1 daño puro no son intercambiables.
+- Los efectos de armas y accesorios se acumulan.
+- Las bonificaciones de conjunto son permanentes mientras se lleven equipadas las piezas requeridas y no consumen dados.
+- Los efectos de color de armaduras y escudos son específicos de cada pieza; no generalizarlos.
+- Los efectos mágicos asociados a dados azules aumentan daño puro, no puntuación de ataque.
+- Las armas físicas a distancia sufren −1 ataque cuando el enemigo está en rango 0.
+- Las armas de dos manos impiden utilizar otra arma o escudo en la otra mano.
+
+## 18. Equipo base
+
+| Pieza | Ranura/tipo | Dados | Alcance | Efecto |
+|---|---|---|---:|---|
+| Espada corta | 1 mano, cuerpo a cuerpo | Dos dados ≤6; suma ≤6 | 0 | Sin efecto |
+| Espada bastarda | 2 manos, cuerpo a cuerpo | Dos dados ≤6; suma ≤10 | 0 | Sin efecto |
+| Daga Arrojadiza | 1 mano, distancia | Dos dados ≤6; suma ≤6 | 1 | Sin efecto |
+| Arco corto | 2 manos, distancia | Dos dados ≤6; suma ≤10 | 2 | Sin efecto |
+| Varita | 1 mano, mágico | Dos dados azules cualesquiera | 1 | 1 daño puro |
+| Bastón mágico | 2 manos, mágico | Dos dados azules cualesquiera | 2 | 2 daño puro |
+| Escudo ligero | Mano secundaria | Un dado ≤4 | — | Valor del dado a defensa |
+| Armadura Ligera | Armadura ligera | Un dado ≤4 | — | Valor del dado a defensa |
+
+## 19. Conjunto Guerrero
+
+**Bonificaciones**
+- 2 piezas: +1 ataque total cuerpo a cuerpo.
+- 3 piezas: +1 dado rojo.
+
+| Pieza | Ranura/tipo | Dados | Alcance | Efecto |
+|---|---|---|---:|---|
+| Hacha del Guerrero | 1 mano, cuerpo a cuerpo | Dos dados ≤6; suma ≤8 | 0 | Cada dado rojo usado añade +1 ataque |
+| Peto del Guerrero | Armadura pesada | Un dado ≤4 | — | Valor a defensa; +1 defensa permanente contra ataques enemigos. Un dado verde usado para moverse no concede el +1 movimiento adicional habitual. Si se usa dado rojo con esta pieza, +1 ataque |
+| Escudo del Guerrero | Mano secundaria | Un dado ≤4 | — | Valor a defensa; si se usa dado rojo, +1 ataque |
+
+## 20. Conjunto Ladrón
+
+**Bonificaciones**
+- 2 piezas: −1 al valor requerido del dado para desactivar trampas.
+- 3 piezas: +1 dado verde.
+
+| Pieza | Ranura/tipo | Dados | Alcance | Efecto |
+|---|---|---|---:|---|
+| Estoque | 1 mano, cuerpo a cuerpo | Dos dados ≤6; suma ≤8 | 0 | Cada dado rojo usado añade +1 ataque |
+| Daga Envenenada | 1 mano, distancia | Dos dados ≤6; suma ≤6 | 2 | Cada dado verde usado añade +1 ataque |
+| Armadura de Cuero | Armadura ligera | Un dado ≤4 | — | Valor a defensa; dado verde: +1 defensa; dado rojo: +1 ataque |
+
+## 21. Conjunto Mago
+
+**Bonificaciones**
+- 2 piezas: +1 espacio de accesorio.
+- 3 piezas: +1 dado azul.
+
+| Pieza | Ranura/tipo | Dados | Alcance | Efecto |
+|---|---|---|---:|---|
+| Bastón de energía | 2 manos, mágico | Dos dados azules cualesquiera | 2 | 2 daño puro; cada dado azul usado de valor ≥5 añade +1 daño puro |
+| Túnica de Mago | Armadura ligera | Un dado ≤4 | — | Valor a defensa; si se usa azul, +1 defensa |
+| Orbe Mágico | Accesorio | Sin dado | — | +1 daño puro a todo ataque mágico |
+
+## 22. Equipo sin conjunto
+
+### Armas
+
+| Pieza | Ranura/tipo | Dados | Alcance | Efecto |
+|---|---|---|---:|---|
+| Maza de Combate | 1 mano, cuerpo a cuerpo | Dos dados ≤6; suma ≤8 | 0 | Cada dado rojo usado añade +1 ataque |
+| Hacha de Guerra | 2 manos, cuerpo a cuerpo | Dos dados ≤6; suma ≤12 | 0 | Cada dado rojo usado añade +1 ataque |
+| Shuriken | 1 mano, distancia | Dos dados ≤6; suma ≤6 | 1 | Cada dado verde usado añade +1 ataque |
+| Arco Largo | 2 manos, distancia | Dos dados ≤6; suma ≤10 | 3 | Cada dado verde usado añade +1 ataque |
+| Varita Reforzada | 1 mano, mágico | Dos dados azules cualesquiera | 2 | 1 daño puro; si al menos un dado usado es ≥5, +1 daño puro |
+| Báculo Arcano | 2 manos, mágico o cuerpo a cuerpo | Mágico: dos azules cualesquiera. Cuerpo a cuerpo: dos dados cualesquiera | Mágico 2; cuerpo a cuerpo 0 | Elegir ataque mágico de 2 daño puro o ataque cuerpo a cuerpo |
+
+### Armaduras y escudos
+
+| Pieza | Ranura/tipo | Dados | Efecto |
+|---|---|---|---|
+| Armadura de Pieles | Armadura ligera | Un dado ≤4 | Valor a defensa; dado verde: +1 defensa |
+| Armadura de Escamas | Armadura pesada | Un dado ≤4 | Valor a defensa; +1 defensa permanente contra ataques enemigos. Dado verde usado para moverse no concede +1 movimiento adicional habitual. Si se usa rojo con la pieza, +1 defensa |
+| Escudo Pesado | Mano secundaria | Un dado ≤6 | Valor a defensa; si se usa rojo, +1 defensa |
+
+### Accesorios
+
+Todos son permanentes mientras estén equipados.
+
+| Pieza | Efecto |
+|---|---|
+| Anillo de Fuerza | Cada dado rojo utilizado en ataques cuerpo a cuerpo aporta +1 ataque adicional |
+| Anillo de Precisión | Cada dado verde utilizado en ataques a distancia aporta +1 ataque adicional |
+| Capa de Sombras | Entrar en combate no bloquea el movimiento |
+| Tiara del Vidente | Previsión requiere un dado azul de cualquier valor |
+| Pulsera del Destino | +1 relance al principio del turno |
+| Yelmo de Puntería | +1 al alcance de ataques a distancia y mágicos |
+| Pulsera de Sanación | Toda curación restaura +1 HP adicional |
+| Colgante del Viajero | Teletransportarse a una habitación causa 1 daño a todos los enemigos presentes, incluidos élites y Juez |
+
+## 23. Aclaraciones sobre daño mágico
+
+- Varita: 1 daño puro.
+- Varita Reforzada: 1 daño puro base; +1 si al menos uno de los dos dados azules utilizados es 5 o más.
+- Bastón mágico: 2 daño puro.
+- Bastón de energía: 2 daño puro base; +1 por cada dado azul utilizado cuyo valor sea 5 o más.
+- Orbe Mágico: +1 daño puro a todo ataque mágico.
+- Los efectos se acumulan.
+- Bastón de energía + Orbe Mágico con dos dados azules de valor ≥5 causa **5 daño puro** (2 base +1 +1 +1 del Orbe).
+- Báculo Arcano permite elegir modalidad mágica o cuerpo a cuerpo. La modalidad cuerpo a cuerpo no se convierte en daño mágico ni recibe automáticamente bonificaciones reservadas a ataques mágicos.
+
+---
+
+# PARTE VIII — OBJETIVOS Y CÁMARA DEL JUEZ
+
+## 24. Objetivos
+
+La preparación incluye Objetivo I y Objetivo II, cada uno mezclado en una pila diferente de habitaciones.
+
+### 24.1. Objetivo I: reliquia
+
+- La reliquia se recoge en la habitación del Objetivo I.
+- Al recogerla, el estado del objetivo debe actualizarse inmediatamente.
+- Mostrar exactamente este mensaje al recogerla:
+
+**«Has recogido la reliquia, llévala a la sala del juez y colócala en su posición.»**
+
+- El jugador debe llevar la reliquia a la Cámara del Juez y colocarla en el sello/posición correspondiente.
+- El estado debe distinguir entre reliquia no recogida, recogida/transportada y entregada/colocada.
+
+### 24.2. Objetivo II
+
+Existe una interacción especial y un mensaje específico que el usuario ya había definido anteriormente.
+
+**PENDIENTE DE PRECISAR:** recuperar la frase literal y la secuencia exacta de interacción. No inventar ni parafrasear el mensaje. La interfaz debe admitir el mensaje especial y la actualización real del estado del objetivo una vez recuperados.
+
+## 25. Cámara del Juez
+
+La Cámara del Juez forma parte de la primera pila y puede aparecer en cualquiera de sus cuatro posiciones.
+
+Interacciones y funciones mencionadas:
+- Consultar el estado de los objetivos.
+- Interacción **Mirar al destino**.
+- Volver al menú de la Cámara.
+- Recibir/colocar la reliquia en el sello correspondiente.
+- Resolver el cierre del objetivo y el encuentro con el Juez según las reglas finales.
+
+**PENDIENTE DE PRECISAR:** coste exacto de dados, orden de pantallas, textos de cada mensaje, condiciones de activación y resolución final. En registros anteriores se consumía un dado al entregar la reliquia, pero debe confirmarse la regla completa antes de implementarla.
+
+Los mensajes de reliquias, objetivos, trampas, eventos y otras interacciones son parte de la experiencia del juego y deben conservarse. No reducirlos a mensajes genéricos ni omitirlos durante la reconstrucción.
+
+---
+
+# PARTE IX — REQUISITOS DE IMPLEMENTACIÓN Y PRUEBAS
+
+## 26. Arquitectura de software
+
+La reconstrucción debe comenzar con una base limpia. No reutilizar el motor de combate ni los parches de versiones antiguas como fundamento. Las versiones previas se conservan como histórico, no se borran.
+
+Orden recomendado de construcción:
+1. Catálogos y modelos de datos.
+2. Ficha central del personaje y validación de ranuras.
+3. Preparación de partida y mazos.
+4. Dados, turnos y acciones.
+5. Mapa, habitaciones y exploración.
+6. Interacciones y trampas.
+7. Enemigos, activación y movimiento.
+8. Combate consultando la ficha del personaje.
+9. Objetivos, Cámara del Juez y progresión.
+10. Integración, interfaz y pruebas de regresión.
+
+Cada sistema debe poder probarse de forma aislada antes de integrarlo.
+
+## 27. Fuente única de verdad
+
+Cada mecánica se define una sola vez en sus datos/reglas centrales. Ejemplos:
+- El alcance se define en la pieza de equipo y se utiliza para interfaz, selección de objetivo y resolución.
+- Los requisitos de dados se definen en la pieza y se utilizan para validar asignación y calcular el resultado.
+- Las ranuras se definen en el equipo/personaje y determinan qué se puede mostrar y equipar.
+- Los efectos de conjunto se calculan a partir del equipo realmente equipado.
+- La defensa se calcula desde armadura, escudo, dados y efectos aplicables; no se mantiene una defensa paralela en la interfaz.
+
+## 28. Requisitos funcionales críticos del combate
+
+La implementación no se considera correcta si falla cualquiera de estos puntos:
+- El combate se abre al activar una amenaza que debe iniciar combate.
+- La selección del enemigo funciona pulsando la habitación o el área de selección del enemigo; no depende de un icono diminuto.
+- Se pueden asignar dados a las piezas que realmente aparecen equipadas.
+- Se respeta la regla de uso de uno o dos dados de armas físicas y la exigencia de dos dados azules en armas mágicas.
+- El equipo a dos manos muestra solo su espacio; no aparecen espacios de mano secundaria.
+- El equipo de una mano muestra la combinación real de mano principal y secundaria.
+- La armadura equipada aparece con su espacio de defensa.
+- Los enemigos remotos dentro del alcance pueden seleccionarse como objetivos.
+- El ataque a distancia físico aplica −1 solo a rango 0.
+- El ataque mágico remoto no exige línea de visión para alcanzar al objetivo; la línea de visión se comprueba para el contraataque mágico del enemigo.
+- El enemigo no contraataca más de una vez por ronda.
+- Al derrotar un enemigo, la recompensa se adjudica y el jugador puede continuar o terminar según las reglas.
+- La UI no ofrece acciones imposibles según los dados, equipo o estado real.
+
+## 29. Mensajes y estados de interacción
+
+Cada interacción debe tener:
+- Condición para estar disponible.
+- Coste de dados/HP/XP, si existe.
+- Requisitos de color y valor.
+- Resultado mecánico.
+- Actualización del estado de partida.
+- Mensaje narrativo o de confirmación exacto, cuando esté definido.
+- Mensaje de error o requisito incumplido, cuando corresponda.
+
+Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se actualiza su estado; si una reliquia se recoge, se actualiza su portador/estado; si se gana una recompensa, se modifica XP o equipo.
+
+## 30. Pruebas mínimas de regresión
+
+**Personaje y equipo**
+- Empezar con dos piezas de una mano.
+- Empezar con una pieza de dos manos.
+- Intentar equipar escudo con arma de dos manos: debe rechazarse.
+- Equipar arma de una mano y escudo: ambos aparecen.
+- Equipar arma de dos manos: mano secundaria queda bloqueada y no aparece.
+- Equipar/des equipar piezas de conjuntos y recalcular bonificaciones.
+- Comprobar espacios de accesorio extra del conjunto Mago.
+
+**Combate**
+- Enemigo en la habitación actual.
+- Enemigo revelado a distancia dentro del alcance.
+- Enemigo fuera de alcance.
+- Ataque físico a distancia a rango 0 y rango 1.
+- Ataque mágico que dobla esquina.
+- Contraataque mágico con y sin línea de visión.
+- Varios ataques del jugador en una ronda: un único contraataque enemigo.
+- Derrotar enemigo y continuar contra otro.
+- Varios enemigos en una misma habitación.
+
+**Trampas y objetivos**
+- Superar trampa sin desactivarla.
+- Fallar trampa y aplicar consecuencia correcta.
+- Desactivar trampa y obtener recompensa una sola vez.
+- Aplicar bonificación Ladrón a desactivación.
+- Recoger reliquia y mostrar el mensaje literal.
+- Transportar y entregar reliquia; actualizar ambos estados.
+- Probar Objetivo II cuando se recupere su texto y secuencia exactos.
+
+**Mazo**
+- Recompensa Equipo con mazo disponible.
+- Recompensa Equipo con mazo agotado y descarte disponible.
+- Buscar con descarte vacío.
+- Forzar destino con 0, 1 y 2 o más cartas en el mazo.
+
+---
+
+# PARTE X — PENDIENTES Y LÍMITES DE ESTE DOCUMENTO
+
+## 31. Pendientes de precisión
+
+1. Catálogo completo de razas, dados iniciales y efectos raciales.
+2. Si existe clase seleccionable y sus datos/efectos.
+3. Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
+4. Coordenadas y orden exacto de colocación en espiral.
+5. Texto literal y funcionamiento completo del Objetivo II.
+6. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
+7. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
+8. Track de tiempo/objetivos completo, espacios, eventos y fortalecimientos.
+9. Reglas completas de movimiento del jugador y del bono de movimiento adicional de dados verdes, más allá de las excepciones de armaduras pesadas indicadas.
+10. Reglas de victoria, derrota, final de partida y cualquier transición entre fases que no esté descrita aquí.
+11. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
+12. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
+
+## 32. Por diseñar o confirmar
+
+- Detalles de interfaz y presentación que no cambien reglas.
+- Modelo definitivo de persistencia/guardado de partidas.
+- Tratamiento de estados temporales y su duración exacta, cuando se definan.
+- Catálogo de contenido todavía no documentado.
+- Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
+
+## 33. Regla de mantenimiento del documento
+
+- Este documento es la referencia maestra de diseño para la reconstrucción.
+- Toda decisión nueva debe incorporarse aquí antes o junto con su implementación.
+- Una regla pendiente solo pasa a confirmada cuando el usuario la define o valida expresamente.
+- No cambiar nombres, estadísticas, efectos ni textos literales sin autorización.
+- No asumir que una regla está implementada porque aparezca documentada.
+- Mantener separadas las reglas confirmadas, las pendientes y las decisiones técnicas.
+- Las versiones antiguas del prototipo se conservan como archivo histórico; el nuevo código debe construirse sobre una arquitectura limpia.
+
+---
+
+**Fin del documento maestro — versión de consolidación 1.0**
