@@ -920,50 +920,89 @@ Todos son permanentes mientras estén equipados.
 
 ## 24. Objetivos y salas especiales
 
-**CONFIRMADO.** Cada partida utiliza dos objetivos distintos, seleccionados de un catálogo de diez objetivos. El Objetivo I y el Objetivo II se incorporan a pilas diferentes de habitaciones. Cada objetivo define sus propias interacciones, condiciones de cumplimiento, pasos, recompensas y, cuando corresponda, guardianes o enemigos de élite. No se debe asumir que todos los objetivos consisten en recuperar una reliquia ni que comparten la misma estructura.
+**CONFIRMADO.** Cada partida utiliza dos objetivos distintos, seleccionados de forma aleatoria de un catálogo numerado. El catálogo inicial contiene diez objetivos, identificados del **1 al 10**. El sistema debe permitir ampliar el catálogo con nuevos objetivos en el futuro sin tener que modificar la estructura general ni limitarse permanentemente a diez entradas. La selección para una partida debe evitar que se asigne el mismo objetivo a ambas etapas.
 
-- **Objetivo I — Sala de los Presagios.** Este es el nombre narrativo de la sala que contiene el primer objetivo.
-- **Objetivo II — Sala de Adivinación.** Este es el nombre narrativo de la sala que contiene el segundo objetivo.
+Cada objetivo se define mediante la siguiente estructura común:
 
-**Regla de información oculta:** los nombres narrativos de las salas pueden aparecer en los textos visibles para el jugador, pero ningún texto, mensaje, consulta o elemento de interfaz debe revelar su ubicación física, posición concreta o lugar dentro de la distribución de la mazmorra. El jugador debe descubrirlas mediante la exploración. Esta restricción también se aplica a la ubicación de objetivos, reliquias y otras habitaciones especiales.
+1. **Nombre.**
+2. **Descripción.**
+3. **Interacción con su Sala de Objetivo.**
+4. **Interacción con el Juez.**
+5. **Recompensa.**
+6. **Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo.**
 
-### 24.1. Objetivo ya diseñado: recuperar y devolver una reliquia
+La estructura es común, pero el contenido y las mecánicas son particulares de cada objetivo. Cada uno puede tener diferentes condiciones, estados, pasos, costes, recompensas y, cuando corresponda, guardianes o enemigos de élite. La aplicación debe admitir una cantidad variable de pasos y estados; no se debe imponer una secuencia idéntica a todos.
 
-El primer objetivo definido consiste en:
+El nombre de la sala que contiene un objetivo debe resolverse a partir de la sala vinculada a ese objetivo en la partida actual. No se debe codificar una sala fija para todos los objetivos ni asumir que el nombre de la sala depende exclusivamente de que el objetivo esté en la primera o segunda etapa.
 
-**«Recuperar una reliquia oculta en la Sala de los Presagios y devolverla a la Cámara del Juez antes de que se acabe el tiempo establecido del primer acto».**
+**Regla de información oculta:** los nombres narrativos de las salas pueden aparecer en los textos visibles para el jugador, pero ningún texto, mensaje, consulta o elemento de interfaz debe revelar su ubicación física, coordenadas, posición concreta o lugar dentro de la distribución de la mazmorra. El jugador debe descubrirlas mediante la exploración. Esta restricción también se aplica a la ubicación de objetivos, reliquias y otras habitaciones especiales.
 
-La Consulta del Objetivo muestra dos pasos cuyo estado se actualiza automáticamente:
+### 24.1. Objetivo 1 — Recuperar la Reliquia Perdida
 
-1. **«Reliquia Encontrada!»**
-2. **«Reliquia devuelta a la Cámara del Juez!»**
+**Nombre:** Recuperar la Reliquia Perdida.
 
-El primer acto dispone de seis turnos. El contador muestra el tiempo restante de acuerdo con el turno actual: en el turno 1, «Quedan 6 Turnos»; en el turno 6, «Queda 1 turno». Al terminar el turno 6 se comprueba si el objetivo se ha cumplido.
+**Descripción:**
 
-- Si se cumple, se registra el éxito y se aplica el resultado correspondiente al objetivo.
-- Si fracasa, se registra el incumplimiento y se aplica el fortalecimiento del Juez que corresponda según las reglas del track.
-- El Juez comenta el resultado con su voz irónica y ligeramente burlona, sin que el comentario sustituya la resolución mecánica.
+«Para fortalecer el sello que limita los poderes del Juez, es necesario recuperar una reliquia que se encuentra oculta en algún lugar de la mazmorra y devolverla a la Cámara del Juez para que sea absorbida por el sello. De no conseguirlo a tiempo, el Juez continuará debilitando el sello y recuperando sus poderes.»
 
-El mensaje definido anteriormente al recoger la reliquia es:
+**Interacción con su Sala de Objetivo:**
 
-**«Has recogido la reliquia, llévala a la sala del juez y colócala en su posición.»**
+Si el jugador no tiene la reliquia en su poder, debe consumir un dado con valor **4 o superior** para encontrarla y tomarla de su escondite.
 
-El estado de la reliquia debe distinguir entre no recogida, recogida/transportada y entregada/colocada. La secuencia mecánica completa de entrega —incluido cualquier coste de dados— debe quedar especificada en la regla de interacción correspondiente antes de implementarse.
+- La interfaz debe mostrar los dados disponibles que satisfagan el requisito para que el jugador seleccione uno.
+- Si no tiene ningún dado válido, debe mostrar: **«Ahora mismo no tiene dados que satisfagan este requisito».**
+- Si selecciona un dado válido y confirma la acción, el dado se consume y el jugador pasa a portar la reliquia.
+- Se actualiza el estado del jugador/objetivo para reflejar que la reliquia ha sido encontrada y está siendo transportada.
+- Se muestra la notificación: **«Has encontrado la reliquia! corre de vuelta a la cámara del juez y fortalece el sello antes de que se acabe el tiempo!»**
 
-### 24.2. Objetivo II
+**Interacción con el Juez:**
 
-La sala que contiene el segundo objetivo se denomina **Sala de Adivinación**. Su objetivo tendrá condiciones, pasos e interacciones propios; no se presupone que repita la recuperación de una reliquia.
+Si el jugador no tiene la reliquia, el Juez debe mostrar el objetivo, indicar el nombre de la sala vinculada al objetivo activo en esa partida y describir la misión con su tono narrativo. El nombre de la sala se obtiene dinámicamente de la definición/instancia del objetivo en curso; no debe fijarse siempre como «Sala de los Presagios» ni como «Sala de Adivinación». No se mostrarán coordenadas ni información sobre la ubicación física de la sala.
 
-**PENDIENTE DE DISEÑAR:** definir el objetivo concreto, sus pasos, interacción o interacciones, condiciones de éxito, recompensa y posible guardián/élite. Cualquier texto literal o secuencia anterior que no esté consolidado deberá recuperarse o confirmarse antes de implementarlo.
+Si el jugador tiene la reliquia, el Juez muestra:
+
+**«Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.»**
+
+- La interfaz debe mostrar los dados disponibles con valor **4 o superior**.
+- Si el jugador no tiene dados que cumplan el requisito, se le debe informar de que actualmente no tiene dados de ese tipo y que regrese cuando tenga uno.
+- Si tiene dados válidos, puede seleccionar uno y confirmar la acción.
+- Al confirmar, el dado seleccionado se consume, la reliquia se entrega al sello y el estado de transporte de la reliquia se elimina/se establece en falso.
+- El objetivo queda marcado como completado.
+- Se muestra la notificación: **«Lo has logrado! Has conseguido fortalecer el sello!, ahora recoge tu recompensa»**
+- A continuación, se abre la ventana de recompensas.
+
+**Recompensa:**
+
+Al entregar la reliquia correctamente al sello, el jugador gana **3 puntos de experiencia**. Encontrar y transportar la reliquia, sin entregarla, no concede esta recompensa.
+
+**Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo:**
+
+Al llegar al límite de tiempo, se comprueba el estado del objetivo y se resuelve uno de los siguientes tres resultados:
+
+1. **El objetivo se cumplió.** Si el jugador entregó la reliquia y completó el objetivo, se muestra: **«Conseguiste cumplir con el objetivo de esta etapa. Ahora deberás cumplir con el siguiente encargo.»** El objetivo queda registrado como completado y no se aplica la penalización por fracaso al Juez.
+
+2. **El objetivo no se cumplió, pero el jugador todavía tiene la reliquia.** Primero se muestra: **«No pudiste fortalecer el sello, es una lástima. Pero la reliquia va a fortalecer un poco tus pobres habilidades: La reliquia se funde contigo y te otorga 1 punto de experiencia»**. Al confirmar esta ventana, el jugador recibe 1 punto de experiencia, la reliquia desaparece y el estado de transporte se elimina/se establece en falso. Después se muestra una segunda notificación: **«Pero no pudiste fortalecer el sello, así que el juez gana +1 de daño de activación, +1 de defensa y +1 a todos sus contraataques.»**
+
+3. **El objetivo no se cumplió y el jugador tampoco tiene la reliquia.** Se muestra: **«No encontraste la reliquia ni pudiste fortalecer el sello, así que el juez se fortalecerá ganando +1 daño de activación, +1 de defensa y +1 a todos sus contrataques.»**
+
+**Penalización definitiva por incumplimiento:** el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**. Esta penalización sustituye cualquier formulación anterior que indicara +1 ataque, +1 contraataque y +1 defensa. Se aplica una sola vez por cada objetivo incumplido. Las penalizaciones de los dos objetivos se acumulan si ambos fracasan.
+
+**Estados mínimos que debe distinguir el sistema:** reliquia no encontrada/no transportada; reliquia encontrada y transportada; reliquia entregada y objetivo completado. La reliquia no puede recogerse, entregarse ni convertirse en experiencia más de una vez.
+
+### 24.2. Objetivo 2 y objetivos restantes
+
+Los objetivos 2 al 10 están **PENDIENTES DE DISEÑAR**. Cada uno deberá definirse utilizando los seis campos establecidos en la sección 24. No se debe asumir que repetirán la mecánica de recuperar una reliquia, que tendrán dos pasos o que utilizarán la misma recompensa o penalización narrativa.
 
 ### 24.3. Catálogo de objetivos
 
-- El catálogo completo tendrá **diez objetivos diferentes**.
-- Ya existe un primer objetivo diseñado: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
-- Quedan **nueve objetivos por diseñar**.
-- Cada definición debe especificar sus propias condiciones, pasos de seguimiento, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
-- La aplicación debe admitir objetivos con distinta cantidad de pasos. No debe codificarse una lista fija de dos pasos para todos.
-- La interfaz y los textos no pueden revelar dónde está físicamente la sala del objetivo ni la posición de los elementos que el jugador debe descubrir.
+- El catálogo inicial contiene **diez objetivos diferentes**, numerados del 1 al 10.
+- El Objetivo 1 es **Recuperar la Reliquia Perdida**, definido en la sección 24.1.
+- Los objetivos 2 al 10 quedan pendientes de diseño.
+- Los objetivos se seleccionan aleatoriamente para las dos etapas de una partida, sin repetir el mismo objetivo dentro de esa partida.
+- El catálogo debe admitir que se incorporen objetivos adicionales en el futuro. La selección aleatoria debe trabajar con los objetivos disponibles y habilitados, no depender de un límite rígido de diez.
+- Cada objetivo debe definir sus condiciones de cumplimiento, pasos/estados, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
+- La aplicación debe admitir objetivos con distinta cantidad de pasos y diferentes estados internos.
+- La interfaz y los textos no pueden revelar la ubicación física de la sala del objetivo ni la posición de los elementos que el jugador debe descubrir.
 
 ## 25. Jueces y Cámara del Juez
 
