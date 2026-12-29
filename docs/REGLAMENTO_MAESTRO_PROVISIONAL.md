@@ -315,10 +315,17 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 
 ### 4.1. Selección de equipo inicial
 
-- Al inicio, el jugador escoge **dos piezas de una mano** o **una pieza de dos manos**.
-- El Escudo Ligero cuenta como pieza de una mano para esta elección, pero solo puede ocupar la mano secundaria.
-- La **Armadura Ligera** se equipa automáticamente al comienzo.
-- La Armadura Ligera no forma parte de la selección inicial y nunca entra en el mazo de equipo.
+**CONFIRMADO.** El jugador escoge una de estas tres configuraciones iniciales de manos:
+
+1. **Dos armas de una mano:** equipa una en la mano principal y otra en la mano secundaria.
+2. **Un arma de una mano y un escudo:** equipa el arma en la mano principal y el escudo en la mano secundaria.
+3. **Un arma de dos manos:** ocupa la mano principal y la secundaria.
+
+- El Escudo Ligero cuenta como pieza de mano para la selección inicial, pero solo puede ocupar la mano secundaria.
+- Las piezas escogidas deben respetar las ranuras y restricciones de la sección 3.2.
+- La **Armadura Ligera** se equipa automáticamente al comienzo y no forma parte de la selección inicial.
+- El personaje comienza sin accesorios equipados.
+- La Armadura Ligera nunca entra en el mazo de equipo.
 
 ### 4.2. Mazo de equipo
 
