@@ -141,7 +141,7 @@ Ningún subsistema puede inventar, duplicar o mantener por separado información
 
 ### 3.6. Catálogo de razas y habilidades raciales
 
-**CONFIRMADO.** Todas las razas comienzan con cinco dados. Las distribuciones indicadas son la composición inicial por color. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
+**CONFIRMADO.** Cada raza comienza con la distribución de dados indicada en la tabla. Cinco razas tienen cinco dados; el Gnomo tiene seis dados (1 rojo, 1 verde y 4 azules), según su distribución racial confirmada. No normalizar ni reducir esa distribución a cinco dados. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
 
 Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación de la Dríade, no son temporales.
 
@@ -303,11 +303,102 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 
 # PARTE IV — DADOS, ACCIONES Y HABITACIONES
 
-## 6. Uso de dados y acciones
+## 6. Uso de dados, combinaciones, acciones y movimiento
 
-Los dados son el recurso que el jugador asigna a las acciones de su turno. Cada acción debe validar el color, valor, cantidad y disponibilidad que indique su regla.
+Los dados son el recurso que el jugador asigna a las acciones de su turno. Cada acción debe validar el color, valor, cantidad y disponibilidad que indique su regla. Las reglas generales de tirada y movimiento recuperadas de Fateweaver se incorporan aquí, adaptadas a las seis razas y al catálogo actual de equipo de Tejedor de Destino.
 
-**PENDIENTE DE PRECISAR:** consolidar en una sección única el procedimiento general de tirada, asignación, relances, combinaciones, dados no combinados y agotamiento. La documentación consultada contiene reglas particulares, pero no un reglamento general completo. No inferir aquí el orden global de fases.
+### 6.1. Secuencia general de dados
+
+**CONFIRMADO.** El turno sigue este orden:
+
+1. Preparar los dados de la raza/personaje según su distribución actual y aplicar los modificadores que conceda el equipo, como relances adicionales.
+2. Realizar la tirada inicial de todos los dados disponibles del personaje.
+3. Realizar hasta dos relances, seleccionando individualmente qué dados se vuelven a lanzar en cada ocasión. El jugador puede relanzar todos, algunos o ninguno.
+4. Puede terminar los relances antes de utilizar los dos.
+5. Al terminar los relances, pasar a la fase de combinaciones.
+6. Seleccionar y confirmar las combinaciones que se utilizarán durante ese turno.
+7. Comprobar las habilidades raciales que se activan por combinaciones, respetando su momento de activación específico.
+8. Pasar a la fase de acciones.
+
+La Pulsera del Destino concede un relance adicional al principio del turno. Este modificador se suma a los relances base; no cambia el procedimiento de selección individual de dados.
+
+### 6.2. Combinaciones disponibles
+
+El sistema reconoce las siguientes combinaciones:
+
+| Combinación | Dados necesarios |
+|---|---:|
+| Pareja | 2 dados del mismo valor |
+| Dos parejas | 4 dados, organizados en dos parejas de valores distintos |
+| Trío | 3 dados del mismo valor |
+| Cuatro iguales | 4 dados del mismo valor |
+| Cinco iguales | 5 dados del mismo valor |
+| Full | 3 dados de un valor y 2 de otro |
+| Escalera de 3 | 3 valores consecutivos |
+| Escalera de 4 | 4 valores consecutivos |
+| Escalera de 5 | 5 valores consecutivos |
+
+- Cuando existan varios dados que puedan formar una combinación, el jugador elige cuáles asignar.
+- Para las escaleras, si hay dados repetidos, el jugador puede elegir qué dado de cada valor utiliza.
+- Una vez confirmada una combinación, sus dados quedan asignados a ella y no pueden formar parte de otra combinación durante ese turno.
+- Se pueden confirmar varias combinaciones, siempre que utilicen dados distintos.
+- El jugador puede terminar la fase de combinaciones cuando quiera; no está obligado a utilizar todos los dados.
+
+### 6.3. Dados disponibles para acciones y agotamiento
+
+**CONFIRMADO, recuperado del procedimiento de Fateweaver:** solo los dados que formen parte de una combinación confirmada quedan disponibles para la fase de acciones. Los dados no asignados a una combinación no pueden utilizarse para acciones durante ese turno.
+
+- Un dado asignado a una combinación confirmada queda disponible para gastarse en una acción, siempre que cumpla los requisitos de color, valor y cantidad de esa acción.
+- Una combinación no obliga a gastar todos sus dados juntos: las acciones pueden utilizar uno o varios dados según sus propias reglas.
+- Cada dado solo puede gastarse una vez por turno, salvo que un efecto explícito permita recuperarlo o volver a lanzarlo.
+- Al utilizarse, el dado queda agotado y deja de estar disponible para otras acciones.
+- Los dados disponibles que no se utilicen se pierden al finalizar el turno.
+- Al comenzar el siguiente turno se prepara una nueva tirada.
+- El Convertidor de destino conserva su excepción: permite pagar 2 HP para relanzar un dado agotado, siempre que el personaje tenga más de 2 HP. El dado relanzado vuelve a estar disponible conforme a la regla de esa interacción.
+
+La regla de disponibilidad de dados no anula las habilidades raciales. Una habilidad se activa al confirmar la combinación que la habilita y se resuelve en el momento indicado por su descripción. En particular, el Gnomo puede modificar los valores de los cinco dados de su escalera confirmada antes de entrar en la fase de acciones; esos cambios no crean nuevas combinaciones ni activan habilidades adicionales.
+
+### 6.4. Distribución racial y efectos de equipo sobre los dados
+
+- El número y color de dados iniciales proceden de la raza seleccionada; no se utiliza una distribución genérica de cinco dados.
+- Se conservan las seis distribuciones raciales de la sección 3.6. El Gnomo tiene seis dados iniciales, tal como indica su distribución confirmada.
+- Los dados adicionales concedidos por conjuntos se incorporan al conjunto de dados del personaje según la regla del conjunto equipado.
+- Los efectos que conceden relances adicionales modifican el número de relances disponibles, no el número de dados.
+- Las habilidades raciales se comprueban a partir de las combinaciones confirmadas y no deben volver a activarse por cambios de valor que no constituyan una nueva combinación.
+
+### 6.5. Inicio y coste del movimiento
+
+**CONFIRMADO.** Para iniciar un movimiento, el jugador debe gastar un dado disponible. El color determina los puntos de movimiento:
+
+| Color del dado | Puntos de movimiento |
+|---|---:|
+| Rojo | 1 |
+| Azul | 1 |
+| Verde | 2 |
+
+- Cada transición efectiva a una habitación conectada consume 1 punto de movimiento.
+- El dado se agota al iniciar el movimiento; no se gasta un dado adicional por cada habitación recorrida.
+- El jugador puede utilizar los puntos de movimiento concedidos por ese dado para desplazarse por más de una habitación, si el dado proporciona más de un punto y no se produce una interrupción.
+- El movimiento solo puede realizarse a una habitación revelada y conectada, o hacia una habitación adyacente no revelada cuya colocación pueda confirmarse respetando las reglas de orientación de la sección 5.1.
+- Revelar y colocar una habitación no equivale por sí solo a completar el movimiento: el personaje entra cuando la colocación queda confirmada. La entrada consume un punto de movimiento.
+
+### 6.6. Interrupciones y excepciones del movimiento
+
+- Entrar en una habitación con un enemigo activo inicia el combate y normalmente interrumpe el movimiento. Los puntos de movimiento restantes se pierden al producirse esa interrupción.
+- Entrar en una habitación con una trampa activa interrumpe el movimiento y exige resolver la trampa antes de continuar.
+- La interacción de una habitación no consume ni modifica los puntos de movimiento que queden del dado utilizado para moverse.
+- La Capa de Sombras permite que entrar en combate no bloquee el movimiento. Se aplica esta excepción al bloqueo por combate; no elimina la obligación de resolver una trampa activa.
+- El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
+- Los efectos de equipo se consultan desde la ficha central del personaje. No se deben codificar excepciones independientes en la interfaz.
+
+### 6.7. Enemigos en la habitación actual al comenzar el turno
+
+Si el personaje comienza su turno en una habitación que contiene uno o más enemigos activos, puede decidir si inicia el combate o si continúa con otras acciones.
+
+- Si decide combatir, selecciona un enemigo válido y comienza la resolución de combate.
+- Si decide no combatir, puede realizar una interacción disponible en la habitación o iniciar el movimiento.
+- Puede iniciar un combate más adelante durante el mismo turno si se cumplen las condiciones correspondientes.
+- Esta elección al comenzar el turno es distinta de entrar mediante movimiento en una habitación con un enemigo activo, situación que normalmente inicia el combate de inmediato.
 
 ## 7. Interacciones de habitación
 
@@ -906,12 +997,12 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 ## 31. Pendientes de precisión
 
 1. Si existe clase seleccionable y sus datos/efectos.
-2. Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
+2. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
 3. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
 4. Texto literal y funcionamiento completo del Objetivo II.
 5. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
 6. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
-8. Reglas completas de movimiento del jugador y del bono de movimiento adicional de dados verdes, más allá de las excepciones de armaduras pesadas indicadas.
+8. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
 10. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
 11. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
 
@@ -935,4 +1026,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.4**
+**Fin del documento maestro — versión de consolidación 1.5**
