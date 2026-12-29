@@ -230,11 +230,11 @@ Todas esas piezas se mezclan en un único mazo. Las piezas iniciales escogidas s
 
 ## 5. Construcción del mapa
 
-### 5.1. Catálogo de habitaciones
+### 5.1. Catálogo de habitaciones y orientación
 
-Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas su nombre, entradas y tipo/interacción. La selección aleatoria debe seleccionar cartas completas; no se sortean por separado las entradas, el nombre ni la interacción.
+Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas su nombre, configuración de entradas y tipo/interacciones. La selección aleatoria debe seleccionar cartas completas; no se sortean por separado las entradas, el nombre ni la interacción.
 
-Distribución de entradas:
+**Distribución de entradas:**
 
 | Configuración | Cantidad |
 |---|---:|
@@ -245,7 +245,7 @@ Distribución de entradas:
 | Norte + Sur + Este + Oeste | 8 |
 | **Total** | **20** |
 
-Distribución de interacciones:
+**Distribución de interacciones por configuración:**
 
 | Configuración de entradas | Trampas | Enemigos | Solo interacción | Total |
 |---|---:|---:|---:|---:|
@@ -256,72 +256,48 @@ Distribución de interacciones:
 | Norte + Sur + Este + Oeste | 3 | 2 | 3 | 8 |
 | **Total** | **6** | **6** | **8** | **20** |
 
-### 5.2. Selección y preparación de las pilas
+**Regla de orientación y conexión:**
+- Las entradas impresas en cada habitación son fijas y corresponden al catálogo de la sección 5.4.
+- Al revelar una habitación adyacente, se orienta para que una de sus entradas coincida con el lado por el que el jugador llega desde la habitación anterior.
+- La carta revelada puede girarse **180 grados**. No se permiten giros de 90 grados ni cambios de entradas.
+- Una entrada debe quedar enfrentada a la salida de la habitación desde la que se accede. La colocación solo se confirma cuando ambas cartas quedan conectadas por esos lados.
+- La orientación válida se determina con respecto a la habitación desde la que llega el jugador; no se elige libremente una orientación que deje la conexión abierta o desalineada.
+- Las configuraciones del catálogo están diseñadas para que, con la orientación original o el giro de 180 grados, siempre exista una orientación compatible con cualquiera de los cuatro lados de llegada.
+- La orientación elegida se mantiene mientras la habitación permanezca en el mapa.
 
-- Seleccionar aleatoriamente **13 habitaciones normales** de las 20, sin repetición.
-- Dividir las 13 habitaciones normales en tres grupos:
-  - **Pila 1:** 3 habitaciones normales + Cámara del Juez (4 cartas).
-  - **Pila 2:** 5 de las 10 habitaciones normales restantes + Objetivo I (6 cartas).
-  - **Pila 3:** las 5 habitaciones normales restantes + Objetivo II (6 cartas).
-- Barajar cada pila de manera independiente, incluyendo la carta especial correspondiente.
-- Colocar la Pila 1 encima de la Pila 2, y ambas encima de la Pila 3. Se forma así un único mazo de 16 cartas.
-- La Cámara del Juez puede quedar en cualquiera de las cuatro primeras posiciones del mazo.
-- Objetivo I puede quedar en cualquiera de las posiciones 5 a 10.
-- Objetivo II puede quedar en cualquiera de las posiciones 11 a 16.
+### 5.4. Catálogo individual de las 20 habitaciones normales
 
-### 5.3. Colocación de las 16 cartas en espiral
+Las siguientes propiedades pertenecen a cada ficha individual y deben conservarse juntas en el catálogo de datos de la aplicación. «Sí» indica que la habitación tiene una entrada en ese lado en su orientación original.
 
-- Colocar las cartas, una a una, siguiendo el orden del mazo de 16 cartas y la espiral indicada a continuación.
-- La carta 1 ocupa la posición inicial.
-- La carta 2 se coloca a la derecha de la carta 1.
-- La carta 3 se coloca debajo de la carta 2.
-- La carta 4 se coloca a la izquierda de la carta 3.
-- La carta 5 se coloca a la izquierda de la carta 4.
-- La carta 6 se coloca encima de la carta 5.
-- La carta 7 se coloca a la izquierda de la carta 6.
-- La carta 8 se coloca encima de la carta 7.
-- La carta 9 se coloca a la derecha de la carta 8.
-- La carta 10 se coloca a la derecha de la carta 9.
-- La carta 11 se coloca debajo de la carta 10.
-- La carta 12 se coloca debajo de la carta 11.
-- La carta 13 se coloca a la izquierda de la carta 12.
-- La carta 14 se coloca a la izquierda de la carta 13.
-- La carta 15 se coloca encima de la carta 14.
-- La carta 16 se coloca encima de la carta 15.
-- La espiral continúa alternando la dirección de los tramos y aumentando su longitud conforme al patrón establecido.
+| ID | Habitación | Sur | Norte | Este | Oeste | Tipo | Interacción principal | Interacción secundaria |
+|---:|---|:---:|:---:|:---:|:---:|---|---|---|
+| 1 | Cámara de los Dardos | Sí | No | Sí | No | Trampa | Activar trampa: Dardos | Intentar desactivar Dardos |
+| 2 | Cámara de Recuperación | Sí | No | Sí | No | Solo interacción | Buscar | Ninguna |
+| 3 | Vestíbulo del Guardián Errante | Sí | No | No | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 4 | Cámara de los Portales | No | Sí | Sí | Sí | Solo interacción | Teletransportación | Ninguna |
+| 5 | Cámara de la Llama Azul | No | Sí | Sí | Sí | Trampa | Activar trampa: Bola de fuego | Intentar desactivar Bola de fuego |
+| 6 | Cruce del Acechador | Sí | Sí | Sí | No | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 7 | Cámara del Derrumbe | Sí | Sí | Sí | Sí | Trampa | Activar trampa: Derrumbe | Intentar desactivar Derrumbe |
+| 8 | Fuente de la Vida | No | Sí | Sí | Sí | Solo interacción | Fuente de curación | Ninguna |
+| 9 | Sala del Vigía | No | Sí | Sí | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 10 | Cámara de las Púas | Sí | Sí | Sí | No | Trampa | Activar trampa: Foso de púas | Intentar desactivar Foso de púas |
+| 11 | Observatorio del Porvenir | Sí | No | No | Sí | Solo interacción | Previsión Lejana | Ninguna |
+| 12 | Cámara del Cazador | Sí | Sí | Sí | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 13 | Sala del Destino Inestable | No | Sí | Sí | Sí | Trampa | Activar trampa: Inestabilidad del destino | Intentar desactivar Inestabilidad del destino |
+| 14 | Cruce de la Sombra | Sí | Sí | Sí | No | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 15 | Cámara de la Roca Rodante | Sí | Sí | Sí | Sí | Trampa | Activar trampa: Roca rodante | Intentar desactivar Roca rodante |
+| 16 | Cámara de la Muerte Súbita | Sí | No | No | Sí | Solo interacción | Destino Mortal | Ninguna |
+| 17 | Altar del Intercambio Vital | Sí | Sí | Sí | Sí | Solo interacción | Convertidor de destino | Ninguna |
+| 18 | Cámara del Devorador | Sí | Sí | Sí | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
+| 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
-**Orientación y revelado:**
-- La Cámara del Juez es la única carta que se coloca boca arriba.
-- Las otras 15 cartas se colocan boca abajo.
-- La Cámara del Juez queda en una de las cuatro primeras posiciones, según el resultado del barajado de la Pila 1.
-- El jugador comienza la partida en la Cámara del Juez, dondequiera que haya quedado dentro de esas cuatro posiciones. La posición inicial de la espiral no está reservada para la Cámara del Juez.
-
-### 5.4. Catálogo de habitaciones normales
-
-| ID | Nombre | Interacción principal | Interacción secundaria |
-|---:|---|---|---|
-| 1 | Cámara de los Dardos | Trampa: Dardos | Desactivar Dardos |
-| 2 | Cámara de Recuperación | Buscar | Ninguna |
-| 3 | Vestíbulo del Guardián Errante | Generar enemigo aleatorio | Buscar |
-| 4 | Cámara de los Portales | Teletransportación | Ninguna |
-| 5 | Cámara de la Llama Azul | Trampa: Bola de fuego | Desactivar Bola de fuego |
-| 6 | Cruce del Acechador | Generar enemigo aleatorio | Buscar |
-| 7 | Cámara del Derrumbe | Trampa: Derrumbe | Desactivar Derrumbe |
-| 8 | Fuente de la Vida | Fuente de curación | Ninguna |
-| 9 | Sala del Vigía | Generar enemigo aleatorio | Buscar |
-| 10 | Cámara de las Púas | Trampa: Foso de púas | Desactivar Foso |
-| 11 | Observatorio del Porvenir | Previsión Lejana | Ninguna |
-| 12 | Cámara del Cazador | Generar enemigo aleatorio | Buscar |
-| 13 | Sala del Destino Inestable | Trampa: Inestabilidad del destino | Desactivar trampa |
-| 14 | Cruce de la Sombra | Generar enemigo aleatorio | Buscar |
-| 15 | Cámara de la Roca Rodante | Trampa: Roca rodante | Desactivar Roca |
-| 16 | Cámara de la Muerte Súbita | Destino Mortal | Ninguna |
-| 17 | Altar del Intercambio Vital | Convertidor de destino | Ninguna |
-| 18 | Cámara del Devorador | Generar enemigo aleatorio | Buscar |
-| 19 | Forja del Destino | Forzar destino | Ninguna |
-| 20 | Santuario del Retorno | Revertir el destino | Ninguna |
-
-Las entradas concretas de cada habitación son las del catálogo ROOMs vigente y deben conservarse literalmente en los datos de habitación.
+**Reglas comunes según el tipo de habitación:**
+- **Habitaciones con trampas:** la interacción principal activa/resuelve la trampa indicada en la ficha. La interacción secundaria permite intentar desactivar esa misma trampa. Superar la prueba de activación no desactiva la trampa; su prueba y su desactivación son acciones independientes. Se aplican los requisitos, consecuencias y recompensas de la Parte V.
+- **Habitaciones con enemigos:** la interacción principal saca un enemigo aleatorio de la pila de enemigos y lo activa en la posición de esa habitación. La habitación no determina qué enemigo aparece. Inicialmente se genera un solo enemigo. La interacción secundaria es siempre **Buscar**.
+- **Habitaciones de solo interacción:** tienen únicamente la interacción principal propia indicada en la tabla; no tienen interacción secundaria.
+- Una habitación conserva sus propiedades aunque no sea seleccionada para una partida.
+- La generación de un enemigo por interacción de habitación no debe confundirse con los eventos de Generación del track ni con el descubrimiento de una habitación no revelada: cada caso conserva su propio procedimiento y consecuencias según las secciones 8 y 10.
 
 ---
 
@@ -931,7 +907,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 1. Si existe clase seleccionable y sus datos/efectos.
 2. Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
-3. Orientación de las cartas, alineación de sus entradas y tratamiento de conexiones entre habitaciones.
+3. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
 4. Texto literal y funcionamiento completo del Objetivo II.
 5. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
 6. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
@@ -959,4 +935,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.3**
+**Fin del documento maestro — versión de consolidación 1.4**
