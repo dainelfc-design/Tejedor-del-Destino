@@ -1062,7 +1062,7 @@ La penalización por incumplimiento es la penalización definitiva común establ
 
 **Descripción:**
 
-«Antes de ti, otros vástagos de Tejedor recorrieron estos pasillos buscando demostrar que eran dignos de tejer su propio destino. Algunos triunfaron, otros desaparecieron y unos pocos dejaron tras de sí fragmentos de sus últimas voluntades. Tres de esos ecos permanecen dispersos por la mazmorra. Encuéntralos y reú nelos en la Cámara del Juez antes de que el tiempo los consuma para siempre. Quizás sus destinos puedan enseñarte algo sobre el tuyo».
+«Antes de ti, otros vástagos de Tejedor recorrieron estos pasillos buscando demostrar que eran dignos de tejer su propio destino. Algunos triunfaron, otros desaparecieron y unos pocos dejaron tras de sí fragmentos de sus últimas voluntades. Tres de esos ecos permanecen dispersos por la mazmorra. Encuéntralos y reúnelos en la Cámara del Juez antes de que el tiempo los consuma para siempre. Quizás sus destinos puedan enseñarte algo sobre el tuyo».
 
 **Interacciones especiales para recuperar los ecos:**
 
