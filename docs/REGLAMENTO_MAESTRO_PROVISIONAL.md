@@ -256,21 +256,47 @@ Distribución de interacciones:
 | Norte + Sur + Este + Oeste | 3 | 2 | 3 | 8 |
 | **Total** | **6** | **6** | **8** | **20** |
 
-### 5.2. Selección y pilas
+### 5.2. Selección y preparación de las pilas
 
 - Seleccionar aleatoriamente **13 habitaciones normales** de las 20, sin repetición.
-- Dividirlas en tres pilas independientes:
+- Dividir las 13 habitaciones normales en tres grupos:
   - **Pila 1:** 3 habitaciones normales + Cámara del Juez (4 cartas).
-  - **Pila 2:** 5 habitaciones normales + Objetivo I (6 cartas).
-  - **Pila 3:** 5 habitaciones normales + Objetivo II (6 cartas).
-- Barajar cada pila de manera independiente.
-- La Cámara del Juez no tiene posición fija dentro de la primera pila: puede ocupar cualquiera de sus cuatro posiciones.
-- Los dos objetivos se mezclan en sus respectivas pilas y tampoco tienen posición fija.
-- Colocar las 16 cartas resultantes siguiendo la disposición en espiral definida para la mazmorra.
+  - **Pila 2:** 5 de las 10 habitaciones normales restantes + Objetivo I (6 cartas).
+  - **Pila 3:** las 5 habitaciones normales restantes + Objetivo II (6 cartas).
+- Barajar cada pila de manera independiente, incluyendo la carta especial correspondiente.
+- Colocar la Pila 1 encima de la Pila 2, y ambas encima de la Pila 3. Se forma así un único mazo de 16 cartas.
+- La Cámara del Juez puede quedar en cualquiera de las cuatro primeras posiciones del mazo.
+- Objetivo I puede quedar en cualquiera de las posiciones 5 a 10.
+- Objetivo II puede quedar en cualquiera de las posiciones 11 a 16.
 
-**PENDIENTE DE PRECISAR:** recuperar e incorporar el diagrama/orden exacto de coordenadas y orientación de la espiral, incluida la posición inicial y el tratamiento de la entrada. No se debe reconstruir a partir de una suposición.
+### 5.3. Colocación de las 16 cartas en espiral
 
-### 5.3. Catálogo de habitaciones normales
+- Colocar las cartas, una a una, siguiendo el orden del mazo de 16 cartas y la espiral indicada a continuación.
+- La carta 1 ocupa la posición inicial.
+- La carta 2 se coloca a la derecha de la carta 1.
+- La carta 3 se coloca debajo de la carta 2.
+- La carta 4 se coloca a la izquierda de la carta 3.
+- La carta 5 se coloca a la izquierda de la carta 4.
+- La carta 6 se coloca encima de la carta 5.
+- La carta 7 se coloca a la izquierda de la carta 6.
+- La carta 8 se coloca encima de la carta 7.
+- La carta 9 se coloca a la derecha de la carta 8.
+- La carta 10 se coloca a la derecha de la carta 9.
+- La carta 11 se coloca debajo de la carta 10.
+- La carta 12 se coloca debajo de la carta 11.
+- La carta 13 se coloca a la izquierda de la carta 12.
+- La carta 14 se coloca a la izquierda de la carta 13.
+- La carta 15 se coloca encima de la carta 14.
+- La carta 16 se coloca encima de la carta 15.
+- La espiral continúa alternando la dirección de los tramos y aumentando su longitud conforme al patrón establecido.
+
+**Orientación y revelado:**
+- La Cámara del Juez es la única carta que se coloca boca arriba.
+- Las otras 15 cartas se colocan boca abajo.
+- La Cámara del Juez queda en una de las cuatro primeras posiciones, según el resultado del barajado de la Pila 1.
+- El jugador comienza la partida en la Cámara del Juez, dondequiera que haya quedado dentro de esas cuatro posiciones. La posición inicial de la espiral no está reservada para la Cámara del Juez.
+
+### 5.4. Catálogo de habitaciones normales
 
 | ID | Nombre | Interacción principal | Interacción secundaria |
 |---:|---|---|---|
@@ -905,7 +931,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 1. Si existe clase seleccionable y sus datos/efectos.
 2. Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
-3. Coordenadas y orden exacto de colocación en espiral.
+3. Orientación de las cartas, alineación de sus entradas y tratamiento de conexiones entre habitaciones.
 4. Texto literal y funcionamiento completo del Objetivo II.
 5. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
 6. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
@@ -933,4 +959,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.2**
+**Fin del documento maestro — versión de consolidación 1.3**
