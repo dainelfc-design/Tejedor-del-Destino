@@ -80,6 +80,32 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 
 # PARTE II — ARQUITECTURA CENTRAL DE LA APLICACIÓN
 
+### 2.2. Introducción a los atributos y los hilos del destino
+
+**CONFIRMADO — FLUJO NARRATIVO Y PRESENTACIÓN DE MECÁNICAS.** Esta pantalla aparece inmediatamente después de que el jugador pulse **Continuar** en la introducción general de Fateweaver y antes de mostrar las razas disponibles.
+
+**Función narrativa**
+El texto explica que, al adoptar un cuerpo mortal para afrontar la prueba, los hilos del destino del Fateweaver adquieren una manifestación física. Esa manifestación se expresa mediante los atributos del cuerpo y se representa visualmente con los dados de distintos colores.
+
+**Significado de los dados**
+- **Dado rojo — Fuerza:** representa la fuerza física del cuerpo mortal.
+- **Dado azul — Intelecto y magia:** representa la capacidad intelectual y la afinidad o aptitud mágica.
+- **Dado verde — Destreza:** representa la destreza y agilidad del cuerpo mortal.
+
+Los colores son la representación visible de los hilos del destino y de los atributos que estos manifiestan en el cuerpo adoptado.
+
+**Secuencia de pantallas**
+1. El jugador pulsa **Continuar** en la introducción general.
+2. Se muestra esta explicación narrativa sobre el cuerpo mortal, los hilos del destino y los atributos.
+3. Se presentan los tres colores de dados y sus significados.
+4. Al terminar la explicación, el jugador continúa a la pantalla de **selección de raza**, donde puede comparar la distribución de dados de cada raza.
+
+**Comportamiento y coherencia**
+- Esta explicación debe aparecer antes de que el jugador tenga que escoger una raza.
+- La selección de raza debe mostrar la distribución de dados de cada opción, respetando el catálogo de la sección 3.6.
+- La explicación de esta pantalla no modifica las reglas ni concede dados; su función es introducir narrativamente los atributos y enseñar al jugador qué representa cada color.
+- Si se modifica el significado de un color de dado o el orden de esta transición, se actualizará esta sección como referencia única del flujo.
+
 ## 3. La ficha del personaje es la fuente única de verdad
 
 **ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
