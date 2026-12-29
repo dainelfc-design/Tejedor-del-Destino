@@ -623,11 +623,29 @@ Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no compl
 | Derrumbe | Cualquier dado con valor ≥4 | El turno termina inmediatamente, sin importar los dados restantes | Cualquier dado con valor ≥4 |
 | Inestabilidad del destino | Cualquier dado con valor ≥4 | Elegir: 3 daño o agotar 2 dados cualesquiera | Cualquier dado con valor ≥5 |
 
-### Modificador del conjunto Ladrón
+### Modificador exclusivo del conjunto Ladrón
 
-Con dos piezas del conjunto Ladrón, el valor requerido del dado para desactivar trampas se reduce en 1. Aplicar el modificador a la prueba de desactivación; no alterar por ello la prueba de activación.
+**CONFIRMADO.** Al tener equipadas **dos piezas del conjunto Ladrón**, el jugador reduce en 1 el valor mínimo requerido del dado para desactivar cualquier trampa. Esta es la única habilidad, bonificación de conjunto, pieza de equipo o efecto del juego que reduce —o podrá reducir— el requisito de valor para desactivar trampas. No existe ningún otro modificador de esa clase.
 
-**PENDIENTE DE PRECISAR:** confirmar si el modificador puede reducir requisitos por debajo de 1 y cómo se muestra el umbral modificado en cada interacción.
+El modificador se aplica únicamente al requisito de valor de la prueba de desactivación:
+- No cambia el color del dado exigido. Si una trampa requiere un dado de un color concreto, ese mismo color sigue siendo obligatorio.
+- No modifica la prueba para superar la activación de una trampa.
+- No modifica el daño, las consecuencias ni ningún otro resultado de la trampa.
+- Se aplica a todas las trampas, incluidas las que normalmente requieren un dado de valor 5 o más.
+- El requisito nunca puede reducirse por debajo de 1. Con los requisitos actuales, el umbral mínimo resultante es 3.
+
+**Umbrales efectivos con dos piezas del conjunto Ladrón:**
+
+| Trampa | Requisito normal de desactivación | Con conjunto Ladrón |
+|---|---|---|
+| Dardos | Dado verde ≥4 | Dado verde ≥3 |
+| Bola de fuego | Dado azul ≥4 | Dado azul ≥3 |
+| Roca rodante | Dado rojo ≥4 | Dado rojo ≥3 |
+| Foso de púas | Cualquier dado ≥5 | Cualquier dado ≥4 |
+| Derrumbe | Cualquier dado ≥4 | Cualquier dado ≥3 |
+| Inestabilidad del destino | Cualquier dado ≥5 | Cualquier dado ≥4 |
+
+La interfaz debe mostrar y validar el umbral efectivo según el equipo realmente equipado. La bonificación se activa con dos piezas; no requiere equipar tres piezas del conjunto.
 
 ---
 
@@ -1139,7 +1157,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
 10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
 11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
-12. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
+12. (Resuelto en la sección 615) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
 13. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
 
 ## 32. Por diseñar o confirmar
@@ -1162,4 +1180,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.8**
+**Fin del documento maestro — versión de consolidación 1.9**
