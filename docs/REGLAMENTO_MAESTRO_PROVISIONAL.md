@@ -999,15 +999,69 @@ Al llegar al límite de tiempo, se comprueba el estado del objetivo y se resuelv
 
 **Estados mínimos que debe distinguir el sistema:** reliquia no encontrada/no transportada; reliquia encontrada y transportada; reliquia entregada y objetivo completado. La reliquia no puede recogerse, entregarse ni convertirse en experiencia más de una vez.
 
-### 24.2. Objetivo 2 y objetivos restantes
+### 24.2. Objetivo 2 — El destino roto
 
-Los objetivos 2 al 10 están **PENDIENTES DE DISEÑAR**. Cada uno deberá definirse utilizando los seis campos establecidos en la sección 24. No se debe asumir que repetirán la mecánica de recuperar una reliquia, que tendrán dos pasos o que utilizarán la misma recompensa o penalización narrativa.
+**Nombre:** El destino roto.
+
+**Descripción:**
+
+«Hace algún tiempo, otro vástago de Tejedor intentó superar estas pruebas en esta misma mazmorra, pero no lo consiguió. En su honor debes seguir sus pasos y rendirle honores mientras superas ese destino que se rompió con su fracaso. Deberás derrotar a un enemigo, desactivar una trampa y visitar sus restos en la sala donde permanecen para rendir tus respetos. Todo eso antes de que se acabe el tiempo; de lo contrario, es probable que tu destino también se rompa.»
+
+**Interacción con su Sala de Objetivo:**
+
+Al interactuar con la Sala de Objetivo, el sistema comprueba el estado de los tres hitos: derrotar a un enemigo, desactivar una trampa y rendir respetos al predecesor.
+
+- Si todavía no se ha derrotado a un enemigo y/o no se ha desactivado una trampa, los marcadores correspondientes se muestran como incompletos.
+- Mientras cualquiera de esos dos requisitos siga incompleto, se muestra el mensaje: **«Hasta que no completes las pruebas que debió superar el vástago no podrás rendir tus respetos».**
+- Si uno de los requisitos está cumplido y el otro no, se refleja cada estado por separado: el cumplido aparece marcado y el pendiente permanece incompleto. Se mantiene el mismo mensaje.
+- Cuando ambos requisitos estén cumplidos, el mensaje cambia a: **«Has cumplido las tareas que tu predecesor no pudo, es hora de rendir tu tributo y entregarle parte de tu ser. Ofrece un dado con valor 4+ como ofrenda».**
+- Si el jugador tiene dados disponibles con valor **4 o superior**, la interfaz permite seleccionar uno y confirmar la ofrenda.
+- Si no tiene ningún dado disponible que cumpla el requisito, se muestra: **«Pero por desgracia aún no tienes una ofrenda lo suficientemente digna, vuelve cuando la tengas».**
+- Al confirmar la ofrenda, el dado seleccionado se consume y el jugador rinde sus respetos. El marcador correspondiente se activa y el objetivo queda completado inmediatamente.
+- Después se muestra: **«Tus respetos han sido entregados, y tu predecesor te otorga esta recompensa: uno de los ítems que tenía en vida».** A continuación se abre la recompensa de equipo.
+
+**Interacción con el Juez:**
+
+- Si el jugador todavía no ha rendido sus respetos, el Juez muestra el objetivo, indica el nombre de la sala vinculada al objetivo activo en esa partida y describe la misión con su tono narrativo. El nombre de la sala se obtiene dinámicamente de la definición/instancia del objetivo en curso; no debe fijarse siempre como «Sala de los Presagios» ni como «Sala de Adivinación». No se mostrarán coordenadas ni información sobre la ubicación física de la sala.
+- Si el jugador ya rindió sus respetos y todavía queda tiempo en el track de este objetivo, el Juez dice: **«Parece que al menos lo estás haciendo mejor que ese que fracasó antes que tú».** El comentario mantiene el tono preestablecido del Juez.
+
+**Recompensa:**
+
+La recompensa es una pieza de equipo que perteneció al predecesor.
+
+- Si la pila de equipos nuevos contiene cartas, se roba una pieza de esa pila y se ofrece al jugador.
+- Si la pila de equipos nuevos está agotada, el jugador puede escoger una pieza de su pila de descartes.
+- El jugador puede aceptar la pieza y equiparla aplicando todas las reglas habituales de equipamiento, compatibilidad, sustitución y descarte; o puede rechazarla, en cuyo caso la pieza pasa a la pila de descartes.
+- La decisión de aceptar o rechazar el equipo no altera el cumplimiento del objetivo.
+- Si tanto la pila de equipos nuevos como la pila de descartes están vacías, no hay una pieza disponible que ofrecer. El objetivo, no obstante, ya está completado al entregar la ofrenda.
+
+**Marcadores de estados:**
+
+Este objetivo utiliza tres marcadores, que se actualizan automáticamente:
+
+- **«Derrotar a un enemigo»**: se activa cuando el jugador derrota a cualquier enemigo mientras «El destino roto» está activo en el track de objetivos.
+- **«Desactivar una trampa»**: se activa cuando el jugador desactiva cualquier trampa mientras «El destino roto» está activo en el track de objetivos.
+- **«Rendir respetos al predecesor»**: se activa cuando el jugador entrega un dado disponible de valor 4+ como ofrenda en la Sala de Objetivo.
+
+Las derrotas de enemigos y las desactivaciones de trampas que ocurran antes de que este objetivo se active no cuentan retroactivamente. No es necesario derrotar a un enemigo ni desactivar una trampa específicos: cualquier enemigo y cualquier trampa son válidos si la acción correspondiente sucede durante la etapa en que este objetivo está activo.
+
+El objetivo se considera cumplido en el momento en que el jugador entrega el dado y rinde sus respetos. Aceptar o rechazar posteriormente la pieza de equipo no cambia ese estado.
+
+**Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo:**
+
+Al alcanzar el límite de tiempo del track, se comprueba si el marcador «Rendir respetos al predecesor» está activado:
+
+1. **Objetivo cumplido:** si el jugador rindió sus respetos, se muestra: **«Has conseguido superar a tu predecesor, volviéndote más fuerte en el proceso. Continúa para descubrir a qué prueba te enfrentarás a continuación».** No se aplica la penalización por fracaso al Juez.
+2. **Objetivo no cumplido:** si el jugador no rindió sus respetos, se muestra: **«Al parecer no podrás escapar del destino que se rompió hace tanto tiempo, ¿acaso podrás superarlo en la prueba venidera? Pero el Juez no esperará a eso, y continuará fortaleciéndose».** A continuación, el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**.
+
+La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
 
 ### 24.3. Catálogo de objetivos
 
 - El catálogo inicial contiene **diez objetivos diferentes**, numerados del 1 al 10.
 - El Objetivo 1 es **Recuperar la Reliquia Perdida**, definido en la sección 24.1.
-- Los objetivos 2 al 10 quedan pendientes de diseño.
+- El Objetivo 2 es **El destino roto**, definido en la sección 24.2.
+- Los objetivos 3 al 10 quedan pendientes de diseño.
 - Los objetivos se seleccionan aleatoriamente para las dos etapas de una partida, sin repetir el mismo objetivo dentro de esa partida.
 - El catálogo debe admitir que se incorporen objetivos adicionales en el futuro. La selección aleatoria debe trabajar con los objetivos disponibles y habilitados, no depender de un límite rígido de diez.
 - Cada objetivo debe definir sus condiciones de cumplimiento, pasos/estados, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
@@ -1181,7 +1235,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 - Aplicar bonificación Ladrón a desactivación.
 - Recoger reliquia y mostrar el mensaje literal.
 - Transportar y entregar reliquia; actualizar ambos estados.
-- Probar Objetivo II cuando se recupere su texto y secuencia exactos.
+- Probar «El destino roto»: registro de enemigo derrotado y trampa desactivada solo durante su etapa activa; ofrenda de dado 4+; recompensa de equipo con pila nueva agotada y descarte disponible; cumplimiento independiente de aceptar/rechazar la recompensa.
 
 **Mazo**
 - Recompensa Equipo con mazo disponible.
