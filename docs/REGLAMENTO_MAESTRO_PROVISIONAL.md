@@ -929,7 +929,8 @@ Cada objetivo se define mediante la siguiente estructura común:
 3. **Interacción con su Sala de Objetivo.**
 4. **Interacción con el Juez.**
 5. **Recompensa.**
-6. **Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo.**
+6. **Marcadores de estados.** Indicadores que reflejan automáticamente los hitos o estados relevantes del objetivo. Cada objetivo define sus propios marcadores y las condiciones que los activan.
+7. **Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo.**
 
 La estructura es común, pero el contenido y las mecánicas son particulares de cada objetivo. Cada uno puede tener diferentes condiciones, estados, pasos, costes, recompensas y, cuando corresponda, guardianes o enemigos de élite. La aplicación debe admitir una cantidad variable de pasos y estados; no se debe imponer una secuencia idéntica a todos.
 
@@ -974,6 +975,15 @@ Si el jugador tiene la reliquia, el Juez muestra:
 **Recompensa:**
 
 Al entregar la reliquia correctamente al sello, el jugador gana **3 puntos de experiencia**. Encontrar y transportar la reliquia, sin entregarla, no concede esta recompensa.
+
+**Marcadores de estados:**
+
+Este objetivo utiliza dos marcadores, que se actualizan automáticamente cuando el jugador alcanza cada hito:
+
+- **«Reliquia encontrada»**: se activa cuando el jugador consigue la reliquia y pasa a tenerla en su poder.
+- **«Sello fortalecido»**: se activa cuando el jugador entrega la reliquia al sello de la Cámara del Juez y completa el objetivo.
+
+El marcador «Sello fortalecido» representa la culminación del objetivo; no se activa simplemente por encontrar o transportar la reliquia.
 
 **Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo:**
 
