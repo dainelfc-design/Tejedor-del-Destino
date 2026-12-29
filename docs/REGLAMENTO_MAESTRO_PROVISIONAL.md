@@ -43,6 +43,41 @@ Principios:
 
 # PARTE II — ARQUITECTURA CENTRAL DE LA APLICACIÓN
 
+### 2.1. Secuencia de inicio y presentación al jugador
+
+**CONFIRMADO — FLUJO DE EXPERIENCIA E INTERFAZ.** Esta sección describe cómo se presenta el juego al jugador y en qué orden aparecen las pantallas de preparación. Es la referencia maestra para la secuencia visual y narrativa de inicio. Si esta secuencia cambia, la modificación debe realizarse aquí, sin crear una segunda definición paralela en otra sección.
+
+**Identidad que aparece en la pantalla inicial**
+- El nombre principal que se presenta al jugador es **Fateweaver**.
+- Puede acompañarse del nombre en español **Tejedor del Destino**.
+- La pantalla inicial contiene una introducción narrativa y un botón **Continuar**.
+- La introducción se presenta antes de cualquier selección de raza o equipo.
+
+**Contenido narrativo de la introducción**
+La introducción debe explicar los siguientes elementos, en este orden lógico:
+
+1. Todos los Fateweaver afrontan una prueba al alcanzar la mayoría de edad.
+2. El propósito de la prueba es desligarse de su destino y alcanzar una existencia superior, con la posibilidad de convertirse en un dios.
+3. Para afrontar la prueba, el Fateweaver adopta un cuerpo mortal.
+4. La prueba se desarrolla en una mazmorra donde numerosos vástagos de Fateweaver se han enfrentado anteriormente a su destino.
+5. Algunos de esos vástagos lograron superar la prueba; otros quedaron atrapados en la mazmorra.
+6. El personaje del jugador será quien afronte ahora la prueba y ejecute su propia obra.
+
+Esta información establece el contexto narrativo de la mazmorra y da sentido a los rastros, vestigios y objetivos relacionados con los Fateweaver que la recorrieron antes. La introducción no debe revelar la ubicación de habitaciones, objetivos, reliquias ni otros elementos ocultos de la partida.
+
+**Secuencia de pantallas**
+1. **Introducción:** se muestra el título Fateweaver / Tejedor del Destino y el texto narrativo de la prueba.
+2. **Continuar:** al pulsar el botón, se cierra la introducción y se avanza a la preparación del personaje.
+3. **Selección de raza:** el jugador escoge una de las razas disponibles. La selección determina los dados iniciales, HP y habilidad racial establecidos en la sección 3.6.
+4. **Selección de equipo inicial:** el jugador escoge su equipo inicial conforme a las opciones y restricciones de la sección 4.1. La Armadura Ligera se equipa automáticamente y no forma parte de esta elección.
+
+**Comportamiento y coherencia**
+- La selección de raza y la selección de equipo son pasos de preparación distintos y deben presentarse en ese orden.
+- La interfaz debe mostrar las opciones disponibles y sus características relevantes para que el jugador pueda tomar la decisión.
+- La selección no puede permitir configuraciones de equipo que contradigan las reglas de ranuras de la sección 3.2 ni las reglas de preparación de la sección 4.1.
+- La raza y el equipo elegidos deben quedar registrados en la ficha única del personaje, definida en la sección 3.
+- Esta sección define el orden y el contenido funcional de la experiencia inicial; no fija todavía la redacción literaria definitiva de cada párrafo ni detalles visuales no confirmados.
+
 ## 3. La ficha del personaje es la fuente única de verdad
 
 **ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
