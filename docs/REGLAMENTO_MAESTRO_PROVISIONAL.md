@@ -41,8 +41,6 @@ Principios:
 
 ---
 
-# PARTE II — ARQUITECTURA CENTRAL DE LA APLICACIÓN
-
 ### 2.1. Secuencia de inicio y presentación al jugador
 
 **CONFIRMADO — FLUJO DE EXPERIENCIA E INTERFAZ.** Esta sección describe cómo se presenta el juego al jugador y en qué orden aparecen las pantallas de preparación. Es la referencia maestra para la secuencia visual y narrativa de inicio. Si esta secuencia cambia, la modificación debe realizarse aquí, sin crear una segunda definición paralela en otra sección.
@@ -77,6 +75,10 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 - La selección no puede permitir configuraciones de equipo que contradigan las reglas de ranuras de la sección 3.2 ni las reglas de preparación de la sección 4.1.
 - La raza y el equipo elegidos deben quedar registrados en la ficha única del personaje, definida en la sección 3.
 - Esta sección define el orden y el contenido funcional de la experiencia inicial; no fija todavía la redacción literaria definitiva de cada párrafo ni detalles visuales no confirmados.
+
+---
+
+# PARTE II — ARQUITECTURA CENTRAL DE LA APLICACIÓN
 
 ## 3. La ficha del personaje es la fuente única de verdad
 
