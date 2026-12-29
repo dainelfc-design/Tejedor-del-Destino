@@ -1113,13 +1113,79 @@ Al alcanzar el límite de tiempo del track, se comprueba el marcador «Ecos entr
 
 La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
 
+
+### 24.4. Objetivo 4 — El camino de los hilos
+
+**Nombre:** El camino de los hilos.
+
+**Descripción:**
+
+«Cada paso que das en esta mazmorra revela una parte del destino que te aguarda. Pero no basta con avanzar sin rumbo: debes recorrer sus distintas estancias, dejar que sus hilos se entrelacen con los tuyos y demostrar que eres capaz de encontrar tu propio camino. Explora cinco salas diferentes y regresa para reclamar la recompensa que te espera».
+
+**Interacción con las salas:**
+
+Mientras «El camino de los hilos» esté activo, el jugador puede confirmar su visita a cualquier sala válida de la mazmorra:
+
+- Para confirmar la visita a una sala, debe gastar un dado disponible de cualquier valor.
+- Cada sala diferente solo puede contabilizarse una vez.
+- Se deben visitar y confirmar **cinco salas diferentes**.
+- No cuentan la Cámara del Juez ni la Sala de Objetivo vinculada a este objetivo.
+- Se pueden contabilizar salas de cualquier tipo, sin importar si contienen enemigos, trampas u otras interacciones. La visita y el gasto del dado deben respetar los procedimientos y restricciones habituales de cada sala.
+- Volver a una sala ya registrada no permite obtener progreso adicional.
+- Las visitas realizadas antes de que el objetivo esté activo no cuentan retroactivamente.
+
+**Interacción con la Sala de Objetivo:**
+
+Mientras el objetivo esté activo, el jugador puede interactuar con la Sala de Objetivo vinculada para consultar el progreso y confirmar el recorrido. Esta interacción no consume dados ni otros recursos.
+
+- **Si todavía no ha confirmado cinco salas diferentes**, muestra: **«Aún te quedan salas por visitar. Continúa explorando la mazmorra y confirma tu paso por cinco estancias diferentes antes de regresar».** El objetivo permanece activo.
+- **Si ya ha confirmado las cinco salas diferentes**, muestra: **«Has recorrido un largo y peligroso camino, pero por fin has llegado al final de tu travesía. Es hora de descansar y recibir tus recompensas».** En ese momento, se activa el marcador «Recorrido completado», el objetivo queda completado inmediatamente y se concede la recompensa.
+
+**Interacción con el Juez:**
+
+- Mientras el jugador no haya completado el recorrido, el Juez muestra el objetivo y recuerda que debe explorar y confirmar su visita a cinco salas diferentes antes de regresar a la Sala de Objetivo. Puede indicar el nombre narrativo de la Sala de Objetivo vinculada, pero nunca su ubicación física, coordenadas ni posición en la mazmorra.
+- Si el jugador ya completó el recorrido y todavía queda tiempo en el track del objetivo, el Juez muestra un mensaje de reconocimiento por haber explorado la mazmorra y completado su travesía.
+
+**Recompensa:**
+
+Al confirmar el recorrido en la Sala de Objetivo, el jugador obtiene una bonificación permanente durante el resto de la partida: **cualquier dado utilizado para moverse concede 1 punto de movimiento adicional**.
+
+- El dado verde conserva su punto de movimiento adicional habitual, salvo que una pieza de equipo equipada impida expresamente que lo conceda.
+- Gracias a esta recompensa, los dados rojos y azules también conceden 1 punto de movimiento adicional.
+- El Peto del Guerrero y la Armadura de Escamas, que normalmente impiden que el dado verde conceda el punto adicional, no impiden que los dados rojos o azules lo concedan gracias a esta recompensa.
+- La bonificación no elimina otras restricciones ni modifica otros efectos de equipo relacionados con el movimiento.
+
+**Marcadores de estados:**
+
+Este objetivo utiliza seis marcadores, que se actualizan automáticamente:
+
+- **«Primera sala visitada»**: se activa al confirmar la visita a la primera sala diferente.
+- **«Segunda sala visitada»**: se activa al confirmar la visita a la segunda sala diferente.
+- **«Tercera sala visitada»**: se activa al confirmar la visita a la tercera sala diferente.
+- **«Cuarta sala visitada»**: se activa al confirmar la visita a la cuarta sala diferente.
+- **«Quinta sala visitada»**: se activa al confirmar la visita a la quinta sala diferente.
+- **«Recorrido completado»**: se activa al interactuar con la Sala de Objetivo después de haber confirmado las cinco visitas.
+
+Cada sala se registra una sola vez. Los marcadores de visitas se actualizan únicamente mediante el gasto de un dado disponible de cualquier valor en una sala válida durante la etapa activa del objetivo. La interacción de consulta en la Sala de Objetivo no consume dados.
+
+**Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo:**
+
+Al alcanzar el límite de tiempo del track, se comprueba el marcador «Recorrido completado»:
+
+1. **Objetivo cumplido:** si el jugador confirmó las cinco visitas en la Sala de Objetivo, se considera completado y no se aplica la penalización por incumplimiento.
+2. **Objetivo no cumplido:** si el jugador no confirmó el recorrido en la Sala de Objetivo antes de agotarse el tiempo, se muestra: **«Has recorrido parte de la mazmorra, pero no has conseguido completar tu travesía. Los caminos que dejaste sin explorar permanecerán ocultos para ti. El Juez aprovechará tu fracaso para fortalecer su poder».** A continuación, el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**.
+
+La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
+
+
 ### 24.4. Catálogo de objetivos
 
 - El catálogo inicial contiene **diez objetivos diferentes**, numerados del 1 al 10.
 - El Objetivo 1 es **Recuperar la Reliquia Perdida**, definido en la sección 24.1.
 - El Objetivo 2 es **El destino roto**, definido en la sección 24.2.
 - El Objetivo 3 es **Los ecos del destino**, definido en la sección 24.3.
-- Los objetivos 4 al 10 quedan pendientes de diseño.
+- El Objetivo 4 es **El camino de los hilos**, definido en la sección 24.4.
+- Los objetivos 5 al 10 quedan pendientes de diseño.
 - Los objetivos se seleccionan aleatoriamente para las dos etapas de una partida, sin repetir el mismo objetivo dentro de esa partida.
 - El catálogo debe admitir que se incorporen objetivos adicionales en el futuro. La selección aleatoria debe trabajar con los objetivos disponibles y habilitados, no depender de un límite rígido de diez.
 - Cada objetivo debe definir sus condiciones de cumplimiento, pasos/estados, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
