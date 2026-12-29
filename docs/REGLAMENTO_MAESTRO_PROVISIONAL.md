@@ -66,8 +66,10 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 **Secuencia de pantallas**
 1. **Introducción:** se muestra el título Fateweaver / Tejedor del Destino y el texto narrativo de la prueba.
 2. **Continuar:** al pulsar el botón, se cierra la introducción y se avanza a la preparación del personaje.
-3. **Selección de raza:** el jugador escoge una de las razas disponibles. La selección determina los dados iniciales, HP y habilidad racial establecidos en la sección 3.6.
-4. **Selección de equipo inicial:** el jugador escoge su equipo inicial conforme a las opciones y restricciones de la sección 4.1. La Armadura Ligera se equipa automáticamente y no forma parte de esta elección.
+3. **Selección de raza:** el jugador escoge una de las razas disponibles. Las razas aparecen en una lista vertical. Al consultar una raza, su ficha descriptiva se despliega inmediatamente debajo de ella; solo puede permanecer desplegada una ficha a la vez. Al abrir otra raza, la anterior se cierra. La ficha muestra la distribución de los cinco dados, los HP iniciales y una descripción completa de la habilidad racial, incluida su condición de activación y su efecto. Consultar una raza no equivale a seleccionarla: la elección se confirma mediante una acción diferenciada.
+4. **Selección de equipo inicial:** el jugador escoge una de las configuraciones de manos disponibles y equipa las piezas compatibles en los espacios correspondientes, conforme a las secciones 3.2 y 4.1. La pantalla explica las ranuras, las familias de armas y sus atributos asociados. La Armadura Ligera se equipa automáticamente; el jugador no escoge armadura ni accesorio inicial.
+5. **Revisión de la ficha del personaje:** después de confirmar el equipo, se muestra una ventana de resumen con la raza elegida, sus dados iniciales, HP y todo el equipo equipado. Desde esta ventana el jugador puede regresar a la selección de raza o de equipo y modificar sus decisiones.
+6. **Comienzo de la partida:** cuando el jugador confirma la ficha, se muestra un mensaje de despedida y buenos deseos, expresando la esperanza de que sea lo bastante fuerte para superar su prueba. A continuación comienza el turno 1, cuya secuencia se define en las reglas de turno.
 
 **Comportamiento y coherencia**
 - La selección de raza y la selección de equipo son pasos de preparación distintos y deben presentarse en ese orden.
@@ -105,6 +107,43 @@ Los colores son la representación visible de los hilos del destino y de los atr
 - La selección de raza debe mostrar la distribución de dados de cada opción, respetando el catálogo de la sección 3.6.
 - La explicación de esta pantalla no modifica las reglas ni concede dados; su función es introducir narrativamente los atributos y enseñar al jugador qué representa cada color.
 - Si se modifica el significado de un color de dado o el orden de esta transición, se actualizará esta sección como referencia única del flujo.
+
+### 2.3. Selección de raza, selección de equipo y confirmación del personaje
+
+**CONFIRMADO — FLUJO DE PREPARACIÓN E INTERFAZ.** Esta sección desarrolla los pasos posteriores a la introducción de atributos y anteriores al comienzo del turno 1. El orden completo de pantallas se mantiene en la sección 2.1; esta sección especifica el comportamiento de las pantallas de selección y revisión.
+
+**Selección de raza**
+- Las seis razas se presentan en una lista vertical, una debajo de otra.
+- Al consultar una raza, se despliega una ficha descriptiva inmediatamente debajo de esa raza.
+- Solo una ficha puede estar desplegada a la vez. Al consultar otra raza, la ficha anterior se cierra y se abre la nueva.
+- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y una descripción clara y completa de la habilidad racial, explicando cómo se activa y qué efecto produce.
+- Consultar una raza y elegirla son acciones diferenciadas. El jugador puede revisar distintas razas sin que cada consulta cambie automáticamente su elección.
+- Los datos y efectos mostrados deben proceder del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
+
+**Selección de equipo inicial**
+- Antes de elegir, la pantalla explica que el personaje dispone de dos espacios de mano (mano principal y mano secundaria), un espacio de armadura y un espacio de accesorio.
+- El personaje comienza automáticamente con una **Armadura Ligera** equipada. No comienza con ningún accesorio equipado.
+- El jugador decide la configuración de manos con la que comenzará, entre estas tres opciones:
+  1. **Dos armas de una mano:** una pieza compatible en la mano principal y otra pieza compatible en la mano secundaria.
+  2. **Un arma de una mano y un escudo:** el arma se equipa en la mano principal y el escudo en la mano secundaria.
+  3. **Un arma de dos manos:** ocupa simultáneamente la mano principal y la secundaria.
+- Cada configuración debe disponer de una interfaz propia y contextual que permita elegir y equipar piezas compatibles en los espacios correspondientes. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
+- La pantalla explica la relación habitual entre familias de armas y atributos: muchas armas cuerpo a cuerpo se basan en **Fuerza** (dado rojo); las armas a distancia se basan en **Destreza** (dado verde); y las armas mágicas se basan en **Intelecto** (dado azul). Esta explicación es informativa y no sustituye los requisitos concretos de dados, valores, sumas o manos que tenga cada pieza en su definición de catálogo.
+- La selección inicial debe respetar el catálogo de equipo y las restricciones de la sección 4.1. La Armadura Ligera se equipa automáticamente y no forma parte de la elección; no se equipa ningún accesorio inicial.
+
+**Revisión y confirmación del personaje**
+- Después de confirmar la selección de equipo, se abre una ventana de resumen que presenta la ficha del personaje antes de iniciar la partida.
+- El resumen muestra, como mínimo, la raza seleccionada, la distribución de sus dados iniciales, sus HP iniciales, la Armadura Ligera equipada y las piezas equipadas en los espacios de mano. Debe mostrar también que el espacio de accesorio está vacío.
+- Desde esta ventana el jugador todavía puede regresar a la selección de raza o a la selección de equipo para modificar sus elecciones. Al regresar, la interfaz debe reflejar las elecciones actuales y permitir cambiarlas sin duplicar piezas ni conservar estados obsoletos.
+- La partida no comienza hasta que el jugador confirma expresamente esta ficha final.
+- Tras la confirmación, se presenta un mensaje breve de despedida y buenos deseos que exprese que se espera que el personaje sea lo bastante fuerte para superar su prueba. A continuación comienza el turno 1.
+
+**Límite de alcance**
+- Esta sección fija el orden, la información que debe mostrarse y el comportamiento funcional de las pantallas. No establece todavía el texto literario definitivo de todas las descripciones de raza, el mensaje final de despedida ni los detalles gráficos de cada interfaz.
+- Los requisitos de cada pieza de equipo siguen definidos en el catálogo de equipo; no se deben inventar ni simplificar para la pantalla de selección.
+- La secuencia del turno 1 y los eventos que ocurren al comenzar ese turno se documentarán en las reglas de turno y no se anticipan ni modifican aquí.
+
+---
 
 ## 3. La ficha del personaje es la fuente única de verdad
 
