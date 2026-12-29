@@ -1162,4 +1162,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.6**
+**Fin del documento maestro — versión de consolidación 1.7**
