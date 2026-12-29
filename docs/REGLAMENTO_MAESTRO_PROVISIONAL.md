@@ -1178,7 +1178,7 @@ Al alcanzar el límite de tiempo del track, se comprueba el marcador «Recorrido
 La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
 
 
-### 24.4. Catálogo de objetivos
+### 24.5. Catálogo de objetivos
 
 - El catálogo inicial contiene **diez objetivos diferentes**, numerados del 1 al 10.
 - El Objetivo 1 es **Recuperar la Reliquia Perdida**, definido en la sección 24.1.
