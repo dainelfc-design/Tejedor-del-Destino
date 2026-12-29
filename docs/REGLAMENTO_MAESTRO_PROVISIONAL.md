@@ -365,12 +365,101 @@ Los dados son el recurso que el jugador asigna a las acciones de su turno. Cada 
 
 ### 7.8. Revertir el destino
 
-- Agotar dos dados cualesquiera de valor 4 o más para retroceder el marcador del track de tiempo un espacio.
-- Retrocede el marcador, pero no deshace la tirada ni obliga a relanzar. El jugador permanece en el mismo turno en curso.
+- Agotar dos dados cualesquiera de valor 4 o más para retroceder el marcador del track un espacio.
+- Retroceder no deshace la tirada ni obliga a relanzar. El jugador permanece en el mismo turno en curso.
 - El jugador conserva HP, XP, dados, equipo y demás estados actuales.
 - Si el espacio al que retrocede contiene un evento de generación o activación, el evento se ejecuta nuevamente.
-- Si retrocede a un turno anterior al que activó un fortalecimiento, el fortalecimiento activo pasa a ser el último fortalecimiento anterior que corresponda.
-- Si el espacio al que retrocede es un evento de fortalecimiento, no se activa un fortalecimiento nuevo por el retroceso. El fortalecimiento global comprueba cuál es el último fortalecimiento activo señalado en el track.
+- Si el marcador retrocede desde un espacio de fortalecimiento al espacio anterior, durante ese turno se aplica el fortalecimiento anterior que corresponda.
+- Al finalizar el turno, el marcador avanza normalmente. Cuando vuelve al espacio del fortalecimiento que se había retrocedido, sus efectos vuelven a aplicarse.
+
+
+## 8. Track de destino: turnos, eventos y fortalecimientos
+
+**CONFIRMADO.** El track de destino contiene 18 turnos, organizados en tres etapas de seis turnos:
+
+- **Etapa I — turnos 1–6:** vinculada al Objetivo I.
+- **Etapa II — turnos 7–12:** vinculada al Objetivo II.
+- **Etapa III — turnos 13–18:** enfrentamiento con el Juez.
+
+### 8.1. Avance y comienzo de turno
+
+- El marcador avanza un espacio al finalizar cada turno.
+- Después de avanzar el marcador, comienza el turno siguiente.
+- Al inicio de cada turno, antes de que el jugador pueda lanzar los dados, se muestra una notificación que indica el número del turno que comienza y el evento que se activa, si corresponde.
+- En los turnos 7 y 13 se comprueba primero el objetivo de la etapa que acaba de terminar. La resolución y notificación de esa comprobación preceden al anuncio del turno y su evento.
+- El turno 18 es el último. Si el jugador no ha derrotado al Juez al terminarlo, pierde la partida.
+
+### 8.2. Secuencia de eventos
+
+| Turno | Evento |
+|---:|---|
+| 1 | Ninguno |
+| 2 | Generación |
+| 3 | Ninguno |
+| 4 | Activación |
+| 5 | Ninguno |
+| 6 | Fortalecimiento I |
+| 7 | Ninguno |
+| 8 | Generación |
+| 9 | Ninguno |
+| 10 | Activación |
+| 11 | Ninguno |
+| 12 | Fortalecimiento II |
+| 13 | Generación del Juez |
+| 14 | Generación |
+| 15 | Fortalecimiento III |
+| 16 | Activación |
+| 17 | Generación |
+| 18 | Activación |
+
+### 8.3. Evento de Generación
+
+- Se genera un enemigo normal en la Cámara del Juez.
+- El enemigo generado queda activo.
+- La generación no inicia combate inmediatamente, aunque el jugador se encuentre en la Cámara del Juez.
+- Cada evento de Generación crea únicamente ese enemigo; no genera enemigos adicionales.
+
+### 8.4. Evento de Activación
+
+- Todos los enemigos normales activos se mueven hacia el jugador buscando la ruta más corta.
+- Si hay varias rutas igualmente cortas, se elige primero una que permita al enemigo atacar al jugador. Si todavía hay empate, se puede elegir cualquiera de las rutas empatadas.
+- El enemigo puede detenerse antes de agotar todo su movimiento cuando alcanza una posición desde la que puede atacar al jugador, según el rango y tipo de ataque de activación que tenga, y realiza ese ataque.
+- Los enemigos pueden atravesar habitaciones ocupadas por otros enemigos y terminar en la misma habitación que otro enemigo. Las fichas y estadísticas de los enemigos siguen siendo independientes.
+
+### 8.5. Fortalecimientos
+
+- Hay tres fortalecimientos, correspondientes a los turnos 6, 12 y 15.
+- Cada fortalecimiento concede **+1 defensa y +1 contraataque a los enemigos normales**.
+- Estos efectos no se aplican al Juez.
+- De forma general, solo está activo el fortalecimiento que se encuentra en la posición del jugador en el track o el último fortalecimiento que el jugador haya sobrepasado.
+- Al retroceder mediante Revertir el destino desde un espacio de fortalecimiento, se aplica durante ese turno el fortalecimiento anterior. Al finalizar el turno, el marcador avanza de nuevo y se reactivan los efectos del fortalecimiento al que regresa.
+
+### 8.6. Comprobación de objetivos al cambiar de etapa
+
+**Al comenzar el turno 7 — Objetivo I**
+- Comprobar si el jugador ha completado el Objetivo I.
+- Si lo completó, notificarle que va por buen camino para debilitar al Juez.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 ataque, +1 contraataque y +1 defensa.
+
+**Al comenzar el turno 13 — Objetivo II**
+- Comprobar si el jugador ha completado el Objetivo II.
+- Si lo completó, notificarle que va por buen camino para debilitar al Juez.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 ataque, +1 contraataque y +1 defensa.
+- Después de esta comprobación se resuelve el evento del turno 13: generación del Juez.
+
+Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no completado aporta una vez sus tres bonificaciones; no se sustituyen entre sí.
+
+### 8.7. Generación y activación del Juez
+
+- El Juez se genera al comienzo del turno 13, como evento propio de ese turno.
+- Desde que se genera, el Juez queda activo y se activa todos los turnos: se mueve hacia el jugador y ataca si alcanza el rango de su ataque.
+- Los fortalecimientos I, II y III no modifican las estadísticas del Juez. Solo recibe las bonificaciones correspondientes a los objetivos incumplidos.
+
+### 8.8. Victoria y derrota
+
+- **Victoria:** si el jugador derrota al Juez en cualquier momento, sin importar el turno, ha superado su destino, se convierte en un Tejedor del Destino de pleno derecho y gana la partida.
+- **Derrota:** si termina el turno 18 sin haber derrotado al Juez, el jugador pierde por no haber podido contener su destino.
+
 
 ---
 
@@ -424,22 +513,21 @@ Los enemigos pueden generarse de tres maneras:
 - No se inicia combate mientras el jugador no se encuentre en esa habitación.
 - El enemigo revelado puede ser objetivo de ataques remotos si está dentro del alcance y se cumplen las condiciones del ataque.
 
-### 10.3. Evento del track de objetivos
+### 10.3. Eventos de Generación del track
 
-- Generar un enemigo de la pila en la Cámara del Juez.
-- Si el jugador está en esa cámara, entra inmediatamente en combate.
+- Cada evento de Generación del track crea un enemigo normal en la Cámara del Juez.
+- El enemigo queda activo, pero la generación no inicia combate inmediatamente, aunque el jugador esté en esa cámara.
 - No se pierde HP por esta generación.
+- La generación del Juez en el turno 13 es un evento distinto y se describe en la sección 8.7.
 
 El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación no revelada.
 
 ## 11. Activación y movimiento de enemigos
 
-- Los enemigos se activan al cambiar de turno, antes de que el jugador lance sus nuevos dados.
-- Cada enemigo se mueve hacia el jugador por el camino más corto.
-- La velocidad indica la distancia máxima que puede recorrer en esa activación.
-- Si hay varios caminos igualmente cortos, puede escoger cualquiera.
-- Si durante el movimiento alcanza una posición desde la que puede atacar, interrumpe el movimiento y ataca.
-- Si termina su movimiento dentro de su rango de ataque, ataca.
+- Los enemigos normales se activan cuando el track indica un evento de Activación, antes de que el jugador lance los dados de ese turno.
+- Cada enemigo se mueve hacia el jugador por el camino más corto; la velocidad indica la distancia máxima que puede recorrer en esa activación.
+- Si hay varios caminos igualmente cortos, se prioriza uno que permita atacar al jugador; si persiste el empate, puede escoger cualquiera de las rutas empatadas.
+- Si durante el movimiento alcanza una posición desde la que puede atacar según su tipo y rango de activación, puede detenerse sin agotar todo su movimiento y atacar.
 - Si queda fuera de rango, no ataca durante esa activación.
 - Puede atravesar habitaciones ocupadas por otros enemigos y terminar en una habitación que ya tenga enemigos, incluida la del jugador.
 - Los enemigos que comparten habitación conservan fichas y estadísticas independientes. No se fusionan ni suman sus HP.
@@ -821,9 +909,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 4. Texto literal y funcionamiento completo del Objetivo II.
 5. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
 6. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
-7. Track de tiempo/objetivos completo, espacios, eventos y fortalecimientos.
 8. Reglas completas de movimiento del jugador y del bono de movimiento adicional de dados verdes, más allá de las excepciones de armaduras pesadas indicadas.
-9. Reglas de victoria, derrota, final de partida y cualquier transición entre fases que no esté descrita aquí.
 10. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
 11. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
 
@@ -847,4 +933,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.1**
+**Fin del documento maestro — versión de consolidación 1.2**
