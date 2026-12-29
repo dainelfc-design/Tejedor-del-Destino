@@ -165,15 +165,24 @@ Una vez generada la mazmorra, la interfaz muestra el anuncio inicial de la prueb
 
 Este anuncio comunica que la partida ha comenzado, identifica el turno actual y aclara que no se activa ningún evento del track de destino en este primer turno. La creación de la mazmorra ya se habrá completado en segundo plano antes de mostrar el mensaje.
 
+**Pantalla de Tejido de dados**
+- Después del anuncio de inicio de turno, se muestra la pantalla **Tejido de dados**. Esta pantalla se utiliza al comienzo de cada turno, incluido el turno 1.
+- Al entrar en ella, los dados del personaje se presentan inicialmente en blanco, antes de realizar la tirada inicial.
+- El jugador realiza la tirada inicial de todos sus dados y, a continuación, puede seleccionar individualmente los dados que desea relanzar.
+- Dispone de hasta dos relances base. Puede relanzar los dados que quiera en cada ocasión y no está obligado a gastar los dos relances: puede finalizar esta fase antes.
+- Una vez finalizados los relances, la interfaz pasa a la fase de combinaciones, donde el jugador selecciona y confirma las combinaciones que utilizará con los resultados obtenidos.
+- La pantalla y sus controles deben respetar íntegramente el procedimiento, los modificadores y las restricciones definidos en las secciones 6.1 y 6.2. Esta sección describe el lugar de esa fase dentro del flujo de interfaz y no crea una segunda versión de las reglas de dados.
+
 **Turnos posteriores**
 - El texto especial de bienvenida anterior no vuelve a aparecer después del turno 1.
 - Al inicio de cada turno posterior, la interfaz anuncia el número de turno y los eventos del track de destino que correspondan según las reglas de la sección del track temporal.
 - Los anuncios deben respetar el orden de resolución y las comprobaciones especiales ya definidas para los cambios de etapa y los eventos del track.
 - El texto del anuncio debe describir los eventos que realmente se activan en ese turno; no debe insinuar que ocurre un evento cuando el track no lo indica.
+- Después del anuncio y de resolver los eventos de inicio que correspondan, se muestra la pantalla **Tejido de dados** y se sigue la secuencia general de la sección 6.1.
 
 **Límite de alcance**
-- Esta sección define el momento de generación oculta y la presentación narrativa del turno 1. No vuelve a definir la composición, el barajado ni la colocación de las habitaciones, que permanecen regulados en la sección del mapa.
-- La resolución completa del turno 1 —tirada inicial, relances, combinaciones, habilidad racial y acciones— se rige por las reglas generales de turno. El usuario definirá por separado cualquier detalle adicional de esa secuencia.
+- Esta sección define el momento de generación oculta, la presentación narrativa del turno 1 y la transición a la pantalla **Tejido de dados**. No vuelve a definir la composición, el barajado ni la colocación de las habitaciones, que permanecen regulados en la sección del mapa.
+- La secuencia mecánica de tirada inicial, relances, combinaciones, habilidades raciales y acciones permanece definida en las reglas generales de las secciones 6.1 y 6.2; la pantalla debe implementarlas sin duplicar ni alterar esas reglas.
 
 
 ---
