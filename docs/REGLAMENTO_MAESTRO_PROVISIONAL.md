@@ -3,7 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
-**Fecha de consolidación:** 2026-12-28  
+**Fecha de consolidación:** 2026-12-29  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
 > Este documento reúne las decisiones de diseño que constan en la documentación de Fateweaver y en las conversaciones de diseño. No autoriza a inventar reglas para rellenar huecos. Las cuestiones sin definición suficiente se marcan expresamente como pendientes.
@@ -264,6 +264,50 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 - La orientación válida se determina con respecto a la habitación desde la que llega el jugador; no se elige libremente una orientación que deje la conexión abierta o desalineada.
 - Las configuraciones del catálogo están diseñadas para que, con la orientación original o el giro de 180 grados, siempre exista una orientación compatible con cualquiera de los cuatro lados de llegada.
 - La orientación elegida se mantiene mientras la habitación permanezca en el mapa.
+
+### 5.2. Preparación del mazo de habitaciones y objetivos
+
+**CONFIRMADO.** La preparación de cada partida utiliza un mazo de 16 cartas:
+
+1. Seleccionar aleatoriamente **13 habitaciones normales** de las 20 disponibles.
+2. Separar las 13 habitaciones seleccionadas en los siguientes grupos:
+   - **Pila 1 (superior):** 3 habitaciones normales + la Sala del Juez. Barajar las 4 cartas.
+   - **Pila 2 (intermedia):** 5 de las 10 habitaciones normales restantes + Objetivo I. Barajar las 6 cartas.
+   - **Pila 3 (inferior):** las 5 habitaciones normales restantes + Objetivo II. Barajar las 6 cartas.
+3. Colocar la Pila 1 sobre la Pila 2 y ambas sobre la Pila 3, formando un único mazo de 16 cartas.
+
+La Sala del Juez puede quedar en cualquiera de las cuatro primeras posiciones del mazo. El Objetivo I queda en una de las posiciones 5–10 y el Objetivo II en una de las posiciones 11–16. La Sala del Juez es la única carta que se coloca boca arriba al preparar el mapa y constituye la posición inicial del jugador. No se presupone que sea la primera carta ni que ocupe el centro de la espiral.
+
+### 5.3. Colocación de las 16 cartas en espiral
+
+Las cartas se colocan siguiendo este recorrido fijo de 16 posiciones, comenzando por la Sala del Juez en la posición 1. Las demás cartas se colocan boca abajo y se revelan mediante la exploración.
+
+1. Posición 1: primera posición, Sala del Juez.
+2. Posición 2: a la derecha de la primera.
+3. Posición 3: debajo de la segunda.
+4. Posición 4: a la izquierda de la tercera.
+5. Posición 5: a la izquierda de la cuarta.
+6. Posición 6: encima de la quinta.
+7. Posición 7: a la izquierda de la sexta.
+8. Posición 8: encima de la séptima.
+9. Posición 9: a la derecha de la octava.
+10. Posición 10: a la derecha de la novena.
+11. Posición 11: debajo de la décima.
+12. Posición 12: debajo de la undécima.
+13. Posición 13: a la izquierda de la duodécima.
+14. Posición 14: a la izquierda de la decimotercera.
+15. Posición 15: encima de la decimocuarta.
+16. Posición 16: encima de la decimoquinta.
+
+La distribución resultante en una cuadrícula de 4 × 4 es:
+
+| 7 | 8 | 9 | 10 |
+|---:|---:|---:|---:|
+| 6 | 1 | 2 | 11 |
+| 5 | 4 | 3 | 12 |
+| 16 | 15 | 14 | 13 |
+
+La posición física de los objetivos y de las salas especiales debe permanecer oculta para el jugador. El orden de las cartas no se revela en la interfaz ni en los textos; el jugador descubre las habitaciones explorando y respetando las reglas de orientación y conexión de la sección 5.1.
 
 ### 5.4. Catálogo individual de las 20 habitaciones normales
 
@@ -558,7 +602,7 @@ Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no compl
 
 # PARTE V — TRAMPAS
 
-## 8. Reglas generales
+## Reglas generales de trampas
 
 - Cada trampa tiene una prueba de activación y una interacción independiente para intentar desactivarla.
 - Superar la prueba evita la consecuencia negativa de esa activación, pero **no desactiva** la trampa.
@@ -568,7 +612,7 @@ Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no compl
 - La recompensa se adjudica realmente al estado de la partida; no basta con mostrar un mensaje.
 - Una vez desactivada, deja de activarse al entrar y no ofrece más interacción ni recompensa.
 
-## 9. Pruebas y desactivación
+## Pruebas y desactivación de trampas
 
 | Trampa | Prueba para superar activación | Fallo | Dado para desactivar |
 |---|---|---|---|
@@ -579,7 +623,7 @@ Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no compl
 | Derrumbe | Cualquier dado con valor ≥4 | El turno termina inmediatamente, sin importar los dados restantes | Cualquier dado con valor ≥4 |
 | Inestabilidad del destino | Cualquier dado con valor ≥4 | Elegir: 3 daño o agotar 2 dados cualesquiera | Cualquier dado con valor ≥5 |
 
-### 9.1. Modificador del conjunto Ladrón
+### Modificador del conjunto Ladrón
 
 Con dos piezas del conjunto Ladrón, el valor requerido del dado para desactivar trampas se reduce en 1. Aplicar el modificador a la prueba de desactivación; no alterar por ello la prueba de activación.
 
@@ -835,7 +879,7 @@ Todos son permanentes mientras estén equipados.
 | Anillo de Fuerza | Cada dado rojo utilizado en ataques cuerpo a cuerpo aporta +1 ataque adicional |
 | Anillo de Precisión | Cada dado verde utilizado en ataques a distancia aporta +1 ataque adicional |
 | Capa de Sombras | Entrar en combate no bloquea el movimiento |
-| Tiara del Vidente | Previsión requiere un dado azul de cualquier valor |
+| Tiara del Vidente | Previsión Lejana requiere un dado azul de cualquier valor en lugar de los dos dados azules habituales |
 | Pulsera del Destino | +1 relance al principio del turno |
 | Yelmo de Puntería | +1 al alcance de ataques a distancia y mágicos |
 | Pulsera de Sanación | Toda curación restaura +1 HP adicional |
