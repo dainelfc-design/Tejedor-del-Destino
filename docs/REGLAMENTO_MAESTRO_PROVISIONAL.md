@@ -139,6 +139,63 @@ Los valores calculados se derivan de catálogos y estado actual. No se mantienen
 
 Ningún subsistema puede inventar, duplicar o mantener por separado información que pertenece al personaje.
 
+### 3.6. Catálogo de razas y habilidades raciales
+
+**CONFIRMADO.** Todas las razas comienzan con cinco dados. Las distribuciones indicadas son la composición inicial por color. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
+
+Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación de la Dríade, no son temporales.
+
+| Raza | Dados iniciales | HP inicial |
+|---|---|---:|
+| Humano | 2 rojos, 1 verde, 2 azules | 10 |
+| Elfo | 1 rojo, 2 verdes, 2 azules | 10 |
+| Enano | 2 rojos, 2 verdes, 1 azul | 12 |
+| Semiorco | 3 rojos, 1 verde, 1 azul | 12 |
+| Gnomo | 1 rojo, 1 verde, 4 azules | 10 |
+| Dríade | 1 rojo, 3 verdes, 1 azul | 11 |
+
+#### Humano — Adaptabilidad
+
+- **Activación:** conseguir un trío.
+- Elegir una de estas dos ventajas para el turno: **+1 ataque** o **+1 defensa**.
+- El +1 ataque se suma al resultado final del ataque.
+- El +1 defensa se aplica durante todo el turno incluso si el jugador no asigna ningún dado a defender.
+
+#### Elfo — Explorador
+
+- **Activación:** conseguir tres dados consecutivos.
+- Durante ese turno, reduce en 1 el valor necesario para **superar** una trampa.
+- No reduce los requisitos para desactivar trampas.
+
+#### Enano — Artesano
+
+- **Activación:** después de completar los relances y seleccionar las combinaciones que utilizará, tener al menos dos combinaciones.
+- Al activarse, obtiene un objeto nuevo: puede robarlo del mazo de equipo o escoger uno de la pila de descartes.
+- Decide si equipa el objeto o lo descarta.
+- Si lo equipa y sustituye una pieza, la pieza sustituida pasa al descarte.
+- Puede activarse en cada turno en que cumpla la condición.
+
+#### Semiorco — Piel Gruesa
+
+- **Activación:** conseguir un full (un trío y una pareja).
+- Reduce en 2 todo el daño recibido durante ese turno, sin importar su origen, incluido el daño de trampas.
+- No reduce los costes voluntarios de HP exigidos por habilidades o interacciones.
+
+#### Gnomo — Arcanista
+
+- **Activación:** conseguir una escalera de cinco.
+- Tras confirmar la combinación, los cinco dados que la forman quedan activos para el turno.
+- Antes de avanzar a la fase de acciones, puede cambiar libremente el valor de cada uno de esos cinco dados al valor que quiera; puede asignar valores repetidos.
+- Los valores modificados son los valores que tendrán esos dados durante el turno.
+- Los cambios no generan nuevas combinaciones ni permiten activar nuevas habilidades raciales.
+
+#### Dríade — Regeneración
+
+- **Activación:** conseguir cinco dados iguales.
+- Cura 5 HP.
+- La curación se conserva durante la partida; no es un efecto temporal.
+- Nunca puede superar el HP máximo del personaje.
+
 ---
 
 # PARTE III — PREPARACIÓN Y ESTRUCTURA DE LA MAZMORRA
@@ -758,18 +815,17 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ## 31. Pendientes de precisión
 
-1. Catálogo completo de razas, dados iniciales y efectos raciales.
-2. Si existe clase seleccionable y sus datos/efectos.
-3. Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
-4. Coordenadas y orden exacto de colocación en espiral.
-5. Texto literal y funcionamiento completo del Objetivo II.
-6. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
-7. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
-8. Track de tiempo/objetivos completo, espacios, eventos y fortalecimientos.
-9. Reglas completas de movimiento del jugador y del bono de movimiento adicional de dados verdes, más allá de las excepciones de armaduras pesadas indicadas.
-10. Reglas de victoria, derrota, final de partida y cualquier transición entre fases que no esté descrita aquí.
-11. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
-12. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
+1. Si existe clase seleccionable y sus datos/efectos.
+2. Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
+3. Coordenadas y orden exacto de colocación en espiral.
+4. Texto literal y funcionamiento completo del Objetivo II.
+5. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
+6. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
+7. Track de tiempo/objetivos completo, espacios, eventos y fortalecimientos.
+8. Reglas completas de movimiento del jugador y del bono de movimiento adicional de dados verdes, más allá de las excepciones de armaduras pesadas indicadas.
+9. Reglas de victoria, derrota, final de partida y cualquier transición entre fases que no esté descrita aquí.
+10. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
+11. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
 
 ## 32. Por diseñar o confirmar
 
@@ -791,4 +847,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.0**
+**Fin del documento maestro — versión de consolidación 1.1**
