@@ -1056,12 +1056,70 @@ Al alcanzar el límite de tiempo del track, se comprueba si el marcador «Rendir
 
 La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
 
-### 24.3. Catálogo de objetivos
+### 24.3. Objetivo 3 — Los ecos del destino
+
+**Nombre:** Los ecos del destino.
+
+**Descripción:**
+
+«Antes de ti, otros vástagos de Tejedor recorrieron estos pasillos buscando demostrar que eran dignos de tejer su propio destino. Algunos triunfaron, otros desaparecieron y unos pocos dejaron tras de sí fragmentos de sus últimas voluntades. Tres de esos ecos permanecen dispersos por la mazmorra. Encuéntralos y reú nelos en la Cámara del Juez antes de que el tiempo los consuma para siempre. Quizás sus destinos puedan enseñarte algo sobre el tuyo».
+
+**Interacciones especiales para recuperar los ecos:**
+
+Mientras «Los ecos del destino» esté activo, se habilitan interacciones especiales adicionales en determinados tipos de habitaciones. Estas interacciones no sustituyen, modifican ni omiten las interacciones y procedimientos habituales de las habitaciones. Cada eco solo puede recuperarse una vez y las interacciones especiales dejan de estar disponibles cuando termina la etapa del objetivo.
+
+1. **Eco de la trampa:** el jugador puede visitar cualquier habitación que tenga una trampa, tanto si la trampa está activada como si ya está desactivada. Se habilita una interacción especial para recuperar el eco. Para hacerlo, debe gastar un dado disponible de cualquier valor. No es necesario activar, superar ni desactivar la trampa para recuperar este eco.
+2. **Eco de los enemigos:** el jugador puede visitar una habitación de tipo enemigo que ya esté revelada y actualmente no tenga ningún enemigo, o revelar una nueva habitación de tipo enemigo. Si la habitación nueva genera un enemigo, se aplica primero el procedimiento habitual: el jugador debe enfrentarse a ese enemigo y derrotarlo antes de poder interactuar con la habitación. Una vez despejada la habitación, se habilita la interacción especial para recuperar el eco, pagando **1 punto de salud**. No se puede realizar esta interacción mientras haya un enemigo en la habitación.
+3. **Eco del predecesor:** al visitar la Sala de Objetivo vinculada a este objetivo, se habilita una interacción especial para recuperar el tercer eco. El jugador debe gastar un dado disponible de cualquier valor y **1 punto de salud**.
+
+**Entrega de los ecos en la Cámara del Juez:**
+
+- Cuando haya recuperado los tres ecos, el jugador debe regresar a la Cámara del Juez e interactuar con ella para entregarlos.
+- La entrega no requiere gastar dados ni puntos de salud adicionales.
+- Al confirmar la entrega, los tres ecos se consumen, se activa el marcador «Ecos entregados» y el objetivo queda completado inmediatamente.
+- La entrega solo puede realizarse si los tres ecos han sido recuperados durante la etapa activa de este objetivo.
+
+**Interacción con el Juez:**
+
+- Mientras el jugador no haya entregado los tres ecos, el Juez muestra el objetivo y recuerda que debe recuperar los ecos en los distintos tipos de habitaciones y llevarlos a la Cámara. Puede indicar el nombre narrativo de la Sala de Objetivo vinculada, pero nunca su ubicación física, coordenadas ni posición en la mazmorra.
+- Si el jugador ya entregó los ecos y todavía queda tiempo en el track de este objetivo, el Juez dice: **«Vaya, has conseguido escuchar lo que otros dejaron atrás. Espero que sus últimas palabras te sirvan de algo, porque tu propio destino todavía está lejos de escribirse».**
+
+**Recompensa:**
+
+Al entregar los tres ecos, el jugador:
+
+- Recupera todos sus puntos de salud hasta alcanzar su HP máximo.
+- Reactiva todos los dados que se hayan agotado durante el mismo turno en que entrega los ecos.
+
+A efectos de esta recompensa, el turno comienza después de que el jugador realiza el lanzamiento inicial de dados que determina cuáles están disponibles durante ese turno. Se reactivan los dados que formaban parte de ese conjunto disponible y que se agotaron después de dicho lanzamiento inicial y antes o durante la entrega de los ecos. No se reactivan dados que ya estuvieran agotados antes de ese lanzamiento inicial. La recompensa no vuelve a lanzar los dados ni modifica sus valores.
+
+**Marcadores de estados:**
+
+Este objetivo utiliza cuatro marcadores, que se actualizan automáticamente:
+
+- **«Eco de la trampa recuperado»**: se activa al gastar un dado disponible de cualquier valor en la interacción especial de una habitación que contenga una trampa, activada o desactivada.
+- **«Eco de los enemigos recuperado»**: se activa al pagar 1 punto de salud en la interacción especial de una habitación de tipo enemigo que esté despejada.
+- **«Eco del predecesor recuperado»**: se activa al gastar un dado disponible de cualquier valor y 1 punto de salud en la interacción especial de la Sala de Objetivo.
+- **«Ecos entregados»**: se activa al entregar los tres ecos en la Cámara del Juez.
+
+Los ecos solo pueden recuperarse mientras este objetivo esté activo. No se pueden recuperar retroactivamente por haber visitado o despejado habitaciones antes de que comience la etapa. La visita a una habitación por sí sola no recupera el eco: el jugador debe ejecutar y pagar la interacción especial correspondiente.
+
+**Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo:**
+
+Al alcanzar el límite de tiempo del track, se comprueba el marcador «Ecos entregados»:
+
+1. **Objetivo cumplido:** si el jugador entregó los tres ecos, se muestra: **«Has conseguido reunir los ecos de quienes te precedieron. Sus últimos hilos vuelven a entrelazarse con los tuyos, devolviéndote parte de la fuerza que creías perdida. Quizás todavía haya esperanza para tu destino».** No se aplica la penalización por incumplimiento.
+2. **Objetivo no cumplido:** si el jugador no entregó los tres ecos, se muestra: **«Los ecos se han desvanecido antes de que pudieras reunirlos. Las últimas voluntades de quienes te precedieron quedarán perdidas para siempre. El Juez aprovechará tu fracaso para fortalecer su poder».** A continuación, el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**.
+
+La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
+
+### 24.4. Catálogo de objetivos
 
 - El catálogo inicial contiene **diez objetivos diferentes**, numerados del 1 al 10.
 - El Objetivo 1 es **Recuperar la Reliquia Perdida**, definido en la sección 24.1.
 - El Objetivo 2 es **El destino roto**, definido en la sección 24.2.
-- Los objetivos 3 al 10 quedan pendientes de diseño.
+- El Objetivo 3 es **Los ecos del destino**, definido en la sección 24.3.
+- Los objetivos 4 al 10 quedan pendientes de diseño.
 - Los objetivos se seleccionan aleatoriamente para las dos etapas de una partida, sin repetir el mismo objetivo dentro de esa partida.
 - El catálogo debe admitir que se incorporen objetivos adicionales en el futuro. La selección aleatoria debe trabajar con los objetivos disponibles y habilitados, no depender de un límite rígido de diez.
 - Cada objetivo debe definir sus condiciones de cumplimiento, pasos/estados, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
@@ -1250,7 +1308,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 ## 31. Pendientes de precisión
 
 1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
-2. Diseñar los otros nueve objetivos del catálogo de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
+2. Diseñar los otros siete objetivos del catálogo inicial de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
 3. Diseñar los seis Jueces: estadísticas, habilidades, reglas particulares y textos narrativos.
 4. Diseñar el catálogo de fragmentos de destino y sus efectos.
 5. Precisar el objetivo de la Sala de Adivinación y cualquier texto o secuencia de interacción que deba recuperarse o confirmarse.
@@ -1283,4 +1341,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.9**
+**Fin del documento maestro — versión de consolidación 2.0**
