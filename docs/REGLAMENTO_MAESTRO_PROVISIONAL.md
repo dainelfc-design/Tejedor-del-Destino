@@ -1157,7 +1157,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
 10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
 11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
-12. (Resuelto en la sección 615) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
+12. (Resuelto en la Parte V — Trampas) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
 13. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
 
 ## 32. Por diseñar o confirmar
