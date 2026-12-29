@@ -56,7 +56,7 @@ La estructura lógica de la ficha debe contemplar:
 **Identidad**
 - Identificador del personaje.
 - Raza seleccionada.
-- Clase, si corresponde al sistema final.
+- No existen clases seleccionables; el personaje elige una raza.
 - Nombre, si se utiliza.
 - Características y efectos raciales.
 
@@ -854,45 +854,133 @@ Todos son permanentes mientras estén equipados.
 
 ---
 
-# PARTE VIII — OBJETIVOS Y CÁMARA DEL JUEZ
+# PARTE VIII — OBJETIVOS, JUECES Y CÁMARA DEL JUEZ
 
-## 24. Objetivos
+## 24. Objetivos y salas especiales
 
-La preparación incluye Objetivo I y Objetivo II, cada uno mezclado en una pila diferente de habitaciones.
+**CONFIRMADO.** Cada partida utiliza dos objetivos distintos, seleccionados de un catálogo de diez objetivos. El Objetivo I y el Objetivo II se incorporan a pilas diferentes de habitaciones. Cada objetivo define sus propias interacciones, condiciones de cumplimiento, pasos, recompensas y, cuando corresponda, guardianes o enemigos de élite. No se debe asumir que todos los objetivos consisten en recuperar una reliquia ni que comparten la misma estructura.
 
-### 24.1. Objetivo I: reliquia
+- **Objetivo I — Sala de los Presagios.** Este es el nombre narrativo de la sala que contiene el primer objetivo.
+- **Objetivo II — Sala de Adivinación.** Este es el nombre narrativo de la sala que contiene el segundo objetivo.
 
-- La reliquia se recoge en la habitación del Objetivo I.
-- Al recogerla, el estado del objetivo debe actualizarse inmediatamente.
-- Mostrar exactamente este mensaje al recogerla:
+**Regla de información oculta:** los nombres narrativos de las salas pueden aparecer en los textos visibles para el jugador, pero ningún texto, mensaje, consulta o elemento de interfaz debe revelar su ubicación física, posición concreta o lugar dentro de la distribución de la mazmorra. El jugador debe descubrirlas mediante la exploración. Esta restricción también se aplica a la ubicación de objetivos, reliquias y otras habitaciones especiales.
+
+### 24.1. Objetivo ya diseñado: recuperar y devolver una reliquia
+
+El primer objetivo definido consiste en:
+
+**«Recuperar una reliquia oculta en la Sala de los Presagios y devolverla a la Cámara del Juez antes de que se acabe el tiempo establecido del primer acto».**
+
+La Consulta del Objetivo muestra dos pasos cuyo estado se actualiza automáticamente:
+
+1. **«Reliquia Encontrada!»**
+2. **«Reliquia devuelta a la Cámara del Juez!»**
+
+El primer acto dispone de seis turnos. El contador muestra el tiempo restante de acuerdo con el turno actual: en el turno 1, «Quedan 6 Turnos»; en el turno 6, «Queda 1 turno». Al terminar el turno 6 se comprueba si el objetivo se ha cumplido.
+
+- Si se cumple, se registra el éxito y se aplica el resultado correspondiente al objetivo.
+- Si fracasa, se registra el incumplimiento y se aplica el fortalecimiento del Juez que corresponda según las reglas del track.
+- El Juez comenta el resultado con su voz irónica y ligeramente burlona, sin que el comentario sustituya la resolución mecánica.
+
+El mensaje definido anteriormente al recoger la reliquia es:
 
 **«Has recogido la reliquia, llévala a la sala del juez y colócala en su posición.»**
 
-- El jugador debe llevar la reliquia a la Cámara del Juez y colocarla en el sello/posición correspondiente.
-- El estado debe distinguir entre reliquia no recogida, recogida/transportada y entregada/colocada.
+El estado de la reliquia debe distinguir entre no recogida, recogida/transportada y entregada/colocada. La secuencia mecánica completa de entrega —incluido cualquier coste de dados— debe quedar especificada en la regla de interacción correspondiente antes de implementarse.
 
 ### 24.2. Objetivo II
 
-Existe una interacción especial y un mensaje específico que el usuario ya había definido anteriormente.
+La sala que contiene el segundo objetivo se denomina **Sala de Adivinación**. Su objetivo tendrá condiciones, pasos e interacciones propios; no se presupone que repita la recuperación de una reliquia.
 
-**PENDIENTE DE PRECISAR:** recuperar la frase literal y la secuencia exacta de interacción. No inventar ni parafrasear el mensaje. La interfaz debe admitir el mensaje especial y la actualización real del estado del objetivo una vez recuperados.
+**PENDIENTE DE DISEÑAR:** definir el objetivo concreto, sus pasos, interacción o interacciones, condiciones de éxito, recompensa y posible guardián/élite. Cualquier texto literal o secuencia anterior que no esté consolidado deberá recuperarse o confirmarse antes de implementarlo.
 
-## 25. Cámara del Juez
+### 24.3. Catálogo de objetivos
 
-La Cámara del Juez forma parte de la primera pila y puede aparecer en cualquiera de sus cuatro posiciones.
+- El catálogo completo tendrá **diez objetivos diferentes**.
+- Ya existe un primer objetivo diseñado: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
+- Quedan **nueve objetivos por diseñar**.
+- Cada definición debe especificar sus propias condiciones, pasos de seguimiento, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
+- La aplicación debe admitir objetivos con distinta cantidad de pasos. No debe codificarse una lista fija de dos pasos para todos.
+- La interfaz y los textos no pueden revelar dónde está físicamente la sala del objetivo ni la posición de los elementos que el jugador debe descubrir.
 
-Interacciones y funciones mencionadas:
-- Consultar el estado de los objetivos.
-- Interacción **Mirar al destino**.
-- Volver al menú de la Cámara.
-- Recibir/colocar la reliquia en el sello correspondiente.
-- Resolver el cierre del objetivo y el encuentro con el Juez según las reglas finales.
+## 25. Jueces y Cámara del Juez
 
-**PENDIENTE DE PRECISAR:** coste exacto de dados, orden de pantallas, textos de cada mensaje, condiciones de activación y resolución final. En registros anteriores se consumía un dado al entregar la reliquia, pero debe confirmarse la regla completa antes de implementarla.
+### 25.1. Selección del Juez
 
-Los mensajes de reliquias, objetivos, trampas, eventos y otras interacciones son parte de la experiencia del juego y deben conservarse. No reducirlos a mensajes genéricos ni omitirlos durante la reconstrucción.
+**CONFIRMADO.** Al preparar cada partida se selecciona un Juez de un catálogo de **seis Jueces diferentes**. El jugador deberá enfrentarse al Juez seleccionado.
 
----
+**PENDIENTE DE DISEÑAR:** completar las seis fichas con estadísticas, habilidades, reglas particulares, presentación y textos narrativos. No asumir que todos los Jueces tienen idéntico comportamiento más allá de las reglas comunes que se definan.
+
+### 25.2. Voz y textos del Juez
+
+Todos los diálogos del Juez dirigidos al jugador deben mantener un tono irónico, ligeramente burlón, mordaz y arrogante/enigmático. Puede bromear sobre los errores, la suerte y las decisiones del jugador, como una entidad antigua que se divierte con las pequeñas tragedias y triunfos de los mortales. Nunca debe ser ofensivo, cruel ni humillante.
+
+Los textos mecánicos deben permanecer claros y separados de los comentarios narrativos. Los comentarios del Juez no modifican por sí mismos el estado de la partida.
+
+### 25.3. Interacción: Consulta del Objetivo
+
+**CONFIRMADO.** La Cámara del Juez ofrece una interacción llamada **Consulta del Objetivo**. Al utilizarla, la interfaz muestra el estado real del objetivo que se encuentra actualmente en curso:
+
+1. Nombre del objetivo activo.
+2. Turnos que quedan antes de que termine el plazo del acto.
+3. Descripción de lo que debe hacer el jugador.
+4. Lista de pasos del objetivo, cada uno con una marca de verificación que se actualiza automáticamente al cumplirlo.
+
+La cantidad de pasos es dinámica y depende de la definición del objetivo activo. Los checks reflejan el estado real de la partida; no se marcan manualmente ni se limitan a la estructura del primer objetivo.
+
+Para el primer objetivo, la descripción visible es:
+
+**«Recuperar una reliquia oculta en la Sala de los Presagios y devolverla a la Cámara del Juez antes de que se acabe el tiempo establecido del primer acto».**
+
+Sus dos pasos son «Reliquia Encontrada!» y «Reliquia devuelta a la Cámara del Juez!». El contador debe indicar seis turnos restantes al inicio del turno 1 y un turno restante durante el turno 6.
+
+La consulta no debe revelar la ubicación física de la Sala de los Presagios ni de ninguna otra sala especial. Puede utilizar su nombre narrativo, pero la exploración debe ser la que permita localizarla.
+
+Al terminar el plazo del objetivo, la partida registra automáticamente si se cumplió o fracasó y aplica el efecto correspondiente del track. El Juez comunica el resultado con un comentario narrativo acorde a su personalidad.
+
+### 25.4. Interacción: Mirar al destino
+
+**CONFIRMADO.** Esta interacción permite consultar posibles fragmentos de destino y aprender uno de ellos. El procedimiento es el siguiente:
+
+**Condiciones previas**
+- Si el jugador tiene menos de 5 XP, no puede iniciar la consulta. Mostrar exactamente:
+  «Lo siento, aún no cuentas con la experiencia necesaria para mirar o aprender alguno de tus destinos. regresa más tarde.»
+- Si el jugador ya tiene cuatro fragmentos equipados, mostrar exactamente:
+  «Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.»
+- Si tiene al menos 5 XP y espacio disponible, mostrar la confirmación:
+
+  «Ya veo que has conseguido experiencia y... estás seguro de querer mirar a tu destino? Esto te costará 2 de experiencias y te mostraré tres posibles destinos de los cuales, si pagas 3 de experiencia, podrás aprender uno. En caso de no querer ninguno, no te voy a devolver los dos de experiencia. Aún así quieres mirar el destino?»
+
+**Confirmación y consulta**
+- Si el jugador responde **No**, se cierra la ventana y no se descuentan XP.
+- Si responde **Sí**, se descuentan 2 XP y se muestran tres fragmentos.
+- Los tres fragmentos ofrecidos permanecen fijos durante esa consulta mientras el jugador los examina. Seleccionar o deseleccionar uno no debe generar nuevas opciones.
+- Al mostrarlos, advertir exactamente:
+
+  «Aquí los tienes, tus posibles destinos gloriosos. Una cosa, si escoges alguno será una desición irreversible y no podrás cambiarlo aunque quieras, así que escoge bien porque solo tendrás espacio para cuatro fragmentos antes de completar un destino completo.»
+
+**Selección y adquisición**
+- El jugador puede seleccionar cada fragmento individualmente para consultar su información.
+- Volver a tocar el fragmento seleccionado lo deselecciona.
+- Mientras no haya un fragmento seleccionado, la acción **Adquirir fragmento** permanece desactivada.
+- Al seleccionar uno, se activa **Adquirir fragmento**.
+- Si adquiere el fragmento, paga 3 XP adicionales y lo equipa en el espacio libre más a la izquierda.
+- La elección es irreversible: el fragmento equipado no puede cambiarse ni sustituirse.
+- **Rechazar fragmentos** permanece disponible durante la consulta. Al rechazar, mostrar exactamente:
+
+  «No te voy a refundar los 2 de expriencia, te deseo mejor suerte la próxima vez.»
+
+- Rechazar no devuelve los 2 XP pagados por consultar.
+
+Por tanto, adquirir un fragmento cuesta 5 XP en total: 2 XP por consultar y 3 XP por aprenderlo. Rechazar los tres fragmentos cuesta 2 XP.
+
+**PENDIENTE DE DISEÑAR:** catálogo de fragmentos, sus nombres, descripciones, efectos y posibles reglas de combinación/progresión. No inventar fragmentos ni sus efectos hasta que se diseñen y confirmen.
+
+### 25.5. Otras interacciones de la Cámara
+
+La Cámara del Juez también es el lugar al que se devuelve la reliquia del primer objetivo. La entrega debe actualizar el estado del objetivo y de la reliquia. Cualquier coste o requisito adicional de esa interacción que no esté confirmado permanece pendiente de precisión.
+
+La Cámara debe permitir volver al menú principal de sus interacciones después de cerrar una consulta. Cada interacción debe estar disponible únicamente cuando corresponda al estado real de la partida.
 
 # PARTE IX — REQUISITOS DE IMPLEMENTACIÓN Y PRUEBAS
 
@@ -996,15 +1084,19 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ## 31. Pendientes de precisión
 
-1. Si existe clase seleccionable y sus datos/efectos.
-2. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
-3. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
-4. Texto literal y funcionamiento completo del Objetivo II.
-5. Textos, costes y secuencia completa de **Mirar al destino** y demás opciones de la Cámara del Juez.
-6. Reglas completas del Juez/guardián, jefes, élites y enemigos no incluidos en la tabla básica.
-8. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
-10. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
-11. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
+1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
+2. Diseñar los otros nueve objetivos del catálogo de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
+3. Diseñar los seis Jueces: estadísticas, habilidades, reglas particulares y textos narrativos.
+4. Diseñar el catálogo de fragmentos de destino y sus efectos.
+5. Precisar el objetivo de la Sala de Adivinación y cualquier texto o secuencia de interacción que deba recuperarse o confirmarse.
+6. Completar las reglas de guardianes, élites y enemigos especiales.
+7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
+8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
+9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
+10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
+11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
+12. Umbrales mínimos de desactivación de trampas al aplicar el conjunto Ladrón.
+13. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
 
 ## 32. Por diseñar o confirmar
 
@@ -1026,4 +1118,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.5**
+**Fin del documento maestro — versión de consolidación 1.6**
