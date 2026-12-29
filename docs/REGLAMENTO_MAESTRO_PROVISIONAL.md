@@ -879,7 +879,7 @@ Todos son permanentes mientras estén equipados.
 | Anillo de Fuerza | Cada dado rojo utilizado en ataques cuerpo a cuerpo aporta +1 ataque adicional |
 | Anillo de Precisión | Cada dado verde utilizado en ataques a distancia aporta +1 ataque adicional |
 | Capa de Sombras | Entrar en combate no bloquea el movimiento |
-| Tiara del Vidente | Previsión Lejana requiere un dado azul de cualquier valor en lugar de los dos dados azules habituales |
+| Tiara del Vidente | La habilidad Previsión puede activarse con un dado azul de cualquier valor; normalmente requiere que el dado azul tenga valor 4 o más |
 | Pulsera del Destino | +1 relance al principio del turno |
 | Yelmo de Puntería | +1 al alcance de ataques a distancia y mágicos |
 | Pulsera de Sanación | Toda curación restaura +1 HP adicional |
@@ -1162,4 +1162,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 1.7**
+**Fin del documento maestro — versión de consolidación 1.8**
