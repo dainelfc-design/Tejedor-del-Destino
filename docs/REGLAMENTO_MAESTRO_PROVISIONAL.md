@@ -94,16 +94,25 @@ La estructura lógica de la ficha debe contemplar:
 - Estado de activación o carga cuando una pieza tenga un estado propio, si esa mecánica se incorpora.
 - Nunca duplicar manualmente en la ficha valores que ya pertenecen al catálogo; almacenar la referencia y calcular los valores derivados.
 
-### 3.2. Reglas de las ranuras de manos
+### 3.2. Reglas de las ranuras de equipo
 
-- Un arma de una mano ocupa una mano y puede combinarse con equipo compatible en la otra.
-- Un arma de dos manos ocupa ambas manos.
-- Un arma de dos manos impide equipar otra arma o un escudo de mano secundaria.
-- Los escudos ocupan exclusivamente la mano secundaria.
-- El Escudo Ligero es una elección inicial legal como pieza de una mano, pero no puede ocupar la mano principal como arma.
-- La armadura ocupa su ranura de armadura, separada de las manos.
-- Los accesorios ocupan espacios de accesorio.
-- El número de espacios de accesorio puede aumentar por el conjunto Mago.
+**Manos**
+- El personaje tiene exactamente dos espacios de mano: mano principal y mano secundaria.
+- Puede equipar dos armas de una mano, una en cada espacio.
+- Puede equipar un arma de una mano en la mano principal y un escudo en la mano secundaria.
+- Los escudos solo pueden equiparse en la mano secundaria; nunca ocupan la mano principal.
+- Un arma de dos manos ocupa ambos espacios de mano e impide equipar cualquier otra arma o escudo.
+- El Escudo Ligero es una pieza de mano secundaria y no puede ocupar la mano principal como arma.
+
+**Armadura**
+- El personaje tiene un único espacio de armadura.
+- Las armaduras ligeras y pesadas ocupan ese mismo espacio; nunca pueden equiparse dos armaduras simultáneamente.
+- Equipar una armadura sustituye la que ya ocupe el espacio.
+
+**Accesorios**
+- El personaje tiene un único espacio de accesorio por defecto, por lo que solo puede llevar un accesorio equipado a la vez.
+- La excepción es el conjunto Mago: al tener equipadas al menos dos piezas de ese conjunto, concede **un espacio de accesorio adicional**. Con esa bonificación activa, el personaje puede llevar dos accesorios.
+- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional y debe resolver el exceso de accesorios, conservando solo uno equipado.
 
 La validación de compatibilidad debe realizarse en la ficha/personaje al equipar o desequipar. No debe depender de que una pantalla o modal recuerde aplicar una restricción.
 
@@ -141,7 +150,7 @@ Ningún subsistema puede inventar, duplicar o mantener por separado información
 
 ### 3.6. Catálogo de razas y habilidades raciales
 
-**CONFIRMADO.** Cada raza comienza con la distribución de dados indicada en la tabla. Cinco razas tienen cinco dados; el Gnomo tiene seis dados (1 rojo, 1 verde y 4 azules), según su distribución racial confirmada. No normalizar ni reducir esa distribución a cinco dados. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
+**CONFIRMADO.** Todas las razas comienzan con exactamente cinco dados. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
 
 Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación de la Dríade, no son temporales.
 
@@ -151,7 +160,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 | Elfo | 1 rojo, 2 verdes, 2 azules | 10 |
 | Enano | 2 rojos, 2 verdes, 1 azul | 12 |
 | Semiorco | 3 rojos, 1 verde, 1 azul | 12 |
-| Gnomo | 1 rojo, 1 verde, 4 azules | 10 |
+| Gnomo | 1 rojo, 1 verde, 3 azules | 10 |
 | Dríade | 1 rojo, 3 verdes, 1 azul | 11 |
 
 #### Humano — Adaptabilidad
@@ -280,9 +289,13 @@ La Sala del Juez puede quedar en cualquiera de las cuatro primeras posiciones de
 
 ### 5.3. Colocación de las 16 cartas en espiral
 
-Las cartas se colocan siguiendo este recorrido fijo de 16 posiciones, comenzando por la Sala del Juez en la posición 1. Las demás cartas se colocan boca abajo y se revelan mediante la exploración.
+Las 16 cartas se asignan, en el orden del mazo preparado en la sección 5.2, a las 16 posiciones de este recorrido fijo. La posición 1 es el punto de referencia desde el que comienza a trazarse la espiral, pero **no está reservada para la Sala del Juez**.
 
-1. Posición 1: primera posición, Sala del Juez.
+Las cuatro primeras cartas del mazo son las cuatro cartas de la Pila 1, que contiene tres habitaciones normales y la Sala del Juez barajadas. Por tanto, la Sala del Juez puede ocupar aleatoriamente cualquiera de las posiciones 1, 2, 3 o 4 de la espiral. La posición que le corresponda será la posición inicial del jugador. Las otras tres cartas de esa pila ocupan las posiciones restantes entre la 1 y la 4. Las cartas de las pilas 2 y 3 ocupan, en orden, las posiciones 5–10 y 11–16, respectivamente.
+
+Todas las cartas, excepto la Sala del Juez, se colocan boca abajo y se revelan mediante la exploración. La Sala del Juez se coloca boca arriba y el jugador comienza en ella.
+
+1. Posición 1: primera posición del recorrido en espiral; contiene la primera carta de la Pila 1, que puede ser la Sala del Juez o una habitación normal.
 2. Posición 2: a la derecha de la primera.
 3. Posición 3: debajo de la segunda.
 4. Posición 4: a la izquierda de la tercera.
@@ -307,7 +320,7 @@ La distribución resultante en una cuadrícula de 4 × 4 es:
 | 5 | 4 | 3 | 12 |
 | 16 | 15 | 14 | 13 |
 
-La posición física de los objetivos y de las salas especiales debe permanecer oculta para el jugador. El orden de las cartas no se revela en la interfaz ni en los textos; el jugador descubre las habitaciones explorando y respetando las reglas de orientación y conexión de la sección 5.1.
+La posición física de los objetivos y de las salas especiales debe permanecer oculta para el jugador, con la excepción de la Sala del Juez, que se coloca boca arriba y marca la posición inicial. El orden interno de las cartas y la ubicación de los objetivos no se revelan en la interfaz ni en los textos; el jugador descubre las habitaciones explorando y respetando las reglas de orientación y conexión de la sección 5.1.
 
 ### 5.4. Catálogo individual de las 20 habitaciones normales
 
@@ -349,7 +362,7 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 
 ## 6. Uso de dados, combinaciones, acciones y movimiento
 
-Los dados son el recurso que el jugador asigna a las acciones de su turno. Cada acción debe validar el color, valor, cantidad y disponibilidad que indique su regla. Las reglas generales de tirada y movimiento recuperadas de Fateweaver se incorporan aquí, adaptadas a las seis razas y al catálogo actual de equipo de Tejedor de Destino.
+Los dados son el recurso que el jugador asigna a las acciones de su turno. El jugador dispone de cuatro acciones básicas: **Moverse, Interactuar, Combatir y Previsión**. Cada acción debe validar el color, valor, cantidad y disponibilidad de los dados que indique su regla. El combate se resuelve en una ventana independiente de la exploración y de las interacciones de habitación.
 
 ### 6.1. Secuencia general de dados
 
@@ -405,12 +418,12 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 ### 6.4. Distribución racial y efectos de equipo sobre los dados
 
 - El número y color de dados iniciales proceden de la raza seleccionada; no se utiliza una distribución genérica de cinco dados.
-- Se conservan las seis distribuciones raciales de la sección 3.6. El Gnomo tiene seis dados iniciales, tal como indica su distribución confirmada.
+- Se conservan las seis distribuciones raciales de la sección 3.6. Todas las razas, incluido el Gnomo, comienzan con cinco dados.
 - Los dados adicionales concedidos por conjuntos se incorporan al conjunto de dados del personaje según la regla del conjunto equipado.
 - Los efectos que conceden relances adicionales modifican el número de relances disponibles, no el número de dados.
 - Las habilidades raciales se comprueban a partir de las combinaciones confirmadas y no deben volver a activarse por cambios de valor que no constituyan una nueva combinación.
 
-### 6.5. Inicio y coste del movimiento
+### 6.5. Acción básica: Moverse
 
 **CONFIRMADO.** Para iniciar un movimiento, el jugador debe gastar un dado disponible. El color determina los puntos de movimiento:
 
@@ -428,9 +441,9 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 
 ### 6.6. Interrupciones y excepciones del movimiento
 
-- Entrar en una habitación con un enemigo activo inicia el combate y normalmente interrumpe el movimiento. Los puntos de movimiento restantes se pierden al producirse esa interrupción.
-- Entrar en una habitación con una trampa activa interrumpe el movimiento y exige resolver la trampa antes de continuar.
-- La interacción de una habitación no consume ni modifica los puntos de movimiento que queden del dado utilizado para moverse.
+- Entrar en una habitación con un enemigo activo provoca una emboscada e inicia el combate. La emboscada interrumpe el movimiento y se pierde cualquier punto de movimiento restante del dado verde utilizado.
+- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y obliga a resolver el evento de trampa antes de continuar. Resolver la trampa no hace perder por sí solo el punto de movimiento restante: si no se produce una emboscada y aún queda un punto, el jugador puede continuar moviéndose.
+- La interacción normal de una habitación no consume ni modifica los puntos de movimiento que queden del dado utilizado para moverse.
 - La Capa de Sombras permite que entrar en combate no bloquee el movimiento. Se aplica esta excepción al bloqueo por combate; no elimina la obligación de resolver una trampa activa.
 - El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
 - Los efectos de equipo se consultan desde la ficha central del personaje. No se deben codificar excepciones independientes en la interfaz.
@@ -443,6 +456,34 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 - Si decide no combatir, puede realizar una interacción disponible en la habitación o iniciar el movimiento.
 - Puede iniciar un combate más adelante durante el mismo turno si se cumplen las condiciones correspondientes.
 - Esta elección al comenzar el turno es distinta de entrar mediante movimiento en una habitación con un enemigo activo, situación que normalmente inicia el combate de inmediato.
+
+### 6.8. Acciones básicas: Interactuar, Combatir y Previsión
+
+#### Interactuar
+
+- El jugador puede realizar las interacciones que permita la habitación en la que se encuentra, siempre que cumpla sus requisitos y pueda pagar los dados o recursos correspondientes.
+- Las interacciones de habitación incluyen sus acciones propias, como Buscar, Teletransportación, Fuente de curación, Previsión Lejana y las demás descritas en la Parte V.
+- La activación, resolución o intento de desactivación de una trampa también forma parte de la acción Interactuar.
+- Las interacciones relacionadas con enemigos también se realizan mediante esta acción cuando la regla de la habitación o del enemigo las permita.
+- El jugador no puede realizar una interacción normal de la habitación mientras siga pendiente un evento obligatorio de trampa o enemigo que deba resolver primero. Debe resolver ese evento antes de acceder a las demás interacciones disponibles.
+- Esta restricción no elimina la posibilidad de que la propia interacción sea la acción necesaria para resolver o intentar desactivar la trampa, ni sustituye la ventana independiente de combate.
+
+#### Combatir
+
+- Combatir abre una ventana de combate independiente.
+- Dentro de esa ventana, el jugador asigna dados disponibles a su ataque y a su defensa, respetando los requisitos de las armas, armaduras, escudos, accesorios y demás efectos equipados.
+- El jugador busca derrotar al enemigo mediante la resolución de ataque y defensa descrita en la Parte VI.
+- La interfaz de combate no debe mezclarse con la lista de interacciones normales de la habitación; debe representar únicamente las opciones válidas para el equipo realmente equipado.
+
+#### Previsión
+
+- Para utilizar Previsión, el jugador debe agotar un dado azul de valor **4 o más**.
+- Previsión permite revelar una habitación adyacente que todavía no haya sido revelada, siempre que exista una puerta/salida abierta desde la habitación actual hacia esa posición.
+- La habitación revelada debe orientarse y colocarse respetando las reglas de conexión y orientación de la sección 5.1. El jugador no puede revelar una posición sin una puerta que permita conectarla.
+- Si la habitación revelada contiene un enemigo, se genera inmediatamente un enemigo en ella, pero no se inicia combate mientras el jugador no se encuentre en esa habitación y el jugador no pierde HP por revelarla a distancia. Si contiene una trampa, esta queda activa y se resolverá si el jugador entra en la habitación.
+- La habilidad del accesorio Tiara del Vidente modifica únicamente el requisito de esta acción: permite utilizar Previsión con un dado azul de cualquier valor. No modifica Previsión Lejana, que es una interacción distinta descrita en la sección 7.4.
+
+
 
 ## 7. Interacciones de habitación
 
