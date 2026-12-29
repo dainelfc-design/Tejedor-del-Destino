@@ -165,13 +165,17 @@ Una vez generada la mazmorra, la interfaz muestra el anuncio inicial de la prueb
 
 Este anuncio comunica que la partida ha comenzado, identifica el turno actual y aclara que no se activa ningún evento del track de destino en este primer turno. La creación de la mazmorra ya se habrá completado en segundo plano antes de mostrar el mensaje.
 
-**Pantalla de Tejido de dados**
+**Pantalla única de Tejido de dados**
 - Después del anuncio de inicio de turno, se muestra la pantalla **Tejido de dados**. Esta pantalla se utiliza al comienzo de cada turno, incluido el turno 1.
+- Toda la preparación de los dados del turno debe resolverse dentro de esta misma pantalla y como un único paso lógico. No se deben abrir pantallas independientes para la tirada inicial, los relances y la selección de combinaciones, ya que forman parte de una misma fase de preparación.
 - Al entrar en ella, los dados del personaje se presentan inicialmente en blanco, antes de realizar la tirada inicial.
 - El jugador realiza la tirada inicial de todos sus dados y, a continuación, puede seleccionar individualmente los dados que desea relanzar.
-- Dispone de hasta dos relances base. Puede relanzar los dados que quiera en cada ocasión y no está obligado a gastar los dos relances: puede finalizar esta fase antes.
-- Una vez finalizados los relances, la interfaz pasa a la fase de combinaciones, donde el jugador selecciona y confirma las combinaciones que utilizará con los resultados obtenidos.
-- La pantalla y sus controles deben respetar íntegramente el procedimiento, los modificadores y las restricciones definidos en las secciones 6.1 y 6.2. Esta sección describe el lugar de esa fase dentro del flujo de interfaz y no crea una segunda versión de las reglas de dados.
+- Dispone de hasta dos relances base. Puede relanzar los dados que quiera en cada ocasión y no está obligado a gastar los dos relances: puede finalizar esta fase antes. Los controles y la información visible se actualizan dentro de la misma pantalla según el estado de la tirada y los relances restantes.
+- Al terminar el último relance o elegir finalizar los relances antes de agotarlos, la misma pantalla presenta las combinaciones disponibles con los resultados obtenidos. El jugador puede seleccionar más de una combinación, siempre que cada dado se asigne como máximo a una combinación y se respeten las demás restricciones de las secciones 6.1 y 6.2.
+- Una vez seleccionadas las combinaciones, el jugador las confirma mediante un control dentro de esa misma pantalla. Después se presenta allí mismo la confirmación para comenzar la fase de acciones del turno.
+- La interfaz debe cambiar de forma contextual los controles y la información de la pantalla a medida que el jugador avanza por la tirada inicial, los relances, la selección de combinaciones, su confirmación y el comienzo de las acciones. No debe convertir estas etapas en tres pantallas distintas ni obligar al jugador a navegar entre ellas.
+- La pantalla y sus controles deben respetar íntegramente el procedimiento, los modificadores y las restricciones definidos en las secciones 6.1 y 6.2. Esta sección describe la experiencia de interfaz y no crea una segunda versión de las reglas de dados.
+- Como mejora visual deseada, el lanzamiento inicial y cada relance pueden incluir una animación breve en la que los dados alternen rápidamente sus caras antes de detenerse en el resultado aleatorio ya determinado. La duración orientativa es de medio segundo. La animación es exclusivamente visual: no modifica el resultado ni las reglas de la tirada.
 
 **Turnos posteriores**
 - El texto especial de bienvenida anterior no vuelve a aparecer después del turno 1.
