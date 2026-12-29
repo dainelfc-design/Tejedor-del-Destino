@@ -69,7 +69,7 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 3. **Selección de raza:** el jugador escoge una de las razas disponibles. Las razas aparecen en una lista vertical. Al consultar una raza, su ficha descriptiva se despliega inmediatamente debajo de ella; solo puede permanecer desplegada una ficha a la vez. Al abrir otra raza, la anterior se cierra. La ficha muestra la distribución de los cinco dados, los HP iniciales y una descripción completa de la habilidad racial, incluida su condición de activación y su efecto. Consultar una raza no equivale a seleccionarla: la elección se confirma mediante una acción diferenciada.
 4. **Selección de equipo inicial:** el jugador escoge una de las configuraciones de manos disponibles y equipa las piezas compatibles en los espacios correspondientes, conforme a las secciones 3.2 y 4.1. La pantalla explica las ranuras, las familias de armas y sus atributos asociados. La Armadura Ligera se equipa automáticamente; el jugador no escoge armadura ni accesorio inicial.
 5. **Revisión de la ficha del personaje:** después de confirmar el equipo, se muestra una ventana de resumen con la raza elegida, sus dados iniciales, HP y todo el equipo equipado. Desde esta ventana el jugador puede regresar a la selección de raza o de equipo y modificar sus decisiones.
-6. **Comienzo de la partida:** cuando el jugador confirma la ficha, se muestra un mensaje de despedida y buenos deseos, expresando la esperanza de que sea lo bastante fuerte para superar su prueba. A continuación comienza el turno 1, cuya secuencia se define en las reglas de turno.
+6. **Comienzo de la partida:** cuando el jugador confirma la ficha y pulsa **Comenzar**, la aplicación genera la mazmorra en segundo plano conforme a la configuración de preparación y generación definida en las reglas del mapa. El proceso y la disposición de la mazmorra no se muestran al jugador. Una vez completada la generación, se presenta la pantalla de inicio del turno 1 descrita en la sección 2.4.
 
 **Comportamiento y coherencia**
 - La selección de raza y la selección de equipo son pasos de preparación distintos y deben presentarse en ese orden.
@@ -142,6 +142,39 @@ Los colores son la representación visible de los hilos del destino y de los atr
 - Esta sección fija el orden, la información que debe mostrarse y el comportamiento funcional de las pantallas. No establece todavía el texto literario definitivo de todas las descripciones de raza, el mensaje final de despedida ni los detalles gráficos de cada interfaz.
 - Los requisitos de cada pieza de equipo siguen definidos en el catálogo de equipo; no se deben inventar ni simplificar para la pantalla de selección.
 - La secuencia del turno 1 y los eventos que ocurren al comenzar ese turno se documentarán en las reglas de turno y no se anticipan ni modifican aquí.
+
+### 2.4. Generación oculta de la mazmorra y presentación del turno 1
+
+**CONFIRMADO — TRANSICIÓN AL INICIO DE LA PARTIDA.** Esta sección define lo que sucede inmediatamente después de que el jugador confirme la ficha final del personaje y pulse **Comenzar**.
+
+**Generación de la mazmorra**
+- La aplicación genera la mazmorra en segundo plano, utilizando la configuración, las pilas, la selección y la distribución de habitaciones ya establecidas en las reglas de preparación del mapa.
+- La generación debe completarse antes de presentar al jugador la pantalla de juego del turno 1.
+- El proceso de generación es interno: no se muestra una animación, listado, mapa provisional ni información que revele la disposición de la mazmorra.
+- La pantalla inicial del turno 1 tampoco debe revelar la ubicación de habitaciones, objetivos, reliquias ni otros elementos ocultos. La exploración debe permitir descubrirlos durante la partida.
+- La generación en segundo plano no modifica ni sustituye las reglas de construcción del mapa; únicamente establece cuándo se ejecutan dentro de la secuencia de inicio.
+
+**Presentación del turno 1**
+Una vez generada la mazmorra, la interfaz muestra el anuncio inicial de la prueba. El texto especial de bienvenida se utiliza exclusivamente en el turno 1:
+
+> **Ha comenzado tu prueba.**
+>
+> Estás en el **Turno 1** y no hay eventos que se produzcan más allá que la creación de la mazmorra donde se desarrollará tu prueba.
+>
+> A continuación, procede a tejer tu destino de este turno.
+
+Este anuncio comunica que la partida ha comenzado, identifica el turno actual y aclara que no se activa ningún evento del track de destino en este primer turno. La creación de la mazmorra ya se habrá completado en segundo plano antes de mostrar el mensaje.
+
+**Turnos posteriores**
+- El texto especial de bienvenida anterior no vuelve a aparecer después del turno 1.
+- Al inicio de cada turno posterior, la interfaz anuncia el número de turno y los eventos del track de destino que correspondan según las reglas de la sección del track temporal.
+- Los anuncios deben respetar el orden de resolución y las comprobaciones especiales ya definidas para los cambios de etapa y los eventos del track.
+- El texto del anuncio debe describir los eventos que realmente se activan en ese turno; no debe insinuar que ocurre un evento cuando el track no lo indica.
+
+**Límite de alcance**
+- Esta sección define el momento de generación oculta y la presentación narrativa del turno 1. No vuelve a definir la composición, el barajado ni la colocación de las habitaciones, que permanecen regulados en la sección del mapa.
+- La resolución completa del turno 1 —tirada inicial, relances, combinaciones, habilidad racial y acciones— se rige por las reglas generales de turno. El usuario definirá por separado cualquier detalle adicional de esa secuencia.
+
 
 ---
 
