@@ -55,7 +55,7 @@ La interfaz utilizará como referencia artística el estilo de Game-icons.net. L
 
 **Reglas de integración y seguridad:**
 
-- Los SVG se incorporarán dentro del HTML; no se utilizarán archivos externos en tiempo de ejecución.
+- Los SVG se incorporarán dentro del HTML; no se utilizarán archivos externos en tiempo de ejecución. Esta condición forma parte de la política offline estricta.
 - Antes de integrar cada SVG se normalizará para usar color heredado (`currentColor`) cuando proceda y fondo transparente, preservando el dibujo original. No se alterará la autoría ni se presentará una adaptación como obra original.
 - Rechazar o limpiar cualquier SVG que contenga scripts, `foreignObject`, manejadores de eventos, referencias externas, recursos embebidos no necesarios o contenido activo.
 - Los símbolos tendrán IDs únicos y referencias internas controladas. No insertar SVG crudo desde datos de usuario.
@@ -69,6 +69,34 @@ La interfaz utilizará como referencia artística el estilo de Game-icons.net. L
 - `IconRegistry.get(key)`: devuelve metadatos del icono o un resultado de ausencia explícito.
 - `IconRenderer.render(key, options)`: produce la representación visual segura o el fallback, sin mutar estado de juego.
 - `IconCredits.list()`: devuelve las atribuciones de los activos realmente incluidos.
+
+## Política offline estricta
+
+El HTML ejecutable será netamente offline desde esta etapa y no realizará solicitudes de red durante su uso.
+
+- Todo CSS, JavaScript, SVG, fuente tipográfica, textura e imagen necesarios para la aplicación estarán integrados en el propio HTML o serán recursos locales incluidos dentro del mismo archivo.
+- Prohibidos CDN, `@import`, Google Fonts, bibliotecas remotas, scripts externos, hojas de estilo externas, imágenes remotas, `fetch`, XHR, WebSocket, telemetría, analítica y llamadas a APIs durante la ejecución.
+- Los enlaces de créditos pueden conservar la URL de origen como texto o hipervínculo informativo, pero la aplicación no intentará abrirlos ni consultarlos automáticamente.
+- La descarga y revisión de activos desde Game-icons.net es una tarea de preparación/desarrollo, no una dependencia del juego. Los SVG seleccionados se validarán, se integrarán en el sprite local y el HTML final no dependerá del sitio.
+- Añadir una comprobación de auditoría que busque referencias de red en HTML/CSS/JS y una prueba manual desconectando la red antes de abrir el archivo. La prueba debe comprobar que la preparación y las pantallas implementadas funcionan sin conexión.
+
+## Inventario preliminar de iconos candidatos
+
+La revisión inicial del catálogo confirma candidatos claros para varias categorías. Esta lista es orientativa, no una selección final; cada icono deberá revisarse visualmente antes de incorporarlo y conservar su autoría individual.
+
+- **Razas/personajes:** `dwarf-face` (Enano), `woman-elf-face` (posible referencia para Elfo), `orc-head` (referencia visual para Semiorco). No se ha confirmado todavía una correspondencia satisfactoria para Humano, Gnomo y Dríade; no se asignará un icono genérico sin revisión.
+- **Equipo:** `battle-axe`, `sharp-axe`, `halberd`, `pocket-bow`, `shield`, `breastplate`, `leather-armor`, `ring`.
+- **Enemigos:** `goblin`, `goblin-head`, `slime`, `troll`, `golem-head`, `grim-reaper`; el icono final se elegirá según el bestiario real del reglamento.
+- **Trampas:** `spikes`, `fire-ring`, `fire-wave`, `gift-trap`, además de la categoría general Trap.
+- **Habitaciones y lugares:** `dungeon-gate`, `cave-entrance`, `entry-door`, `closed-doors`, `stairs`, `chest`, `open-treasure-chest`, `shop`, `star-altar`.
+- **Habilidades/efectos:** `fire-spell-cast`, `healing`, `fire-gem`, más símbolos específicos por definir cuando se cotejen las habilidades y los efectos exactos.
+
+Referencias de exploración:
+- Categorías: https://game-icons.net/tags.html
+- Personajes de fantasía: https://game-icons.net/tags/medieval-fantasy.html
+- Armas: https://game-icons.net/tags/weapon.html
+- Armaduras: https://game-icons.net/tags/armor.html
+- Trampas: https://game-icons.net/tags/trap.html
 
 ## Contratos de dominio acordados
 
@@ -242,7 +270,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 
 ## Auto-revisión del plan
 
-- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección concreta de iconos requiere revisión y atribución por activo.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
+- **Política offline:** ningún recurso de ejecución se descargará ni consultará por red; la adquisición de iconos será exclusivamente de desarrollo y el HTML contendrá todos los activos necesarios.\n- **Inventario preliminar:** hay candidatos confirmados para armas, armaduras, monstruos, trampas, habitaciones y efectos; quedan por resolver visualmente algunas razas.\n- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección concreta de iconos requiere revisión y atribución por activo.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
 - **Consistencia:** los contratos de `Catalogs`, `Character`, `Equipment` y `Setup` se mantienen idénticos entre tareas. Las tareas posteriores consumen solo interfaces producidas antes.
 - **Pruebas:** cada unidad comienza con RED, se confirma el motivo de fallo, se implementa lo mínimo, se corre la prueba focal y la suite de regresión.
 - **Review Focus:** cada uno de los cinco riesgos tiene una prueba en la tarea propietaria.
