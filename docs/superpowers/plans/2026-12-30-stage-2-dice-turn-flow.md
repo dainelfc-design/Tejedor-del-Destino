@@ -47,6 +47,8 @@ Implementar el motor de dados como lógica de dominio independiente del mapa. El
 
 - Servicios de dominio `Dice` y `Turn` integrados en `prototype/fateweaver.html`.
 - Interfaz de prueba sin mapa accesible después de confirmar el personaje.
+- Durante la selección de combinaciones, la interfaz muestra una guía dinámica de la habilidad racial: qué buscar, su efecto y si el requisito ya está cumplido. Resalta con borde dorado los candidatos que pueden activar la habilidad; para Artesano, cualquier combinación contribuye hasta confirmar dos.
+- La misma guía advierte que los dados que no formen parte de una combinación confirmada no estarán disponibles durante ese turno.
 - Preparación antes de la tirada. Los turnos con evento del track o comprobación de etapa quedan bloqueados hasta que el sistema futuro resuelva esa preparación; no se simulan eventos de enemigos ni objetivos.
 - Las seis habilidades raciales se disparan desde combinaciones confirmadas. Se resuelven directamente la curación, la elección de Adaptabilidad, los valores del Arcanista y la recompensa del Artesano. Los modificadores de Explorador y Piel Gruesa quedan en el estado del turno para su consumo por trampas/daño en etapas posteriores.
 - Los dados de combinaciones confirmadas son los únicos disponibles. Los dados no asignados permanecen inutilizables; los gastados pasan a agotados.
@@ -56,7 +58,7 @@ Implementar el motor de dados como lógica de dominio independiente del mapa. El
 ## Verificación
 
 **CI:** ejecución Playwright `52819440764`, commit `a15130380592d16f99fd374464e19eb5e64af273`.  
-**Resultado:** 23 pruebas superadas, 0 fallidas. Incluye cinco pruebas de regresión de Etapa 1 y dieciocho pruebas de Etapa 2.
+**Resultado original:** 23 pruebas superadas, 0 fallidas. La mejora posterior de guía racial añade tres pruebas de regresión específicas; su nueva ejecución CI está pendiente.
 
 La verificación cubre el flujo de preparación y tirada, las nueve combinaciones, selección y exclusividad de dados, relances, bonificaciones de dados por conjuntos, habilidades raciales, recompensa del Artesano, límite de turnos y finalización.
 
