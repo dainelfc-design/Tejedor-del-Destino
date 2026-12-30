@@ -62,7 +62,7 @@ La interfaz utilizará como referencia artística el estilo de Game-icons.net. L
 - Cada entrada tendrá fallback accesible si falta el icono: nombre textual y/o símbolo neutral; un icono ausente nunca debe romper la pantalla.
 - El icono es presentación, no regla: cambiar un icono no cambia estadísticas, compatibilidad, efectos ni estado del juego.
 - Registrar por icono su título, autor y URL de origen. Game-icons.net declara la colección bajo CC BY 3.0; los créditos visibles deberán atribuir a los autores correspondientes y enlazar la fuente/licencia. Verificar la atribución específica de cada activo antes de distribuir la versión final.
-- No seleccionar arbitrariamente iconos definitivos durante la implementación de la infraestructura. La selección visual de las seis razas ya fue aprobada por el usuario y debe respetarse; los iconos de las demás categorías seguirán sujetos a revisión y aprobación antes de incorporarlos.
+- No seleccionar ni sustituir iconos por iniciativa propia. Todas las selecciones registradas en `assets/icons/game-icons/README.md` están aprobadas por el usuario y deben respetarse. Cualquier icono para una categoría o elemento no incluido en ese inventario requerirá aprobación antes de incorporarse.
 
 **Contratos internos:**
 
@@ -93,15 +93,15 @@ El usuario aprobó visualmente la selección de los seis iconos de raza. Esta se
 | Gnomo | `race.gnome` | Wizard Face (`wizard-face`) | Delapouite | https://game-icons.net/1x1/delapouite/wizard-face.html |
 | Hada | `race.fairy` | Fairy (`fairy`) | Delapouite | https://game-icons.net/1x1/delapouite/fairy.html |
 
-Los seis activos se integrarán como SVG locales dentro del HTML offline. Conservar la atribución individual y la licencia CC BY 3.0 en `IconCredits`. La aprobación de la selección no significa que los SVG ya estén descargados, sanitizados o integrados.
+Los seis activos se integrarán como SVG locales dentro del HTML offline. Conservar la atribución individual y la licencia CC BY 3.0 en `IconCredits`. Los seis SVG de raza forman parte de la biblioteca fuente local. La aprobación de la selección no sustituye la validación técnica y sanitización de los archivos ni su integración en el HTML.
 
 ## Catálogo de iconos aprobado y biblioteca fuente
 
-La selección de iconos para las categorías ya definidas por el usuario está registrada como aprobada en `assets/icons/game-icons/README.md`. Ese archivo es la referencia canónica para los nombres de archivo, agrupaciones semánticas, autores y licencia. No reabrir ni sustituir esas elecciones sin petición expresa del usuario.
+La selección de iconos aprobada para razas, enemigos, interacciones, objetivos, conjuntos, armaduras, escudos y armas está registrada en `assets/icons/game-icons/README.md`. Ese archivo es la referencia canónica para los nombres de archivo, agrupaciones semánticas, autores y licencia. No reabrir ni sustituir esas elecciones sin petición expresa del usuario.
 
 La biblioteca fuente contiene 26 SVG locales normalizados. Cada SVG elimina el rectángulo de fondo de la versión original y utiliza `currentColor`, por lo que su fondo es transparente y el color se controla desde el renderizador. El valor normal de la interfaz será negro; la única excepción cromática acordada son las cinco variantes del esqueleto, que comparten el mismo SVG y reciben el color de su variante.
 
-La presencia de los SVG fuente en el repositorio no equivale a su integración final en el HTML único. La tarea de implementación debe incrustar los activos aprobados en `IconLibrary`, registrar sus metadatos en `IconRegistry`, producir los créditos desde los activos realmente utilizados y comprobar visualmente el resultado.
+La presencia de los SVG fuente en el repositorio no equivale a su integración final en el HTML único. La tarea de implementación debe validar y sanitizar los activos aprobados, incrustarlos en `IconLibrary`, registrar sus metadatos en `IconRegistry`, producir los créditos desde los activos realmente utilizados y comprobar visualmente el resultado.
 
 ---
 
@@ -242,7 +242,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - [ ] **Step 4: Implementar el renderizador único** con opciones de tamaño/estilo y fallback accesible. Las vistas consumirán claves semánticas; no insertarán SVG ni rutas directamente.
 - [ ] **Step 5: Implementar créditos** a partir de los metadatos de los activos realmente integrados. No inventar autores ni atribuciones.
 - [ ] **Step 6: Probar unicidad, fallback, ausencia de referencias online, aislamiento del estado y atribución; ejecutar regresión.**
-- [ ] **Step 7: Asociar las seis claves semánticas de raza con los iconos aprobados en el inventario. Dejar preparadas las claves para equipo, enemigos, trampas, habitaciones y habilidades; sus iconos concretos siguen pendientes de aprobación.**
+- [ ] **Step 7: Asociar claves semánticas con todos los iconos aprobados en `assets/icons/game-icons/README.md`, incluidos razas, enemigos, interacciones, objetivos, conjuntos, armaduras, escudos y armas. Preparar claves sin asignación para elementos todavía no incluidos en el inventario, sin inventar ni elegir iconos nuevos.**
 
 ## Task 9: Flujo de preparación e interfaz
 
@@ -277,7 +277,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 
 ## Auto-revisión del plan
 
-- **Política offline:** ningún recurso de ejecución se descargará ni consultará por red; la adquisición de iconos será exclusivamente de desarrollo y el HTML contendrá todos los activos necesarios.\n- **Selección de razas:** los seis iconos de raza están aprobados por el usuario y documentados con clave semántica, autor y URL; los SVG aún deben descargarse, revisarse y sanitizarse antes de integrarse. Los iconos de las demás categorías siguen siendo candidatos.\n- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección de las seis razas está aprobada y cada activo requiere atribución individual.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
+- **Política offline:** ningún recurso de ejecución se descargará ni consultará por red; la adquisición de iconos será exclusivamente de desarrollo y el HTML contendrá todos los activos necesarios.\n- **Selección de iconos:** las selecciones incluidas en el inventario de 26 SVG están aprobadas y documentadas con autor y fuente; los archivos ya están en el repositorio, pero todavía deben pasar la validación técnica/sanitización e integrarse en el HTML. No reabrir las selecciones aprobadas.\n- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección de las seis razas está aprobada y cada activo requiere atribución individual.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
 - **Consistencia:** los contratos de `Catalogs`, `Character`, `Equipment` y `Setup` se mantienen idénticos entre tareas. Las tareas posteriores consumen solo interfaces producidas antes.
 - **Pruebas:** cada unidad comienza con RED, se confirma el motivo de fallo, se implementa lo mínimo, se corre la prueba focal y la suite de regresión.
 - **Review Focus:** cada uno de los cinco riesgos tiene una prueba en la tarea propietaria.
