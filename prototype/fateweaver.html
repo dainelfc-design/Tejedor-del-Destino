@@ -121,15 +121,42 @@ const Equipment={
   return{setCounts:counts,accessorySlots:counts.mage>=2?2:1,bonuses:{warriorAttack:counts.warrior>=2?1:0,warriorRedDie:counts.warrior>=3?1:0,thiefTrapDisable:counts.thief>=2?1:0,thiefGreenDie:counts.thief>=3?1:0,mageAccessory:counts.mage>=2?1:0,mageBlueDie:counts.mage>=3?1:0},activeEffects:items.flatMap(item=>item.effects.map(effect=>({source:item.id,...effect}))),permanentDefense:items.reduce((n,item)=>n+item.effects.filter(e=>e.kind==="permanent-defense").reduce((a,e)=>a+Number(e.value),0),0)}
  },
  prepareEquipmentChange(character,patch){
-  const candidate=structuredClone(character);
-  for(const [slot,value] of Object.entries(patch||{})){if(!Object.prototype.hasOwnProperty.call(candidate.equipment,slot))return Result.fail("UNKNOWN_SLOT","Ranura desconocida.");candidate.equipment[slot]=structuredClone(value)}
+  const candidate=structuredClone(character),oldEquipment=character.equipment;
+  const validSlots=["primary","secondary","armor","accessories"];
+  for(const slot of Object.keys(patch||{}))if(!validSlots.includes(slot))return Result.fail("UNKNOWN_SLOT","Ranura desconocida.");
+  const currentIds=Object.values(oldEquipment).flat().filter(Boolean);
+  const requestedIds=Object.entries(patch||{}).flatMap(([slot,value])=>slot==="accessories"?(value||[]):[value].filter(Boolean));
+  if(new Set(requestedIds).size!==requestedIds.length)return Result.fail("DUPLICATE_EQUIPMENT","Una pieza no puede ocupar dos espacios.");
+  for(const [slot,value] of Object.entries(patch||{})){
+   const ids=slot==="accessories"?(value||[]):[value].filter(Boolean);
+   for(const id of ids){
+    const item=Catalogs.equipment[id];if(!item)return Result.fail("UNKNOWN_EQUIPMENT","Pieza de equipo desconocida: "+id);
+    const validType=slot==="primary"?item.type==="weapon"&&item.hands>=1:slot==="secondary"?(item.type==="shield"||(item.type==="weapon"&&item.hands===1)):slot==="armor"?item.type==="armor":item.type==="accessory";
+    if(!validType)return Result.fail("INCOMPATIBLE_SLOT","La pieza "+item.name+" no cabe en "+slot+".");
+    const equippedElsewhere=currentIds.includes(id)&&!((slot==="accessories"?oldEquipment.accessories:[oldEquipment[slot]]).includes(id));
+    if(equippedElsewhere)return Result.fail("DUPLICATE_EQUIPMENT","La pieza ya está equipada en otra ranura.");
+    if(!currentIds.includes(id)&&!character.deck.includes(id)&&!character.discard.includes(id))return Result.fail("EQUIPMENT_NOT_AVAILABLE","La pieza no está en el mazo ni en el descarte.");
+   }
+  }
+  for(const [slot,value] of Object.entries(patch||{})){
+   const oldIds=slot==="accessories"?(oldEquipment.accessories||[]):[oldEquipment[slot]].filter(Boolean);
+   const newIds=slot==="accessories"?(value||[]):[value].filter(Boolean);
+   for(const id of oldIds)if(!newIds.includes(id)&&!candidate.discard.includes(id))candidate.discard.push(id);
+   for(const id of newIds){candidate.deck=candidate.deck.filter(x=>x!==id);candidate.discard=candidate.discard.filter(x=>x!==id)}
+   candidate.equipment[slot]=structuredClone(value);
+  }
+  const primary=candidate.equipment.primary?Catalogs.equipment[candidate.equipment.primary]:null;
+  const secondary=candidate.equipment.secondary?Catalogs.equipment[candidate.equipment.secondary]:null;
+  if(primary?.hands===2&&secondary)return Result.fail("TWO_HAND_CONFLICT","El arma de dos manos ocupa ambas manos.");
+  const equipped=Object.values(candidate.equipment).flat().filter(Boolean);
+  if(new Set(equipped).size!==equipped.length)return Result.fail("DUPLICATE_EQUIPMENT","Una pieza no puede ocupar dos espacios.");
   const derived=this.getDerived(candidate),accessories=candidate.equipment.accessories||[];
   if(accessories.length>derived.accessorySlots)return{ok:false,decision_required:true,error:{code:"ACCESSORY_OVERFLOW",message:"Debes escoger qué accesorio conservar."},options:accessories.slice(),candidate};
   return Result.ok(candidate);
  },
  confirmAccessoryDiscard(prepared,accessoryId){
   if(!prepared?.decision_required||!prepared.options?.includes(accessoryId))return Result.fail("INVALID_DISCARD_CHOICE","La elección de accesorio no es válida.");
-  const next=structuredClone(prepared.candidate);next.equipment.accessories=next.equipment.accessories.filter(id=>id!==accessoryId);
+  const next=structuredClone(prepared.candidate);next.equipment.accessories=next.equipment.accessories.filter(id=>id!==accessoryId);if(!next.discard.includes(accessoryId))next.discard.push(accessoryId);
   return Result.ok(next);
  },
  cancelAccessoryDiscard(prepared){if(!prepared?.decision_required)return Result.fail("NO_PENDING_DECISION","No hay una decisión pendiente.");return Result.fail("CANCELLED","El cambio de equipo se canceló; el personaje original no se modifica.")},
@@ -201,10 +228,11 @@ function runStage1Tests(){
  test("warrior_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const b=Equipment.getDerived(c).bonuses;assert(b.warriorAttack===1&&b.warriorRedDie===1,"Umbrales Guerrero incorrectos.")});
  test("thief_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"rapier",secondary:"poison-dagger",armor:"leather-armor",accessories:[]};const b=Equipment.getDerived(c).bonuses;assert(b.thiefTrapDisable===1&&b.thiefGreenDie===1,"Umbrales Ladrón incorrectos.")});
  test("mage_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb"]};const b=Equipment.getDerived(c).bonuses;assert(b.mageAccessory===1&&b.mageBlueDie===1,"Umbrales Mago incorrectos.")});
- test("derived_effects_change_after_replacement",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const change=Equipment.prepareEquipmentChange(c,{primary:"light-sword",secondary:"light-shield"});assert(change.ok&&Equipment.getDerived(change.value).bonuses.warriorAttack===0,"La bonificación no se recalculó tras sustituir piezas.")});
- test("accessory_capacity_returns_to_one_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["strength-ring","precision-ring"]};const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});assert(change.decision_required&&change.options.length===2,"No se detectó exceso de accesorios.")});
- test("player_selects_accessory_to_discard_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["strength-ring","precision-ring"]};const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});const result=Equipment.confirmAccessoryDiscard(change,"strength-ring");assert(result.ok&&result.value.equipment.accessories.join()==="precision-ring","No se conservó el accesorio elegido.")});
- test("cancel_accessory_discard_keeps_both_accessories_and_set_bonus_state_unchanged",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["strength-ring","precision-ring"]};const before=JSON.stringify(c);const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});Equipment.cancelAccessoryDiscard(change);assert(JSON.stringify(c)===before&&Equipment.getDerived(c).accessorySlots===2,"Cancelar alteró el estado original.")});
+ test("derived_effects_change_after_replacement",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};c.deck=["light-sword","light-shield"];const change=Equipment.prepareEquipmentChange(c,{primary:"light-sword",secondary:"light-shield"});assert(change.ok&&Equipment.getDerived(change.value).bonuses.warriorAttack===0,"La bonificación no se recalculó tras sustituir piezas.")});
+ test("accessory_capacity_returns_to_one_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["strength-ring","precision-ring"]};c.deck=["scale-armor"];const change=Equipment.prepareEquipmentChange(c,{armor:"scale-armor"});assert(change.decision_required&&change.options.length===2,"No se detectó exceso de accesorios.")});
+ test("player_selects_accessory_to_discard_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["strength-ring","precision-ring"]};c.deck=["scale-armor"];const change=Equipment.prepareEquipmentChange(c,{armor:"scale-armor"});const result=Equipment.confirmAccessoryDiscard(change,"strength-ring");assert(result.ok&&result.value.equipment.accessories.join()==="precision-ring","No se conservó el accesorio elegido.")});
+ test("cancel_accessory_discard_keeps_both_accessories_and_set_bonus_state_unchanged",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["strength-ring","precision-ring"]};c.deck=["scale-armor"];const before=JSON.stringify(c);const change=Equipment.prepareEquipmentChange(c,{armor:"scale-armor"});Equipment.cancelAccessoryDiscard(change);assert(JSON.stringify(c)===before&&Equipment.getDerived(c).accessorySlots===2,"Cancelar alteró el estado original.")});
+ test("equipment_replacement_preserves_unique_zones",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};c.deck=["light-sword","light-shield"];const change=Equipment.prepareEquipmentChange(c,{primary:"light-sword",secondary:"light-shield"});assert(change.ok&&change.value.discard.includes("warrior-axe")&&change.value.discard.includes("warrior-shield")&&!change.value.deck.includes("light-sword")&&!change.value.deck.includes("light-shield"),"La sustitución no movió piezas entre zonas.");const zones=[...Object.values(change.value.equipment).flat().filter(Boolean),...change.value.deck,...change.value.discard];assert(new Set(zones).size===zones.length,"Una pieza quedó duplicada entre zonas.")});
  test("initial_deck_excludes_selected_items",()=>{const d=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0);assert(!d.includes("light-sword")&&!d.includes("light-shield"),"El mazo incluye equipo seleccionado.")});
  test("initial_deck_excludes_light_armor",()=>assert(!Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0).includes("light-armor"),"La Armadura Ligera entró al mazo."));
  test("initial_deck_contains_all_other_equipment",()=>{const d=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0);assert(d.length===31&&Object.keys(Catalogs.equipment).filter(id=>!["light-sword","light-shield","light-armor"].includes(id)).every(id=>d.includes(id)),"El mazo no contiene todas las piezas restantes.")});
