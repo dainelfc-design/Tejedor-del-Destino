@@ -242,6 +242,32 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
   expect(result).toEqual({ humanChoice: null, humanAttack: 1, elfModifier: -1, dwarfReward: true, gnomeChanged: true, orcReduction: 2, fairyHp: 9, fairyHealed: 5 });
 });
 
+test("Elf Explorer activates only from an exact three-die straight", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const activate = (values, type, count) => {
+      const state = dev.Dice.createTurn(dev.Character.create("elf").value);
+      values.forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
+      state.phase = "rerolling";
+      dev.Dice.finishRerolls(state);
+      const confirmed = dev.Dice.confirmCombination(state, { type, diceIds: state.dice.slice(0, count).map(d => d.id) });
+      dev.Dice.finishCombinations(state);
+      return { confirmed: confirmed.ok, modifier: state.racialEffects.trapOvercomeModifier };
+    };
+    return {
+      straight3: activate([1, 2, 3, 5, 6], "straight3", 3),
+      straight4: activate([1, 2, 3, 4, 6], "straight4", 4),
+      straight5: activate([1, 2, 3, 4, 5], "straight5", 5)
+    };
+  });
+  expect(result).toEqual({
+    straight3: { confirmed: true, modifier: -1 },
+    straight4: { confirmed: true, modifier: 0 },
+    straight5: { confirmed: true, modifier: 0 }
+  });
+});
+
 test("the ready screen starts a map-free turn through preparation and rolling", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
