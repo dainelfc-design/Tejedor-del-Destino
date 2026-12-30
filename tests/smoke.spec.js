@@ -39,7 +39,7 @@ test("racial detail explains the exact combination that activates the ability", 
   await page.locator("#race-list .race[data-race-id=\"human\"]").click();
 
   await expect(page.locator("#race-list .race[data-race-id=\"human\"] .race-detail")).toContainText(
-    "Trío: tres dados del mismo valor."
+    "Al menos una combinación de trío."
   );
 });
 
