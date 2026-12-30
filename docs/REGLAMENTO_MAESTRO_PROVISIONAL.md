@@ -66,8 +66,8 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 **Secuencia de pantallas**
 1. **Introducción:** se muestra el título Fateweaver / Tejedor del Destino y el texto narrativo de la prueba.
 2. **Continuar:** al pulsar el botón, se cierra la introducción y se avanza a la preparación del personaje.
-3. **Selección de raza:** el jugador escoge una de las razas disponibles. Las razas aparecen en una lista vertical. Al consultar una raza, su ficha descriptiva se despliega inmediatamente debajo de ella; solo puede permanecer desplegada una ficha a la vez. Al abrir otra raza, la anterior se cierra. La ficha muestra la distribución de los cinco dados, los HP iniciales y una descripción completa de la habilidad racial, incluida su condición de activación y su efecto. Consultar una raza no equivale a seleccionarla: la elección se confirma mediante una acción diferenciada.
-4. **Selección de equipo inicial:** el jugador escoge una de las configuraciones de manos disponibles y equipa las piezas compatibles en los espacios correspondientes, conforme a las secciones 3.2 y 4.1. La pantalla explica las ranuras, las familias de armas y sus atributos asociados. La Armadura Ligera se equipa automáticamente; el jugador no escoge armadura ni accesorio inicial.
+3. **Selección de raza:** el jugador escoge una de las razas disponibles. Las razas aparecen en una lista vertical. Al consultar una raza, su ficha descriptiva se despliega inmediatamente debajo de ella; solo puede permanecer desplegada una ficha a la vez. Al abrir otra raza, la anterior se cierra. La ficha muestra la distribución de los cinco dados, los HP iniciales y una descripción completa de la habilidad racial: nombre, combinación exacta que la activa y efecto. Consultar una raza no equivale a seleccionarla: la elección se confirma mediante una acción diferenciada.
+4. **Selección de equipo inicial:** el jugador escoge una de las configuraciones de manos disponibles y equipa únicamente armas del equipo base y, cuando corresponda, el Escudo Ligero base, conforme a las secciones 3.2 y 4.1. No se muestran ni se ofrecen piezas de los conjuntos ni equipo sin conjunto en esta selección. La pantalla explica las ranuras, las familias de armas y sus atributos asociados. La Armadura Ligera se equipa automáticamente; el jugador no escoge armadura ni accesorio inicial.
 5. **Revisión de la ficha del personaje:** después de confirmar el equipo, se muestra una ventana de resumen con la raza elegida, sus dados iniciales, HP y todo el equipo equipado. Desde esta ventana el jugador puede regresar a la selección de raza o de equipo y modificar sus decisiones.
 6. **Comienzo de la partida:** cuando el jugador confirma la ficha y pulsa **Comenzar**, la aplicación genera la mazmorra en segundo plano conforme a la configuración de preparación y generación definida en las reglas del mapa. El proceso y la disposición de la mazmorra no se muestran al jugador. Una vez completada la generación, se presenta la pantalla de inicio del turno 1 descrita en la sección 2.4.
 
@@ -115,7 +115,7 @@ Los colores son la representación visible de los hilos del destino y de los atr
 - Las seis razas se presentan en una lista vertical, una debajo de otra.
 - Al consultar una raza, se despliega una ficha descriptiva inmediatamente debajo de esa raza.
 - Solo una ficha puede estar desplegada a la vez. Al consultar otra raza, la ficha anterior se cierra y se abre la nueva.
-- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y una descripción clara y completa de la habilidad racial. Debe identificar explícitamente la combinación que se necesita conseguir, describiendo su composición en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»), y explicar después el efecto que produce. No basta con mostrar únicamente el nombre de la combinación ni una etiqueta interna.
+- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y la habilidad racial con su **nombre visible**, la combinación exacta que se necesita conseguir y el efecto que produce. La combinación debe describirse en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»). El nombre, el requisito y el efecto proceden de una única definición del catálogo de razas.
 - Consultar una raza y elegirla son acciones diferenciadas. El jugador puede revisar distintas razas sin que cada consulta cambie automáticamente su elección.
 - Los datos, la condición de activación expresada en lenguaje visible y los efectos mostrados deben proceder de una única definición del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
 
@@ -126,9 +126,9 @@ Los colores son la representación visible de los hilos del destino y de los atr
   1. **Dos armas de una mano:** una pieza compatible en la mano principal y otra pieza compatible en la mano secundaria.
   2. **Un arma de una mano y un escudo:** el arma se equipa en la mano principal y el escudo en la mano secundaria.
   3. **Un arma de dos manos:** ocupa simultáneamente la mano principal y la secundaria.
-- Cada configuración debe disponer de una interfaz propia y contextual que permita elegir y equipar piezas compatibles en los espacios correspondientes. En la opción de pieza seleccionada, su icono debe aparecer inmediatamente al lado de su nombre, utilizando el espacio de vista previa de la pieza ya existente; no se añadirá un segundo selector ni una interacción paralela. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
+- Cada configuración debe disponer de una interfaz propia y contextual que permita elegir y equipar únicamente las piezas de mano del equipo base: las seis armas base y el Escudo Ligero, que solo puede ocupar la mano secundaria. No deben aparecer ni poder seleccionarse armas de conjuntos, armas sin conjunto, armaduras ni accesorios. Las restricciones se validan también en la lógica de dominio; no basta con ocultar opciones en la interfaz. En la opción de pieza seleccionada, su icono debe aparecer inmediatamente al lado de su nombre, utilizando el espacio de vista previa de la pieza ya existente; no se añadirá un segundo selector ni una interacción paralela. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
 - La pantalla explica la relación habitual entre familias de armas y atributos: muchas armas cuerpo a cuerpo se basan en **Fuerza** (dado rojo); las armas a distancia se basan en **Destreza** (dado verde); y las armas mágicas se basan en **Intelecto** (dado azul). Esta explicación es informativa y no sustituye los requisitos concretos de dados, valores, sumas o manos que tenga cada pieza en su definición de catálogo.
-- La selección inicial debe respetar el catálogo de equipo y las restricciones de la sección 4.1. La Armadura Ligera se equipa automáticamente y no forma parte de la elección; no se equipa ningún accesorio inicial.
+- La selección inicial debe respetar el catálogo de equipo y las restricciones de la sección 4.1. Solo se pueden elegir armas del equipo base y, para la configuración correspondiente, el Escudo Ligero. Las piezas no elegidas del equipo base, junto con todas las piezas de los conjuntos Guerrero, Ladrón y Mago y todo el equipo sin conjunto, se incorporan al mazo inicial y se barajan una sola vez. La Armadura Ligera se equipa automáticamente, no forma parte de la elección y nunca entra en el mazo; no se equipa ningún accesorio inicial.
 
 **Revisión y confirmación del personaje**
 - Después de confirmar la selección de equipo, se abre una ventana de resumen que presenta la ficha del personaje antes de iniciar la partida.
@@ -642,6 +642,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 3. **Un arma de dos manos:** ocupa la mano principal y la secundaria.
 
 - El Escudo Ligero cuenta como pieza de mano para la selección inicial, pero solo puede ocupar la mano secundaria.
+- Solo se pueden escoger las seis armas del equipo base y el Escudo Ligero base. Las armas de conjuntos y las piezas sin conjunto no se ofrecen durante esta selección; se incorporan al mazo conforme a la sección 4.2. El Escudo Ligero solo puede ocupar la mano secundaria.
 - Las piezas escogidas deben respetar las ranuras y restricciones de la sección 3.2.
 - La **Armadura Ligera** se equipa automáticamente al comienzo y no forma parte de la selección inicial.
 - El personaje comienza sin accesorios equipados.
@@ -650,7 +651,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 ### 4.2. Mazo de equipo
 
 El mazo se construye con:
-- Piezas del equipo base que no fueron escogidas al inicio, excepto la Armadura Ligera.
+- Piezas del equipo base que no fueron escogidas al inicio, excepto la Armadura Ligera (incluye las armas base no elegidas y el Escudo Ligero si no fue escogido).
 - Todas las piezas de los conjuntos Guerrero, Ladrón y Mago.
 - Todo el equipo sin conjunto.
 
