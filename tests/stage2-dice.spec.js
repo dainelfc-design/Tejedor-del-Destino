@@ -106,6 +106,51 @@ test("confirmed combinations cannot share dice and only their dice become availa
   expect(result).toEqual({ tripleOk: true, overlapOk: false, pairOk: true, available: 5, outside: 0 });
 });
 
+test("combination choices remain provisional, reversible, and cannot overlap", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const state = dev.Dice.createTurn(dev.Character.create("human").value);
+    [2, 2, 3, 3, 4].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    const pairA = { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) };
+    const pairB = { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) };
+    const straight = { type: "straight3", diceIds: state.dice.slice(0, 3).map(d => d.id) };
+    const first = dev.Dice.selectCombination(state, pairA);
+    const provisional = state.dice.map(d => d.status);
+    const removed = dev.Dice.selectCombination(state, pairA);
+    const afterRemove = state.dice.map(d => d.status);
+    const chooseA = dev.Dice.selectCombination(state, pairA);
+    const chooseB = dev.Dice.selectCombination(state, pairB);
+    const overlap = dev.Dice.selectCombination(state, straight);
+    const selectedCount = state.pendingCombinations.length;
+    const beforeConfirm = state.dice.map(d => d.status);
+    const finished = dev.Dice.finishCombinations(state);
+    return {
+      first: first.ok, provisional,
+      removed: removed.ok, pendingAfterRemove: state.pendingCombinations.length === 0,
+      afterRemove, chooseA: chooseA.ok, chooseB: chooseB.ok,
+      overlap: overlap.ok, selectedCount, beforeConfirm,
+      finished: finished.ok, available: state.dice.filter(d => d.status === "available").length,
+      inactive: state.dice.filter(d => d.status === "inactive").length
+    };
+  });
+  expect(result.first).toBe(true);
+  expect(result.provisional).toEqual(["unassigned", "unassigned", "unassigned", "unassigned", "unassigned"]);
+  expect(result.removed).toBe(true);
+  expect(result.pendingAfterRemove).toBe(true);
+  expect(result.afterRemove).toEqual(["unassigned", "unassigned", "unassigned", "unassigned", "unassigned"]);
+  expect(result.chooseA).toBe(true);
+  expect(result.chooseB).toBe(true);
+  expect(result.overlap).toBe(false);
+  expect(result.selectedCount).toBe(2);
+  expect(result.beforeConfirm).toEqual(["unassigned", "unassigned", "unassigned", "unassigned", "unassigned"]);
+  expect(result.finished).toBe(true);
+  expect(result.available).toBe(4);
+  expect(result.inactive).toBe(1);
+});
+
 test("dice can be spent only once and spent dice become exhausted", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
