@@ -252,7 +252,8 @@ Trabajo:
 - [x] Modelar habitaciones, orientaciones 0°/180°, entradas, salidas y conexiones recíprocas.
 - [x] Revelar habitaciones y confirmar colocación mediante una conexión válida.
 - [x] Implementar posición del jugador, puntos de movimiento por dado y coste por transición; las interrupciones de trampa/enemigo y reanudación quedan pendientes de integración.
-- Calcular adyacencia, rutas, rango, línea de visión y camino directo usando solo habitaciones reveladas.
+- [x] Calcular adyacencia, rutas y distancia de camino usando solo habitaciones reveladas y conexiones recíprocas.
+- [ ] Calcular rango, línea de visión y camino directo (pendiente de completar las reglas espaciales específicas).
 - Integrar la pantalla de mazmorra y los controles de orientación.
 
 **Discrepancia normativa pendiente de resolver:** la distribución agregada de configuraciones de entradas de la sección 5.1 (2/2/4/4/8) no coincide con las entradas individuales de las 20 habitaciones normales de la sección 5.4 (2/3/6/3/6, ordenadas como Sur+Este, Sur+Oeste, Norte+Este+Oeste, Sur+Norte+Este y cuatro lados). El código conserva las entradas individuales de la sección 5.4. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— quedan definidas con cuatro entradas (Norte, Este, Sur y Oeste), según la aclaración del usuario.
