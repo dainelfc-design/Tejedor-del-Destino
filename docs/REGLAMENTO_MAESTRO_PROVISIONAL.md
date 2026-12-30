@@ -335,6 +335,82 @@ La pestaña Mazmorra incorpora un control compacto de navegación flotante, situ
 
 ---
 
+
+### 2.6. Pestaña Personaje
+
+**CONFIRMADO — ESTRUCTURA Y COMPORTAMIENTO DE INTERFAZ.** La pestaña **Personaje** es principalmente informativa. Permite consultar de forma organizada la identidad, los atributos y el estado, el equipo equipado, los fragmentos de destino y los efectos activos del personaje. No funciona como un inventario general ni como una pantalla de gestión habitual de objetos.
+
+**Organización del contenido**
+
+La pestaña se divide en cinco secciones, presentadas de forma vertical dentro del área principal:
+
+1. **Identidad**
+   - Muestra la raza del personaje.
+   - Muestra el nombre de su habilidad racial y una descripción de su funcionamiento.
+   - La información mecánica debe proceder del catálogo de razas y no mantener una definición paralela que pueda contradecirlo.
+
+2. **Atributos y estado**
+   - Muestra los HP actuales y máximos.
+   - Muestra la experiencia (XP) acumulada.
+   - Muestra la distribución de dados del personaje, conservando los colores identificativos de cada dado.
+   - Los valores deben reflejar el estado real y actualizado de la partida.
+
+3. **Equipo equipado**
+   - Muestra las piezas que el personaje lleva equipadas en sus espacios de mano, armadura y accesorio.
+   - Cada pieza se presenta de forma individual, con su nombre, representación visual y estadísticas o efectos relevantes.
+   - La disposición debe respetar las ranuras y restricciones reales del equipo. Un arma de dos manos ocupa ambos espacios de mano y no debe representarse como dos piezas independientes.
+   - No se muestran espacios de inventario general ni piezas que el personaje no conserve equipadas.
+
+4. **Fragmentos de destino**
+   - Muestra exactamente **cuatro espacios fijos**, correspondientes al máximo de fragmentos que el personaje puede obtener durante una partida.
+   - Cada fragmento adquirido aparece en uno de esos espacios y muestra su identidad y la información relevante de su efecto.
+   - Los espacios todavía vacíos permanecen visibles y diferenciados de los ocupados, para que el jugador pueda reconocer cuántos espacios tiene disponibles.
+   - Los fragmentos se colocan en el espacio libre más a la izquierda, conforme al procedimiento de adquisición de la sección 25.4.
+   - Los fragmentos adquiridos son permanentes e irreversibles durante la partida: no se pueden desequipar, sustituir ni mover entre espacios.
+   - El catálogo y los efectos de los fragmentos se rigen exclusivamente por las reglas correspondientes; esta sección no crea fragmentos ni efectos nuevos.
+
+5. **Efectos activos**
+   - Muestra las bonificaciones, penalizaciones y estados temporales que estén afectando actualmente al personaje.
+   - Cada efecto debe identificarse con su nombre y una descripción breve de su consecuencia.
+   - La lista se actualiza automáticamente cuando un efecto comienza, cambia o termina. No deben mostrarse efectos que ya no estén activos.
+
+**Navegación interna de Personaje**
+
+La pestaña incluye un menú desplegable lateral flotante, independiente del control global de navegación entre pestañas definido en la sección 2.5. Su función es facilitar el desplazamiento entre las cinco secciones internas de Personaje.
+
+- El menú se presenta mediante un botón flotante compacto situado junto al lateral de la pantalla.
+- Al tocarlo, despliega una lista vertical con las cinco secciones: **Identidad**, **Atributos y estado**, **Equipo equipado**, **Fragmentos de destino** y **Efectos activos**.
+- Cada opción incluye un icono y el nombre de la sección.
+- Al seleccionar una opción, la vista se desplaza hasta la sección correspondiente y el menú se cierra automáticamente.
+- Al volver a tocar el botón principal con el menú abierto, este se cierra sin cambiar de sección.
+- El menú se superpone al contenido y no reserva una columna permanente ni desplaza o redimensiona las secciones.
+- Debe adaptarse a pantallas móviles, mantener contraste y tamaño táctil adecuados y evitar cubrir información o controles importantes.
+
+**Gestión contextual al obtener equipo nuevo**
+
+La pestaña Personaje no contiene un inventario general ni ofrece una gestión manual habitual para desequipar piezas. Cuando el jugador obtiene una pieza de equipo y las reglas requieren decidir cómo incorporarla, la aplicación abre una ventana o panel contextual de gestión de equipo.
+
+- La ventana presenta la nueva pieza y permite consultar sus características.
+- Cuando corresponda, muestra la comparación con la pieza equipada en la ranura compatible.
+- Permite tomar la decisión de equipar o resolver la nueva pieza de acuerdo con las reglas de recompensa, ranuras y compatibilidad del equipo.
+- La ventana debe respetar todas las restricciones de manos, armadura y accesorios. No puede ofrecer configuraciones ilegales.
+- La ventana se abre sobre la interfaz actual, sin enviar al jugador a una pantalla de inventario ni obligarlo a abandonar la acción o fase en curso.
+- Al confirmar la decisión, se cierra la ventana y el jugador regresa exactamente al contexto anterior. No reinicia el turno, no altera los dados ni avanza la fase por el mero hecho de gestionar el equipo.
+- Esta ventana contextual no constituye un inventario general ni implica que el jugador pueda conservar piezas sin equipar, salvo que otra regla de recompensa lo establezca expresamente.
+
+**Presentación visual**
+
+Como referencia de composición, las cinco secciones se presentan en paneles diferenciados y ordenados verticalmente. El equipo equipado y los fragmentos pueden mostrarse mediante tarjetas individuales. Los cuatro espacios de fragmentos deben tener el mismo tamaño y permanecer alineados, tanto si están ocupados como si están vacíos. El menú lateral flotante permite saltar entre secciones sin ocupar espacio permanente.
+
+La interfaz debe mantener coherencia visual con la pestaña Mazmorra y con el estilo general de la aplicación, pero debe aprovechar el espacio completo disponible: la barra fija de estado descrita en la sección 2.5 es exclusiva de Mazmorra y no aparece en Personaje.
+
+**Límite de alcance**
+- En la versión actual no hay consumibles; por tanto, Personaje no incluye una sección de consumibles ni controles para utilizarlos.
+- Esta sección define la estructura informativa y el comportamiento de navegación y gestión contextual. No inventa estadísticas, piezas, fragmentos, efectos ni reglas de equipo.
+- La pestaña refleja los datos de la ficha única del personaje definida en la sección 3. No mantiene copias independientes de estadísticas o efectos.
+- Los detalles gráficos no especificados —como ilustraciones definitivas, tipografía, dimensiones exactas y animaciones— pueden concretarse durante la implementación sin alterar estos requisitos.
+
+
 ## 3. La ficha del personaje es la fuente única de verdad
 
 **ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
