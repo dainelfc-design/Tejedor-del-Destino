@@ -191,7 +191,7 @@ const Setup=(()=>{
 })();
 function assert(condition,message){if(!condition)throw Error(message)}
 function runStage1Tests(){
- const savedSetup=Setup.state;
+ const savedSetup=Setup.state,savedIds=Ids.snapshot();
  const tests=[];const test=(name,fn)=>{try{fn();tests.push({name,passed:true})}catch(error){tests.push({name,passed:false,error:error.message})}};
  test("race_catalog_has_exactly_six_entries",()=>assert(Object.keys(Catalogs.races).length===6,"Se esperaban seis razas."));
  test("each_race_starts_with_five_dice",()=>Object.values(Catalogs.races).forEach(r=>assert(r.dice.red+r.dice.green+r.dice.blue===5,r.name+" no suma cinco dados.")));
@@ -255,7 +255,7 @@ function runStage1Tests(){
  test("final_character_confirmation_starts_dungeon_generation",()=>{Setup.reset();Setup.selectRace("human");Setup.createDraft();Setup.applyLoadout({primary:"light-sword",secondary:"light-shield"});const result=Setup.confirm();assert(result.ok&&result.value.phase==="dungeon-generation"&&Setup.state.phase==="dungeon-generation","No se inició la transición a generación.")});
  test("back_navigation_does_not_duplicate_equipment",()=>{Setup.reset();Setup.selectRace("human");Setup.createDraft();Setup.applyLoadout({primary:"light-sword",secondary:"light-shield"});Setup.returnToEquipment();Setup.applyLoadout({primary:"bastard-sword",secondary:null});const c=Setup.state.character;const zones=[...Object.values(c.equipment).flat().filter(Boolean),...c.deck,...c.discard];assert(zones.length===34&&new Set(zones).size===34,"La navegación duplicó o perdió piezas.")});
  test("setup_requires_race_and_loadout_before_review",()=>{Setup.reset();assert(!Setup.review().ok,"Se revisó una preparación incompleta.");Setup.selectRace("human");Setup.createDraft();Setup.applyLoadout({primary:"light-sword",secondary:"light-shield"});assert(Setup.review().ok,"No se pudo revisar el personaje preparado.");Setup.reset()});
- Setup.restore(savedSetup);
+ Setup.restore(savedSetup);Ids.restore(savedIds);
  const passed=tests.filter(t=>t.passed).length,failed=tests.length-passed;
  document.getElementById("test-output").textContent=tests.map(t=>(t.passed?"✓ ":"✗ ")+t.name+(t.error?" — "+t.error:"")).join("\n")+"\n\n"+passed+"/"+tests.length+" pruebas superadas.";
  document.getElementById("test-output").className=failed?"bad":"good";
