@@ -910,6 +910,16 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 
 
 
+### 6.9. Finalización del turno del jugador
+
+El turno del jugador puede terminar de tres maneras:
+
+1. **Finalización voluntaria:** el jugador pulsa el control «Finalizar turno». Si todavía tiene dados disponibles, la interfaz le informa de cuáles perderá al terminar y solicita confirmación. Si confirma, el turno termina y los dados disponibles no utilizados se pierden. Si cancela, regresa a la partida y conserva esos dados.
+2. **Agotamiento de dados:** cuando el jugador ya no tiene dados disponibles para realizar acciones, la interfaz muestra una notificación indicando que se ha quedado sin dados. El turno no termina automáticamente: el jugador puede seguir consultando el estado de la partida o elegir terminarlo para pasar a uno nuevo y realizar otra tirada.
+3. **Combate no resuelto a favor del jugador:** si concluye una ronda de combate y el enemigo sigue vivo, el turno del jugador termina automáticamente. No puede regresar a la exploración ni realizar otras acciones durante ese turno. Esta regla no se aplica cuando el enemigo es derrotado; en ese caso se procede conforme a la sección 14.6.
+
+En cualquier forma de finalización, una vez cerrado el turno se aplica el avance del marcador y el comienzo del siguiente turno conforme a la sección 8.1.
+
 ## 7. Interacciones de habitación
 
 ### 7.1. Buscar
@@ -1234,11 +1244,13 @@ Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo es
 
 ### 14.6. Continuar o terminar combate
 
-Al derrotar un enemigo:
-- Resolver su recompensa.
-- Si quedan dados disponibles, el jugador puede terminar el turno o continuar combatiendo.
-- Si termina, pierde los dados restantes.
-- Si continúa, selecciona otro enemigo en la misma habitación o dentro del alcance de sus armas, respetando tipo y alcance.
+Al resolver una ronda de combate:
+
+- Si el enemigo sobrevive al ataque del jugador y concluye la ronda de combate, el turno del jugador termina automáticamente. No puede volver a la exploración ni realizar otras acciones durante ese turno. Se aplica la finalización descrita en la sección 6.9.
+- Si el ataque del jugador derrota al enemigo, este no contraataca. Se resuelve su recompensa.
+- Después de derrotar al enemigo, si quedan dados disponibles, el jugador puede terminar voluntariamente el turno o continuar combatiendo.
+- Si el jugador decide terminar el turno, pierde los dados disponibles que no haya utilizado.
+- Si decide continuar, selecciona otro enemigo en la misma habitación o dentro del alcance de sus armas, respetando el tipo y el alcance.
 - Un ataque físico a distancia no puede dirigirse a un enemigo en la misma habitación.
 
 ## 15. Recompensas por derrotar enemigos
