@@ -1072,19 +1072,15 @@ Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no compl
 - Desde que se genera, el Juez queda activo y se activa todos los turnos: se mueve hacia el jugador y ataca si alcanza el rango de su ataque.
 - Los fortalecimientos I, II y III no modifican las estadísticas del Juez. Solo recibe las bonificaciones correspondientes a los objetivos incumplidos.
 
-### 8.8. Victoria y derrota
+## 8.8 Victoria y derrota
 
-La partida termina inmediatamente cuando se cumple cualquiera de las siguientes condiciones:
+La partida termina inmediatamente cuando se cumple una de estas condiciones:
 
-- **Victoria:** si el jugador derrota al Juez en cualquier momento, sin importar el turno, ha superado su destino, se convierte en un Tejedor del Destino de pleno derecho y gana la partida. La victoria se declara en el mismo instante en que el Juez es derrotado; no es necesario completar ni finalizar el turno en curso.
-- **Derrota por salud:** si los puntos de salud del jugador llegan a 0 en cualquier momento de la partida, pierde inmediatamente. La derrota se declara en ese instante, sin esperar a que termine la fase, acción, combate o turno en curso.
-- **Derrota por límite de tiempo:** si termina el turno 18 sin haber derrotado al Juez, el jugador pierde por no haber podido contener su destino.
+- **Victoria:** al derrotar al Juez, se declara la victoria en ese mismo instante. No es necesario que finalice el turno ni que se resuelvan acciones pendientes.
+- **Derrota por salud:** si la salud del jugador llega a 0 en cualquier momento de la partida, se declara la derrota automáticamente. No se espera al final del turno ni a la conclusión de la fase en curso.
+- **Derrota por tiempo:** si termina el turno 18 y el Juez sigue vivo, el jugador pierde la partida.
 
-Estas condiciones se resuelven en el momento en que se producen. Una vez declarada la victoria o la derrota, no se realizan más acciones ni resoluciones del turno.
-
-
----
-
+Durante la preparación de cada turno, el jugador dispone de la información necesaria sobre los enemigos y sus activaciones. Por tanto, debe tener en cuenta los riesgos de posicionamiento antes de que se resuelvan. Si una activación enemiga reduce la salud del jugador a 0, la derrota se declara inmediatamente, antes de la tirada inicial de ese turno.
 # PARTE V — TRAMPAS
 
 ## Reglas generales de trampas
