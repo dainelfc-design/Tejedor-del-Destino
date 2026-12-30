@@ -195,8 +195,8 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    const create = (race, values, type, count) => {
-      const state = dev.Dice.createTurn(dev.Character.create(race).value);
+    const create = (race, values, type, count, character = null) => {
+      const state = dev.Dice.createTurn(character || dev.Character.create(race).value);
       values.forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
       state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
@@ -208,7 +208,9 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     const human = create("human", [3, 3, 3, 2, 5], "triple", 3).state;
     const orc = create("half-orc", [2, 2, 2, 5, 5], "full", 5).state;
     const elf = create("elf", [1, 2, 3, 4, 5], "straight3", 3).state;
-    const dwarf = create("dwarf", [2, 2, 3, 3, 4], "twoPairs", 4).state;
+    const dwarfCharacter = dev.Character.create("dwarf").value;
+    dwarfCharacter.deck = ["hide-armor"];
+    const dwarf = create("dwarf", [2, 2, 3, 3, 4], "twoPairs", 4, dwarfCharacter).state;
     const gnome = create("gnome", [1, 2, 3, 4, 5], "straight5", 5).state;
     const gnomeChange = dev.Dice.changeGnomeValues(gnome, Object.fromEntries(gnome.pendingGnomeDice.map(id => [id, 6])));
     const humanChoice = dev.Dice.resolveRacialChoice(human, "attack");
