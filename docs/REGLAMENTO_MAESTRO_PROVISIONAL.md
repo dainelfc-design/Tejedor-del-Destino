@@ -411,6 +411,56 @@ La interfaz debe mantener coherencia visual con la pestaña Mazmorra y con el es
 - Los detalles gráficos no especificados —como ilustraciones definitivas, tipografía, dimensiones exactas y animaciones— pueden concretarse durante la implementación sin alterar estos requisitos.
 
 
+
+### 2.7. Pestaña Objetivos
+
+**CONFIRMADO — ESTRUCTURA Y COMPORTAMIENTO DE INTERFAZ.** La pestaña **Objetivos** es principalmente informativa. Permite consultar el track completo de destino, el objetivo activo, el objetivo de la siguiente etapa y la información del Juez. No sustituye ni reproduce las interacciones mecánicas y narrativas propias de las Salas de Objetivo ni de la Cámara del Juez.
+
+**Track de destino**
+
+- El track ocupa la parte superior y constituye el elemento visual principal de la pestaña.
+- Se presenta dividido claramente en tres bloques consecutivos de seis turnos, correspondientes a las etapas I, II y III.
+- El track es fijo e idéntico en todas las partidas. Todos los eventos y sus símbolos permanecen visibles desde el comienzo; no se revelan progresivamente.
+- Los eventos de cada turno y su secuencia son los definidos en la sección 8.2. La interfaz debe consultar esa definición y no mantener una secuencia visual o mecánica independiente.
+- Los objetivos asignados a las etapas I y II se seleccionan para cada partida conforme a la sección 24.5. La etapa III siempre corresponde al enfrentamiento con el Juez.
+- Cada recuadro de turno muestra su número y un símbolo que identifica el evento correspondiente. Los símbolos gráficos concretos pueden definirse visualmente, pero deben distinguir de forma consistente: ausencia de evento, generación, activación y fortalecimiento.
+- Los turnos completados se muestran visualmente atenuados; el turno actual se destaca con un borde o tratamiento visual claramente reconocible; los turnos futuros conservan sus símbolos visibles y legibles.
+- El track se actualiza automáticamente al avanzar el marcador de turno. La presentación visual no altera el orden ni el momento de resolución de los eventos descritos en la sección 8.
+
+**Tarjetas de objetivos**
+
+Debajo del track se muestran las tarjetas informativas de los objetivos de las etapas I y II:
+
+- La tarjeta del objetivo activo ocupa la posición principal y recibe el mayor énfasis visual.
+- La tarjeta del objetivo de la siguiente etapa permanece visible debajo, con menor énfasis visual, pero muestra desde el comienzo toda su información. No se ocultan su descripción, condiciones ni pasos por estar todavía inactivo.
+- Cada tarjeta muestra el nombre del objetivo, su descripción completa, sus condiciones y pasos, el progreso de cada paso y los turnos restantes de su etapa.
+- Los pasos y sus indicadores de progreso se actualizan automáticamente a partir del estado real del objetivo. La pestaña no permite marcar pasos manualmente.
+- La tarjeta identifica el estado del objetivo, según corresponda: pendiente, activo, completado o fallido.
+- Al comenzar el turno 7, después de realizar la comprobación del Objetivo I que establece la sección 8.6, la tarjeta del Objetivo II pasa a la posición principal y recibe el énfasis visual. La tarjeta del Objetivo I deja de ser la principal y queda atenuada.
+- La información de estas tarjetas es de consulta. Las interacciones específicas de cada objetivo siguen realizándose en las salas e interfaces definidas para ese objetivo.
+
+**Tarjeta informativa del Juez**
+
+- La tarjeta del Juez también permanece visible desde el comienzo de la partida, con menor énfasis visual mientras no haya llegado su etapa.
+- Muestra la identidad del Juez seleccionado para la partida y su descripción.
+- Presenta sus estadísticas base y sus valores actuales: vida actual y máxima, ataque, defensa, daño de activación y daño de contraataque, siempre que esos atributos estén definidos para el Juez seleccionado.
+- Los valores base y los incrementos acumulados deben distinguirse visualmente. Los valores actuales reflejan todas las modificaciones aplicables y no se calculan mediante una copia independiente de las estadísticas del Juez.
+- Incluye un registro individual de los objetivos incumplidos. Cada entrada identifica la etapa/objetivo que fracasó y muestra la penalización que produjo.
+- Cada objetivo incumplido concede permanentemente al Juez **+1 ataque, +1 defensa y +1 contraataque**, conforme a la sección 8.6. Las penalizaciones se acumulan si fracasan ambos objetivos; no se sustituyen entre sí.
+- Incluye un resumen de los incrementos acumulados, mostrando por separado el total añadido a ataque, defensa y contraataque.
+- La vida actual se actualiza durante el combate. Las estadísticas y los incrementos se actualizan automáticamente cuando se aplica una penalización u otro efecto que modifique al Juez.
+- La tarjeta muestra el estado del Juez: **pendiente**, **generado** o **derrotado**.
+- Al comenzar el turno 13, una vez resuelta la comprobación del Objetivo II y generado el Juez conforme a la sección 8, su tarjeta pasa a ocupar la posición principal y recibe el mismo nivel de énfasis visual que tenía la tarjeta del objetivo activo.
+- La tarjeta es informativa y no sustituye las interacciones de la Cámara del Juez. Tampoco debe revelar ubicaciones físicas de salas, objetivos o elementos ocultos de la mazmorra.
+
+**Fuente de información y coherencia**
+
+- El track obtiene sus turnos y eventos de la definición central de la sección 8.
+- Las tarjetas de objetivos obtienen sus textos, condiciones y pasos de los datos del objetivo seleccionado y de su estado real durante la partida.
+- La tarjeta del Juez obtiene la identidad y las estadísticas del Juez seleccionado, así como las modificaciones y el estado registrados en la partida.
+- No deben existir valores, contadores ni estados paralelos mantenidos exclusivamente por la interfaz. La pestaña refleja la fuente única de verdad de las reglas y del estado de la partida.
+- Esta sección define la organización y el comportamiento informativo de la pestaña; no inventa estadísticas para los Jueces ni completa las fichas que permanecen pendientes de diseño en la sección 25.1.
+
 ## 3. La ficha del personaje es la fuente única de verdad
 
 **ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
