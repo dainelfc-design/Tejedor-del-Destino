@@ -328,3 +328,27 @@ test("green movement is reduced to one point by the documented armor modifier", 
   });
   expect(result).toEqual({normal:2,reduced:1});
 });
+
+
+test("pathfinding uses only revealed rooms connected by reciprocal openings", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+    const target=dungeon.cells.find(cell=>!cell.revealed &&
+      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+    const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
+    dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
+    const hidden=dungeon.cells.find(cell=>!cell.revealed);
+    return {
+      path:dungeon.shortestPath(source.position,target.position),
+      distance:dungeon.distanceBetween(source.position,target.position),
+      hiddenPath:dungeon.shortestPath(source.position,hidden.position),
+      hiddenDistance:dungeon.distanceBetween(source.position,hidden.position)
+    };
+  });
+  expect(result.path).toHaveLength(2);
+  expect(result.distance).toBe(1);
+  expect(result.hiddenPath).toEqual([]);
+  expect(result.hiddenDistance).toBe(Infinity);
+});
