@@ -123,6 +123,23 @@ test("only the judge room is revealed at generation and hidden identities are no
   expect(result.startMatchesJudge).toBe(true);
 });
 
+
+test("the judge and both objective rooms have four openings and their canonical names", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon = window.FateweaverDev.Dungeon.create();
+    return ["judge-room","objective-1","objective-2"].map(id => {
+      const card = dungeon.cells.find(cell => cell.card.id === id).card;
+      return { id: card.id, name: card.name, openings: [...card.openings].sort() };
+    });
+  });
+  expect(result).toEqual([
+    { id: "judge-room", name: "Sala del Juez", openings: ["E","N","S","W"] },
+    { id: "objective-1", name: "Sala de los Presagios", openings: ["E","N","S","W"] },
+    { id: "objective-2", name: "Sala de Adivinación", openings: ["E","N","S","W"] }
+  ]);
+});
+
 test("the three piles retain their prescribed composition and order", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
