@@ -208,7 +208,7 @@ test("movement only crosses connected doors and reveals a hidden room after orie
     turn.phase = "actions";
     turn.dice.forEach(d => d.status = "available");
     const source = { position: 1, x: 1, y: 1, entries: ["east"], rotation: 0, revealed: true };
-    const target = { position: 2, x: 2, y: 1, catalogId: "room-1", entries: ["north","east","west"], rotation: 0, revealed: false };
+    const target = { position: 2, x: 2, y: 1, catalogId: "room-01", entries: ["north","east"], rotation: 0, revealed: false };
     const map = { rooms: [source, target], playerPosition: 1 };
     const movement = Dungeon.startMovement(map, turn, turn.dice[0].id).value;
     const preview = Dungeon.move(map, movement, 2);
