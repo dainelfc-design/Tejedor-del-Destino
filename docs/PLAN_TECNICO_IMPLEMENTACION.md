@@ -342,7 +342,7 @@ No es necesario resolver todos los detalles técnicos hoy, pero sí antes de que
 3. Formato de identificadores únicos para instancias.
 4. Contrato de las acciones: parámetros, validación, resultado y eventos emitidos.
 5. Qué estados temporales deben persistir entre turnos y cuáles se recalculan.
-6. **Guardado de partida:** fuera del alcance de esta primera versión. El estado vive solo en memoria durante la sesión y se pierde al cerrar o recargar. No implementar guardado, carga, perfiles ni persistencia local. La arquitectura puede mantener el estado central preparado para que una futura aplicación oficial incorpore guardado, pero sin desarrollar esa capacidad ahora.
+6. Si habrá guardado de partida. El reglamento todavía no define persistencia; no se debe añadir un sistema de guardado por suposición.
 7. Formato de escenarios de prueba y herramienta de ejecución compatible con el entorno offline.
 
 La decisión de tecnología debe priorizar simplicidad, legibilidad y funcionamiento local. No se incorporará un framework pesado ni dependencias externas sin una necesidad demostrada.
