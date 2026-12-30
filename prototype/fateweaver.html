@@ -202,7 +202,8 @@ const EquipmentUI=(()=>{
   prepared.options.forEach(id=>{const item=Catalogs.equipment[id],label=document.createElement("label"),radio=document.createElement("input");label.className="modal-choice";radio.type="radio";radio.name="accessory-to-discard";radio.value=id;radio.addEventListener("change",()=>selectAccessory(id));label.append(radio,document.createTextNode("Descartar "+(item?.name||id)));choices.append(label)});
   document.getElementById("confirm-accessory-discard").disabled=true;panel().classList.remove("hidden");return Result.ok(true);
  }
- function selectAccessory(id){if(!pending||!pending.options.includes(id))return Result.fail("INVALID_DISCARD_CHOICE","Accesorio no disponible.");selected=id;document.getElementById("confirm-accessory-discard").disabled=false;return Result.ok(id)}\n function confirm(){if(!pending||!selected)return Result.fail("CHOICE_REQUIRED","Selecciona el accesorio que deseas descartar.");const result=Equipment.confirmAccessoryDiscard(pending,selected);if(result.ok){const callback=onResolve;close();if(callback)callback(result)}return result}
+ function selectAccessory(id){if(!pending||!pending.options.includes(id))return Result.fail("INVALID_DISCARD_CHOICE","Accesorio no disponible.");selected=id;document.getElementById("confirm-accessory-discard").disabled=false;return Result.ok(id)}
+ function confirm(){if(!pending||!selected)return Result.fail("CHOICE_REQUIRED","Selecciona el accesorio que deseas descartar.");const result=Equipment.confirmAccessoryDiscard(pending,selected);if(result.ok){const callback=onResolve;close();if(callback)callback(result)}return result}
  function cancel(){if(!pending)return Result.fail("NO_PENDING_DECISION","No hay una decisión pendiente.");const result=Equipment.cancelAccessoryDiscard(pending),callback=onResolve;close();if(callback)callback(result);return result}
  return{openAccessoryOverflow,selectAccessory,confirm,cancel,get pending(){return Boolean(pending)}};
 })();
