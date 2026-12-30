@@ -321,3 +321,40 @@ test("turn flow respects the fixed 18-turn limit", async ({ page }) => {
   });
   expect(result).toEqual({ invalidRejected: true, nextRejected: true, code: "TURN_LIMIT_REACHED" });
 });
+
+test("forced combat ending cannot be cancelled and exhaustion does not auto-end", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const forced = dev.Dice.createTurn(character);
+    forced.phase = "actions";
+    forced.dice[0].status = "available";
+    const request = dev.Turn.requestEnd(forced, "forced-after-combat");
+    const cancel = dev.Turn.resolveEnd(forced, false);
+    const confirm = dev.Turn.resolveEnd(forced, true);
+    const exhausted = dev.Dice.createTurn(character);
+    exhausted.phase = "actions";
+    exhausted.dice.forEach(d => { d.status = "exhausted"; });
+    const notice = dev.Turn.requestEnd(exhausted, "exhaustion");
+    return {
+      confirmationRequired: request.value.confirmationRequired,
+      cancelRejected: !cancel.ok,
+      confirmed: confirm.ok && forced.phase === "ended",
+      exhaustionNotEnded: notice.ok && !notice.value.ended && exhausted.phase === "actions"
+    };
+  });
+  expect(result).toEqual({ confirmationRequired: true, cancelRejected: true, confirmed: true, exhaustionNotEnded: true });
+});
+
+test("equipment can grant a third reroll without adding another die", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const base = dev.Dice.createTurn(character);
+    const extra = dev.Dice.createTurn(character, { extraRerolls: 1 });
+    return { base: base.rerollsRemaining, extra: extra.rerollsRemaining, sameDice: base.dice.length === extra.dice.length };
+  });
+  expect(result).toEqual({ base: 2, extra: 3, sameDice: true });
+});
