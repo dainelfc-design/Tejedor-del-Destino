@@ -6,7 +6,7 @@ const gameFile = pathToFileURL(
   resolve(process.cwd(), "prototype/fateweaver.html")
 ).href;
 
-test("the technical base loads without browser errors", async ({ page }) => {
+test("the Stage 1 setup loads without browser errors", async ({ page }) => {
   const browserErrors = [];
 
   page.on("pageerror", error => browserErrors.push(error.message));
@@ -16,23 +16,47 @@ test("the technical base loads without browser errors", async ({ page }) => {
 
   await page.goto(gameFile);
 
-  await expect(page).toHaveTitle(/Fateweaver/);
+  await expect(page).toHaveTitle(/Fateweaver/i);
   await expect(page.getByRole("heading", { name: "FATEWEAVER" })).toBeVisible();
-  await expect(page.locator("#phase")).toHaveText("boot");
-  await expect(page.locator("#log li")).toHaveCount(1);
+  await expect(page.locator("#view-intro")).toBeVisible();
+  await expect(page.locator("#event-log li")).toHaveCount(1);
 
   expect(browserErrors).toEqual([]);
 });
 
-test("the built-in infrastructure checks execute successfully", async ({ page }) => {
+test("the built-in Stage 1 diagnostic suite passes", async ({ page }) => {
   await page.goto(gameFile);
-  await page.getByRole("button", { name: "Ejecutar pruebas técnicas" }).click();
+  await page.getByRole("button", { name: "Ejecutar pruebas" }).click();
 
-  await expect(page.locator("#test-result")).toContainText("8/8 pruebas superadas.");
-  await expect(page.locator("#test-result")).toHaveClass(/ok/);
+  await expect(page.locator("#test-output")).toContainText("69/69 pruebas superadas.");
+  await expect(page.locator("#test-output")).toHaveClass(/good/);
 });
 
-test("the technical base remains usable at a mobile viewport", async ({ page }) => {
+test("racial detail explains the exact combination that activates the ability", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Humano" }).click();
+
+  await expect(page.locator(".race-detail")).toContainText(
+    "Trío: tres dados del mismo valor."
+  );
+});
+
+test("the selected equipment preview places its icon beside the item name", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Humano" }).click();
+  await page.getByRole("button", { name: "Elegir raza" }).click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+
+  const preview = page.locator(".equipment-preview");
+  await expect(preview.locator("svg.game-icon")).toBeVisible();
+  await expect(preview.locator(".equipment-preview-name")).not.toBeEmpty();
+});
+
+test("the Stage 1 setup remains usable at a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(gameFile);
 
