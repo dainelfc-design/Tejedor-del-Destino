@@ -245,13 +245,13 @@ Trabajo:
 - [x] Asignar las 16 cartas a las posiciones fijas de la espiral 4 × 4.
 - [x] Situar la Sala del Juez boca arriba y conservar ocultas las otras 15 cartas.
 - [x] Añadir proveedor de azar inyectable para escenarios reproducibles.
-- [ ] Completar y validar las pruebas automatizadas del primer bloque.
+- [ ] Completar y validar las pruebas automatizadas del primer bloque (una aserción de proyección quedó desactualizada y se corrigió; CI pendiente).
 - [ ] Integrar la generación en el flujo de comienzo de partida.
 
 **Trabajo pendiente**
-- Modelar habitaciones, orientaciones, entradas, salidas y conexiones.
-- Revelar habitaciones y confirmar colocación.
-- Implementar movimiento y puntos de movimiento.
+- [x] Modelar habitaciones, orientaciones 0°/180°, entradas, salidas y conexiones recíprocas.
+- [x] Revelar habitaciones y confirmar colocación mediante una conexión válida.
+- [x] Implementar posición del jugador, puntos de movimiento por dado y coste por transición; las interrupciones de trampa/enemigo y reanudación quedan pendientes de integración.
 - Calcular adyacencia, rutas, rango, línea de visión y camino directo usando solo habitaciones reveladas.
 - Integrar la pantalla de mazmorra y los controles de orientación.
 
