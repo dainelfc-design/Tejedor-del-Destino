@@ -268,6 +268,94 @@ test("Elf Explorer activates only from an exact three-die straight", async ({ pa
   });
 });
 
+test("Human Adaptability requires a confirmed triple and offers attack or defense", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const state = dev.Dice.createTurn(dev.Character.create("human").value);
+    state.dice.forEach((d, i) => { d.value = [4, 4, 4, 2, 6][i]; d.status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    const confirmed = dev.Dice.confirmCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
+    dev.Dice.finishCombinations(state);
+    const options = state.pendingRacialChoice?.options;
+    const attack = dev.Dice.resolveRacialChoice(state, "attack");
+    return { confirmed: confirmed.ok, options, attack: attack.ok, effect: state.racialEffects.adaptability, pending: state.pendingRacialChoice };
+  });
+  expect(result).toEqual({ confirmed: true, options: ["attack", "defense"], attack: true, effect: { attack: 1, defense: 0 }, pending: null });
+});
+
+test("Dwarf Artisan rewards two confirmed combinations and permits a discard-pile choice", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("dwarf").value;
+    character.deck = ["light-sword"];
+    character.discard = ["shortbow"];
+    const state = dev.Dice.createTurn(character);
+    state.dice.forEach((d, i) => { d.value = [2, 2, 5, 5, 6][i]; d.status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    const first = dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
+    const second = dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) });
+    dev.Dice.finishCombinations(state);
+    const pending = state.pendingRacialReward;
+    const reward = dev.Dice.resolveDwarfReward(state, { source: "discard", itemId: "shortbow", action: "discard" });
+    return { first: first.ok, second: second.ok, pending, reward: reward.ok, cleared: !state.pendingRacialReward, discard: state.character.discard };
+  });
+  expect(result).toEqual({ first: true, second: true, pending: true, reward: true, cleared: true, discard: ["shortbow"] });
+});
+
+test("Half-Orc Thick Skin requires a full house and reduces incoming damage by two", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const state = dev.Dice.createTurn(dev.Character.create("half-orc").value);
+    state.dice.forEach((d, i) => { d.value = [3, 3, 3, 5, 5][i]; d.status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    const confirmed = dev.Dice.confirmCombination(state, { type: "full", diceIds: state.dice.map(d => d.id) });
+    dev.Dice.finishCombinations(state);
+    return { confirmed: confirmed.ok, reduction: state.racialEffects.damageReduction };
+  });
+  expect(result).toEqual({ confirmed: true, reduction: 2 });
+});
+
+test("Gnome Arcanist unlocks only the five dice of a confirmed five-straight", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const state = dev.Dice.createTurn(dev.Character.create("gnome").value);
+    state.dice.forEach((d, i) => { d.value = [1, 2, 3, 4, 5][i]; d.status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    const confirmed = dev.Dice.confirmCombination(state, { type: "straight5", diceIds: state.dice.map(d => d.id) });
+    dev.Dice.finishCombinations(state);
+    const ids = state.pendingGnomeDice.slice();
+    const changes = Object.fromEntries(ids.map(id => [id, 6]));
+    const changed = dev.Dice.changeGnomeValues(state, changes);
+    return { confirmed: confirmed.ok, pendingCount: ids.length, changed: changed.ok, values: state.dice.map(d => d.value), pendingCleared: state.pendingGnomeDice.length === 0 };
+  });
+  expect(result).toEqual({ confirmed: true, pendingCount: 5, changed: true, values: [6, 6, 6, 6, 6], pendingCleared: true });
+});
+
+test("Fairy Regeneration heals five HP without exceeding maximum and requires five of a kind", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("fairy").value;
+    character.hp = character.maxHp - 3;
+    const state = dev.Dice.createTurn(character);
+    state.dice.forEach(d => { d.value = 4; d.status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    const confirmed = dev.Dice.confirmCombination(state, { type: "five", diceIds: state.dice.map(d => d.id) });
+    dev.Dice.finishCombinations(state);
+    return { confirmed: confirmed.ok, hp: state.character.hp, maxHp: state.character.maxHp, healed: state.racialEffects.healed };
+  });
+  expect(result).toEqual({ confirmed: true, hp: 11, maxHp: 11, healed: 3 });
+});
+
 test("the ready screen starts a map-free turn through preparation and rolling", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
