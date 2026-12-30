@@ -169,14 +169,15 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 
 **Interfaces:**
 - Consumes: `Character.create`, `Equipment.validateLoadout`, `Equipment.applyLoadout`, `Equipment.buildInitialDeck`, `Equipment.getDerived`, `Flow`.
-- Produces: `Setup` y vistas de introducción, selección de raza y selección de equipo.
+- Produces: `Setup` y vistas de introducción, selección de raza, selección de equipo y ventana de revisión/confirmación del personaje.
 
 - [ ] **Step 1: Añadir pruebas RED** `setup_starts_at_intro`, `race_selection_updates_character_preview`, `race_list_is_vertical_and_single_expanded`, `equipment_selection_offers_exactly_three_configurations`, `confirm_character_opens_review_window`, `review_window_can_return_to_race_or_equipment`, `final_character_confirmation_starts_dungeon_generation`, `back_navigation_does_not_duplicate_equipment`.
 - [ ] **Step 2: Ejecutar y confirmar RED** por ausencia de vistas/transiciones.
-- [ ] **Step 3: Implementar secuencia** introducción/lore → selección de raza → selección de equipo inicial → generación de mazmorra. La lista de razas es vertical; solo una ficha racial se despliega a la vez, inmediatamente debajo de la raza elegida. La selección de equipo permite exactamente las tres configuraciones reglamentarias. Mostrar una vista resumida de personaje dentro de la propia pantalla de selección si resulta útil, pero no añadir una fase/pantalla independiente de revisión entre equipo y generación.
-- [ ] **Step 4: Conectar confirmación** para validar, aplicar equipo, construir el mazo y transicionar directamente a la fase de generación. La generación real de mazmorra queda fuera de esta etapa; la transición solo debe dejar el estado preparado en la fase correcta.
-- [ ] **Step 5: Probar navegación atrás/adelante y reinicio** para asegurar que no se duplican piezas, mazo o efectos.
-- [ ] **Step 6: Ejecutar la suite completa** y verificar en navegador real la secuencia de preparación.
+- [ ] **Step 3: Implementar secuencia** introducción/lore → selección de raza → selección de equipo inicial → ventana de revisión y confirmación del personaje → comienzo. La lista de razas es vertical; solo una ficha racial se despliega a la vez, inmediatamente debajo de la raza consultada. La selección de equipo permite exactamente las tres configuraciones reglamentarias.
+- [ ] **Step 4: Conectar la confirmación del equipo** para validar la configuración, aplicar las piezas y construir el mazo; después abrir la ventana de revisión. Esta ventana muestra raza, cinco dados iniciales, HP iniciales, Armadura Ligera y equipo de manos, además del espacio de accesorio vacío. Permite volver a raza o equipo sin duplicar piezas ni conservar derivados obsoletos.
+- [ ] **Step 5: Conectar la confirmación final del personaje**: al pulsar «Comenzar», mostrar el mensaje breve de despedida definido por el reglamento e iniciar la generación oculta de la mazmorra. La pantalla de turno 1 y la generación completa quedan fuera de esta etapa si el motor de mapa aún no está implementado; la transición debe dejar el estado en la fase de generación.
+- [ ] **Step 6: Probar navegación atrás/adelante y reinicio** para asegurar que no se duplican piezas, mazo o efectos.
+- [ ] **Step 7: Ejecutar la suite completa** y verificar en navegador real la secuencia de preparación.
 
 ## Task 9: Verificación de cierre de etapa
 
