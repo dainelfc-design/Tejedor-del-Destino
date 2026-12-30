@@ -263,3 +263,79 @@ test("green movement bonus is disabled by Peto del Guerrero and Armadura de Esca
   });
   expect(result).toEqual({ light: 2, warrior: 1, scale: 1 });
 });
+
+
+test("movement keeps logical position unchanged until the pawn animation completes", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const { Dungeon, Dice, Character } = window.FateweaverDev;
+    const character = Character.create("human").value;
+    const turn = Dice.createTurn(character);
+    turn.phase = "actions";
+    turn.dice.forEach(d => d.status = "available");
+    const map = { playerPosition: 1, rooms: [
+      { position: 1, x: 1, y: 1, entries: ["east"], rotation: 0, revealed: true },
+      { position: 2, x: 2, y: 1, catalogId: "room-01", entries: ["north","east"], rotation: 0, revealed: false }
+    ] };
+    const movement = Dungeon.startMovement(map, turn, turn.dice[0].id).value;
+    const preview = Dungeon.move(map, movement, 2);
+    Dungeon.move(map, movement, 2, 180);
+    const during = {
+      position: map.playerPosition,
+      revealed: map.rooms[1].revealed,
+      pendingPosition: movement.pendingPosition,
+      pointsRemaining: movement.pointsRemaining,
+      active: movement.active,
+      completeMoveExists: typeof Dungeon.completeMove === "function"
+    };
+    const completed = Dungeon.completeMove ? Dungeon.completeMove(map, movement) : null;
+    return { previewRequiresOrientation: preview.ok && preview.value.requiresOrientation, during,
+      completed: completed?.ok ?? false, finalPosition: map.playerPosition,
+      finalPoints: movement.pointsRemaining, finalActive: movement.active };
+  });
+  expect(result).toEqual({
+    previewRequiresOrientation: true,
+    during: { position: 1, revealed: true, pendingPosition: 2, pointsRemaining: 1, active: true, completeMoveExists: true },
+    completed: true, finalPosition: 2, finalPoints: 0, finalActive: false
+  });
+});
+
+test("generation follows the three documented piles without duplicating normal rooms", async ({ page }) => {
+  await page.goto(gameFile);
+  const results = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const snapshots = [];
+    for (let seed = 1; seed <= 40; seed++) {
+      let cursor = 0;
+      dev.Random.setProvider(() => ((seed * 97 + cursor++ * 43) % 997) / 997);
+      const generated = dev.Dungeon.generate();
+      if (!generated.ok) { snapshots.push({ ok: false }); continue; }
+      const rooms = generated.value.rooms;
+      const normal = rooms.filter(room => room.kind === "normal");
+      snapshots.push({
+        ok: true, total: rooms.length, normal: normal.length,
+        uniqueNormalIds: new Set(normal.map(room => room.catalogId)).size,
+        judgePositions: rooms.filter(room => room.kind === "judge").map(room => room.position),
+        objective1Positions: rooms.filter(room => room.kind === "objective" && room.objectiveStage === 1).map(room => room.position),
+        objective2Positions: rooms.filter(room => room.kind === "objective" && room.objectiveStage === 2).map(room => room.position),
+        topPileNormalCount: rooms.slice(0, 4).filter(room => room.kind === "normal").length,
+        middlePileNormalCount: rooms.slice(4, 10).filter(room => room.kind === "normal").length,
+        bottomPileNormalCount: rooms.slice(10, 16).filter(room => room.kind === "normal").length,
+        revealedCount: rooms.filter(room => room.revealed).length
+      });
+    }
+    dev.Random.useDefault();
+    return snapshots;
+  });
+  expect(results).toHaveLength(40);
+  for (const result of results) {
+    expect(result).toMatchObject({ ok: true, total: 16, normal: 13, uniqueNormalIds: 13,
+      topPileNormalCount: 3, middlePileNormalCount: 5, bottomPileNormalCount: 5, revealedCount: 1 });
+    expect(result.judgePositions[0]).toBeGreaterThanOrEqual(1);
+    expect(result.judgePositions[0]).toBeLessThanOrEqual(4);
+    expect(result.objective1Positions[0]).toBeGreaterThanOrEqual(5);
+    expect(result.objective1Positions[0]).toBeLessThanOrEqual(10);
+    expect(result.objective2Positions[0]).toBeGreaterThanOrEqual(11);
+    expect(result.objective2Positions[0]).toBeLessThanOrEqual(16);
+  }
+});
