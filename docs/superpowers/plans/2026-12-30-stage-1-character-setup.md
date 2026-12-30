@@ -84,7 +84,7 @@ El HTML ejecutable será netamente offline desde esta etapa y no realizará soli
 
 La revisión inicial del catálogo confirma candidatos claros para varias categorías. Esta lista es orientativa, no una selección final; cada icono deberá revisarse visualmente antes de incorporarlo y conservar su autoría individual.
 
-- **Razas/personajes:** `dwarf-face` (Enano), `woman-elf-face` (posible referencia para Elfo), `orc-head` (referencia visual para Semiorco). No se ha confirmado todavía una correspondencia satisfactoria para Humano, Gnomo y Dríade; no se asignará un icono genérico sin revisión.
+- **Razas/personajes:** `monk-face` (Humano; https://game-icons.net/1x1/delapouite/monk-face.html), `woman-elf-face` (Elfo; candidato visual), `dwarf-face` (Enano), `orc-head` (Semiorco; candidato visual), `wizard-face` (Gnomo; https://game-icons.net/1x1/delapouite/wizard-face.html), `fairy` (Hada; https://game-icons.net/1x1/delapouite/fairy.html). Los iconos son candidatos asignados por el usuario y quedan sujetos a revisión visual e integración SVG local.
 - **Equipo:** `battle-axe`, `sharp-axe`, `halberd`, `pocket-bow`, `shield`, `breastplate`, `leather-armor`, `ring`.
 - **Enemigos:** `goblin`, `goblin-head`, `slime`, `troll`, `golem-head`, `grim-reaper`; el icono final se elegirá según el bestiario real del reglamento.
 - **Trampas:** `spikes`, `fire-ring`, `fire-wave`, `gift-trap`, además de la categoría general Trap.
@@ -136,7 +136,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - Consumes: ninguna lógica de UI.
 
 - [ ] **Step 1: Añadir pruebas RED** `race_catalog_has_exactly_six_entries`, `each_race_starts_with_five_dice`, `race_stats_match_master_rules`, `race_ability_metadata_is_complete`. Afirmar:
-  - Humano: 2/1/2, 10 HP; Elfo: 1/2/2, 10; Enano: 2/2/1, 12; Semiorco: 3/1/1, 12; Gnomo: 1/1/3, 10; Dríade: 1/3/1, 11.
+  - Humano: 2/1/2, 10 HP; Elfo: 1/2/2, 10; Enano: 2/2/1, 12; Semiorco: 3/1/1, 12; Gnomo: 1/1/3, 10; Hada: 1/3/1, 11.
   - Habilidades: Adaptabilidad (trío; +1 ataque o +1 defensa), Explorador (tres consecutivos; −1 requisito para superar trampa, no desactivar), Artesano (≥2 combinaciones; objeto de mazo o descarte), Piel Gruesa (full; −2 daño recibido durante turno, no costes voluntarios), Arcanista (escalera cinco; cambia valores de esos cinco dados antes de acciones, no genera nuevas combinaciones), Regeneración (cinco iguales; cura 5 sin superar máximo).
 - [ ] **Step 2: Ejecutar pruebas y verificar RED** por ausencia del catálogo.
 - [ ] **Step 3: Implementar catálogo inmutable** en la sección de catálogos existente. Los textos visibles se derivan de estos datos; no duplicar estadísticas en la UI. No implementar todavía la resolución de las habilidades durante el turno: corresponde a la etapa de dados/turnos.
