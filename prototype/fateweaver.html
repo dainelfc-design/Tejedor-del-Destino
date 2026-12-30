@@ -254,9 +254,10 @@ const Turn={
  start(character,options={}){const state=Dice.createTurn(character,options);state.phase="preparation";return Result.ok(state)},
  completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");state.phase="rolling";return Dice.rollInitial(state)},
  requestEnd(state,reason="voluntary"){
-  if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");if(state.phase!=="actions")return Result.fail("INVALID_PHASE","El turno solo puede finalizar desde la fase de acciones.");
-  if(reason==="exhaustion"){if(state.dice.some(d=>d.status==="available"))return Result.fail("DICE_REMAIN","Todavía quedan dados disponibles.");state.notice="Sin dados disponibles. Puedes consultar el estado o finalizar el turno.";return Result.ok({ended:false,confirmationRequired:false,notice:state.notice})}
+  if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
   if(reason==="collapse"){state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=reason;return Result.ok({ended:true,confirmationRequired:false})}
+  if(state.phase!=="actions")return Result.fail("INVALID_PHASE","El turno solo puede finalizar desde la fase de acciones.");
+  if(reason==="exhaustion"){if(state.dice.some(d=>d.status==="available"))return Result.fail("DICE_REMAIN","Todavía quedan dados disponibles.");state.notice="Sin dados disponibles. Puedes consultar el estado o finalizar el turno.";return Result.ok({ended:false,confirmationRequired:false,notice:state.notice})}
   if(reason!=="voluntary"&&reason!=="forced-after-combat")return Result.fail("UNKNOWN_END_REASON","Motivo de finalización desconocido.");
   const available=state.dice.filter(d=>d.status==="available").length;
   if(reason==="voluntary"&&available===0){state.pendingEnd={reason,confirmationRequired:false};return this.resolveEnd(state,true)}
