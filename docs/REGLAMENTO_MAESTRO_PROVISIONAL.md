@@ -1598,6 +1598,8 @@ La penalización mecánica por incumplimiento se aplica exclusivamente conforme 
 
 **Nombre:** El destino roto.
 
+**Sala vinculada:** la Sala de Adivinación es la Sala de Objetivo de este objetivo. Cuando el Objetivo 2 esté activo, esta es la sala con la que el jugador interactuará para consultar los hitos y rendir respetos al predecesor.
+
 **Descripción:**
 
 «Hace algún tiempo, otro vástago de Tejedor intentó superar estas pruebas en esta misma mazmorra, pero no lo consiguió. En su honor debes seguir sus pasos y rendirle honores mientras superas ese destino que se rompió con su fracaso. Deberás derrotar a un enemigo, desactivar una trampa y visitar sus restos en la sala donde permanecen para rendir tus respetos. Todo eso antes de que se acabe el tiempo; de lo contrario, es probable que tu destino también se rompa.»
@@ -2016,16 +2018,16 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
 2. Diseñar los otros siete objetivos del catálogo inicial de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
 3. (Parcialmente resuelto en la sección 25.6) Primera ficha de Juez: Met Atron. Quedan por diseñar los otros cinco Jueces del catálogo, con sus estadísticas, habilidades, reglas particulares y textos narrativos.
-4. Diseñar el catálogo de fragmentos de destino y sus efectos.
-5. Precisar el objetivo de la Sala de Adivinación y cualquier texto o secuencia de interacción que deba recuperarse o confirmarse.
-6. Completar las reglas de guardianes, élites y enemigos especiales.
+4. Diseñar y aprobar el catálogo de fragmentos de destino y sus efectos. Se prevé que sean mejoras permanentes del personaje durante la partida (por ejemplo, HP, ataque, daño, movimiento, defensa, regeneración o robo de vida), pero la lista, valores, acumulación, límites y reglas concretas siguen pendientes. La arquitectura debe admitir efectos permanentes tipados y extensibles sin fijar todavía efectos ni estadísticas.
+5. (Resuelto) La Sala de Adivinación es la Sala de Objetivo vinculada al Objetivo 2 — El destino roto. El objetivo interactúa con esa sala para consultar y actualizar sus tres hitos.
+6. (Diferido) Guardianes, élites y enemigos especiales quedan fuera del contenido implementado por ahora. Se incorporarán cuando existan objetivos que los generen. La arquitectura de enemigos debe admitir futuras categorías, perfiles, habilidades y fuentes de generación sin incluir actualmente fichas ni reglas inventadas.
 7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
 8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
 9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
 10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
 11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
 12. (Resuelto en la Parte V — Trampas) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
-13. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
+13. Completar los textos narrativos y mensajes que todavía no estén citados literalmente. Se autoriza a ChatGPT a redactar propuestas creativas para estos textos; deberán presentarse posteriormente al usuario para consulta y aprobación antes de considerarse definitivos.
 
 ## 32. Por diseñar o confirmar
 
@@ -2033,6 +2035,9 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 - Modelo definitivo de persistencia/guardado de partidas.
 - Tratamiento de estados temporales y su duración exacta, cuando se definan.
 - Catálogo de contenido todavía no documentado.
+- Estilo visual de iconos: usar superficies claras detrás de cada icono, con una transparencia leve; mantener la silueta SVG opaca y nítida (negra por defecto, con colores específicos solo donde estén aprobados, como las variantes de esqueletos). El fondo del SVG debe permanecer transparente.
+- Arquitectura extensible de fragmentos: modelar las mejoras permanentes como efectos de dominio tipados y componibles, sin fijar todavía el catálogo ni sus valores.
+- Arquitectura extensible de enemigos: admitir futuras familias y proveedores de generación para guardianes y élites vinculados a objetivos, sin implementarlos ni generar contenido provisional.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
 
 ## 33. Regla de mantenimiento del documento
