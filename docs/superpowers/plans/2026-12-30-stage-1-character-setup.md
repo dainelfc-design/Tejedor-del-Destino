@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- La aplicación final debe entregarse como un único archivo HTML que funcione sin conexión.\n- Los iconos se integrarán como SVG locales mediante un registro semántico y un renderizador único; ninguna vista contendrá SVG duplicados ni dependerá de recursos externos.
+- La aplicación final debe entregarse como un único archivo HTML que funcione sin conexión.\n- Los iconos se integrarán como SVG locales mediante un registro semántico y un renderizador único; ninguna vista contendrá SVG duplicados ni dependerá de recursos externos. Los SVG fuente aprobados están en `assets/icons/game-icons/` y su catálogo/atribución en `assets/icons/game-icons/README.md`.
 - Cada dato o regla mecánica tendrá una definición canónica.
 - Los valores calculados se derivan de catálogos y estado actual; no se mantienen copias manuales que puedan quedar desactualizadas.
 - Las acciones del jugador pasarán por funciones de dominio que validen requisitos y actualicen el estado.
@@ -56,7 +56,7 @@ La interfaz utilizará como referencia artística el estilo de Game-icons.net. L
 **Reglas de integración y seguridad:**
 
 - Los SVG se incorporarán dentro del HTML; no se utilizarán archivos externos en tiempo de ejecución. Esta condición forma parte de la política offline estricta.
-- Antes de integrar cada SVG se normalizará para usar color heredado (`currentColor`) cuando proceda y fondo transparente, preservando el dibujo original. No se alterará la autoría ni se presentará una adaptación como obra original.
+- Los SVG fuente aprobados se almacenarán con fondo transparente y trazados en `currentColor`; el tono predeterminado será negro (`#000000`). Los cinco esqueletos reutilizarán un único SVG con colores por variante (Guerrero rojo, Arquero verde, Hechicero azul, Lancero naranja y Guardián morado), sin duplicar ni alterar la geometría del dibujo. No se alterará la autoría ni se presentará una adaptación como obra original.
 - Rechazar o limpiar cualquier SVG que contenga scripts, `foreignObject`, manejadores de eventos, referencias externas, recursos embebidos no necesarios o contenido activo.
 - Los símbolos tendrán IDs únicos y referencias internas controladas. No insertar SVG crudo desde datos de usuario.
 - Cada entrada tendrá fallback accesible si falta el icono: nombre textual y/o símbolo neutral; un icono ausente nunca debe romper la pantalla.
@@ -95,21 +95,15 @@ El usuario aprobó visualmente la selección de los seis iconos de raza. Esta se
 
 Los seis activos se integrarán como SVG locales dentro del HTML offline. Conservar la atribución individual y la licencia CC BY 3.0 en `IconCredits`. La aprobación de la selección no significa que los SVG ya estén descargados, sanitizados o integrados.
 
-## Inventario de iconos candidatos para otras categorías
+## Catálogo de iconos aprobado y biblioteca fuente
 
-La selección de iconos de equipo, enemigos, trampas, habitaciones y habilidades sigue siendo orientativa; cada activo deberá cotejarse con el contenido real y aprobarse antes de incorporarlo.
-- **Equipo:** `battle-axe`, `sharp-axe`, `halberd`, `pocket-bow`, `shield`, `breastplate`, `leather-armor`, `ring`.
-- **Enemigos:** `goblin`, `goblin-head`, `slime`, `troll`, `golem-head`, `grim-reaper`; el icono final se elegirá según el bestiario real del reglamento.
-- **Trampas:** `spikes`, `fire-ring`, `fire-wave`, `gift-trap`, además de la categoría general Trap.
-- **Habitaciones y lugares:** `dungeon-gate`, `cave-entrance`, `entry-door`, `closed-doors`, `stairs`, `chest`, `open-treasure-chest`, `shop`, `star-altar`.
-- **Habilidades/efectos:** `fire-spell-cast`, `healing`, `fire-gem`, más símbolos específicos por definir cuando se cotejen las habilidades y los efectos exactos.
+La selección de iconos para las categorías ya definidas por el usuario está registrada como aprobada en `assets/icons/game-icons/README.md`. Ese archivo es la referencia canónica para los nombres de archivo, agrupaciones semánticas, autores y licencia. No reabrir ni sustituir esas elecciones sin petición expresa del usuario.
 
-Referencias de exploración:
-- Categorías: https://game-icons.net/tags.html
-- Personajes de fantasía: https://game-icons.net/tags/medieval-fantasy.html
-- Armas: https://game-icons.net/tags/weapon.html
-- Armaduras: https://game-icons.net/tags/armor.html
-- Trampas: https://game-icons.net/tags/trap.html
+La biblioteca fuente contiene 26 SVG locales normalizados. Cada SVG elimina el rectángulo de fondo de la versión original y utiliza `currentColor`, por lo que su fondo es transparente y el color se controla desde el renderizador. El valor normal de la interfaz será negro; la única excepción cromática acordada son las cinco variantes del esqueleto, que comparten el mismo SVG y reciben el color de su variante.
+
+La presencia de los SVG fuente en el repositorio no equivale a su integración final en el HTML único. La tarea de implementación debe incrustar los activos aprobados en `IconLibrary`, registrar sus metadatos en `IconRegistry`, producir los créditos desde los activos realmente utilizados y comprobar visualmente el resultado.
+
+---
 
 ## Contratos de dominio acordados
 
