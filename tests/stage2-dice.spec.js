@@ -633,7 +633,7 @@ test("unassigned dice stay visibly color-coded during the roll and reroll phase"
     const filter = getComputedStyle(probe).filter;
     const colors = ["red", "green", "blue"].map(color => {
       probe.className = "die-card " + color + " unassigned";
-      return getComputedStyle(probe).backgroundColor;
+      return getComputedStyle(probe).backgroundImage;
     });
     probe.remove();
     return { colors, unassignedFilter: filter };
