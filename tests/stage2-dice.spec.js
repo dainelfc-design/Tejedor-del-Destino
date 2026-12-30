@@ -377,3 +377,67 @@ test("each completed equipment set adds only its documented color die", async ({
   });
   expect(result).toEqual([{ color: "red", added: 3, total: 6 }, { color: "green", added: 3, total: 6 }, { color: "blue", added: 4, total: 6 }]);
 });
+
+test("racial combination guidance identifies each race's required candidate", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const cases = [
+      ["human", "triple", true, "pair", false],
+      ["elf", "straight3", true, "pair", false],
+      ["dwarf", "pair", true, "full", true],
+      ["half-orc", "full", true, "triple", false],
+      ["gnome", "straight5", true, "straight4", false],
+      ["fairy", "five", true, "four", false]
+    ];
+    return cases.map(([race, matchType, matchExpected, otherType, otherExpected]) => {
+      const state = dev.Dice.createTurn(dev.Character.create(race).value);
+      state.phase = "combinations";
+      const candidate = type => ({ type, diceIds: [], values: [] });
+      return {
+        race,
+        matched: dev.Dice.isRacialCandidate(state, candidate(matchType)),
+        other: dev.Dice.isRacialCandidate(state, candidate(otherType)),
+        guidance: dev.Dice.getCombinationGuidance(state)
+      };
+    });
+  });
+  expect(result.map(x => [x.race, x.matched, x.other])).toEqual([
+    ["human", true, false], ["elf", true, false], ["dwarf", true, true],
+    ["half-orc", true, false], ["gnome", true, false], ["fairy", true, false]
+  ]);
+  expect(result.every(x => x.guidance.abilityName && x.guidance.reminder && x.guidance.requirement)).toBe(true);
+});
+
+test("racial candidate guidance stops highlighting once its requirement is met", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const human = dev.Dice.createTurn(dev.Character.create("human").value);
+    human.phase = "combinations";
+    human.combinations.push({ type: "triple", diceIds: [], values: [] });
+    const dwarf = dev.Dice.createTurn(dev.Character.create("dwarf").value);
+    dwarf.phase = "combinations";
+    dwarf.combinations.push({ type: "pair", diceIds: [], values: [] }, { type: "pair", diceIds: [], values: [] });
+    return {
+      humanSatisfied: dev.Dice.getCombinationGuidance(human).satisfied,
+      humanNoMoreHighlight: !dev.Dice.isRacialCandidate(human, { type: "triple" }),
+      dwarfSatisfied: dev.Dice.getCombinationGuidance(dwarf).satisfied,
+      dwarfNoMoreHighlight: !dev.Dice.isRacialCandidate(dwarf, { type: "pair" })
+    };
+  });
+  expect(result).toEqual({ humanSatisfied: true, humanNoMoreHighlight: true, dwarfSatisfied: true, dwarfNoMoreHighlight: true });
+});
+
+test("combination phase shows racial reminder and unassigned-dice warning", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    return {
+      guidanceContainer: Boolean(document.getElementById("combo-guidance")),
+      warningText: document.body.textContent.includes("Los dados que no queden incluidos en una combinación confirmada no estarán disponibles durante este turno."),
+      highlightStyle: Boolean(document.querySelector("style")?.textContent.includes("racial-match"))
+    };
+  });
+  expect(result).toEqual({ guidanceContainer: true, warningText: true, highlightStyle: true });
+});
