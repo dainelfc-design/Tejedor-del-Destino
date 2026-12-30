@@ -3,7 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
-**Fecha de consolidación:** 2026-12-29  
+**Fecha de consolidación:** 2026-12-30  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
 > Este documento reúne las decisiones de diseño que constan en la documentación de Fateweaver y en las conversaciones de diseño. No autoriza a inventar reglas para rellenar huecos. Las cuestiones sin definición suficiente se marcan expresamente como pendientes.
@@ -757,21 +757,21 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 
 | ID | Habitación | Sur | Norte | Este | Oeste | Tipo | Interacción principal | Interacción secundaria |
 |---:|---|:---:|:---:|:---:|:---:|---|---|---|
-| 1 | Cámara de los Dardos | Sí | No | Sí | No | Trampa | Activar trampa: Dardos | Intentar desactivar Dardos |
+| 1 | Cámara de los Dardos | Sí | No | Sí | No | Trampa | Prueba automática al entrar: Dardos | Desactivar Dardos (opcional) |
 | 2 | Cámara de Recuperación | Sí | No | Sí | No | Solo interacción | Buscar | Ninguna |
 | 3 | Vestíbulo del Guardián Errante | Sí | No | No | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 4 | Cámara de los Portales | No | Sí | Sí | Sí | Solo interacción | Teletransportación | Ninguna |
-| 5 | Cámara de la Llama Azul | No | Sí | Sí | Sí | Trampa | Activar trampa: Bola de fuego | Intentar desactivar Bola de fuego |
+| 5 | Cámara de la Llama Azul | No | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Bola de fuego | Desactivar Bola de fuego (opcional) |
 | 6 | Cruce del Acechador | Sí | Sí | Sí | No | Enemigo | Generación automática al revelar la habitación | Buscar |
-| 7 | Cámara del Derrumbe | Sí | Sí | Sí | Sí | Trampa | Activar trampa: Derrumbe | Intentar desactivar Derrumbe |
+| 7 | Cámara del Derrumbe | Sí | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Derrumbe | Desactivar Derrumbe (opcional) |
 | 8 | Fuente de la Vida | No | Sí | Sí | Sí | Solo interacción | Fuente de curación | Ninguna |
 | 9 | Sala del Vigía | No | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
-| 10 | Cámara de las Púas | Sí | Sí | Sí | No | Trampa | Activar trampa: Foso de púas | Intentar desactivar Foso de púas |
+| 10 | Cámara de las Púas | Sí | Sí | Sí | No | Trampa | Prueba automática al entrar: Foso de púas | Desactivar Foso de púas (opcional) |
 | 11 | Observatorio del Porvenir | Sí | No | No | Sí | Solo interacción | Previsión Lejana | Ninguna |
 | 12 | Cámara del Cazador | Sí | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
-| 13 | Sala del Destino Inestable | No | Sí | Sí | Sí | Trampa | Activar trampa: Inestabilidad del destino | Intentar desactivar Inestabilidad del destino |
+| 13 | Sala del Destino Inestable | No | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Inestabilidad del destino | Desactivar Inestabilidad del destino (opcional) |
 | 14 | Cruce de la Sombra | Sí | Sí | Sí | No | Enemigo | Generación automática al revelar la habitación | Buscar |
-| 15 | Cámara de la Roca Rodante | Sí | Sí | Sí | Sí | Trampa | Activar trampa: Roca rodante | Intentar desactivar Roca rodante |
+| 15 | Cámara de la Roca Rodante | Sí | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Roca rodante | Desactivar Roca rodante (opcional) |
 | 16 | Cámara de la Muerte Súbita | Sí | No | No | Sí | Solo interacción | Destino Mortal | Ninguna |
 | 17 | Altar del Intercambio Vital | Sí | Sí | Sí | Sí | Solo interacción | Convertidor de destino | Ninguna |
 | 18 | Cámara del Devorador | Sí | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
@@ -779,7 +779,7 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
 **Reglas comunes según el tipo de habitación:**
-- **Habitaciones con trampas:** la trampa se resuelve automáticamente cuando el jugador entra en la habitación y está activa. No existe una interacción manual para activarla. La interacción secundaria permite intentar desactivar esa misma trampa, de forma opcional, conforme a la Parte V.
+- **Habitaciones con trampas:** la prueba de superación se resuelve automáticamente al entrar si la trampa sigue activa. No existe una acción para activarla ni una interacción manual para superar su activación. La única interacción opcional es intentar desactivarla, conforme a la Parte V.
 - **Habitaciones con enemigos:** el enemigo se genera automáticamente cuando se revela por primera vez la habitación, ya sea al entrar o mediante Previsión/Previsión Lejana. No existe una interacción manual para generar enemigos. La interacción secundaria es **Buscar**, disponible cuando no haya un encuentro obligatorio pendiente. Los eventos de Generación del track se resuelven por separado en la Cámara del Juez.
 - **Habitaciones de solo interacción:** tienen únicamente la interacción principal propia indicada en la tabla; no tienen interacción secundaria.
 - Una habitación conserva sus propiedades aunque no sea seleccionada para una partida.
@@ -880,13 +880,13 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 - La Capa de Sombras no elimina ni desactiva enemigos. Su efecto se limita a permitir el desplazamiento a través de habitaciones ya reveladas que contengan enemigos, sin iniciar combate.
 
 **Trampas e interacciones**
-- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y obliga a resolver primero la prueba de superación. Si hay también un enemigo, la trampa se resuelve antes del combate. Tras la notificación del resultado, el movimiento se reanuda si ningún enemigo lo bloquea y quedan puntos de movimiento. La prueba de superación no consume los puntos de movimiento restantes.
+- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y resuelve automáticamente la prueba de superación. Si hay también un enemigo, la trampa se resuelve antes del combate. Tras la notificación del resultado, el movimiento se reanuda si ningún enemigo lo bloquea y quedan puntos de movimiento. La prueba de superación no consume los puntos de movimiento restantes.
 - La Capa de Sombras no evita ni elimina la obligación de resolver una trampa activa.
 - Si una habitación revelada contiene una trampa activa y un enemigo que llegó allí posteriormente, la trampa se resuelve primero y después se inicia el combate.
 - Una habitación que se revela por primera vez no puede contener simultáneamente el símbolo de enemigo y el de trampa.
-- La prueba de superación es obligatoria si existe un dado disponible que cumpla sus requisitos: el jugador elige uno de esos dados, lo consume y supera la trampa. Si no dispone de un dado válido, recibe la consecuencia de la trampa.
-- Intentar desactivar una trampa es opcional. La interfaz solo ofrece dados disponibles que cumplan el requisito de color y valor efectivo. Si el jugador asigna uno, lo consume y desactiva la trampa; si no hay dado válido, no puede asignar ninguno. Una trampa que no se desactive permanece activa y vuelve a resolverse cuando el jugador entre de nuevo.
-- La activación/resolución de la trampa ocurre automáticamente al entrar; no es una acción manual independiente.
+- **Superar la activación y desactivar la trampa son pruebas independientes.** Al entrar, la prueba de superación se resuelve automáticamente: si existe al menos un dado disponible que cumpla sus requisitos, el jugador debe elegir uno, consumirlo y evitar la consecuencia; si no existe un dado válido, recibe la consecuencia indicada en la tabla. Superar la activación no desactiva la trampa.
+- Después de resolver la prueba automática, el jugador puede, si lo desea, iniciar la interacción independiente de desactivación. La interfaz solo ofrece dados disponibles que cumplan el color y el umbral efectivo de desactivación. Si el jugador asigna uno, lo consume y desactiva la trampa; si no hay dado válido, la interacción no puede ejecutarse. No está obligado a intentar desactivarla.
+- Una trampa que no se desactive permanece activa y vuelve a resolver automáticamente su prueba cuando el jugador entre de nuevo. Una trampa desactivada no vuelve a activarse.
 
 **Restricciones de equipo**
 - El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
@@ -907,7 +907,7 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 
 - El jugador puede realizar las interacciones que permita la habitación en la que se encuentra, siempre que cumpla sus requisitos y pueda pagar los dados o recursos correspondientes.
 - Las interacciones de habitación incluyen sus acciones propias, como Buscar, Teletransportación, Fuente de curación, Previsión Lejana y las demás descritas en la Parte V.
-- La activación, resolución o intento de desactivación de una trampa también forma parte de la acción Interactuar.
+- La prueba de superación de una trampa no es una acción Interactuar: se resuelve automáticamente al entrar. Solo el intento opcional de desactivarla utiliza una interacción, conforme a la Parte V.
 - Las interacciones relacionadas con enemigos también se realizan mediante esta acción cuando la regla de la habitación o del enemigo las permita.
 - El jugador no puede realizar una interacción normal de la habitación mientras siga pendiente un evento obligatorio de trampa o enemigo que deba resolver primero. Debe resolver ese evento antes de acceder a las demás interacciones disponibles.
 - Esta restricción no elimina la posibilidad de que la propia interacción sea la acción necesaria para resolver o intentar desactivar la trampa, ni sustituye la ventana independiente de combate.
@@ -935,7 +935,7 @@ El turno del jugador puede terminar de tres maneras:
 
 1. **Finalización voluntaria:** el jugador pulsa el control «Finalizar turno». Si todavía tiene dados disponibles, la interfaz le informa de cuáles perderá al terminar y solicita confirmación. Si confirma, el turno termina y los dados disponibles no utilizados se pierden. Si cancela, regresa a la partida y conserva esos dados.
 2. **Agotamiento de dados:** cuando el jugador ya no tiene dados disponibles para realizar acciones, la interfaz muestra una notificación indicando que se ha quedado sin dados. El turno no termina automáticamente: el jugador puede seguir consultando el estado de la partida o elegir terminarlo para pasar a uno nuevo y realizar otra tirada.
-3. **Combate no resuelto a favor del jugador:** si concluye una ronda de combate y el enemigo sigue vivo, el turno del jugador termina automáticamente. La interfaz muestra primero una notificación con el estado del combate. A continuación, se pierden todos los dados que todavía estuvieran disponibles y sin utilizar; el jugador no puede regresar a la exploración ni realizar otras acciones durante ese turno. Después de cerrar el turno, se avanza el marcador y comienza el siguiente turno conforme a la sección 8.1. Esta regla no se aplica cuando el enemigo es derrotado; en ese caso se procede conforme a la sección 14.6.
+3. **Combate no resuelto a favor del jugador:** si el enemigo sobrevive a la resolución del ataque, realiza un único contraataque. Después de mostrar una notificación con la modalidad y el daño recibido, el jugador debe confirmar obligatoriamente la finalización del turno. Al confirmar, pierde todos los dados disponibles restantes y los puntos de movimiento acumulados; no puede regresar a la exploración ni realizar otras acciones durante ese turno. El turno no se cierra automáticamente antes de esa confirmación. Esta regla no se aplica cuando el enemigo es derrotado; en ese caso se procede conforme a la sección 14.6.
 
 En cualquier forma de finalización, una vez cerrado el turno se aplica el avance del marcador y el comienzo del siguiente turno conforme a la sección 8.1.
 
@@ -943,9 +943,8 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 
 ### 7.1. Buscar
 
-- Agotar un dado para tomar una carta de equipo de la pila de descarte y equiparla en un espacio disponible.
-- Si el espacio está ocupado, se debe descartar la pieza equipada que ocupa ese espacio para equipar la nueva.
-- El equipo recuperado debe quedar equipado; no se puede recuperar para guardarlo sin equipar.
+- Agotar un dado para recuperar una pieza de equipo de la pila de descarte. La pieza recuperada debe pasar por la misma ventana de gestión contextual y las mismas reglas de compatibilidad, sustitución y confirmación que cualquier otra pieza obtenida como recompensa, conforme a la sección 15.
+- El jugador puede equiparla en una ranura compatible, sustituyendo la pieza que corresponda, o descartarla. No se permite conservarla en un inventario separado.
 
 ### 7.2. Teletransportación
 
@@ -997,12 +996,8 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 
 ### 7.8. Revertir el destino
 
-- Agotar dos dados cualesquiera de valor 4 o más para retroceder el marcador del track un espacio.
-- Retroceder no deshace la tirada ni obliga a relanzar. El jugador permanece en el mismo turno en curso.
-- El jugador conserva HP, XP, dados, equipo y demás estados actuales.
-- Si el espacio al que retrocede contiene un evento de generación o activación, el evento se ejecuta nuevamente.
-- Si el marcador retrocede desde un espacio de fortalecimiento al espacio anterior, durante ese turno se aplica el fortalecimiento anterior que corresponda.
-- Al finalizar el turno, el marcador avanza normalmente. Cuando vuelve al espacio del fortalecimiento que se había retrocedido, sus efectos vuelven a aplicarse.
+- Agotar dos dados cualesquiera de valor 4 o más para retroceder el marcador visible del track un espacio. La persistencia de objetivos, convocatorias, fortalecimientos y eventos repetibles se rige exclusivamente por la sección 8.5.1.
+- Retroceder no deshace la tirada ni reinicia el turno. El jugador permanece en el turno en curso y conserva HP, XP, dados, equipo y demás estados actuales.
 
 
 ## 8. Track de destino: turnos, eventos y fortalecimientos
@@ -1085,12 +1080,12 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 **Al comenzar el turno 7 — Objetivo I**
 - Comprobar si el jugador ha completado el Objetivo I.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
-- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 al daño de activación, +1 defensa y +1 a cada uno de sus tres valores de contraataque.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque.
 
 **Al comenzar el turno 13 — Objetivo II**
 - Comprobar si el jugador ha completado el Objetivo II.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
-- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 ataque, +1 contraataque y +1 defensa.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque.
 - Después de esta comprobación se resuelve el evento del turno 13: generación del Juez.
 
 Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no completado aporta una vez sus tres bonificaciones; no se sustituyen entre sí.
@@ -1189,16 +1184,15 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 
 ### 10.4. Disponibilidad y selección de enemigos
 
-- Cada generación selecciona aleatoriamente un enemigo de la pila que no esté activo en ninguna habitación de la mazmorra.
-- Los enemigos derrotados regresan a la disponibilidad de la pila.
-- Si no queda ningún enemigo disponible porque todos están activos, se repiten en el orden en que aparecieron originalmente; la pila no se agota de forma permanente.
-- Cada enemigo activo conserva su identidad, posición, HP y estado individual. Una nueva generación nunca duplica una ficha que ya esté activa.
+- Cada generación selecciona primero, al azar, un tipo de enemigo que no tenga ninguna instancia activa en la mazmorra.
+- Si todos los tipos disponibles ya tienen al menos una instancia activa, se repiten los tipos en el orden de aparición original. Repetir un tipo crea una **nueva instancia independiente**; no duplica ni reutiliza una ficha activa.
+- Cada instancia activa conserva su propia identidad, posición, HP y estado. Los enemigos derrotados vuelven a estar disponibles para futuras generaciones. La reserva de tipos no se agota de forma permanente.
 
 ## 11. Activación y movimiento de enemigos
 
 - Los enemigos normales se activan cuando el track indica un evento de Activación, antes de que el jugador lance los dados de ese turno.
-- Cada enemigo se mueve hacia el jugador por el camino más corto; la velocidad indica la distancia máxima que puede recorrer en esa activación.
-- Si hay varios caminos igualmente cortos, se prioriza uno que permita atacar al jugador; si persiste el empate, puede escoger cualquiera de las rutas empatadas.
+- Cada enemigo se mueve hacia el jugador por el camino más corto formado exclusivamente por habitaciones reveladas y conectadas. No puede atravesar ni utilizar habitaciones no reveladas para calcular o recorrer una ruta. La velocidad indica la distancia máxima que puede recorrer en esa activación; cada transición entre dos habitaciones conectadas cuenta como 1 de distancia.
+- Si hay varios caminos igualmente cortos, se prioriza uno que permita atacar al jugador desde una posición válida al finalizar el movimiento; si persiste el empate, puede escoger cualquiera de las rutas empatadas.
 - Si durante el movimiento alcanza una posición desde la que puede atacar según su tipo y rango de activación, puede detenerse sin agotar todo su movimiento y atacar.
 - Si queda fuera de rango, no ataca durante esa activación.
 - Puede atravesar habitaciones ocupadas por otros enemigos y terminar en una habitación que ya tenga enemigos, incluida la del jugador.
@@ -1208,19 +1202,23 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 
 ## 12. Tipos de ataque de enemigos
 
+**Definiciones comunes de alcance y trayectoria**
+- La habitación que ocupa el atacante o el objetivo es rango 0; cada habitación conectada adicional recorrida suma 1 al rango.
+- **Línea de visión:** existe cuando el recorrido entre las habitaciones es recto, siguiendo conexiones consecutivas sin cambiar de dirección. No se puede doblar una esquina.
+- **Camino directo:** es un recorrido continuo entre habitaciones conectadas, sin exigir que sea recto; puede cambiar de dirección y doblar esquinas.
+- Solo se consideran habitaciones reveladas y conectadas. Las habitaciones no reveladas no cuentan para el rango, la línea de visión ni el camino directo.
 ### Cuerpo a cuerpo
 - Rango 0.
 - Solo ataca si comparte habitación con el jugador.
 - Si empieza la activación en la habitación del jugador, ataca inmediatamente y permanece allí.
 
 ### A distancia
-- Requiere línea recta y línea de visión hacia el jugador dentro del rango.
+- Requiere que el jugador esté dentro del rango y que exista línea de visión hacia él.
 - Si empieza su activación en la misma habitación que el jugador, intenta alejarse una habitación y atacar desde una posición válida. Si no existe una habitación conectada, revelada y válida a la que pueda alejarse, ataca desde la misma habitación con −1 al daño.
 - Si no tiene línea de visión, no puede atacar.
 
 ### Mágico
-- Requiere un camino directo hasta el objetivo, de distancia igual o inferior al rango.
-- El camino puede cambiar de dirección.
+- Requiere un camino directo hasta el objetivo, de distancia igual o inferior al rango. El camino puede cambiar de dirección.
 - No requiere línea de visión.
 - Si empieza la activación en la habitación del jugador, ataca inmediatamente y permanece allí.
 
@@ -1250,7 +1248,8 @@ Si entra mediante movimiento en una habitación ocupada por enemigos, entra auto
 
 **CONFIRMADO:** el alcance de armas a distancia y mágicas permite seleccionar enemigos revelados en otras habitaciones dentro del alcance correspondiente. No limitar la lista de objetivos a la habitación actual.
 
-- Los enemigos revelados y no derrotados son candidatos a objetivo remoto cuando cumplen alcance y condiciones del tipo de ataque.
+- La habitación actual cuenta como rango 0 y cada transición por una conexión entre habitaciones reveladas suma 1. Las habitaciones no reveladas no pueden formar parte del cálculo.
+- Los enemigos revelados y no derrotados son candidatos a objetivo remoto cuando cumplen alcance y condiciones del tipo de ataque. Las armas físicas a distancia requieren línea de visión; los ataques mágicos del jugador requieren un camino directo, que puede doblar esquinas.
 - El jugador puede seleccionar la habitación completa o el icono del enemigo; la selección no debe depender de pulsar un icono pequeño o difícil de alcanzar.
 - Las reglas de alcance deben consultar el catálogo de la pieza equipada.
 - La penalización de rango 0 solo afecta a ataques físicos a distancia, no a los ataques mágicos.
@@ -1289,14 +1288,13 @@ Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo es
 - Un ataque físico a distancia puede dirigirse a un enemigo en la misma habitación, aplicando −1 al ataque por rango 0.
 - Si el enemigo sobrevive a la resolución del ataque, realiza su contraataque y, después de mostrar el resultado, el jugador debe confirmar la finalización del turno. Al confirmar, pierde todos los dados disponibles restantes y los puntos de movimiento acumulados. No puede regresar a la exploración ni realizar otras acciones durante ese turno.
 - Si el jugador decide combatir sin asignar dados, se aplica el contraataque más alto del enemigo conforme a la sección 14.5 y, después, debe confirmar la finalización del turno con la misma pérdida de dados disponibles y movimiento acumulado.
-- La finalización posterior a un contraataque no es una elección entre continuar y terminar: el turno debe concluir.
+- La finalización posterior a un contraataque no es una elección entre continuar y terminar: el turno debe concluir mediante la confirmación obligatoria del jugador.
 
 ### 14.7. Interfaz, asignación y persistencia del estado de combate
 
 **Entrada y bloqueo de movimiento**
 
-- Al entrar en una habitación con uno o más enemigos vivos, ya sea mediante una emboscada o al entrar en una habitación previamente revelada, se activa el estado de combate y el movimiento queda bloqueado, salvo el efecto de la Capa de Sombras definido en la sección 6.6.
-- Mientras el movimiento esté bloqueado, no se resaltan en azul las habitaciones adyacentes conectadas. Si el jugador toca una habitación adyacente, se muestra el mensaje: «Estás en combate. No puedes moverte».
+- El bloqueo de movimiento y la excepción de la Capa de Sombras se rigen por la sección 6.6. En la interfaz, cuando el movimiento esté bloqueado, no se resaltan en azul las habitaciones adyacentes conectadas. Si el jugador toca una habitación adyacente, se muestra: «Estás en combate. No puedes moverte».
 - El borde del símbolo o peón del enemigo parpadea para indicar la amenaza. El símbolo completo no debe desaparecer y reaparecer: el parpadeo afecta únicamente a su borde.
 - Si hay varios enemigos en la habitación, tocar el símbolo o indicador de enemigos abre una selección con los enemigos presentes. Al elegir uno, solo ese enemigo se convierte en el objetivo de la resolución; los demás conservan sin cambios su vida, estado y posición.
 - Cuando corresponda seleccionar un enemigo remoto, se mantienen los requisitos de alcance y tipo de ataque establecidos en las secciones anteriores.
@@ -1407,7 +1405,7 @@ Todos tienen 1 HP.
 - Daño puro se aplica directamente e ignora la defensa enemiga.
 - +1 ataque y +1 daño puro no son intercambiables.
 - Los efectos de armas y accesorios se acumulan.
-- Las bonificaciones de conjunto son permanentes mientras se lleven equipadas las piezas requeridas y no consumen dados.
+- Las bonificaciones de conjunto se mantienen mientras estén equipadas las piezas requeridas y no consumen dados. La bonificación Ladrón se aplica exclusivamente a la prueba de desactivación, nunca a la prueba automática para superar la activación de una trampa, conforme a la Parte V.
 - Los efectos de color de armaduras y escudos son específicos de cada pieza; no generalizarlos.
 - Los efectos mágicos asociados a dados azules aumentan daño puro, no puntuación de ataque.
 - Las armas físicas a distancia sufren −1 ataque cuando el enemigo está en rango 0.
@@ -1491,7 +1489,7 @@ Todos son permanentes mientras estén equipados.
 |---|---|
 | Anillo de Fuerza | Cada dado rojo utilizado en ataques cuerpo a cuerpo aporta +1 ataque adicional |
 | Anillo de Precisión | Cada dado verde utilizado en ataques a distancia aporta +1 ataque adicional |
-| Capa de Sombras | Entrar en combate no bloquea el movimiento |
+| Capa de Sombras | Permite atravesar habitaciones previamente reveladas con enemigos sin iniciar combate; no evita emboscadas, su daño ni trampas activas. |
 | Tiara del Vidente | La habilidad Previsión puede activarse con un dado azul de cualquier valor; normalmente requiere que el dado azul tenga valor 4 o más |
 | Pulsera del Destino | +1 relance al principio del turno |
 | Yelmo de Puntería | +1 al alcance de ataques a distancia y mágicos |
@@ -1586,11 +1584,11 @@ Al llegar al límite de tiempo, se comprueba el estado del objetivo y se resuelv
 
 1. **El objetivo se cumplió.** Si el jugador entregó la reliquia y completó el objetivo, se muestra: **«Conseguiste cumplir con el objetivo de esta etapa. Ahora deberás cumplir con el siguiente encargo.»** El objetivo queda registrado como completado y no se aplica la penalización por fracaso al Juez.
 
-2. **El objetivo no se cumplió, pero el jugador todavía tiene la reliquia.** Primero se muestra: **«No pudiste fortalecer el sello, es una lástima. Pero la reliquia va a fortalecer un poco tus pobres habilidades: La reliquia se funde contigo y te otorga 1 punto de experiencia»**. Al confirmar esta ventana, el jugador recibe 1 punto de experiencia, la reliquia desaparece y el estado de transporte se elimina/se establece en falso. Después se muestra una segunda notificación: **«Pero no pudiste fortalecer el sello, así que el juez gana +1 de daño de activación, +1 de defensa y +1 a todos sus contraataques.»**
+2. **El objetivo no se cumplió, pero el jugador todavía tiene la reliquia.** Primero se muestra: **«No pudiste fortalecer el sello, es una lástima. Pero la reliquia va a fortalecer un poco tus pobres habilidades: La reliquia se funde contigo y te otorga 1 punto de experiencia»**. Al confirmar esta ventana, el jugador recibe 1 punto de experiencia, la reliquia desaparece y el estado de transporte se elimina/se establece en falso. Después se muestra una segunda notificación informando de que el Juez se fortalece; los incrementos mecánicos aplicados son los definidos en la sección 8.6.
 
-3. **El objetivo no se cumplió y el jugador tampoco tiene la reliquia.** Se muestra: **«No encontraste la reliquia ni pudiste fortalecer el sello, así que el juez se fortalecerá ganando +1 daño de activación, +1 de defensa y +1 a todos sus contrataques.»**
+3. **El objetivo no se cumplió y el jugador tampoco tiene la reliquia.** Se muestra una notificación indicando que el Juez se fortalece; los incrementos mecánicos aplicados son los definidos en la sección 8.6.
 
-**Penalización definitiva por incumplimiento:** el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**. Esta penalización sustituye cualquier formulación anterior que indicara +1 ataque, +1 contraataque y +1 defensa. Se aplica una sola vez por cada objetivo incumplido. Las penalizaciones de los dos objetivos se acumulan si ambos fracasan.
+La penalización mecánica por incumplimiento se aplica exclusivamente conforme a la regla común de la sección 8.6.
 
 **Estados mínimos que debe distinguir el sistema:** reliquia no encontrada/no transportada; reliquia encontrada y transportada; reliquia entregada y objetivo completado. La reliquia no puede recogerse, entregarse ni convertirse en experiencia más de una vez.
 
@@ -1647,9 +1645,9 @@ El objetivo se considera cumplido en el momento en que el jugador entrega el dad
 Al alcanzar el límite de tiempo del track, se comprueba si el marcador «Rendir respetos al predecesor» está activado:
 
 1. **Objetivo cumplido:** si el jugador rindió sus respetos, se muestra: **«Has conseguido superar a tu predecesor, volviéndote más fuerte en el proceso. Continúa para descubrir a qué prueba te enfrentarás a continuación».** No se aplica la penalización por fracaso al Juez.
-2. **Objetivo no cumplido:** si el jugador no rindió sus respetos, se muestra: **«Al parecer no podrás escapar del destino que se rompió hace tanto tiempo, ¿acaso podrás superarlo en la prueba venidera? Pero el Juez no esperará a eso, y continuará fortaleciéndose».** A continuación, el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**.
+2. **Objetivo no cumplido:** si el jugador no rindió sus respetos, se muestra: **«Al parecer no podrás escapar del destino que se rompió hace tanto tiempo, ¿acaso podrás superarlo en la prueba venidera? Pero el Juez no esperará a eso, y continuará fortaleciéndose».** A continuación, se aplica la penalización común definida en la sección 8.6.
 
-La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
+La penalización por incumplimiento se aplica una sola vez conforme a la regla común de la sección 8.6.
 
 ### 24.3. Objetivo 3 — Los ecos del destino
 
@@ -1704,9 +1702,9 @@ Los ecos solo pueden recuperarse mientras este objetivo esté activo. No se pued
 Al alcanzar el límite de tiempo del track, se comprueba el marcador «Ecos entregados»:
 
 1. **Objetivo cumplido:** si el jugador entregó los tres ecos, se muestra: **«Has conseguido reunir los ecos de quienes te precedieron. Sus últimos hilos vuelven a entrelazarse con los tuyos, devolviéndote parte de la fuerza que creías perdida. Quizás todavía haya esperanza para tu destino».** No se aplica la penalización por incumplimiento.
-2. **Objetivo no cumplido:** si el jugador no entregó los tres ecos, se muestra: **«Los ecos se han desvanecido antes de que pudieras reunirlos. Las últimas voluntades de quienes te precedieron quedarán perdidas para siempre. El Juez aprovechará tu fracaso para fortalecer su poder».** A continuación, el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**.
+2. **Objetivo no cumplido:** si el jugador no entregó los tres ecos, se muestra: **«Los ecos se han desvanecido antes de que pudieras reunirlos. Las últimas voluntades de quienes te precedieron quedarán perdidas para siempre. El Juez aprovechará tu fracaso para fortalecer su poder».** A continuación, se aplica la penalización común definida en la sección 8.6.
 
-La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
+La penalización por incumplimiento se aplica una sola vez conforme a la regla común de la sección 8.6.
 
 
 ### 24.4. Objetivo 4 — El camino de los hilos
@@ -1768,9 +1766,9 @@ Cada sala se registra una sola vez. Los marcadores de visitas se actualizan úni
 Al alcanzar el límite de tiempo del track, se comprueba el marcador «Recorrido completado»:
 
 1. **Objetivo cumplido:** si el jugador confirmó las cinco visitas en la Sala de Objetivo, se considera completado y no se aplica la penalización por incumplimiento.
-2. **Objetivo no cumplido:** si el jugador no confirmó el recorrido en la Sala de Objetivo antes de agotarse el tiempo, se muestra: **«Has recorrido parte de la mazmorra, pero no has conseguido completar tu travesía. Los caminos que dejaste sin explorar permanecerán ocultos para ti. El Juez aprovechará tu fracaso para fortalecer su poder».** A continuación, el Juez gana permanentemente **+1 al daño de activación, +1 a la defensa y +1 a todos sus contraataques**.
+2. **Objetivo no cumplido:** si el jugador no confirmó el recorrido en la Sala de Objetivo antes de agotarse el tiempo, se muestra: **«Has recorrido parte de la mazmorra, pero no has conseguido completar tu travesía. Los caminos que dejaste sin explorar permanecerán ocultos para ti. El Juez aprovechará tu fracaso para fortalecer su poder».** A continuación, se aplica la penalización común definida en la sección 8.6.
 
-La penalización por incumplimiento es la penalización definitiva común establecida en la sección 24.1. Se aplica una sola vez por cada objetivo incumplido y se acumula con la penalización de la otra etapa si ambos objetivos fracasan.
+La penalización por incumplimiento se aplica una sola vez conforme a la regla común de la sección 8.6.
 
 
 ### 24.5. Catálogo de objetivos
