@@ -1,0 +1,151 @@
+import { test, expect } from "@playwright/test";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
+
+async function openGame(page) {
+  await page.goto(gameFile);
+  return page.evaluate(() => window.FateweaverDev);
+}
+
+test("Stage 3 exposes a dungeon domain service and a canonical room catalog", async ({ page }) => {
+  const result = await page.evaluate(async (url) => {
+    await import(url);
+    const dev = window.FateweaverDev;
+    return {
+      hasDungeon: Boolean(dev.Dungeon),
+      roomCount: Object.keys(dev.Catalogs.rooms || {}).length
+    };
+  }, gameFile);
+  expect(result).toEqual({ hasDungeon: true, roomCount: 20 });
+});
+
+test("room catalog preserves the confirmed entrance and interaction distribution", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const rooms = Object.values(window.FateweaverDev.Catalogs.rooms);
+    const entranceCounts = {};
+    const interactionCounts = { trap: 0, enemy: 0, interaction: 0 };
+    for (const room of rooms) {
+      const key = [...room.entries].sort().join("+");
+      entranceCounts[key] = (entranceCounts[key] || 0) + 1;
+      interactionCounts[room.type]++;
+    }
+    return { entranceCounts, interactionCounts };
+  });
+  expect(result.entranceCounts).toEqual({
+    "east+south": 2,
+    "north+east+west": 4,
+    "north+east+south": 4,
+    "east+north+south+west": 8,
+    "south+west": 2
+  });
+  expect(result.interactionCounts).toEqual({ trap: 6, enemy: 6, interaction: 8 });
+});
+
+test("spiral positions match the exact 4 by 4 layout from the master rules", async ({ page }) => {
+  await page.goto(gameFile);
+  const positions = await page.evaluate(() => window.FateweaverDev.Dungeon.spiralPositions());
+  expect(positions).toEqual([
+    { index: 1, x: 1, y: 1 }, { index: 2, x: 2, y: 1 },
+    { index: 3, x: 2, y: 2 }, { index: 4, x: 1, y: 2 },
+    { index: 5, x: 0, y: 2 }, { index: 6, x: 0, y: 1 },
+    { index: 7, x: 0, y: 0 }, { index: 8, x: 1, y: 0 },
+    { index: 9, x: 2, y: 0 }, { index: 10, x: 3, y: 0 },
+    { index: 11, x: 3, y: 1 }, { index: 12, x: 3, y: 2 },
+    { index: 13, x: 3, y: 3 }, { index: 14, x: 2, y: 3 },
+    { index: 15, x: 1, y: 3 }, { index: 16, x: 0, y: 3 }
+  ]);
+});
+
+test("dungeon generation creates 16 unique positions and keeps all non-Judge rooms hidden", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const values = Array.from({ length: 128 }, (_, i) => ((i * 37) % 127) / 127);
+    let cursor = 0;
+    dev.Random.setProvider(() => values[cursor++ % values.length]);
+    const generated = dev.Dungeon.generate();
+    dev.Random.useDefault();
+    if (!generated.ok) return { ok: false, error: generated.error };
+    const map = generated.value;
+    const judge = map.rooms.find(room => room.kind === "judge");
+    return {
+      ok: true,
+      count: map.rooms.length,
+      positions: new Set(map.rooms.map(room => room.position)).size,
+      judgeCount: map.rooms.filter(room => room.kind === "judge").length,
+      judgeRevealed: judge?.revealed,
+      hiddenNonJudge: map.rooms.filter(room => room.kind !== "judge").every(room => !room.revealed),
+      normalCount: map.rooms.filter(room => room.kind === "normal").length,
+      objectiveCount: map.rooms.filter(room => room.kind === "objective").length
+    };
+  });
+  expect(result).toEqual({
+    ok: true, count: 16, positions: 16, judgeCount: 1,
+    judgeRevealed: true, hiddenNonJudge: true, normalCount: 13, objectiveCount: 2
+  });
+});
+
+test("generation places Judge at each of the four possible first-pile positions", async ({ page }) => {
+  await page.goto(gameFile);
+  const positions = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const results = new Set();
+    for (let seed = 0; seed < 400; seed++) {
+      let cursor = 0;
+      dev.Random.setProvider(() => ((seed * 53 + cursor++ * 29) % 401) / 401);
+      const generated = dev.Dungeon.generate();
+      if (generated.ok) {
+        const judge = generated.value.rooms.find(room => room.kind === "judge");
+        results.add(judge.position);
+      }
+    }
+    dev.Random.useDefault();
+    return [...results].sort((a, b) => a - b);
+  });
+  expect(positions).toEqual([1, 2, 3, 4]);
+});
+
+test("objectives are confined to their documented pile ranges", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    let cursor = 0;
+    dev.Random.setProvider(() => ((cursor++ * 71) % 997) / 997);
+    const generated = dev.Dungeon.generate();
+    dev.Random.useDefault();
+    if (!generated.ok) return null;
+    const rooms = generated.value.rooms;
+    const objectiveI = rooms.find(room => room.objectiveStage === 1);
+    const objectiveII = rooms.find(room => room.objectiveStage === 2);
+    return {
+      objectiveI: objectiveI?.position,
+      objectiveII: objectiveII?.position,
+      judge: rooms.find(room => room.kind === "judge")?.position
+    };
+  });
+  expect(result).not.toBeNull();
+  expect(result.objectiveI).toBeGreaterThanOrEqual(5);
+  expect(result.objectiveI).toBeLessThanOrEqual(10);
+  expect(result.objectiveII).toBeGreaterThanOrEqual(11);
+  expect(result.objectiveII).toBeLessThanOrEqual(16);
+  expect(result.judge).toBeGreaterThanOrEqual(1);
+  expect(result.judge).toBeLessThanOrEqual(4);
+});
+
+test("room orientation can only be original or rotated 180 degrees and must connect the arrival side", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const rooms = Object.values(dev.Catalogs.rooms);
+    const allSides = ["north", "east", "south", "west"];
+    return rooms.every(room => allSides.every(side => {
+      const orientation = dev.Dungeon.orientationForEntry(room.id, side);
+      if (!orientation.ok || ![0, 180].includes(orientation.value.rotation)) return false;
+      return orientation.value.entries.includes(side);
+    }));
+  });
+  expect(result).toBe(true);
+});
