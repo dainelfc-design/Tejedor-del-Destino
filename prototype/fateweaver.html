@@ -79,8 +79,8 @@ const iconByEquipmentId={"light-sword":"equipment.short-sword","bastard-sword":"
 function requirementsFor(type,mode,maxDie,maxSum){
  if(type==="weapon"&&mode==="magic")return{dice:2,colors:["blue"],maxEach:null,maxSum:null};
  if(type==="weapon"&&mode==="dual")return{modalities:{magic:{dice:2,colors:["blue"],maxEach:null,maxSum:null},melee:{dice:2,colors:["red","green","blue"],maxEach:6,maxSum:null}}};
- if(type==="weapon")return{dice:2,colors:["red","green","blue"],maxEach,maxSum};
- if(type==="armor"||type==="shield")return{dice:1,colors:["red","green","blue"],maxEach};
+ if(type==="weapon")return{dice:2,colors:["red","green","blue"],maxEach:maxDie,maxSum};
+ if(type==="armor"||type==="shield")return{dice:1,colors:["red","green","blue"],maxEach:maxDie};
  return{dice:0,colors:[]};
 }
 const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,range,maxDie,maxSum,effect])=>[id,{id,name,set,type,mode,hands,range,maxDie,maxSum,requirements:requirementsFor(type,mode,maxDie,maxSum),iconKey:iconByEquipmentId[id]||null,effects:effect?effect.split(";").map(token=>{const [kind,value]=token.split(":");return {kind,value:value===undefined?true:Number(value)}}):[]} ]));
