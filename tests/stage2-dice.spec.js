@@ -43,6 +43,8 @@ test("initial roll and two selective rerolls preserve unselected dice", async ({
     let index = 0;
     dev.Random.setProvider(() => (values[index++] - 1) / 6);
     dev.Dice.rollInitial(state);
+    const empty = dev.Dice.reroll(state, []);
+    const remainingAfterEmpty = state.rerollsRemaining;
     const before = state.dice.map(d => d.value);
     dev.Dice.reroll(state, [state.dice[0].id]);
     const afterFirst = state.dice.map(d => d.value);
@@ -50,13 +52,16 @@ test("initial roll and two selective rerolls preserve unselected dice", async ({
     const afterSecond = state.dice.map(d => d.value);
     const third = dev.Dice.reroll(state, [state.dice[2].id]);
     dev.Random.useDefault();
-    return { before, afterFirst, afterSecond, thirdOk: third.ok, remaining: state.rerollsRemaining };
+    return { before, afterFirst, afterSecond, emptyOk: empty.ok, remainingAfterEmpty, thirdOk: third.ok, remaining: state.rerollsRemaining, phaseAfterSecond: state.phase };
   });
   expect(result.before).toEqual([1, 2, 3, 4, 5]);
   expect(result.afterFirst).toEqual([6, 2, 3, 4, 5]);
   expect(result.afterSecond).toEqual([6, 1, 3, 4, 5]);
+  expect(result.emptyOk).toBe(false);
+  expect(result.remainingAfterEmpty).toBe(2);
   expect(result.thirdOk).toBe(false);
   expect(result.remaining).toBe(0);
+  expect(result.phaseAfterSecond).toBe("combinations");
 });
 
 test("combination discovery returns exact candidate dice without reserving them", async ({ page }) => {
