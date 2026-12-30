@@ -342,10 +342,8 @@
       check("Los catálogos están vacíos y marcados como no cargados",
         Object.values(Catalogs).every(c => c.status === "not-loaded" && c.entries.length === 0));
 
-      const original = Random.value;
       Random.setProvider(() => 0.25);
       check("El proveedor de azar se puede sustituir", Random.value() === 0.25);
-      Random.setProvider(original === 0.25 ? () => Math.random() : () => original);
       Random.useDefault();
 
       const passed = results.filter(r => r.passed).length;
