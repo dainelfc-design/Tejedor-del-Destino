@@ -213,16 +213,20 @@ test("movement only crosses connected doors and reveals a hidden room after orie
     const movement = Dungeon.startMovement(map, turn, turn.dice[0].id).value;
     const preview = Dungeon.move(map, movement, 2);
     const confirmed = Dungeon.move(map, movement, 2, 180);
+    const duringAnimationPosition = map.playerPosition;
+    const completed = Dungeon.completeMove(map, movement);
     return {
       preview: preview.ok ? preview.value.requiresOrientation : preview.error.code,
       confirmed: confirmed.ok,
       revealed: target.revealed,
       rotation: target.rotation,
+      duringAnimationPosition,
+      completed: completed.ok,
       position: map.playerPosition,
       pointsRemaining: movement.pointsRemaining
     };
   });
-  expect(result).toEqual({ preview: true, confirmed: true, revealed: true, rotation: 180, position: 2, pointsRemaining: 0 });
+  expect(result).toEqual({ preview: true, confirmed: true, revealed: true, rotation: 180, duringAnimationPosition: 1, completed: true, position: 2, pointsRemaining: 0 });
 });
 
 test("movement preserves remaining points when entering a revealed connected room", async ({ page }) => {
@@ -240,10 +244,12 @@ test("movement preserves remaining points when entering a revealed connected roo
     ] };
     const movement = Dungeon.startMovement(map, turn, turn.dice.find(d => d.color === "green").id).value;
     const first = Dungeon.move(map, movement, 2);
+    const firstCompleted = Dungeon.completeMove(map, movement);
     const second = Dungeon.move(map, movement, 3);
-    return { first: first.ok, second: second.ok, position: map.playerPosition, remaining: movement.pointsRemaining };
+    const secondCompleted = Dungeon.completeMove(map, movement);
+    return { first: first.ok, firstCompleted: firstCompleted.ok, second: second.ok, secondCompleted: secondCompleted.ok, position: map.playerPosition, remaining: movement.pointsRemaining };
   });
-  expect(result).toEqual({ first: true, second: true, position: 3, remaining: 0 });
+  expect(result).toEqual({ first: true, firstCompleted: true, second: true, secondCompleted: true, position: 3, remaining: 0 });
 });
 
 test("green movement bonus is disabled by Peto del Guerrero and Armadura de Escamas", async ({ page }) => {
