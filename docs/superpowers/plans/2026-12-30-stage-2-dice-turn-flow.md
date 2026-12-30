@@ -1,6 +1,6 @@
 # Etapa 2 — Motor de dados y flujo de turno
 
-**Estado:** planificación y pruebas iniciales.  
+**Estado:** implementada y verificada automáticamente en Chromium.  
 **Rama:** `work/stage-0-foundation`  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`, secciones 3.6, 6.1–6.9 y 8.1–8.5.
 
@@ -42,3 +42,27 @@ Implementar el motor de dados como lógica de dominio independiente del mapa. El
 - Se respetan los efectos de habilidades raciales documentados en el momento que corresponde, sin volver a dispararlos por cambios de valor del Gnomo.
 - La finalización voluntaria, por agotamiento, por contraataque pendiente y por Derrumbe respeta la sección 6.9.
 - La suite automatizada pasa en CI. No se declara validación visual manual si no se ha realizado.
+
+## Resultado de implementación
+
+- Servicios de dominio `Dice` y `Turn` integrados en `prototype/fateweaver.html`.
+- Interfaz de prueba sin mapa accesible después de confirmar el personaje.
+- Preparación antes de la tirada. Los turnos con evento del track o comprobación de etapa quedan bloqueados hasta que el sistema futuro resuelva esa preparación; no se simulan eventos de enemigos ni objetivos.
+- Las seis habilidades raciales se disparan desde combinaciones confirmadas. Se resuelven directamente la curación, la elección de Adaptabilidad, los valores del Arcanista y la recompensa del Artesano. Los modificadores de Explorador y Piel Gruesa quedan en el estado del turno para su consumo por trampas/daño en etapas posteriores.
+- Los dados de combinaciones confirmadas son los únicos disponibles. Los dados no asignados permanecen inutilizables; los gastados pasan a agotados.
+- El cierre de turno distingue finalización voluntaria, agotamiento sin cierre automático, confirmación obligatoria tras combate y excepción inmediata de Derrumbe.
+- Se respeta el límite fijo de 18 turnos y se aplican los dados adicionales de los tres conjuntos.
+
+## Verificación
+
+**CI:** ejecución Playwright `52819440764`, commit `a15130380592d16f99fd374464e19eb5e64af273`.  
+**Resultado:** 23 pruebas superadas, 0 fallidas. Incluye cinco pruebas de regresión de Etapa 1 y dieciocho pruebas de Etapa 2.
+
+La verificación cubre el flujo de preparación y tirada, las nueve combinaciones, selección y exclusividad de dados, relances, bonificaciones de dados por conjuntos, habilidades raciales, recompensa del Artesano, límite de turnos y finalización.
+
+## Límites que permanecen para etapas posteriores
+
+- No se han implementado el mapa, el movimiento por habitaciones, las trampas ni el combate.
+- Los modificadores de ataque/defensa, superación de trampas y reducción de daño están calculados en el estado de turno, pero su consumo real corresponde a los sistemas de combate y trampas.
+- Los eventos de preparación del track y las comprobaciones de objetivos no se ejecutan todavía: el motor impide lanzar dados hasta que esos sistemas futuros los marquen como resueltos.
+- No se ha realizado una inspección visual manual de todos los tamaños de pantalla. La suite sí verifica la entrada al turno y la regresión responsive existente.
