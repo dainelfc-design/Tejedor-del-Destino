@@ -279,7 +279,7 @@ const Turn={
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
   if(reason==="collapse"){state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=reason;return Result.ok({ended:true,confirmationRequired:false})}
-  if(state.phase!=="actions")return Result.fail("INVALID_PHASE","El turno solo puede finalizar desde la fase de acciones.");if(state.pendingRacialChoice||state.pendingRacialReward||state.pendingDwarfEquipmentChange)return Result.fail("RACIAL_RESOLUTION_PENDING","Resuelve primero la habilidad racial pendiente.");
+  if(state.phase!=="actions")return Result.fail("INVALID_PHASE","El turno solo puede finalizar desde la fase de acciones.");if(state.pendingRacialChoice||state.pendingRacialReward||state.pendingDwarfEquipmentChange||state.pendingGnomeDice.length)return Result.fail("RACIAL_RESOLUTION_PENDING","Resuelve primero la habilidad racial pendiente.");
   if(reason==="exhaustion"){if(state.dice.some(d=>d.status==="available"))return Result.fail("DICE_REMAIN","Todavía quedan dados disponibles.");state.notice="Sin dados disponibles. Puedes consultar el estado o finalizar el turno.";return Result.ok({ended:false,confirmationRequired:false,notice:state.notice})}
   if(reason!=="voluntary"&&reason!=="forced-after-combat")return Result.fail("UNKNOWN_END_REASON","Motivo de finalización desconocido.");
   const available=state.dice.filter(d=>d.status==="available").length;
