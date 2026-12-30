@@ -118,7 +118,7 @@ test("only the judge room is revealed at generation and hidden identities are no
     };
   });
   expect(result.revealedCount).toBe(1);
-  expect(result.revealedCard).toEqual({ id: "judge-room", name: "Sala del Juez", kind: "judge" });
+  expect(result.revealedCard).toMatchObject({ id: "judge-room", name: "Sala del Juez", kind: "judge", rotation: 0, openings: ["N","E","S","W"] });
   expect(result.hiddenHaveCard).toBe(false);
   expect(result.startMatchesJudge).toBe(true);
 });
