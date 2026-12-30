@@ -17,7 +17,7 @@ main{width:min(1060px,calc(100% - 28px));margin:28px auto 60px}header{margin-bot
 <section id="view-review" class="panel hidden"><h2>Revisión del personaje</h2><div id="character-summary"></div><p class="muted">Puedes regresar y modificar la raza o el equipo antes de comenzar. La partida no empieza hasta confirmar esta ficha.</p><div class="actions"><button id="edit-race" class="secondary">Cambiar raza</button><button id="edit-equipment" class="secondary">Cambiar equipo</button><button id="start-game">Comenzar</button></div></section>
 <section id="view-ready" class="panel hidden"><h2>Tu prueba comienza</h2><p>Que tus hilos sean firmes y tu voluntad más fuerte que el destino que te aguarda.</p><p class="muted">Personaje confirmado. La generación de la mazmorra y el motor de turnos pertenecen a etapas posteriores.</p><dl id="ready-summary"></dl></section>
 <section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Diagnóstico de Etapa 1</h2><button id="run-tests" class="secondary">Ejecutar pruebas</button></div><p class="note">Las pruebas de dominio son independientes del personaje activo. No prueban todavía generación de mazmorra ni combate.</p><pre id="test-output">Pruebas aún no ejecutadas.</pre></section>
-<footer>Prototipo de desarrollo · HTML autónomo · Sin recursos externos</footer>
+<details class="panel"><summary>Créditos de iconos</summary><ul id="icon-credits"></ul><p class="note">Iconos de Game-icons.net bajo CC BY 3.0. Las fuentes no se consultan durante la partida.</p></details><footer>Prototipo de desarrollo · HTML autónomo · Sin recursos externos</footer>
 </main>
 <script>
 (()=>{
@@ -124,15 +124,25 @@ const Equipment={
   return deck;
  }
 };
-const Setup=(()=>{let selectedRace=null,character=null,selectedLoadout=null;return{
- get state(){return{selectedRace,character:character?structuredClone(character):null,selectedLoadout:structuredClone(selectedLoadout)}},
- selectRace(id){if(!Catalogs.races[id])return Result.fail("UNKNOWN_RACE","Raza desconocida.");selectedRace=id;return Result.ok(id)},
- createDraft(){if(!selectedRace)return Result.fail("RACE_REQUIRED","Selecciona una raza.");const result=Character.create(selectedRace);if(result.ok)character=result.value;return result},
- applyLoadout(loadout){if(!character){const draft=this.createDraft();if(!draft.ok)return draft}const result=Equipment.applyLoadout(character,loadout);if(result.ok){character=result.value;selectedLoadout=structuredClone(loadout)}return result},
+const Flow=(()=>{
+ const allowed={intro:["race-selection"],"race-selection":["equipment-selection"],"equipment-selection":["character-review"],"character-review":["race-selection","equipment-selection","dungeon-generation"],"dungeon-generation":[]};
+ let phase="intro";
+ return{get phase(){return phase},canTransition(from,to){return Boolean(allowed[from]?.includes(to))},transition(to){if(!this.canTransition(phase,to))return Result.fail("INVALID_TRANSITION","Transición no permitida: "+phase+" → "+to);phase=to;return Result.ok(phase)},reset(){phase="intro"}};
+})();
+const Setup=(()=>{
+ let selectedRace=null,character=null,selectedLoadout=null;
+ return{
+ get state(){return{phase:Flow.phase,selectedRace,character:character?structuredClone(character):null,selectedLoadout:structuredClone(selectedLoadout)}},
+ selectRace(id){if(!Catalogs.races[id])return Result.fail("UNKNOWN_RACE","Raza desconocida.");if(Flow.phase==="intro")Flow.transition("race-selection");selectedRace=id;return Result.ok(id)},
+ createDraft(){if(!selectedRace)return Result.fail("RACE_REQUIRED","Selecciona una raza.");const result=Character.create(selectedRace);if(result.ok){character=result.value;if(Flow.phase==="race-selection")Flow.transition("equipment-selection")}return result},
+ applyLoadout(loadout){if(!character){const draft=this.createDraft();if(!draft.ok)return draft}const result=Equipment.applyLoadout(character,loadout);if(result.ok){character=result.value;selectedLoadout=structuredClone(loadout);if(Flow.phase==="equipment-selection")Flow.transition("character-review")}return result},
  review(){if(!character||!selectedLoadout)return Result.fail("SETUP_INCOMPLETE","Completa la raza y el equipo antes de revisar.");return Result.ok(structuredClone(character))},
- confirm(){const result=this.review();if(!result.ok)return result;return Result.ok({character:result.value,phase:"dungeon-generation"})},
- reset(){selectedRace=null;character=null;selectedLoadout=null}
-}})();
+ confirm(){const result=this.review();if(!result.ok)return result;if(Flow.phase!=="character-review")return Result.fail("INVALID_PHASE","La ficha aún no está lista para comenzar.");const moved=Flow.transition("dungeon-generation");if(!moved.ok)return moved;return Result.ok({character:result.value,phase:Flow.phase})},
+ returnToRace(){selectedRace=null;character=null;selectedLoadout=null;Flow.reset();Flow.transition("race-selection")},
+ returnToEquipment(){if(Flow.phase==="character-review")Flow.transition("equipment-selection");return Result.ok(Flow.phase)},
+ reset(){selectedRace=null;character=null;selectedLoadout=null;Flow.reset()}
+ };
+})();
 function assert(condition,message){if(!condition)throw Error(message)}
 function runStage1Tests(){
  const tests=[];const test=(name,fn)=>{try{fn();tests.push({name,passed:true})}catch(error){tests.push({name,passed:false,error:error.message})}};
@@ -165,7 +175,7 @@ function runStage1Tests(){
  test("warrior_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const b=Equipment.getDerived(c).bonuses;assert(b.warriorAttack===1&&b.warriorRedDie===1,"Umbrales Guerrero incorrectos.")});
  test("thief_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"rapier",secondary:"poison-dagger",armor:"leather-armor",accessories:[]};const b=Equipment.getDerived(c).bonuses;assert(b.thiefTrapDisable===1&&b.thiefGreenDie===1,"Umbrales Ladrón incorrectos.")});
  test("mage_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb"]};const b=Equipment.getDerived(c).bonuses;assert(b.mageAccessory===1&&b.mageBlueDie===1,"Umbrales Mago incorrectos.")});
- test("derived_effects_change_after_replacement",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const change=Equipment.prepareEquipmentChange(c,{secondary:"light-shield"});assert(change.ok&&Equipment.getDerived(change.value).bonuses.warriorAttack===0,"La bonificación no se recalculó tras sustituir pieza.")});
+ test("derived_effects_change_after_replacement",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const change=Equipment.prepareEquipmentChange(c,{primary:"light-sword",secondary:"light-shield"});assert(change.ok&&Equipment.getDerived(change.value).bonuses.warriorAttack===0,"La bonificación no se recalculó tras sustituir piezas.")});
  test("accessory_capacity_returns_to_one_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb","strength-ring"]};const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});assert(change.decision_required&&change.options.length===2,"No se detectó exceso de accesorios.")});
  test("player_selects_accessory_to_discard_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb","strength-ring"]};const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});const result=Equipment.confirmAccessoryDiscard(change,"strength-ring");assert(result.ok&&result.value.equipment.accessories.join()==="magic-orb","No se conservó el accesorio elegido.")});
  test("cancel_accessory_discard_keeps_both_accessories_and_set_bonus_state_unchanged",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb","strength-ring"]};const before=JSON.stringify(c);const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});Equipment.cancelAccessoryDiscard(change);assert(JSON.stringify(c)===before&&Equipment.getDerived(c).accessorySlots===2,"Cancelar alteró el estado original.")});
@@ -208,11 +218,12 @@ document.getElementById("continue-intro").addEventListener("click",()=>{show("ra
 document.getElementById("confirm-race").addEventListener("click",()=>{const r=Setup.selectRace(selectedRaceForUI);if(!r.ok)return;Setup.createDraft();show("equipment");renderEquipmentPickers()});
 document.getElementById("loadout-mode").addEventListener("change",renderEquipmentPickers);
 document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";document.getElementById("character-summary").innerHTML=summaryHTML(result.value);show("review")});
-document.getElementById("edit-race").addEventListener("click",()=>{Setup.reset();selectedRaceForUI=null;renderRaces();show("race")});
-document.getElementById("edit-equipment").addEventListener("click",()=>{show("equipment");renderEquipmentPickers()});
+document.getElementById("edit-race").addEventListener("click",()=>{Setup.returnToRace();selectedRaceForUI=null;renderRaces();show("race")});
+document.getElementById("edit-equipment").addEventListener("click",()=>{Setup.returnToEquipment();show("equipment");renderEquipmentPickers()});
 document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;document.getElementById("ready-summary").innerHTML=summaryHTML(result.value.character);show("ready")});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 document.getElementById("run-tests").addEventListener("click",runStage1Tests);
-window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Random,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
+const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
+window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
 })();
 </script></body></html>
