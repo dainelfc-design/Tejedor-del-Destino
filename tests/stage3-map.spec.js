@@ -4,20 +4,15 @@ import { pathToFileURL } from "node:url";
 
 const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
 
-async function openGame(page) {
-  await page.goto(gameFile);
-  return page.evaluate(() => window.FateweaverDev);
-}
-
 test("Stage 3 exposes a dungeon domain service and a canonical room catalog", async ({ page }) => {
-  const result = await page.evaluate(async (url) => {
-    await import(url);
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     return {
       hasDungeon: Boolean(dev.Dungeon),
       roomCount: Object.keys(dev.Catalogs.rooms || {}).length
     };
-  }, gameFile);
+  });
   expect(result).toEqual({ hasDungeon: true, roomCount: 20 });
 });
 
