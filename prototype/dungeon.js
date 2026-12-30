@@ -142,6 +142,27 @@
       function getMovementState() {
         return {position:{...playerPosition},movementPoints};
       }
+      function shortestPath(fromPosition,toPosition) {
+        const from=cells.find(cell=>cell.position===fromPosition && cell.revealed);
+        const to=cells.find(cell=>cell.position===toPosition && cell.revealed);
+        if (!from || !to) return [];
+        const queue=[[from]], visited=new Set([from.position]);
+        while (queue.length) {
+          const path=queue.shift(), current=path[path.length-1];
+          if (current.position===to.position) return path.map(cell=>cell.position);
+          for (const next of cells) {
+            if (!visited.has(next.position) && isConnected(current,next)) {
+              visited.add(next.position);
+              queue.push([...path,next]);
+            }
+          }
+        }
+        return [];
+      }
+      function distanceBetween(fromPosition,toPosition) {
+        const path=shortestPath(fromPosition,toPosition);
+        return path.length ? path.length-1 : Infinity;
+      }
       return {
         width:4,
         height:4,
@@ -151,6 +172,8 @@
         beginMovement,
         moveTo,
         getMovementState,
+        shortestPath,
+        distanceBetween,
         getCell,
         openingsAt,
         isConnected,
