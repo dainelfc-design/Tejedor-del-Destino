@@ -204,9 +204,25 @@ La pantalla principal se organiza mediante cuatro pestañas:
 3. **Objetivos:** permite consultar el objetivo activo y el track completo de turnos.
 4. **Ayuda:** contiene un menú desplegable con explicaciones y ayuda sobre el juego.
 
-**Barra superior fija de estado**
+**Navegación flotante global entre pestañas**
 
-En la parte superior de la pantalla debe permanecer visible una fila horizontal con módulos independientes y delimitados visualmente mediante recuadros. La estructura debe ser modular para permitir añadir otros indicadores en el futuro sin reorganizar por completo la barra.
+El acceso para cambiar entre las cuatro pestañas principales debe estar disponible en todo momento, independientemente de cuál esté abierta. Se presenta como un botón flotante compacto, superpuesto al contenido y sin reservar espacio permanente en la distribución de ninguna pestaña.
+
+- En su estado cerrado, muestra únicamente el botón principal.
+- Al tocarlo, despliega un menú vertical con cuatro opciones, cada una identificada mediante un icono y su nombre: **Mazmorra**, **Personaje**, **Objetivos** y **Ayuda**.
+- La pestaña que se está visualizando debe aparecer resaltada para que el jugador identifique su ubicación actual.
+- Al seleccionar otra opción, la aplicación cambia a esa pestaña y cierra automáticamente el menú.
+- Al volver a tocar el botón principal con el menú abierto, este se cierra sin cambiar de pestaña.
+- El menú se superpone temporalmente al contenido: no debe reservar una columna, desplazar el contenido ni alterar el tamaño o la distribución de la pestaña activa.
+- El botón y las opciones deben mantener contraste y tamaño táctil adecuados, adaptarse a pantallas móviles y evitar cubrir controles o información importantes. Su posición debe ser consistente y accesible en las cuatro pestañas.
+
+Este control global es distinto del menú flotante interno de la pestaña Mazmorra, que permite desplazarse entre Cuadrícula, Visor de habitación y Enemigos. Ambos controles cumplen funciones diferentes y no deben confundirse.
+
+**Barra superior fija de estado — exclusiva de Mazmorra**
+
+La barra superior fija de estado solo se muestra mientras está activa la pestaña **Mazmorra**. No debe aparecer en **Personaje**, **Objetivos** ni **Ayuda**, de modo que esas pestañas dispongan de todo el espacio vertical disponible para su propio contenido. El botón flotante global de navegación sí permanece disponible en todas ellas.
+
+En la pestaña Mazmorra, la barra presenta una fila horizontal con módulos independientes y delimitados visualmente mediante recuadros. La estructura debe ser modular para permitir añadir otros indicadores en el futuro sin reorganizar por completo la barra.
 
 - **Turno:** muestra el número del turno actual dentro de su propio recuadro.
 - **Salud:** muestra los HP actuales y máximos en el formato `actual/máximo ❤️` (por ejemplo, `10/10 ❤️`).
