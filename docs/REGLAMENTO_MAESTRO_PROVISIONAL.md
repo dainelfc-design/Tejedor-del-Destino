@@ -66,9 +66,9 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 **Secuencia de pantallas**
 1. **Introducción:** se muestra el título Fateweaver / Tejedor del Destino y el texto narrativo de la prueba.
 2. **Continuar:** al pulsar el botón, se cierra la introducción y se avanza a la preparación del personaje.
-3. **Selección de raza:** el jugador escoge una de las razas disponibles. Las razas aparecen en una lista vertical. Al consultar una raza, su ficha descriptiva se despliega inmediatamente debajo de ella; solo puede permanecer desplegada una ficha a la vez. Al abrir otra raza, la anterior se cierra. La ficha muestra la distribución de los cinco dados, los HP iniciales y una descripción completa de la habilidad racial, incluida su condición de activación y su efecto. Consultar una raza no equivale a seleccionarla: la elección se confirma mediante una acción diferenciada.
-4. **Selección de equipo inicial:** el jugador escoge una de las configuraciones de manos disponibles y equipa las piezas compatibles en los espacios correspondientes, conforme a las secciones 3.2 y 4.1. La pantalla explica las ranuras, las familias de armas y sus atributos asociados. La Armadura Ligera se equipa automáticamente; el jugador no escoge armadura ni accesorio inicial.
-5. **Revisión de la ficha del personaje:** después de confirmar el equipo, se muestra una ventana de resumen con la raza elegida, sus dados iniciales, HP y todo el equipo equipado. Desde esta ventana el jugador puede regresar a la selección de raza o de equipo y modificar sus decisiones.
+3. **Selección de raza:** el jugador escoge una de las razas disponibles. Las seis razas aparecen como tarjetas completas, con icono, nombre, distribución de dados, HP, nombre de la habilidad racial, combinación exacta de activación y efecto siempre visibles. El jugador selecciona una raza pulsando su tarjeta; no hay paneles desplegables ni botones individuales de selección. La tarjeta seleccionada se distingue visualmente. Un único botón «Confirmar raza» aparece debajo de todas las tarjetas y solo se habilita después de seleccionar una raza.
+4. **Selección de equipo inicial:** el jugador escoge una de las configuraciones de manos disponibles y equipa únicamente armas del equipo base y, cuando corresponda, el Escudo Ligero base, conforme a las secciones 3.2 y 4.1. No se muestran ni se ofrecen piezas de los conjuntos ni equipo sin conjunto en esta selección. La pantalla explica las ranuras, las familias de armas y sus atributos asociados. La Armadura Ligera se equipa automáticamente; el jugador no escoge armadura ni accesorio inicial.
+5. **Revisión de la ficha del personaje:** después de confirmar el equipo, se muestra una ficha visual completa, no una lista de texto estrecha. La cabecera presenta el icono y nombre de la raza; una zona de atributos muestra por separado los dados rojos, verdes y azules y la salud; una zona de equipo presenta cada ranura en tarjetas con su icono y nombre (mano principal, mano secundaria, armadura y accesorio, indicando «Vacío» cuando corresponda); y una zona de habilidad racial muestra nombre, condición de activación y efecto. El mazo inicial se resume al final. La distribución debe aprovechar el ancho disponible, mantener alineados los datos y adaptarse a pantallas estrechas sin encaramar ni partir palabras innecesariamente. Desde esta ficha el jugador puede regresar a la selección de raza o de equipo y modificar sus decisiones.
 6. **Comienzo de la partida:** cuando el jugador confirma la ficha y pulsa **Comenzar**, la aplicación genera la mazmorra en segundo plano conforme a la configuración de preparación y generación definida en las reglas del mapa. El proceso y la disposición de la mazmorra no se muestran al jugador. Una vez completada la generación, se presenta la pantalla de inicio del turno 1 descrita en la sección 2.4.
 
 **Comportamiento y coherencia**
@@ -115,20 +115,19 @@ Los colores son la representación visible de los hilos del destino y de los atr
 - Las seis razas se presentan en una lista vertical, una debajo de otra.
 - Al consultar una raza, se despliega una ficha descriptiva inmediatamente debajo de esa raza.
 - Solo una ficha puede estar desplegada a la vez. Al consultar otra raza, la ficha anterior se cierra y se abre la nueva.
-- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y una descripción clara y completa de la habilidad racial, explicando cómo se activa y qué efecto produce.
+- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y la habilidad racial con su **nombre visible**, la combinación exacta que se necesita conseguir y el efecto que produce. La combinación debe describirse en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»). El nombre, el requisito y el efecto proceden de una única definición del catálogo de razas.
 - Consultar una raza y elegirla son acciones diferenciadas. El jugador puede revisar distintas razas sin que cada consulta cambie automáticamente su elección.
-- Los datos y efectos mostrados deben proceder del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
+- Los datos, la condición de activación expresada en lenguaje visible y los efectos mostrados deben proceder de una única definición del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
 
 **Selección de equipo inicial**
 - Antes de elegir, la pantalla explica que el personaje dispone de dos espacios de mano (mano principal y mano secundaria), un espacio de armadura y un espacio de accesorio.
 - El personaje comienza automáticamente con una **Armadura Ligera** equipada. No comienza con ningún accesorio equipado.
-- El jugador decide la configuración de manos con la que comenzará, entre estas tres opciones:
-  1. **Dos armas de una mano:** una pieza compatible en la mano principal y otra pieza compatible en la mano secundaria.
-  2. **Un arma de una mano y un escudo:** el arma se equipa en la mano principal y el escudo en la mano secundaria.
-  3. **Un arma de dos manos:** ocupa simultáneamente la mano principal y la secundaria.
-- Cada configuración debe disponer de una interfaz propia y contextual que permita elegir y equipar piezas compatibles en los espacios correspondientes. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
+- El jugador elige entre dos configuraciones iniciales: **dos armas de una mano** o **un arma de dos manos**.
+- En la configuración de dos armas de una mano, la mano principal permite escoger un arma base de una mano y la mano secundaria permite escoger otra arma base de una mano o el **Escudo Ligero**. Así, el escudo es una alternativa dentro del selector de mano secundaria, no una tercera configuración independiente.
+- En la configuración de arma de dos manos, el arma ocupa simultáneamente la mano principal y la secundaria.
+- La interfaz debe permitir elegir únicamente las seis armas base y el Escudo Ligero, que solo puede ocupar la mano secundaria. No deben aparecer ni poder seleccionarse armas de conjuntos, armas sin conjunto, armaduras ni accesorios. Las restricciones se validan también en la lógica de dominio; no basta con ocultar opciones en la interfaz. En la opción de pieza seleccionada, su icono debe aparecer inmediatamente al lado de su nombre, utilizando el espacio de vista previa de la pieza ya existente; no se añadirá un segundo selector ni una interacción paralela. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
 - La pantalla explica la relación habitual entre familias de armas y atributos: muchas armas cuerpo a cuerpo se basan en **Fuerza** (dado rojo); las armas a distancia se basan en **Destreza** (dado verde); y las armas mágicas se basan en **Intelecto** (dado azul). Esta explicación es informativa y no sustituye los requisitos concretos de dados, valores, sumas o manos que tenga cada pieza en su definición de catálogo.
-- La selección inicial debe respetar el catálogo de equipo y las restricciones de la sección 4.1. La Armadura Ligera se equipa automáticamente y no forma parte de la elección; no se equipa ningún accesorio inicial.
+- La selección inicial debe respetar el catálogo de equipo y las restricciones de la sección 4.1. Solo se pueden elegir armas del equipo base y, para la configuración correspondiente, el Escudo Ligero. Las piezas no elegidas del equipo base, junto con todas las piezas de los conjuntos Guerrero, Ladrón y Mago y todo el equipo sin conjunto, se incorporan al mazo inicial y se barajan una sola vez. La Armadura Ligera se equipa automáticamente, no forma parte de la elección y nunca entra en el mazo; no se equipa ningún accesorio inicial.
 
 **Revisión y confirmación del personaje**
 - Después de confirmar la selección de equipo, se abre una ventana de resumen que presenta la ficha del personaje antes de iniciar la partida.
@@ -168,9 +167,23 @@ Este anuncio comunica que la partida ha comenzado, identifica el turno actual y 
 - Después del anuncio de inicio de turno, se muestra la pantalla **Tejido de dados**. Esta pantalla se utiliza al comienzo de cada turno, incluido el turno 1.
 - Toda la preparación de los dados del turno debe resolverse dentro de esta misma pantalla y como un único paso lógico. No se deben abrir pantallas independientes para la tirada inicial, los relances y la selección de combinaciones, ya que forman parte de una misma fase de preparación.
 - Al entrar en ella, los dados del personaje se presentan inicialmente en blanco, antes de realizar la tirada inicial.
+- La confirmación final del personaje conduce directamente a esta pantalla; no se intercala una pantalla narrativa intermedia que vuelva a resumir el personaje.
+- En el primer turno, el control visible para realizar la tirada inicial se denomina **Lanzar dados**. La preparación técnica interna no debe exponerse como una acción del jugador si no requiere ninguna decisión suya.
+- La cara/etiqueta del dado azul se identifica únicamente como **INTELECTO**. La afinidad mágica sigue formando parte del significado del atributo, pero no se añade al nombre visible del dado.
+- Las combinaciones disponibles se presentan como tarjetas compactas que muestran el nombre de la combinación, el número de opción cuando existen varias variantes y una representación de los dados concretos con sus valores y colores. La selección conserva la elección de dados específicos y la prohibición de compartir dados entre combinaciones.
+- Durante la preparación y los relances permanece visible un recordatorio de la habilidad racial, su condición de activación y su efecto; no se espera a la fase de combinaciones para informar al jugador.
+- La instrucción para enlazar tantos dados como sea posible debe aparecer inmediatamente debajo del mensaje inicial «Los dados aguardan tu voluntad. Lanza los dados para comenzar.»; se muestra con mayor tamaño y peso tipográfico que el texto secundario. Permanece visible durante preparación, relances y confirmación de combinaciones.
+- El mensaje aclara que los dados que no queden enlazados en combinaciones confirmadas no estarán disponibles para usar durante ese turno.
+- La salud se representa con un corazón rojo junto al valor actual y máximo de HP.
+- Las tarjetas de combinaciones deben ser compactas, con dados pequeños y una cuadrícula que aproveche el ancho disponible sin dejar grandes espacios vacíos.
+- En la selección de equipo, el botón que conduce a la ficha de revisión se denomina **Confirmar selección** y se coloca a la derecha de **Volver a raza**.
 - El jugador realiza la tirada inicial de todos sus dados y, a continuación, puede seleccionar individualmente los dados que desea relanzar.
 - Dispone de hasta dos relances base. Puede relanzar los dados que quiera en cada ocasión y no está obligado a gastar los dos relances: puede finalizar esta fase antes. Los controles y la información visible se actualizan dentro de la misma pantalla según el estado de la tirada y los relances restantes.
 - Al terminar el último relance o elegir finalizar los relances antes de agotarlos, la misma pantalla presenta las combinaciones disponibles con los resultados obtenidos. El jugador puede seleccionar más de una combinación, siempre que cada dado se asigne como máximo a una combinación y se respeten las demás restricciones de las secciones 6.1 y 6.2.
+- La selección de combinaciones es provisional y reversible hasta pulsar **Confirmar combinaciones**. Al pulsar una combinación ya seleccionada, esta se retira y sus dados vuelven a quedar libres para otras combinaciones. El jugador puede cambiar sus elecciones tantas veces como necesite antes de confirmar.
+- Mientras la selección sea provisional, una combinación no puede compartir dados con otra combinación seleccionada. Las opciones incompatibles se ocultan o deshabilitan hasta retirar la selección que ocupa esos dados.
+- Durante esta fase, los dados que no formen parte de una combinación seleccionada se muestran oscurecidos como vista previa de que quedarían inactivos; los dados seleccionados conservan sus colores vivos. Al retirar una selección, los dados liberados recuperan su estado visual normal si vuelven a estar disponibles para elegir.
+- Al pulsar **Confirmar combinaciones**, las selecciones provisionales se convierten en definitivas: los dados enlazados pasan a disponibles para las acciones y los dados no enlazados quedan inactivos durante el resto del turno. No se pueden reactivar ni combinar después de esta confirmación.
 - Una vez seleccionadas las combinaciones, el jugador las confirma mediante un control dentro de esa misma pantalla. Después se presenta allí mismo la confirmación para comenzar la fase de acciones del turno.
 - Al confirmar el comienzo del turno, la interfaz abandona **Tejido de dados** y pasa a la **pantalla de juego**, que constituye la pantalla principal de interacción durante el desarrollo del turno.
 - La pantalla de juego es el espacio central desde el que el jugador interactúa con la mazmorra y realiza las acciones disponibles durante el turno. Su estructura, distribución de información y controles se especificarán en los requisitos de interfaz correspondientes, sin anticipar aquí detalles visuales todavía no definidos.
@@ -534,7 +547,7 @@ La estructura lógica de la ficha debe contemplar:
 **Accesorios**
 - El personaje tiene un único espacio de accesorio por defecto, por lo que solo puede llevar un accesorio equipado a la vez.
 - La excepción es el conjunto Mago: al tener equipadas al menos dos piezas de ese conjunto, concede **un espacio de accesorio adicional**. Con esa bonificación activa, el personaje puede llevar dos accesorios.
-- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional. Si tiene dos accesorios equipados, el jugador debe escoger cuál de los dos descarta; el otro permanece equipado en el único espacio disponible. La elección se confirma antes de aplicar el cambio de equipo.
+- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional y debe resolver el exceso de accesorios, conservando solo uno equipado.
 
 La validación de compatibilidad debe realizarse en la ficha/personaje al equipar o desequipar. No debe depender de que una pantalla o modal recuerde aplicar una restricción.
 
@@ -574,7 +587,7 @@ Ningún subsistema puede inventar, duplicar o mantener por separado información
 
 **CONFIRMADO.** Todas las razas comienzan con exactamente cinco dados. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
 
-Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación del Hada, no son temporales.
+Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación de la HADA, no son temporales.
 
 | Raza | Dados iniciales | HP inicial |
 |---|---|---:|
@@ -583,7 +596,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 | Enano | 2 rojos, 2 verdes, 1 azul | 12 |
 | Semiorco | 3 rojos, 1 verde, 1 azul | 12 |
 | Gnomo | 1 rojo, 1 verde, 3 azules | 10 |
-| Hada | 1 rojo, 3 verdes, 1 azul | 11 |
+| HADA | 1 rojo, 3 verdes, 1 azul | 11 |
 
 #### Humano — Adaptabilidad
 
@@ -594,7 +607,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 
 #### Elfo — Explorador
 
-- **Activación:** conseguir tres dados consecutivos.
+- **Activación:** confirmar una escalera de exactamente 3 dados consecutivos. Una escalera de 4 o 5 dados no activa esta habilidad; el jugador decide libremente qué combinación confirmar.
 - Durante ese turno, reduce en 1 el valor necesario para **superar** una trampa.
 - No reduce los requisitos para desactivar trampas.
 
@@ -620,7 +633,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 - Los valores modificados son los valores que tendrán esos dados durante el turno.
 - Los cambios no generan nuevas combinaciones ni permiten activar nuevas habilidades raciales.
 
-#### Hada — Regeneración
+#### HADA — Regeneración
 
 - **Activación:** conseguir cinco dados iguales.
 - Cura 5 HP.
@@ -635,13 +648,13 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 
 ### 4.1. Selección de equipo inicial
 
-**CONFIRMADO.** El jugador escoge una de estas tres configuraciones iniciales de manos:
+**CONFIRMADO.** El jugador escoge una de estas dos configuraciones iniciales de manos:
 
-1. **Dos armas de una mano:** equipa una en la mano principal y otra en la mano secundaria.
-2. **Un arma de una mano y un escudo:** equipa el arma en la mano principal y el escudo en la mano secundaria.
-3. **Un arma de dos manos:** ocupa la mano principal y la secundaria.
+1. **Dos armas de una mano:** la mano principal admite un arma base de una mano; la mano secundaria admite otra arma base de una mano o el Escudo Ligero.
+2. **Un arma de dos manos:** ocupa la mano principal y la secundaria.
 
-- El Escudo Ligero cuenta como pieza de mano para la selección inicial, pero solo puede ocupar la mano secundaria.
+El Escudo Ligero aparece como alternativa dentro de las opciones de la mano secundaria de la primera configuración; no constituye una tercera configuración independiente.
+- Solo se pueden escoger las seis armas del equipo base y el Escudo Ligero base. Las armas de conjuntos y las piezas sin conjunto no se ofrecen durante esta selección; se incorporan al mazo conforme a la sección 4.2. El Escudo Ligero solo puede ocupar la mano secundaria.
 - Las piezas escogidas deben respetar las ranuras y restricciones de la sección 3.2.
 - La **Armadura Ligera** se equipa automáticamente al comienzo y no forma parte de la selección inicial.
 - El personaje comienza sin accesorios equipados.
@@ -650,7 +663,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 ### 4.2. Mazo de equipo
 
 El mazo se construye con:
-- Piezas del equipo base que no fueron escogidas al inicio, excepto la Armadura Ligera.
+- Piezas del equipo base que no fueron escogidas al inicio, excepto la Armadura Ligera (incluye las armas base no elegidas y el Escudo Ligero si no fue escogido).
 - Todas las piezas de los conjuntos Guerrero, Ladrón y Mago.
 - Todo el equipo sin conjunto.
 
@@ -792,6 +805,8 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 ## 6. Uso de dados, combinaciones, acciones y movimiento
 
 Los dados son el recurso que el jugador asigna a las acciones de su turno. El jugador dispone de cuatro acciones básicas: **Moverse, Interactuar, Combatir y Previsión**. Cada acción debe validar el color, valor, cantidad y disponibilidad de los dados que indique su regla. El combate se resuelve en una ventana independiente de la exploración y de las interacciones de habitación.
+
+**Orden libre de las acciones:** durante la fase de acciones, el jugador puede realizar **Moverse, Interactuar, Combatir y Previsión en cualquier orden y tantas veces como sus dados disponibles y las condiciones de cada acción lo permitan**. Puede alternar entre distintos tipos de acción y volver a realizar uno ya utilizado; no existe una secuencia obligatoria ni un límite de una acción por tipo, salvo que una regla específica establezca expresamente una restricción. Cada acción consume los dados que correspondan y debe respetar los requisitos de su propia regla.
 
 ### 6.1. Secuencia general de dados
 
@@ -1094,7 +1109,7 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 ### 8.7. Generación y activación del Juez
 
 - El Juez se genera al comienzo del turno 13, como evento propio de ese turno.
-- Desde que se genera, el Juez queda activo y se activa todos los turnos: se mueve hacia el jugador y ataca si alcanza el rango de su ataque.
+- Desde que se genera, el Juez queda activo, pero **no se mueve ni ataca durante el mismo turno de su convocatoria**. Su primera activación ocurre en el turno siguiente. A partir de entonces, se activa en cada turno posterior: se mueve hacia el jugador y ataca si alcanza el rango de su ataque.
 - Los fortalecimientos I, II y III no modifican las estadísticas del Juez. Solo recibe las bonificaciones correspondientes a los objetivos incumplidos.
 
 ## 8.8 Victoria y derrota
@@ -1598,6 +1613,8 @@ La penalización mecánica por incumplimiento se aplica exclusivamente conforme 
 
 **Nombre:** El destino roto.
 
+**Sala vinculada:** la Sala de Adivinación es la Sala de Objetivo de este objetivo. Cuando el Objetivo 2 esté activo, esta es la sala con la que el jugador interactuará para consultar los hitos y rendir respetos al predecesor.
+
 **Descripción:**
 
 «Hace algún tiempo, otro vástago de Tejedor intentó superar estas pruebas en esta misma mazmorra, pero no lo consiguió. En su honor debes seguir sus pasos y rendirle honores mientras superas ese destino que se rompió con su fracaso. Deberás derrotar a un enemigo, desactivar una trampa y visitar sus restos en la sala donde permanecen para rendir tus respetos. Todo eso antes de que se acabe el tiempo; de lo contrario, es probable que tu destino también se rompa.»
@@ -2016,23 +2033,26 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
 2. Diseñar los otros siete objetivos del catálogo inicial de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
 3. (Parcialmente resuelto en la sección 25.6) Primera ficha de Juez: Met Atron. Quedan por diseñar los otros cinco Jueces del catálogo, con sus estadísticas, habilidades, reglas particulares y textos narrativos.
-4. Diseñar el catálogo de fragmentos de destino y sus efectos.
-5. Precisar el objetivo de la Sala de Adivinación y cualquier texto o secuencia de interacción que deba recuperarse o confirmarse.
-6. Completar las reglas de guardianes, élites y enemigos especiales.
+4. Diseñar y aprobar el catálogo de fragmentos de destino y sus efectos. Se prevé que sean mejoras permanentes del personaje durante la partida (por ejemplo, HP, ataque, daño, movimiento, defensa, regeneración o robo de vida), pero la lista, valores, acumulación, límites y reglas concretas siguen pendientes. La arquitectura debe admitir efectos permanentes tipados y extensibles sin fijar todavía efectos ni estadísticas.
+5. (Resuelto) La Sala de Adivinación es la Sala de Objetivo vinculada al Objetivo 2 — El destino roto. El objetivo interactúa con esa sala para consultar y actualizar sus tres hitos.
+6. (Diferido) Guardianes, élites y enemigos especiales quedan fuera del contenido implementado por ahora. Se incorporarán cuando existan objetivos que los generen. La arquitectura de enemigos debe admitir futuras categorías, perfiles, habilidades y fuentes de generación sin incluir actualmente fichas ni reglas inventadas.
 7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
 8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
 9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
 10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
 11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
 12. (Resuelto en la Parte V — Trampas) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
-13. Textos exactos de mensajes de trampas, eventos, reliquias y recompensas que no estén citados literalmente.
+13. Completar los textos narrativos y mensajes que todavía no estén citados literalmente. Se autoriza a ChatGPT a redactar propuestas creativas para estos textos; deberán presentarse posteriormente al usuario para consulta y aprobación antes de considerarse definitivos.
 
 ## 32. Por diseñar o confirmar
 
 - Detalles de interfaz y presentación que no cambien reglas.
-- Modelo definitivo de persistencia/guardado de partidas.
+- **Implementación del guardado y la carga de partidas:** fuera del alcance de la primera versión. El modelo de estado que deberá conservarse en una futura aplicación queda descrito en `docs/PLAN_TECNICO_IMPLEMENTACION.md`, sección 3.2. La primera versión mantiene la partida solo en memoria durante la sesión y pierde el estado al cerrar o recargar; no debe incorporar persistencia local, perfiles ni carga de partidas.
 - Tratamiento de estados temporales y su duración exacta, cuando se definan.
 - Catálogo de contenido todavía no documentado.
+- Estilo visual de iconos: usar superficies claras detrás de cada icono, con una transparencia leve; mantener la silueta SVG opaca y nítida (negra por defecto, con colores específicos solo donde estén aprobados, como las variantes de esqueletos). El fondo del SVG debe permanecer transparente.
+- Arquitectura extensible de fragmentos: modelar las mejoras permanentes como efectos de dominio tipados y componibles, sin fijar todavía el catálogo ni sus valores.
+- Arquitectura extensible de enemigos: admitir futuras familias y proveedores de generación para guardianes y élites vinculados a objetivos, sin implementarlos ni generar contenido provisional.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
 
 ## 33. Regla de mantenimiento del documento
