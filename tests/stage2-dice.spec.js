@@ -356,6 +356,40 @@ test("Fairy Regeneration heals five HP without exceeding maximum and requires fi
   expect(result).toEqual({ confirmed: true, hp: 11, maxHp: 11, healed: 3 });
 });
 
+test("racial abilities do not activate from near-miss combinations", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const confirm = (race, values, type, count, setup = () => {}) => {
+      const character = dev.Character.create(race).value;
+      setup(character);
+      const state = dev.Dice.createTurn(character);
+      state.dice.forEach((d, i) => { d.value = values[i]; d.status = "unassigned"; });
+      state.phase = "rerolling";
+      dev.Dice.finishRerolls(state);
+      const action = dev.Dice.confirmCombination(state, { type, diceIds: state.dice.slice(0, count).map(d => d.id) });
+      dev.Dice.finishCombinations(state);
+      return { state, action };
+    };
+    const human = confirm("human", [2, 2, 3, 4, 5], "pair", 2).state;
+    const dwarf = confirm("dwarf", [2, 2, 3, 4, 5], "pair", 2, c => { c.deck = ["hide-armor"]; }).state;
+    const orc = confirm("half-orc", [2, 2, 2, 4, 5], "triple", 3).state;
+    const gnome = confirm("gnome", [1, 2, 3, 4, 5], "straight4", 4).state;
+    const fairyCharacter = dev.Character.create("fairy").value;
+    fairyCharacter.hp = 5;
+    const fairy = confirm("fairy", [3, 3, 3, 3, 2], "four", 4, c => { c.hp = 5; }).state;
+    return {
+      human: human.pendingRacialChoice,
+      dwarf: dwarf.pendingRacialReward,
+      orc: orc.racialEffects.damageReduction,
+      gnome: gnome.pendingGnomeDice.length,
+      fairyHp: fairy.character.hp,
+      fairyHealed: fairy.racialEffects.healed
+    };
+  });
+  expect(result).toEqual({ human: null, dwarf: false, orc: 0, gnome: 0, fairyHp: 5, fairyHealed: 0 });
+});
+
 test("the ready screen starts a map-free turn through preparation and rolling", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -529,7 +563,7 @@ test("racial combination guidance identifies each race's required candidate", as
     return { satisfied: dev.Dice.getCombinationGuidance(state).satisfied, reminder: dev.Dice.getCombinationGuidance(state).reminder };
   });
   expect(elf.satisfied).toBe(false);
-  expect(elf.reminder).toContain("escalera de 3");
+  expect(elf.reminder).toContain("exactamente 3");
 });
 
 test("racial candidate guidance stops highlighting once its requirement is met", async ({ page }) => {
