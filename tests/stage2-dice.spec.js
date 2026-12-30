@@ -224,3 +224,19 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
   });
   expect(result).toEqual({ humanChoice: "adaptability", orcReduction: 2, fairyHp: 9, fairyHealed: 5 });
 });
+
+test("the ready screen starts a map-free turn through preparation and rolling", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Confirmar equipo" }).click();
+  await page.getByRole("button", { name: "Confirmar personaje" }).click();
+  await page.getByRole("button", { name: "Comenzar turno 1" }).click();
+  await expect(page.locator("#turn-status")).toContainText("Preparación");
+  await page.getByRole("button", { name: "Completar preparación y lanzar dados" }).click();
+  await expect(page.locator("#turn-status")).toContainText("Relances");
+  await expect(page.locator("#dice-pool .die-card")).toHaveCount(5);
+});
