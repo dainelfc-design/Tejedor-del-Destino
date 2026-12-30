@@ -29,7 +29,7 @@ Esta carpeta contiene los SVG seleccionados para Tejedor del Destino. Son activo
 | Objetivo | Objetivo | `lorc/treasure-map.svg` | Lorc |
 | Interacción | Destino Mortal | `lorc/thunder-struck.svg` | Lorc |
 | Conjunto | Guerrero | `lorc/swords-emblem.svg` | Lorc |
-| Escudo | Escudo pesado / Escudo del Guerrero | `lorc/crenulated-shield.svg` | Lorc |
+| Escudo | Escudo Ligero / Escudo pesado / Escudo del Guerrero | `lorc/crenulated-shield.svg` | Lorc |
 | Armadura pesada | Armadura de Escamas / Peto del Guerrero y armaduras pesadas | `lorc/breastplate.svg` | Lorc |
 | Armadura ligera | Armadura de Cuero / Armadura de Pieles / Armadura Ligera inicial | `delapouite/leather-armor.svg` | Delapouite |
 | Arma | Todos los bastones | `lorc/wizard-staff.svg` | Lorc |
