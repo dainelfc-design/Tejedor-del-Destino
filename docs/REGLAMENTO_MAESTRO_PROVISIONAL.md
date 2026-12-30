@@ -227,7 +227,12 @@ En la pestaña Mazmorra, la barra presenta una fila horizontal con módulos inde
 - **Turno:** muestra el número del turno actual dentro de su propio recuadro.
 - **Salud:** muestra los HP actuales y máximos en el formato `actual/máximo ❤️` (por ejemplo, `10/10 ❤️`).
 - **Experiencia:** muestra la cantidad de XP acumulada acompañada del símbolo de estrella (por ejemplo, `5 ⭐`).
+- **Ataque:** muestra el valor general actual de ataque del personaje, calculado desde sus valores permanentes y modificadores temporales activos.
+- **Defensa:** muestra la defensa general actual del personaje, calculada desde sus valores permanentes y modificadores temporales activos.
+- **Modificador de daño mágico:** muestra los modificadores generales activos que aumentan o alteran el daño mágico puro.
 - **Dados:** ocupa un espacio independiente y muestra individualmente cada dado y su estado durante el turno.
+
+Los valores de ataque, defensa y modificador de daño mágico de esta barra no incorporan dados asignados en la ventana de combate. La asignación de dados solo modifica los valores preparados dentro de esa ventana.
 
 La representación de los dados debe conservar siempre el color identificativo de cada dado (rojo, azul o verde). Los estados se distinguen de la siguiente manera:
 
@@ -1244,25 +1249,97 @@ Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo es
 
 ### 14.5. Contraataque durante el combate del jugador
 
-- Un enemigo contraataca como máximo una vez por ronda, aunque el jugador utilice varias armas.
-- Se comparan los valores totales generados por los ataques cuerpo a cuerpo, a distancia y mágicos del jugador. Se elige el tipo con el valor más alto.
-- Si hay empate, se elige el tipo cuyo valor de contraataque en la ficha del enemigo sea mayor.
-- Si esos valores también empatan, se elige el tipo que causaría más daño efectivo al jugador después de aplicar su defensa.
-- El daño del contraataque es el valor de contraataque del enemigo más el valor del dado de mayor valor utilizado en el ataque del jugador correspondiente.
+- Un enemigo contraataca como máximo una vez por resolución de combate, aunque el jugador utilice varias armas.
 - Si el ataque del jugador derrota al enemigo, este no contraataca.
+- Si el enemigo sobrevive, se identifica la modalidad de ataque del jugador —cuerpo a cuerpo, a distancia o mágica— que haya causado más daño efectivo al enemigo.
+- Si dos o más modalidades causan el mismo daño máximo, se selecciona entre ellas la que produzca el mayor daño efectivo al jugador mediante su contraataque, después de aplicar la defensa del jugador.
+- Si también empata el daño efectivo del contraataque, cualquiera de las modalidades empatadas puede ser seleccionada.
+- El daño del contraataque correspondiente es el valor de contraataque del enemigo para esa modalidad, más el valor del dado de mayor valor utilizado en esa modalidad, menos la defensa total del jugador aplicable a la resolución. El daño recibido nunca puede ser inferior a 0.
+- La defensa total utilizada incluye la defensa permanente, los modificadores temporales y la defensa aportada por los dados asignados a armadura y escudo durante esa resolución.
+- Si el jugador combate sin asignar dados a armas, el enemigo utiliza el mayor de sus tres valores de contraataque. El daño recibido es ese valor menos la defensa total del jugador aplicable, sin añadir valor de dado. El daño nunca puede ser inferior a 0.
 
-**Regla de línea de visión adicional confirmada en conversaciones:** para que un enemigo pueda devolver un ataque mágico del jugador, debe tener línea de visión hacia el jugador. Si el ataque mágico del jugador dobla una esquina y el enemigo no tiene línea de visión, no puede devolver el golpe. La línea de visión es condición del contraataque mágico enemigo; no debe convertirse en requisito general para que el ataque mágico del jugador alcance su objetivo.
+**Regla de línea de visión adicional confirmada:** para que un enemigo pueda devolver un ataque mágico del jugador, debe tener línea de visión hacia el jugador. Si el ataque mágico del jugador dobla una esquina y el enemigo no tiene línea de visión, no puede devolver el golpe. La línea de visión es condición del contraataque mágico enemigo; no es requisito general para que el ataque mágico del jugador alcance su objetivo.
 
 ### 14.6. Continuar o terminar combate
 
-Al resolver una ronda de combate:
-
-- Si el enemigo sobrevive al ataque del jugador y concluye la ronda de combate, el turno del jugador termina automáticamente. La interfaz muestra una notificación con el estado del combate y, a continuación, se pierden todos los dados que todavía estuvieran disponibles y sin utilizar. El jugador no puede volver a la exploración ni realizar otras acciones durante ese turno. Después se aplica la finalización y el avance al siguiente turno descritos en la sección 6.9.
-- Si el ataque del jugador derrota al enemigo, este no contraataca. Se resuelve su recompensa.
+- Si el ataque del jugador derrota al enemigo, este no contraataca y se resuelve su recompensa.
 - Después de derrotar al enemigo, si quedan dados disponibles, el jugador puede terminar voluntariamente el turno o continuar combatiendo.
-- Si el jugador decide terminar el turno, pierde los dados disponibles que no haya utilizado.
+- Si el jugador decide terminar el turno, pierde los dados disponibles que no haya utilizado y los puntos de movimiento acumulados que conserve.
 - Si decide continuar, selecciona otro enemigo en la misma habitación o dentro del alcance de sus armas, respetando el tipo y el alcance.
 - Un ataque físico a distancia no puede dirigirse a un enemigo en la misma habitación.
+- Si el enemigo sobrevive a la resolución del ataque, realiza su contraataque y, después de mostrar el resultado, el jugador debe confirmar la finalización del turno. Al confirmar, pierde todos los dados disponibles restantes y los puntos de movimiento acumulados. No puede regresar a la exploración ni realizar otras acciones durante ese turno.
+- Si el jugador decide combatir sin asignar dados, se aplica el contraataque más alto del enemigo conforme a la sección 14.5 y, después, debe confirmar la finalización del turno con la misma pérdida de dados disponibles y movimiento acumulado.
+- La finalización posterior a un contraataque no es una elección entre continuar y terminar: el turno debe concluir.
+
+### 14.7. Interfaz, asignación y persistencia del estado de combate
+
+**Entrada y bloqueo de movimiento**
+
+- Al entrar en una habitación con uno o más enemigos vivos, ya sea mediante una emboscada o al entrar en una habitación previamente revelada, se activa el estado de combate y el movimiento queda bloqueado, salvo el efecto de la Capa de Sombras definido en la sección 6.6.
+- Mientras el movimiento esté bloqueado, no se resaltan en azul las habitaciones adyacentes conectadas. Si el jugador toca una habitación adyacente, se muestra el mensaje: «Estás en combate. No puedes moverte».
+- El borde del símbolo o peón del enemigo parpadea para indicar la amenaza. El símbolo completo no debe desaparecer y reaparecer: el parpadeo afecta únicamente a su borde.
+- Si hay varios enemigos en la habitación, tocar el símbolo o indicador de enemigos abre una selección con los enemigos presentes. Al elegir uno, solo ese enemigo se convierte en el objetivo de la resolución; los demás conservan sin cambios su vida, estado y posición.
+- Cuando corresponda seleccionar un enemigo remoto, se mantienen los requisitos de alcance y tipo de ataque establecidos en las secciones anteriores.
+
+**Apertura y cierre de la ventana**
+
+- Al tocar el peón o símbolo del enemigo se abre la ventana de combate del enemigo seleccionado.
+- La ventana incluye un botón de cierre en forma de cruz, en la esquina superior derecha, y también puede cerrarse tocando fuera de sus límites.
+- Cerrar la ventana no cancela ni elimina el estado de combate, no libera el movimiento y no modifica la vida del enemigo.
+- Las asignaciones de dados realizadas y todavía no resueltas se conservan al cerrar y volver a abrir la ventana.
+- El estado de combate solo se resuelve mediante la acción «Combatir» y sus consecuencias: derrota del enemigo o contraataque y finalización obligatoria del turno. Cerrar la ventana no cuenta como resolución ni como retirada.
+
+**Información del enemigo**
+
+La parte superior de la ventana muestra:
+- Nombre del enemigo.
+- HP actual y máximo.
+- Defensa.
+- Los tres valores de contraataque: cuerpo a cuerpo, a distancia y mágico.
+
+La velocidad de movimiento y el daño de activación no se muestran en esta ventana, porque no son necesarios para resolver el ataque del jugador.
+
+**Información del jugador y estadísticas preparadas**
+
+Debajo de los datos del enemigo se muestran los datos del jugador:
+- HP actual y máximo.
+- Defensa total preparada para esta resolución.
+- Ataque total preparado para esta resolución.
+- Daño físico previsto y daño mágico puro previsto, además del daño total y el HP restante del enemigo.
+
+El ataque preparado se calcula a partir del ataque permanente, los modificadores temporales aplicables y las bonificaciones de los dados asignados a las armas. La defensa preparada se calcula a partir de la defensa permanente, los modificadores temporales aplicables y la defensa aportada por los dados asignados a armadura y escudo.
+
+El daño físico es el ataque físico total menos la defensa del enemigo, sin poder ser inferior a 0. El daño mágico es daño puro: se obtiene del valor de daño del arma mágica y de los modificadores aplicables, y no se reduce por la defensa del enemigo.
+
+**Asignación de dados**
+
+- Se muestra cada arma y cada pieza defensiva que el personaje tenga realmente equipada, con sus espacios de asignación correspondientes.
+- Al tocar un espacio vacío, se muestran los dados disponibles que cumplen los requisitos de color, cantidad y valor de esa pieza.
+- El jugador puede asignar primero cualquiera de los espacios; no es obligatorio rellenarlos en un orden concreto.
+- Al tocar un dado ya asignado, se retira de ese espacio y vuelve a estar disponible para otra asignación.
+- Las armas físicas admiten uno o dos dados conforme a los requisitos y límites de la pieza. No es obligatorio utilizar ambos espacios.
+- Las armas mágicas requieren los dos dados azules.
+- No se permite asignar un segundo dado cuando la suma de valores supera el límite combinado definido por el arma.
+- La asignación defensiva de armadura y escudo aplica los requisitos y límites definidos por cada pieza.
+- Un dado no puede ocupar más de un espacio.
+- Cada cambio de asignación actualiza inmediatamente los valores preparados y el resumen del resultado dentro de la ventana.
+
+**Separación respecto a la barra fija de estado**
+
+- La barra fija de estado de Mazmorra muestra los valores generales actuales del personaje: ataque, defensa y modificador de daño mágico, además de los indicadores ya definidos.
+- El ataque y la defensa de la barra reflejan los valores permanentes y los modificadores temporales activos, pero nunca incorporan los valores de dados asignados en la ventana de combate.
+- Los dados asignados solo modifican los valores preparados que aparecen dentro de la ventana de combate. Asignar o retirar dados no altera la barra fija.
+- La ventana consulta la ficha central del personaje y calcula sus valores preparados; no mantiene estadísticas independientes.
+
+**Resumen y resolución**
+
+- Debajo de las armas, armadura y escudo con sus espacios de dados aparece un recuadro de resumen que muestra el daño que se causaría, el daño físico y mágico por separado, el daño total, los HP que quedarían al enemigo y si el ataque lo derrotaría.
+- Cuando el enemigo sobreviviría, el resumen muestra también el contraataque previsto y el daño que recibiría el jugador.
+- Hay un único botón de resolución: **«Combatir»**. No existe una confirmación intermedia de asignación.
+- Al pulsar «Combatir», se validan y fijan las asignaciones, se agotan inmediatamente todos los dados utilizados y se resuelve el ataque. Si la asignación es inválida, no se consume ningún dado.
+- Si el enemigo es derrotado, se muestra la notificación de victoria sobre ese enemigo y se abre la selección de recompensa descrita en la sección 15.
+- Si el enemigo sobrevive, se aplica el contraataque correspondiente y se muestra un mensaje que identifica la modalidad elegida y el daño recibido. Después se presenta la confirmación obligatoria de finalización del turno descrita en la sección 14.6.
+- Si se pulsa «Combatir» sin dados asignados a armas, se resuelve el contraataque más alto del enemigo contra la defensa total del jugador y se presenta la misma confirmación obligatoria de finalización del turno.
 
 ## 15. Recompensas por derrotar enemigos
 
@@ -1846,7 +1923,12 @@ La implementación no se considera correcta si falla cualquiera de estos puntos:
 - Los enemigos remotos dentro del alcance pueden seleccionarse como objetivos.
 - El ataque a distancia físico aplica −1 solo a rango 0.
 - El ataque mágico remoto no exige línea de visión para alcanzar al objetivo; la línea de visión se comprueba para el contraataque mágico del enemigo.
-- El enemigo no contraataca más de una vez por ronda.
+- El enemigo no contraataca más de una vez por resolución de combate.
+- La modalidad de contraataque se determina por el mayor daño causado al enemigo; los empates se resuelven según el daño efectivo que cada contraataque causaría al jugador.
+- Si el jugador combate sin asignar dados, se aplica el mayor de los tres contraataques del enemigo, reducido por la defensa del jugador.
+- Al sobrevivir el enemigo, el contraataque se resuelve y el jugador debe confirmar la finalización del turno, perdiendo dados disponibles y movimiento acumulado.
+- La ventana de combate puede cerrarse sin eliminar el estado de combate ni borrar las asignaciones pendientes.
+- La barra fija no cambia al asignar dados; los valores preparados se muestran exclusivamente en la ventana de combate.
 - Al derrotar un enemigo, la recompensa se adjudica y el jugador puede continuar o terminar según las reglas.
 - La UI no ofrece acciones imposibles según los dados, equipo o estado real.
 
