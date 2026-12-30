@@ -984,12 +984,16 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 - **Etapa II — turnos 7–12:** vinculada al Objetivo II.
 - **Etapa III — turnos 13–18:** enfrentamiento con el Juez.
 
-### 8.1. Avance y comienzo de turno
+### 8.1. Avance, preparación y comienzo de turno
 
 - El marcador avanza un espacio al finalizar cada turno.
 - Después de avanzar el marcador, comienza el turno siguiente.
-- Al inicio de cada turno, antes de que el jugador pueda lanzar los dados, se muestra una notificación que indica el número del turno que comienza y el evento que se activa, si corresponde.
-- En los turnos 7 y 13 se comprueba primero el objetivo de la etapa que acaba de terminar. La resolución y notificación de esa comprobación preceden al anuncio del turno y su evento.
+- La **fase de Preparación** es la primera fase de cada turno y consiste en resolver el comienzo del turno y los eventos correspondientes del track de destino. Siempre debe completarse antes de que el jugador realice la tirada inicial de dados.
+- Al inicio de cada turno, antes de lanzar los dados, se muestra una notificación que indica el número del turno que comienza y el evento correspondiente.
+- En los turnos 7 y 13 se comprueba primero el objetivo de la etapa que acaba de terminar. La resolución y notificación de esa comprobación preceden al anuncio del nuevo turno y a la resolución de su evento.
+- Después de las comprobaciones que correspondan, se resuelve el evento del track de ese turno. Esto incluye, según el caso, la generación de enemigos, la activación de enemigos o el fortalecimiento indicado. Cualquier movimiento, ataque, daño, aparición o modificación que forme parte del evento debe quedar resuelto antes de la tirada inicial del jugador.
+- Si el turno no tiene evento, la fase de Preparación se limita a anunciar el turno y completar las comprobaciones de etapa que correspondan. En particular, el turno 1 no tiene evento del track: la mazmorra ya se ha generado durante la preparación inicial de la partida.
+- Una vez terminada la fase de Preparación, comienza la secuencia de dados definida en la sección 6.1.
 - El turno 18 es el último. Si el jugador no ha derrotado al Juez al terminarlo, pierde la partida.
 
 ### 8.2. Secuencia de eventos
