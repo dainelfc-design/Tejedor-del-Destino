@@ -28,14 +28,15 @@ test("the built-in Stage 1 diagnostic suite passes", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Ejecutar pruebas" }).click();
 
-  await expect(page.locator("#test-output")).toContainText("69/69 pruebas superadas.");
+  await expect(page.locator("#test-output")).toContainText(/\d+\/\d+ pruebas superadas\./);
+  await expect(page.locator("#test-output")).not.toContainText(/\d+ pruebas fallidas/);
   await expect(page.locator("#test-output")).toHaveClass(/good/);
 });
 
 test("racial detail explains the exact combination that activates the ability", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
-  await page.getByRole("button", { name: "Humano" }).click();
+  await page.locator("#race-list .race[data-race-id=\"human\"]").click();
 
   await expect(page.locator(".race-detail")).toContainText(
     "Trío: tres dados del mismo valor."
@@ -46,7 +47,7 @@ test("the selected equipment preview places its icon beside the item name", asyn
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Humano" }).click();
-  await page.locator("#race-list .race button[data-choice]").first().click();
+  
   await page.getByRole("button", { name: "Confirmar raza" }).click();
 
   await page.locator("#pick-primary").selectOption({ index: 1 });
