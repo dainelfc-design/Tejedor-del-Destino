@@ -59,9 +59,10 @@
       const topNormal = selected.slice(0,3);
       const middleNormal = selected.slice(3,8);
       const lowerNormal = selected.slice(8,13);
-      const top = shuffle([...topNormal,{id:"judge-room",name:"Sala del Juez",kind:"judge",openings:null}]);
-      const middle = shuffle([...middleNormal,{id:"objective-1",name:"Objetivo I",kind:"objective-1",openings:null}]);
-      const lower = shuffle([...lowerNormal,{id:"objective-2",name:"Objetivo II",kind:"objective-2",openings:null}]);
+      const specialOpenings = Object.freeze(["N","E","S","W"]);
+      const top = shuffle([...topNormal,{id:"judge-room",name:"Sala del Juez",kind:"judge",openings:specialOpenings}]);
+      const middle = shuffle([...middleNormal,{id:"objective-1",name:"Sala de los Presagios",kind:"objective-1",openings:specialOpenings}]);
+      const lower = shuffle([...lowerNormal,{id:"objective-2",name:"Sala de Adivinación",kind:"objective-2",openings:specialOpenings}]);
       const drawOrder = [...top,...middle,...lower];
       const cells = SPIRAL.map((position,index)=>({
         ...position,
