@@ -274,7 +274,7 @@ const Dice=(()=>{
  };
 })();
 const Turn={
- start(character,options={}){const state=Dice.createTurn(character,options);state.phase="preparation";const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation"};const event=events[state.turnNumber]||"none",objectiveCheck=[7,13].includes(state.turnNumber);state.preparation={event,objectiveCheck,externalPending:event!=="none"||objectiveCheck};return Result.ok(state)},
+ start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation"};const event=events[state.turnNumber]||"none",objectiveCheck=[7,13].includes(state.turnNumber);state.preparation={event,objectiveCheck,externalPending:event!=="none"||objectiveCheck};return Result.ok(state)},
  completePreparation(state,options={}){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(state.preparation?.externalPending&&!options.externalResolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver el evento del track y las comprobaciones de etapa antes de lanzar los dados.");state.phase="rolling";return Dice.rollInitial(state)},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
@@ -287,7 +287,7 @@ const Turn={
   state.pendingEnd={reason,confirmationRequired:true,lostDice:available};return Result.ok({ended:false,confirmationRequired:true,lostDice:available})
  },
  resolveEnd(state,confirm){if(!state.pendingEnd)return Result.fail("NO_PENDING_END","No hay una finalización pendiente.");if(!confirm){if(state.pendingEnd.reason==="forced-after-combat")return Result.fail("CONFIRMATION_REQUIRED","Debes confirmar el final del turno.");state.pendingEnd=null;return Result.ok({cancelled:true})}state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=state.pendingEnd.reason;state.pendingEnd=null;return Result.ok({ended:true})},
- beginNext(state,character=state.character){if(state.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual.");return this.start(character,{turnNumber:state.turnNumber+1})}
+ beginNext(state,character=state.character){if(state.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual.");if(state.turnNumber>=18)return Result.fail("TURN_LIMIT_REACHED","El turno 18 es el último turno de la partida.");return this.start(character,{turnNumber:state.turnNumber+1})}
 };
 function assert(condition,message){if(!condition)throw Error(message)}
 function runStage1Tests(){
