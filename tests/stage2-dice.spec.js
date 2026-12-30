@@ -701,7 +701,7 @@ test("dice-linking instruction and racial reminder are visible when the first tu
   expect(result.text).toContain("Enlaza tantos dados como puedas");
   expect(result.text).toContain("no estarán disponibles para usar durante este turno");
   await expect(page.locator("#turn-racial-reminder")).toBeVisible();
-  await expect(page.locator("#turn-racial-reminder")).toContainText("Explorador");
+  await expect(page.locator("#turn-racial-reminder")).toContainText("Adaptabilidad");
 });
 
 
