@@ -133,7 +133,7 @@ test("turn ending with available dice requires confirmation; cancel preserves st
     const stillAvailable = state.dice.filter(d => d.status === "available").length;
     const requestAgain = dev.Turn.requestEnd(state, "voluntary");
     const confirmed = dev.Turn.resolveEnd(state, true);
-    return { requiresConfirmation: request.confirmationRequired, cancelled: cancelled.ok, stillAvailable, confirmed: confirmed.ok, phase: state.phase };
+    return { requiresConfirmation: request.value.confirmationRequired, cancelled: cancelled.ok, stillAvailable, confirmed: confirmed.ok, phase: state.phase };
   });
   expect(result).toEqual({ requiresConfirmation: true, cancelled: true, stillAvailable: 2, confirmed: true, phase: "ended" });
 });
@@ -144,7 +144,7 @@ test("collapse ends the turn immediately without confirmation", async ({ page })
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
     const outcome = dev.Turn.requestEnd(state, "collapse");
-    return { ok: outcome.ok, confirmationRequired: outcome.confirmationRequired, phase: state.phase };
+    return { ok: outcome.ok, confirmationRequired: outcome.value.confirmationRequired, phase: state.phase };
   });
   expect(result).toEqual({ ok: true, confirmationRequired: false, phase: "ended" });
 });
