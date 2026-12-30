@@ -42,7 +42,7 @@ test("room catalog preserves the exact opening distribution", async ({ page }) =
   });
   expect(distribution).toEqual({
     "E+S": 2,
-    "N+E+W": 4,
+    "E+N+W": 4,
     "E+N+S": 4,
     "E+N+S+W": 8,
     "S+W": 2
