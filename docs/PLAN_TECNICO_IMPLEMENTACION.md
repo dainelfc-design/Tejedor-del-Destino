@@ -117,6 +117,10 @@ Un coordinador controlará las fases y transiciones de la aplicación:
 - En la fase inicial, presentar los dados en blanco y usar el control narrativo «Lanzar dados»; no exponer nombres de pasos técnicos como «Completar preparación».
 - Identificar visualmente el dado azul solo como «Intelecto».
 - Presentar las combinaciones candidatas en tarjetas compactas con sus valores y colores, manteniendo intactos los candidatos y sus identificadores de dados generados por el dominio.
+- En selección de equipo, rotular el botón de avance «Confirmar selección» y ubicarlo a la derecha del botón «Volver a raza».
+- Mostrar la salud con un corazón rojo y los valores HP actual/máximo tanto en la ficha como en la pantalla de dados.
+- Mantener durante preparación y relances el recordatorio de la habilidad racial (nombre, condición y efecto) y el aviso de que los dados no enlazados mediante combinaciones confirmadas no estarán disponibles en ese turno.
+- Compactar las tarjetas de combinaciones y sus dados; usar una cuadrícula adaptable al ancho para reducir el espacio vacío.
 - Resoluciones e interrupciones.
 - Victoria o derrota.
 
