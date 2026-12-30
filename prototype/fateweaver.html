@@ -220,6 +220,7 @@ function runStage1Tests(){
  test("race_ability_summary_shows_name_and_activation",()=>{const r=Catalogs.races.human;const html=raceAbilityHTML(r);assert(html.includes(r.ability.name)&&html.includes(r.ability.triggerLabel),"La ficha racial no muestra el nombre de la habilidad y su combinación.")});
  test("race_ability_summary_uses_explicit_labels",()=>{const markup=raceAbilityHTML(Catalogs.races.human);["Habilidad racial:","Se activa con:","Efecto:","Al menos una combinación de trío."].forEach(label=>assert(markup.includes(label),"Falta la etiqueta o condición: "+label))});
  test("race_cards_show_all_race_information_without_expansion",()=>Object.values(Catalogs.races).forEach(r=>{const card=raceCardHTML(r);[r.name,r.ability.name,r.ability.triggerLabel,r.ability.effect,"Rojo: "+r.dice.red,"Verde: "+r.dice.green,"Azul: "+r.dice.blue,"HP: "+r.maxHp].forEach(value=>assert(card.includes(value),r.name+" no muestra "+value+" en su tarjeta."))}));
+test("race_cards_do_not_repeat_ability_name",()=>Object.values(Catalogs.races).forEach(r=>{const card=raceCardHTML(r);const count=card.split("Habilidad racial:").length-1;assert(count===1,r.name+" debe mostrar una sola línea de habilidad racial.");assert(!card.includes("Habilidad: "+r.ability.name),r.name+" conserva el rótulo redundante de habilidad.")}));
  test("initial_loadout_accepts_only_base_weapons_and_light_shield",()=>{const c=Character.create("human").value;assert(Equipment.validateLoadout(c,{primary:"light-sword",secondary:"throwing-dagger"}).ok,"Armas base válidas rechazadas.");assert(Equipment.validateLoadout(c,{primary:"light-sword",secondary:"light-shield"}).ok,"Escudo ligero base rechazado.");for(const id of ["warrior-axe","rapier","combat-mace","war-axe"]){assert(!Equipment.validateLoadout(c,{primary:id,secondary:"light-shield"}).ok,"Se aceptó equipo no base: "+id)}});
  test("initial_loadout_picker_catalog_contains_only_base_hand_items",()=>{const items=initialLoadoutItems();assert(items.every(x=>x.set==="base"&&(x.type==="weapon"||x.id==="light-shield")),"La selección inicial expone equipo que no es base.");assert(items.length===7,"La selección debe contener seis armas base y el Escudo Ligero.")});
  test("equipment_catalog_contains_all_master_items",()=>assert(Object.keys(Catalogs.equipment).length===34,"Se esperaban 34 piezas; hay "+Object.keys(Catalogs.equipment).length));
@@ -296,8 +297,7 @@ let selectedRaceForUI=null;
 function show(view){document.querySelectorAll("main>section[id^='view-']").forEach(el=>el.classList.add("hidden"));document.getElementById("view-"+view).classList.remove("hidden");}
 function raceCardHTML(r){
  return '<div class="race-heading">'+renderIcon("race."+r.id,r.name)+'<span>'+r.name+'</span></div>'+
- '<p class="race-ability-name">Habilidad: '+r.ability.name+'</p>'+
- '<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p>'+
+  '<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p>'+
  '<div class="race-detail">'+raceAbilityHTML(r)+'</div>';
 }
 function renderRaces(){
