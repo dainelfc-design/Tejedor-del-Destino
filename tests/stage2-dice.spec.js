@@ -210,7 +210,13 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     const elf = create("elf", [1, 2, 3, 4, 5], "straight3", 3).state;
     const dwarfCharacter = dev.Character.create("dwarf").value;
     dwarfCharacter.deck = ["hide-armor"];
-    const dwarf = create("dwarf", [2, 2, 3, 3, 4], "twoPairs", 4, dwarfCharacter).state;
+    const dwarf = dev.Dice.createTurn(dwarfCharacter);
+    [2, 2, 3, 3, 4].forEach((v, i) => { dwarf.dice[i].value = v; dwarf.dice[i].status = "unassigned"; });
+    dwarf.phase = "rerolling";
+    dev.Dice.finishRerolls(dwarf);
+    dev.Dice.confirmCombination(dwarf, { type: "pair", diceIds: dwarf.dice.slice(0, 2).map(d => d.id) });
+    dev.Dice.confirmCombination(dwarf, { type: "pair", diceIds: dwarf.dice.slice(2, 4).map(d => d.id) });
+    dev.Dice.finishCombinations(dwarf);
     const gnome = create("gnome", [1, 2, 3, 4, 5], "straight5", 5).state;
     const gnomeChange = dev.Dice.changeGnomeValues(gnome, Object.fromEntries(gnome.pendingGnomeDice.map(id => [id, 6])));
     const humanChoice = dev.Dice.resolveRacialChoice(human, "attack");
