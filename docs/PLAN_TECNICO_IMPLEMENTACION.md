@@ -204,15 +204,18 @@ Trabajo:
 **Objetivo:** implementar el motor de dados independientemente de la mazmorra.
 
 Trabajo:
-- Tirada inicial y hasta dos relances base.
-- Selección de dados concretos para combinaciones.
-- Validación de combinaciones sin compartir dados.
-- Confirmación de combinaciones.
+- Tirada inicial y hasta dos relances base, más modificadores de relance.
+- Selección de dados concretos para las nueve combinaciones y confirmación sin compartir dados.
 - Clasificación visual de dados disponibles, agotados y fuera de combinaciones.
-- Secuencia de preparación y transiciones de turno.
-- Reglas de finalización, confirmaciones y excepciones ya documentadas.
+- Distribución racial y dados adicionales de conjuntos.
+- Activación de habilidades raciales y resolución de sus elecciones/recompensas propias de esta fase.
+- Preparación del turno, transiciones y reglas de finalización, confirmaciones y excepciones documentadas.
 
 **Criterio de salida:** se pueden ejecutar turnos de prueba sin mapa, verificando que los dados y el flujo respetan el reglamento.
+
+**Estado:** implementada en `prototype/fateweaver.html`. Playwright/Chromium verificó 23 pruebas (5 de regresión de Etapa 1 y 18 de Etapa 2) en la ejecución CI `52819440764`, con resultado satisfactorio.
+
+**Límite de integración:** los eventos del track y las comprobaciones de objetivos que requieren enemigos/mapa quedan pendientes de las etapas que implementan esos sistemas. El motor bloquea la tirada inicial hasta que la preparación externa se marque como resuelta. Los modificadores raciales destinados a trampas y combate quedan almacenados para que esos sistemas los consuman posteriormente.
 
 ### Etapa 3 — Mapa, generación y exploración
 
