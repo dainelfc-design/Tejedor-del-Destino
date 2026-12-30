@@ -1129,6 +1129,8 @@ Durante la preparación de cada turno, el jugador dispone de la información nec
 | Derrumbe | Cualquier dado con valor ≥4 | El turno termina inmediatamente, sin importar los dados restantes | Cualquier dado con valor ≥4 |
 | Inestabilidad del destino | Cualquier dado con valor ≥4 | Elegir: 3 daño o agotar 2 dados cualesquiera | Cualquier dado con valor ≥5 |
 
+**Regla especial si no hay dos dados disponibles:** si el jugador falla la prueba de activación de Inestabilidad del destino y no tiene al menos dos dados disponibles que pueda agotar, la opción de agotar dos dados no está disponible. La interfaz debe informárselo claramente y ofrecer la confirmación para aplicar la consecuencia de **3 de daño**. El daño solo se aplica después de que el jugador confirme esa notificación. No se agota ningún dado.
+
 ### Modificador exclusivo del conjunto Ladrón
 
 **CONFIRMADO.** Al tener equipadas **dos piezas del conjunto Ladrón**, el jugador reduce en 1 el valor mínimo requerido del dado para desactivar cualquier trampa. Esta es la única habilidad, bonificación de conjunto, pieza de equipo o efecto del juego que reduce —o podrá reducir— el requisito de valor para desactivar trampas. No existe ningún otro modificador de esa clase.
