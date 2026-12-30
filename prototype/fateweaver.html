@@ -104,6 +104,19 @@ const Equipment={
   for(const item of items)if(counts[item.set]!==undefined)counts[item.set]++;
   return{setCounts:counts,accessorySlots:counts.mage>=2?2:1,bonuses:{warriorAttack:counts.warrior>=2?1:0,warriorRedDie:counts.warrior>=3?1:0,thiefTrapDisable:counts.thief>=2?1:0,thiefGreenDie:counts.thief>=3?1:0,mageAccessory:counts.mage>=2?1:0,mageBlueDie:counts.mage>=3?1:0},permanentDefense:items.reduce((n,item)=>n+item.effects.filter(e=>e.kind==="permanent-defense").reduce((a,e)=>a+Number(e.value),0),0)}
  },
+ prepareEquipmentChange(character,patch){
+  const candidate=structuredClone(character);
+  for(const [slot,value] of Object.entries(patch||{})){if(!Object.prototype.hasOwnProperty.call(candidate.equipment,slot))return Result.fail("UNKNOWN_SLOT","Ranura desconocida.");candidate.equipment[slot]=structuredClone(value)}
+  const derived=this.getDerived(candidate),accessories=candidate.equipment.accessories||[];
+  if(accessories.length>derived.accessorySlots)return{ok:false,decision_required:true,error:{code:"ACCESSORY_OVERFLOW",message:"Debes escoger qué accesorio conservar."},options:accessories.slice(),candidate};
+  return Result.ok(candidate);
+ },
+ confirmAccessoryDiscard(prepared,accessoryId){
+  if(!prepared?.decision_required||!prepared.options?.includes(accessoryId))return Result.fail("INVALID_DISCARD_CHOICE","La elección de accesorio no es válida.");
+  const next=structuredClone(prepared.candidate);next.equipment.accessories=next.equipment.accessories.filter(id=>id!==accessoryId);
+  return Result.ok(next);
+ },
+ cancelAccessoryDiscard(prepared){if(!prepared?.decision_required)return Result.fail("NO_PENDING_DECISION","No hay una decisión pendiente.");return Result.fail("CANCELLED","El cambio de equipo se canceló; el personaje original no se modifica.")}
  buildInitialDeck(loadout,random=()=>Random.value()){
   const excluded=new Set(["light-armor",loadout.primary,loadout.secondary].filter(Boolean));
   const deck=Object.keys(Catalogs.equipment).filter(id=>!excluded.has(id));
@@ -149,6 +162,18 @@ function runStage1Tests(){
  test("icon_renderer_does_not_mutate_game_state",()=>{const before=JSON.stringify(Setup.state);IconRenderer.render("race.human");assert(JSON.stringify(Setup.state)===before,"El renderizador mutó el estado.")});
  test("icon_assets_have_local_references_only",()=>assert(!IconLibrary.some(id=>/^https?:/i.test(id)),"Hay referencias SVG remotas."));
  test("icon_credits_include_each_included_asset_author",()=>assert(IconCredits.list().length===IconLibrary.length&&IconCredits.list().every(x=>x.author&&x.source&&x.license==="CC BY 3.0"),"Créditos incompletos."));
+ test("warrior_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const b=Equipment.getDerived(c).bonuses;assert(b.warriorAttack===1&&b.warriorRedDie===1,"Umbrales Guerrero incorrectos.")});
+ test("thief_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"rapier",secondary:"poison-dagger",armor:"leather-armor",accessories:[]};const b=Equipment.getDerived(c).bonuses;assert(b.thiefTrapDisable===1&&b.thiefGreenDie===1,"Umbrales Ladrón incorrectos.")});
+ test("mage_set_two_and_three_piece_thresholds",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb"]};const b=Equipment.getDerived(c).bonuses;assert(b.mageAccessory===1&&b.mageBlueDie===1,"Umbrales Mago incorrectos.")});
+ test("derived_effects_change_after_replacement",()=>{const c=Character.create("human").value;c.equipment={primary:"warrior-axe",secondary:"warrior-shield",armor:"warrior-chest",accessories:[]};const change=Equipment.prepareEquipmentChange(c,{secondary:"light-shield"});assert(change.ok&&Equipment.getDerived(change.value).bonuses.warriorAttack===0,"La bonificación no se recalculó tras sustituir pieza.")});
+ test("accessory_capacity_returns_to_one_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb","strength-ring"]};const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});assert(change.decision_required&&change.options.length===2,"No se detectó exceso de accesorios.")});
+ test("player_selects_accessory_to_discard_when_mage_threshold_lost",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb","strength-ring"]};const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});const result=Equipment.confirmAccessoryDiscard(change,"strength-ring");assert(result.ok&&result.value.equipment.accessories.join()==="magic-orb","No se conservó el accesorio elegido.")});
+ test("cancel_accessory_discard_keeps_both_accessories_and_set_bonus_state_unchanged",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb","strength-ring"]};const before=JSON.stringify(c);const change=Equipment.prepareEquipmentChange(c,{armor:"light-armor"});Equipment.cancelAccessoryDiscard(change);assert(JSON.stringify(c)===before&&Equipment.getDerived(c).accessorySlots===2,"Cancelar alteró el estado original.")});
+ test("initial_deck_excludes_selected_items",()=>{const d=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0);assert(!d.includes("light-sword")&&!d.includes("light-shield"),"El mazo incluye equipo seleccionado.")});
+ test("initial_deck_excludes_light_armor",()=>assert(!Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0).includes("light-armor"),"La Armadura Ligera entró al mazo."));
+ test("initial_deck_contains_all_other_equipment",()=>{const d=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0);assert(d.length===31&&Object.keys(Catalogs.equipment).filter(id=>!["light-sword","light-shield","light-armor"].includes(id)).every(id=>d.includes(id)),"El mazo no contiene todas las piezas restantes.")});
+ test("every_equipment_piece_has_exactly_one_zone",()=>{const c=Character.create("human").value;const result=Equipment.applyLoadout(c,{primary:"light-sword",secondary:"light-shield"});assert(result.ok,"No se aplicó configuración.");const zones=[...Object.values(result.value.equipment).flat().filter(Boolean),...result.value.deck,...result.value.discard];assert(zones.length===34&&new Set(zones).size===34,"Alguna pieza falta o está duplicada entre zonas.")});
+ test("deck_shuffle_is_reproducible_with_injected_random",()=>{const a=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0.25),b=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0.25);assert(a.join()===b.join(),"El azar inyectado no reproduce el orden.")});
  test("setup_requires_race_and_loadout_before_review",()=>{Setup.reset();assert(!Setup.review().ok,"Se revisó una preparación incompleta.");Setup.selectRace("human");Setup.createDraft();Setup.applyLoadout({primary:"light-sword",secondary:"light-shield"});assert(Setup.review().ok,"No se pudo revisar el personaje preparado.");Setup.reset()});
  const passed=tests.filter(t=>t.passed).length,failed=tests.length-passed;
  document.getElementById("test-output").textContent=tests.map(t=>(t.passed?"✓ ":"✗ ")+t.name+(t.error?" — "+t.error:"")).join("\n")+"\n\n"+passed+"/"+tests.length+" pruebas superadas.";
