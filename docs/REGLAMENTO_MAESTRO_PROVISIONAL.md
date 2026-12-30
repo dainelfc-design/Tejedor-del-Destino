@@ -594,7 +594,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 
 #### Elfo — Explorador
 
-- **Activación:** confirmar una escalera de exactamente tres dados consecutivos. Las escaleras de cuatro o cinco dados consecutivos no activan esta habilidad.
+- **Activación:** conseguir tres dados consecutivos.
 - Durante ese turno, reduce en 1 el valor necesario para **superar** una trampa.
 - No reduce los requisitos para desactivar trampas.
 
@@ -965,12 +965,11 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 
 ### 7.4. Previsión Lejana
 
-- Agotar dos dados azules de cualquier valor para revelar una habitación aún no revelada que sea adyacente ortogonalmente a por lo menos una habitación ya revelada de la mazmorra. No se pueden seleccionar habitaciones ocultas que no sean adyacentes a ninguna habitación revelada.
-- La habitación seleccionada puede girarse 180° para buscar una orientación que conecte correctamente con al menos una de las habitaciones reveladas adyacentes. La ubicación solo puede confirmarse cuando exista al menos una conexión válida; no es necesario que conecte con todas las habitaciones reveladas adyacentes.
-- Al confirmar la ubicación, la habitación queda revelada y conectada. Si contiene un enemigo, se genera un enemigo aleatorio en ella.
-- Si contiene una trampa, no se resuelve la prueba al revelarla. La trampa queda activa y se resuelve normalmente si el jugador entra después.
+- Agotar dos dados azules de cualquier valor para revelar cualquier habitación aún no revelada, sin importar su ubicación.
+- Si contiene un enemigo, generar un enemigo aleatorio en esa habitación.
+- Si contiene una trampa, no resolver la prueba al revelarla. La trampa queda activa y se resuelve normalmente si el jugador entra después.
 - Las interacciones normales quedan disponibles cuando el jugador visite la habitación.
-- Revelar a distancia no causa el daño de 1 HP asociado a descubrir un enemigo entrando en una habitación no revelada y no inicia combate inmediatamente, porque el jugador no entra en ella.
+- Revelar a distancia no causa el daño de 1 HP asociado a descubrir un enemigo entrando en una habitación no revelada y no inicia combate inmediatamente.
 
 ### 7.5. Destino Mortal
 
@@ -1245,7 +1244,7 @@ Si el jugador comienza su turno en una habitación con uno o más enemigos, deci
 - Esta decisión no impide iniciar combate más tarde durante el mismo turno.
 - Por ejemplo, puede usar primero la Fuente de la Vida y luego iniciar combate si permanece en esa habitación.
 
-Si entra mediante movimiento en una habitación ocupada por enemigos, entra automáticamente en combate y el movimiento se interrumpe. Debe seleccionar un enemigo que pueda atacar con el equipo disponible y dentro del alcance correspondiente. Esta regla no se aplica al atravesar una habitación previamente revelada con enemigos cuando el jugador tiene equipada la Capa de Sombras, conforme a la excepción definida en la sección 6.6.
+Si entra mediante movimiento en una habitación ocupada por enemigos, entra automáticamente en combate y el movimiento se interrumpe. Debe seleccionar un enemigo que pueda atacar con el equipo disponible y dentro del alcance correspondiente.
 
 ### 14.2. Objetivos remotos
 
@@ -2031,7 +2030,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 ## 32. Por diseñar o confirmar
 
 - Detalles de interfaz y presentación que no cambien reglas.
-- **Guardado y carga de partidas:** fuera del alcance de la primera versión. Esta versión funciona como una sesión única: el estado de la partida se mantiene únicamente en memoria mientras la aplicación permanece abierta y se pierde al cerrar o recargar. El guardado se reserva para una futura aplicación oficial; no debe implementarse persistencia local, perfiles ni funciones de carga en esta fase.
+- Modelo definitivo de persistencia/guardado de partidas.
 - Tratamiento de estados temporales y su duración exacta, cuando se definan.
 - Catálogo de contenido todavía no documentado.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
