@@ -12,6 +12,9 @@
 
 ## Global Constraints
 
+- La selección de raza muestra las seis tarjetas completas simultáneamente: icono, nombre, dados, HP, nombre de habilidad, condición de activación y efecto. No hay paneles desplegables ni un botón individual «Elegir raza»; pulsar o enfocar/activar una tarjeta selecciona esa raza. El botón único «Confirmar raza» aparece debajo de la lista y permanece deshabilitado hasta seleccionar una.
+
+
 - La aplicación final debe entregarse como un único archivo HTML que funcione sin conexión.\n- Los iconos se integrarán como SVG locales mediante un registro semántico y un renderizador único; ninguna vista contendrá SVG duplicados ni dependerá de recursos externos. Los SVG fuente aprobados están en `assets/icons/game-icons/` y su catálogo/atribución en `assets/icons/game-icons/README.md`.
 - Cada dato o regla mecánica tendrá una definición canónica.
 - Los valores calculados se derivan de catálogos y estado actual; no se mantienen copias manuales que puedan quedar desactualizadas.
