@@ -255,7 +255,7 @@ Trabajo:
 - Calcular adyacencia, rutas, rango, línea de visión y camino directo usando solo habitaciones reveladas.
 - Integrar la pantalla de mazmorra y los controles de orientación.
 
-**Discrepancias normativas pendientes de resolver:** (1) la distribución agregada de configuraciones de entradas de la sección 5.1 (2/2/4/4/8) no coincide con las entradas individuales de las 20 habitaciones de la sección 5.4 (2/3/6/3/6, ordenadas como Sur+Este, Sur+Oeste, Norte+Este+Oeste, Sur+Norte+Este y cuatro lados); el código conserva las entradas individuales de la sección 5.4. (2) Las cartas especiales Sala del Juez, Objetivo I y Objetivo II no tienen una configuración de entradas/salidas definida en la sección 5.4, aunque ocupan posiciones de la cuadrícula y deben poder conectarse para la exploración. No se ha supuesto que tengan cuatro salidas ni se ha modificado el reglamento. Ambas cuestiones deben resolverse antes de cerrar la validación de colocación y conexiones.
+**Discrepancia normativa pendiente de resolver:** la distribución agregada de configuraciones de entradas de la sección 5.1 (2/2/4/4/8) no coincide con las entradas individuales de las 20 habitaciones normales de la sección 5.4 (2/3/6/3/6, ordenadas como Sur+Este, Sur+Oeste, Norte+Este+Oeste, Sur+Norte+Este y cuatro lados). El código conserva las entradas individuales de la sección 5.4. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— quedan definidas con cuatro entradas (Norte, Este, Sur y Oeste), según la aclaración del usuario.
 
 **Criterio de salida:** la exploración, colocación y movimiento funcionan en escenarios reproducibles, sin revelar información oculta.
 
