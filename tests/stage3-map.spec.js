@@ -184,7 +184,7 @@ test("movement rejects unavailable dice, invalid phases, and non-adjacent destin
     const { Dungeon, Dice, Character } = window.FateweaverDev;
     const character = Character.create("human").value;
     const turn = Dice.createTurn(character);
-    const map = { rooms: [{ position: 1, x: 1, y: 1, entries: ["east","south","west","north"], rotation: 0 }], playerPosition: 1 };
+    const map = { rooms: [{ position: 1, x: 1, y: 1, entries: ["east","south","west","north"], rotation: 0 }, { position: 16, x: 3, y: 3, entries: ["east","south","west","north"], rotation: 0 }], playerPosition: 1 };
     const die = turn.dice[0];
     const wrongPhase = Dungeon.startMovement(map, turn, die.id);
     turn.phase = "actions";
