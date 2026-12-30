@@ -231,9 +231,9 @@ test("the ready screen starts a map-free turn through preparation and rolling", 
   await page.locator('#race-list .race[data-race-id="human"]').click();
   await page.getByRole("button", { name: "Confirmar raza" }).click();
   await page.locator("#pick-primary").selectOption({ index: 1 });
-  await page.locator("#pick-secondary").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Confirmar equipo" }).click();
-  await page.getByRole("button", { name: "Confirmar personaje" }).click();
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Revisar personaje" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
   await page.getByRole("button", { name: "Comenzar turno 1" }).click();
   await expect(page.locator("#turn-status")).toContainText("Preparación");
   await page.getByRole("button", { name: "Completar preparación y lanzar dados" }).click();
