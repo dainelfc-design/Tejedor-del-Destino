@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- La aplicación final debe entregarse como un único archivo HTML que funcione sin conexión.
+- La aplicación final debe entregarse como un único archivo HTML que funcione sin conexión.\n- Los iconos se integrarán como SVG locales mediante un registro semántico y un renderizador único; ninguna vista contendrá SVG duplicados ni dependerá de recursos externos.
 - Cada dato o regla mecánica tendrá una definición canónica.
 - Los valores calculados se derivan de catálogos y estado actual; no se mantienen copias manuales que puedan quedar desactualizadas.
 - Las acciones del jugador pasarán por funciones de dominio que validen requisitos y actualicen el estado.
@@ -39,6 +39,36 @@
 - **Crear:** este plan en `docs/superpowers/plans/2026-12-30-stage-1-character-setup.md`.
 - **No crear** módulos JavaScript externos, paquetes, build scripts ni dependencias: contradirían el requisito del HTML único offline.
 - **No modificar:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`, `docs/PLAN_TECNICO_IMPLEMENTACION.md`, HTML legado ni rama `main`.
+
+
+
+## Arquitectura visual — iconos SVG
+
+La interfaz utilizará como referencia artística el estilo de Game-icons.net. Los iconos se integrarán localmente en el HTML para conservar el funcionamiento offline. No se cargarán iconos desde CDN ni se dependerá de URLs externas en tiempo de ejecución.
+
+**Estructura interna obligatoria (dentro del HTML, en secciones identificadas):**
+
+- `IconLibrary`: definiciones SVG locales, organizadas como símbolos SVG reutilizables dentro de un sprite oculto. Cada símbolo tendrá un ID técnico único y un `viewBox` válido.
+- `IconRegistry`: registro semántico que relaciona claves estables del juego (por ejemplo `race.human`, `equipment.weapon.sword`, `enemy.goblin`, `trap.spikes`, `room.treasure`, `ability.adaptability`) con IDs del sprite y metadatos de atribución. Los catálogos de razas/equipo referenciarán claves semánticas, nunca fragmentos SVG ni rutas de archivos.
+- `IconRenderer`: única función/componente responsable de representar un icono en una vista, con tamaño, clase/tono y texto accesible opcionales. Las vistas no copiarán SVG ni construirán referencias por su cuenta.
+- `IconCredits`: metadatos de autor, título del icono, fuente y licencia para generar una sección de créditos dentro de la aplicación.
+
+**Reglas de integración y seguridad:**
+
+- Los SVG se incorporarán dentro del HTML; no se utilizarán archivos externos en tiempo de ejecución.
+- Antes de integrar cada SVG se normalizará para usar color heredado (`currentColor`) cuando proceda y fondo transparente, preservando el dibujo original. No se alterará la autoría ni se presentará una adaptación como obra original.
+- Rechazar o limpiar cualquier SVG que contenga scripts, `foreignObject`, manejadores de eventos, referencias externas, recursos embebidos no necesarios o contenido activo.
+- Los símbolos tendrán IDs únicos y referencias internas controladas. No insertar SVG crudo desde datos de usuario.
+- Cada entrada tendrá fallback accesible si falta el icono: nombre textual y/o símbolo neutral; un icono ausente nunca debe romper la pantalla.
+- El icono es presentación, no regla: cambiar un icono no cambia estadísticas, compatibilidad, efectos ni estado del juego.
+- Registrar por icono su título, autor y URL de origen. Game-icons.net declara la colección bajo CC BY 3.0; los créditos visibles deberán atribuir a los autores correspondientes y enlazar la fuente/licencia. Verificar la atribución específica de cada activo antes de distribuir la versión final.
+- No seleccionar arbitrariamente iconos definitivos durante la implementación de la infraestructura. La selección visual se hará mediante un inventario revisable por categoría y se aprobará antes de incorporar el lote artístico.
+
+**Contratos internos:**
+
+- `IconRegistry.get(key)`: devuelve metadatos del icono o un resultado de ausencia explícito.
+- `IconRenderer.render(key, options)`: produce la representación visual segura o el fallback, sin mutar estado de juego.
+- `IconCredits.list()`: devuelve las atribuciones de los activos realmente incluidos.
 
 ## Contratos de dominio acordados
 
@@ -162,7 +192,24 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - [ ] **Step 4: Ejecutar pruebas** de inclusión/exclusión, unicidad de zonas y orden reproducible.
 - [ ] **Step 5: Refactorizar** para que el catálogo sea la única fuente de IDs y propiedades; suite completa verde.
 
-## Task 8: Flujo de preparación e interfaz
+## Task 8: Infraestructura de iconos SVG
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Produces: `IconLibrary`, `IconRegistry`, `IconRenderer` y `IconCredits`, conforme a la sección «Arquitectura visual — iconos SVG».
+- Consumes: ningún catálogo de juego; la infraestructura debe poder probarse de forma aislada.
+
+- [ ] **Step 1: Añadir pruebas RED** `icon_registry_resolves_semantic_keys`, `unknown_icon_uses_accessible_fallback`, `icon_symbol_ids_are_unique`, `icon_renderer_does_not_mutate_game_state`, `icon_assets_have_local_references_only`, `icon_credits_include_each_included_asset_author`.
+- [ ] **Step 2: Ejecutar y confirmar RED** por ausencia de la infraestructura, no por errores del harness.
+- [ ] **Step 3: Implementar el sprite SVG local** con símbolos reutilizables y un registro semántico central. Mantener las definiciones en la sección de activos visuales establecida, no dispersas entre vistas.
+- [ ] **Step 4: Implementar el renderizador único** con opciones de tamaño/estilo y fallback accesible. Las vistas consumirán claves semánticas; no insertarán SVG ni rutas directamente.
+- [ ] **Step 5: Implementar créditos** a partir de los metadatos de los activos realmente integrados. No inventar autores ni atribuciones.
+- [ ] **Step 6: Probar unicidad, fallback, ausencia de referencias online, aislamiento del estado y atribución; ejecutar regresión.**
+- [ ] **Step 7: Dejar preparada la asociación de claves para razas, equipo, enemigos, trampas, habitaciones y habilidades. La selección de los iconos concretos queda pendiente de revisión visual y no se inventará en esta tarea.**
+
+## Task 9: Flujo de preparación e interfaz
 
 **Files:**
 - Modify: `prototype/fateweaver.html`
@@ -179,7 +226,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - [ ] **Step 6: Probar navegación atrás/adelante y reinicio** para asegurar que no se duplican piezas, mazo o efectos.
 - [ ] **Step 7: Ejecutar la suite completa** y verificar en navegador real la secuencia de preparación.
 
-## Task 9: Verificación de cierre de etapa
+## Task 10: Verificación de cierre de etapa
 
 **Files:**
 - Modify: `prototype/fateweaver.html`
@@ -195,7 +242,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 
 ## Auto-revisión del plan
 
-- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
+- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección concreta de iconos requiere revisión y atribución por activo.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
 - **Consistencia:** los contratos de `Catalogs`, `Character`, `Equipment` y `Setup` se mantienen idénticos entre tareas. Las tareas posteriores consumen solo interfaces producidas antes.
 - **Pruebas:** cada unidad comienza con RED, se confirma el motivo de fallo, se implementa lo mínimo, se corre la prueba focal y la suite de regresión.
 - **Review Focus:** cada uno de los cinco riesgos tiene una prueba en la tarea propietaria.
