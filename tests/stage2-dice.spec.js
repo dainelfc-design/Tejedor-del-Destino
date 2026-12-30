@@ -207,6 +207,11 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     };
     const human = create("human", [3, 3, 3, 2, 5], "triple", 3).state;
     const orc = create("half-orc", [2, 2, 2, 5, 5], "full", 5).state;
+    const elf = create("elf", [1, 2, 3, 4, 5], "straight3", 3).state;
+    const dwarf = create("dwarf", [2, 2, 3, 3, 4], "twoPairs", 4).state;
+    const gnome = create("gnome", [1, 2, 3, 4, 5], "straight5", 5).state;
+    const gnomeChange = dev.Dice.changeGnomeValues(gnome, Object.fromEntries(gnome.pendingGnomeDice.map(id => [id, 6])));
+    const humanChoice = dev.Dice.resolveRacialChoice(human, "attack");
     const fairyCharacter = dev.Character.create("fairy").value;
     fairyCharacter.hp = 4;
     const fairy = dev.Dice.createTurn(fairyCharacter);
@@ -216,13 +221,17 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     dev.Dice.confirmCombination(fairy, { type: "five", diceIds: fairy.dice.map(d => d.id) });
     dev.Dice.finishCombinations(fairy);
     return {
-      humanChoice: human.pendingRacialChoice?.type,
+      humanChoice: human.pendingRacialChoice,
+      humanAttack: humanChoice.ok ? human.racialEffects.adaptability.attack : 0,
+      elfModifier: elf.racialEffects.trapOvercomeModifier,
+      dwarfReward: dwarf.pendingRacialReward,
+      gnomeChanged: gnomeChange.ok && gnome.pendingGnomeDice.length === 0 && gnome.dice.every(d => d.value === 6),
       orcReduction: orc.racialEffects.damageReduction,
       fairyHp: fairyCharacter.hp,
       fairyHealed: fairy.racialEffects.healed
     };
   });
-  expect(result).toEqual({ humanChoice: "adaptability", orcReduction: 2, fairyHp: 9, fairyHealed: 5 });
+  expect(result).toEqual({ humanChoice: null, humanAttack: 1, elfModifier: -1, dwarfReward: true, gnomeChanged: true, orcReduction: 2, fairyHp: 9, fairyHealed: 5 });
 });
 
 test("the ready screen starts a map-free turn through preparation and rolling", async ({ page }) => {
