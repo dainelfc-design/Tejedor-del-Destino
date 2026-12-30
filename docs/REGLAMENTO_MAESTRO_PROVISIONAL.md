@@ -115,9 +115,9 @@ Los colores son la representación visible de los hilos del destino y de los atr
 - Las seis razas se presentan en una lista vertical, una debajo de otra.
 - Al consultar una raza, se despliega una ficha descriptiva inmediatamente debajo de esa raza.
 - Solo una ficha puede estar desplegada a la vez. Al consultar otra raza, la ficha anterior se cierra y se abre la nueva.
-- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y una descripción clara y completa de la habilidad racial, explicando cómo se activa y qué efecto produce.
+- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y una descripción clara y completa de la habilidad racial. Debe identificar explícitamente la combinación que se necesita conseguir, describiendo su composición en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»), y explicar después el efecto que produce. No basta con mostrar únicamente el nombre de la combinación ni una etiqueta interna.
 - Consultar una raza y elegirla son acciones diferenciadas. El jugador puede revisar distintas razas sin que cada consulta cambie automáticamente su elección.
-- Los datos y efectos mostrados deben proceder del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
+- Los datos, la condición de activación expresada en lenguaje visible y los efectos mostrados deben proceder de una única definición del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
 
 **Selección de equipo inicial**
 - Antes de elegir, la pantalla explica que el personaje dispone de dos espacios de mano (mano principal y mano secundaria), un espacio de armadura y un espacio de accesorio.
@@ -126,7 +126,7 @@ Los colores son la representación visible de los hilos del destino y de los atr
   1. **Dos armas de una mano:** una pieza compatible en la mano principal y otra pieza compatible en la mano secundaria.
   2. **Un arma de una mano y un escudo:** el arma se equipa en la mano principal y el escudo en la mano secundaria.
   3. **Un arma de dos manos:** ocupa simultáneamente la mano principal y la secundaria.
-- Cada configuración debe disponer de una interfaz propia y contextual que permita elegir y equipar piezas compatibles en los espacios correspondientes. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
+- Cada configuración debe disponer de una interfaz propia y contextual que permita elegir y equipar piezas compatibles en los espacios correspondientes. En la opción de pieza seleccionada, su icono debe aparecer inmediatamente al lado de su nombre, utilizando el espacio de vista previa de la pieza ya existente; no se añadirá un segundo selector ni una interacción paralela. La interfaz no debe permitir colocar un escudo en la mano principal, equipar una segunda pieza junto a un arma de dos manos ni dejar configuraciones inválidas.
 - La pantalla explica la relación habitual entre familias de armas y atributos: muchas armas cuerpo a cuerpo se basan en **Fuerza** (dado rojo); las armas a distancia se basan en **Destreza** (dado verde); y las armas mágicas se basan en **Intelecto** (dado azul). Esta explicación es informativa y no sustituye los requisitos concretos de dados, valores, sumas o manos que tenga cada pieza en su definición de catálogo.
 - La selección inicial debe respetar el catálogo de equipo y las restricciones de la sección 4.1. La Armadura Ligera se equipa automáticamente y no forma parte de la elección; no se equipa ningún accesorio inicial.
 
