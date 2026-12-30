@@ -238,13 +238,24 @@ Trabajo:
 
 **Objetivo:** crear la mazmorra y permitir explorarla.
 
-Trabajo:
-- Implementar la generación conforme a las reglas de mapa.
+**Progreso técnico — primer bloque en curso: catálogo y generación**
+- [x] Crear el catálogo de las 20 habitaciones normales a partir de sus entradas e interacciones individuales de la sección 5.4.
+- [x] Implementar selección aleatoria de 13 habitaciones normales.
+- [x] Construir las tres pilas (4, 6 y 6 cartas) y barajar cada pila de forma independiente.
+- [x] Asignar las 16 cartas a las posiciones fijas de la espiral 4 × 4.
+- [x] Situar la Sala del Juez boca arriba y conservar ocultas las otras 15 cartas.
+- [x] Añadir proveedor de azar inyectable para escenarios reproducibles.
+- [ ] Completar y validar las pruebas automatizadas del primer bloque.
+- [ ] Integrar la generación en el flujo de comienzo de partida.
+
+**Trabajo pendiente**
 - Modelar habitaciones, orientaciones, entradas, salidas y conexiones.
 - Revelar habitaciones y confirmar colocación.
 - Implementar movimiento y puntos de movimiento.
 - Calcular adyacencia, rutas, rango, línea de visión y camino directo usando solo habitaciones reveladas.
 - Integrar la pantalla de mazmorra y los controles de orientación.
+
+**Discrepancia normativa pendiente de resolver:** la distribución agregada de configuraciones de entradas de la sección 5.1 (2/2/4/4/8) no coincide con las entradas individuales de las 20 habitaciones de la sección 5.4 (2/3/6/3/6, ordenadas como Sur+Este, Sur+Oeste, Norte+Este+Oeste, Sur+Norte+Este y cuatro lados). El código conserva las entradas individuales de la sección 5.4; no se ha modificado el reglamento para ocultar esta contradicción. Debe decidirse cuál de las dos definiciones prevalece antes de cerrar la validación del catálogo.
 
 **Criterio de salida:** la exploración, colocación y movimiento funcionan en escenarios reproducibles, sin revelar información oculta.
 
