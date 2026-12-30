@@ -91,9 +91,9 @@ test("confirmed combinations cannot share dice and only their dice become availa
     [4, 4, 4, 2, 2].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    const triple = dev.Dice.confirmCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
-    const overlap = dev.Dice.confirmCombination(state, { type: "pair", diceIds: [state.dice[0].id, state.dice[3].id] });
-    const pair = dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(3, 5).map(d => d.id) });
+    const triple = dev.Dice.selectCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
+    const overlap = dev.Dice.selectCombination(state, { type: "pair", diceIds: [state.dice[0].id, state.dice[3].id] });
+    const pair = dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(3, 5).map(d => d.id) });
     dev.Dice.finishCombinations(state);
     return {
       tripleOk: triple.ok,
@@ -159,7 +159,7 @@ test("dice can be spent only once and spent dice become exhausted", async ({ pag
     [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
+    dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
     dev.Dice.finishCombinations(state);
     const first = dev.Dice.spend(state, [state.dice[0].id]);
     const second = dev.Dice.spend(state, [state.dice[0].id]);
@@ -176,7 +176,7 @@ test("turn ending with available dice requires confirmation; cancel preserves st
     [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
+    dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
     dev.Dice.finishCombinations(state);
     const request = dev.Turn.requestEnd(state, "voluntary");
     const cancelled = dev.Turn.resolveEnd(state, false);
@@ -251,7 +251,7 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
       state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
       const ids = state.dice.slice(0, count).map(d => d.id);
-      const confirmed = dev.Dice.confirmCombination(state, { type, diceIds: ids });
+      const confirmed = dev.Dice.selectCombination(state, { type, diceIds: ids });
       dev.Dice.finishCombinations(state);
       return { state, confirmed };
     };
@@ -264,8 +264,8 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     [2, 2, 3, 3, 4].forEach((v, i) => { dwarf.dice[i].value = v; dwarf.dice[i].status = "unassigned"; });
     dwarf.phase = "rerolling";
     dev.Dice.finishRerolls(dwarf);
-    dev.Dice.confirmCombination(dwarf, { type: "pair", diceIds: dwarf.dice.slice(0, 2).map(d => d.id) });
-    dev.Dice.confirmCombination(dwarf, { type: "pair", diceIds: dwarf.dice.slice(2, 4).map(d => d.id) });
+    dev.Dice.selectCombination(dwarf, { type: "pair", diceIds: dwarf.dice.slice(0, 2).map(d => d.id) });
+    dev.Dice.selectCombination(dwarf, { type: "pair", diceIds: dwarf.dice.slice(2, 4).map(d => d.id) });
     dev.Dice.finishCombinations(dwarf);
     const gnome = create("gnome", [1, 2, 3, 4, 5], "straight5", 5).state;
     const gnomeChange = dev.Dice.changeGnomeValues(gnome, Object.fromEntries(gnome.pendingGnomeDice.map(id => [id, 6])));
@@ -276,7 +276,7 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     [6, 6, 6, 6, 6].forEach((v, i) => { fairy.dice[i].value = v; fairy.dice[i].status = "unassigned"; });
     fairy.phase = "rerolling";
     dev.Dice.finishRerolls(fairy);
-    dev.Dice.confirmCombination(fairy, { type: "five", diceIds: fairy.dice.map(d => d.id) });
+    dev.Dice.selectCombination(fairy, { type: "five", diceIds: fairy.dice.map(d => d.id) });
     dev.Dice.finishCombinations(fairy);
     return {
       humanChoice: human.pendingRacialChoice,
@@ -301,7 +301,7 @@ test("Elf Explorer activates only from an exact three-die straight", async ({ pa
       values.forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
       state.phase = "rerolling";
       dev.Dice.finishRerolls(state);
-      const confirmed = dev.Dice.confirmCombination(state, { type, diceIds: state.dice.slice(0, count).map(d => d.id) });
+      const confirmed = dev.Dice.selectCombination(state, { type, diceIds: state.dice.slice(0, count).map(d => d.id) });
       dev.Dice.finishCombinations(state);
       return { confirmed: confirmed.ok, modifier: state.racialEffects.trapOvercomeModifier };
     };
@@ -326,7 +326,7 @@ test("Human Adaptability requires a confirmed triple and offers attack or defens
     state.dice.forEach((d, i) => { d.value = [4, 4, 4, 2, 6][i]; d.status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    const confirmed = dev.Dice.confirmCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
+    const confirmed = dev.Dice.selectCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
     dev.Dice.finishCombinations(state);
     const options = state.pendingRacialChoice?.options;
     const attack = dev.Dice.resolveRacialChoice(state, "attack");
@@ -346,8 +346,8 @@ test("Dwarf Artisan rewards two confirmed combinations and permits a discard-pil
     state.dice.forEach((d, i) => { d.value = [2, 2, 5, 5, 6][i]; d.status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    const first = dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
-    const second = dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) });
+    const first = dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
+    const second = dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) });
     dev.Dice.finishCombinations(state);
     const pending = state.pendingRacialReward;
     const reward = dev.Dice.resolveDwarfReward(state, { source: "discard", itemId: "shortbow", action: "discard" });
@@ -364,7 +364,7 @@ test("Half-Orc Thick Skin requires a full house and reduces incoming damage by t
     state.dice.forEach((d, i) => { d.value = [3, 3, 3, 5, 5][i]; d.status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    const confirmed = dev.Dice.confirmCombination(state, { type: "full", diceIds: state.dice.map(d => d.id) });
+    const confirmed = dev.Dice.selectCombination(state, { type: "full", diceIds: state.dice.map(d => d.id) });
     dev.Dice.finishCombinations(state);
     return { confirmed: confirmed.ok, reduction: state.racialEffects.damageReduction };
   });
@@ -379,7 +379,7 @@ test("Gnome Arcanist unlocks only the five dice of a confirmed five-straight", a
     state.dice.forEach((d, i) => { d.value = [1, 2, 3, 4, 5][i]; d.status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    const confirmed = dev.Dice.confirmCombination(state, { type: "straight5", diceIds: state.dice.map(d => d.id) });
+    const confirmed = dev.Dice.selectCombination(state, { type: "straight5", diceIds: state.dice.map(d => d.id) });
     dev.Dice.finishCombinations(state);
     const ids = state.pendingGnomeDice.slice();
     const changes = Object.fromEntries(ids.map(id => [id, 6]));
@@ -399,7 +399,7 @@ test("Fairy Regeneration heals five HP without exceeding maximum and requires fi
     state.dice.forEach(d => { d.value = 4; d.status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    const confirmed = dev.Dice.confirmCombination(state, { type: "five", diceIds: state.dice.map(d => d.id) });
+    const confirmed = dev.Dice.selectCombination(state, { type: "five", diceIds: state.dice.map(d => d.id) });
     dev.Dice.finishCombinations(state);
     return { confirmed: confirmed.ok, hp: state.character.hp, maxHp: state.character.maxHp, healed: state.racialEffects.healed };
   });
@@ -417,7 +417,7 @@ test("racial abilities do not activate from near-miss combinations", async ({ pa
       state.dice.forEach((d, i) => { d.value = values[i]; d.status = "unassigned"; });
       state.phase = "rerolling";
       dev.Dice.finishRerolls(state);
-      const action = dev.Dice.confirmCombination(state, { type, diceIds: state.dice.slice(0, count).map(d => d.id) });
+      const action = dev.Dice.selectCombination(state, { type, diceIds: state.dice.slice(0, count).map(d => d.id) });
       dev.Dice.finishCombinations(state);
       return { state, action };
     };
@@ -501,8 +501,8 @@ test("Dwarf Artisan reward can be equipped or discarded without duplicating equi
     [2, 2, 3, 3, 4].forEach((v, i) => { state.dice[i].value = v; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
-    dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
-    dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) });
+    dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
+    dev.Dice.selectCombination(state, { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) });
     dev.Dice.finishCombinations(state);
     const blocked = dev.Dice.spend(state, [state.dice[4].id]);
     const reward = dev.Dice.resolveDwarfReward(state, { source: "deck", itemId: "hide-armor", action: "equip", slot: "armor" });
