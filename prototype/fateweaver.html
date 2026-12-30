@@ -116,7 +116,7 @@ const Equipment={
   const next=structuredClone(prepared.candidate);next.equipment.accessories=next.equipment.accessories.filter(id=>id!==accessoryId);
   return Result.ok(next);
  },
- cancelAccessoryDiscard(prepared){if(!prepared?.decision_required)return Result.fail("NO_PENDING_DECISION","No hay una decisión pendiente.");return Result.fail("CANCELLED","El cambio de equipo se canceló; el personaje original no se modifica.")}
+ cancelAccessoryDiscard(prepared){if(!prepared?.decision_required)return Result.fail("NO_PENDING_DECISION","No hay una decisión pendiente.");return Result.fail("CANCELLED","El cambio de equipo se canceló; el personaje original no se modifica.")},
  buildInitialDeck(loadout,random=()=>Random.value()){
   const excluded=new Set(["light-armor",loadout.primary,loadout.secondary].filter(Boolean));
   const deck=Object.keys(Catalogs.equipment).filter(id=>!excluded.has(id));
