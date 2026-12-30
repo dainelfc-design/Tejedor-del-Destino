@@ -17,7 +17,7 @@ main{width:min(1060px,calc(100% - 28px));margin:28px auto 60px}header{margin-bot
 <section id="view-review" class="panel hidden"><h2>Revisión del personaje</h2><div id="character-summary"></div><p class="muted">Puedes regresar y modificar la raza o el equipo antes de comenzar. La partida no empieza hasta confirmar esta ficha.</p><div class="actions"><button id="edit-race" class="secondary">Cambiar raza</button><button id="edit-equipment" class="secondary">Cambiar equipo</button><button id="start-game">Comenzar</button></div></section>
 <section id="view-ready" class="panel hidden"><h2>Tu prueba comienza</h2><p>Que tus hilos sean firmes y tu voluntad más fuerte que el destino que te aguarda.</p><p class="muted">Personaje confirmado. La generación de la mazmorra y el motor de turnos pertenecen a etapas posteriores.</p><dl id="ready-summary"></dl></section>
 <section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Diagnóstico de Etapa 1</h2><button id="run-tests" class="secondary">Ejecutar pruebas</button></div><p class="note">Las pruebas de dominio son independientes del personaje activo. No prueban todavía generación de mazmorra ni combate.</p><pre id="test-output">Pruebas aún no ejecutadas.</pre></section>
-<details class="panel"><summary>Créditos de iconos</summary><ul id="icon-credits"></ul><p class="note">Iconos de Game-icons.net bajo CC BY 3.0. Las fuentes no se consultan durante la partida.</p></details><footer>Prototipo de desarrollo · HTML autónomo · Sin recursos externos</footer>
+<section class="panel"><h2>Registro técnico</h2><ol id="event-log" class="note"></ol></section><details class="panel"><summary>Créditos de iconos</summary><ul id="icon-credits"></ul><p class="note">Iconos de Game-icons.net bajo CC BY 3.0. Las fuentes no se consultan durante la partida.</p></details><footer>Prototipo de desarrollo · HTML autónomo · Sin recursos externos</footer>
 </main>
 <script>
 (()=>{
@@ -94,10 +94,12 @@ function requirementsFor(type,mode,maxDie,maxSum){
 const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,range,maxDie,maxSum,effect])=>[id,{id,name,set,type,mode,hands,range,maxDie,maxSum,requirements:requirementsFor(type,mode,maxDie,maxSum),iconKey:iconByEquipmentId[id]||null,effects:effect?effect.split(";").map(token=>{const [kind,value]=token.split(":");return {kind,value:value===undefined?true:Number(value)}}):[]} ]));
 deepFreeze(races);deepFreeze(equipment);
 const Catalogs=Object.freeze({races,equipment});
+const Ids=(()=>{let sequence=0;return{next(prefix="id"){sequence++;return prefix+"-"+sequence.toString(36).padStart(4,"0")},snapshot(){return sequence},restore(value){sequence=value},reset(){sequence=0}}})();
+const EventLog=(()=>{let entries=[];return{append(type,message,details=null){const entry=Object.freeze({id:Ids.next("event"),at:new Date().toISOString(),type,message,details});entries.push(entry);return entry},list(){return entries.map(x=>({...x}))},clear(){entries=[]},restore(value){entries=value.map(x=>({...x}))}}})();
 const Random=(()=>{let provider=Math.random;return{value(){const n=provider();if(!(n>=0&&n<1))throw Error("El proveedor de azar debe devolver un número entre 0 y 1.");return n},setProvider(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},useDefault(){provider=Math.random}}})();
 const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
 const Character={
- create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:"character",raceId,hp:race.maxHp,maxHp:race.maxHp,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
+ create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
 };
 const Equipment={
  validateLoadout(character,loadout){
@@ -291,16 +293,16 @@ function renderEquipmentPickers(){
 }
 function selectedLoadoutFromUI(){const mode=document.getElementById("loadout-mode").value;return{primary:document.getElementById("pick-primary")?.value||"",secondary:mode==="two-hand"?null:(document.getElementById("pick-secondary")?.value||""),armor:"light-armor",accessories:[]}}
 function summaryHTML(c){const race=Catalogs.races[c.raceId],eq=c.equipment;const names=id=>id?Catalogs.equipment[id].name:"—";return'<dl><dt>Raza</dt><dd>'+race.name+'</dd><dt>Dados iniciales</dt><dd><span class="red">Rojo '+race.dice.red+'</span> · <span class="green">Verde '+race.dice.green+'</span> · <span class="blue">Azul '+race.dice.blue+'</span></dd><dt>Salud</dt><dd>'+c.hp+' / '+c.maxHp+' HP</dd><dt>Mano principal</dt><dd>'+names(eq.primary)+'</dd><dt>Mano secundaria</dt><dd>'+names(eq.secondary)+'</dd><dt>Armadura</dt><dd>'+names(eq.armor)+'</dd><dt>Accesorio</dt><dd>Vacío</dd><dt>Habilidad racial</dt><dd>'+race.ability.name+' — '+race.ability.effect+'</dd><dt>Mazo inicial</dt><dd>'+c.deck.length+' piezas</dd></dl>'}
-document.getElementById("continue-intro").addEventListener("click",()=>{show("race");renderRaces()});
+EventLog.append("system","Base técnica de Etapa 1 inicializada.");\ndocument.getElementById("continue-intro").addEventListener("click",()=>{show("race");renderRaces()});
 document.getElementById("confirm-race").addEventListener("click",()=>{const r=Setup.selectRace(selectedRaceForUI);if(!r.ok)return;Setup.createDraft();show("equipment");renderEquipmentPickers()});
 document.getElementById("loadout-mode").addEventListener("change",renderEquipmentPickers);
-document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";document.getElementById("character-summary").innerHTML=summaryHTML(result.value);show("review")});
+document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";EventLog.append("setup","Configuración inicial de equipo confirmada.");document.getElementById("character-summary").innerHTML=summaryHTML(result.value);show("review")});
 document.getElementById("edit-race").addEventListener("click",()=>{Setup.returnToRace();selectedRaceForUI=null;renderRaces();show("race")});
 document.getElementById("edit-equipment").addEventListener("click",()=>{Setup.returnToEquipment();show("equipment");renderEquipmentPickers()});
-document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;document.getElementById("ready-summary").innerHTML=summaryHTML(result.value.character);show("ready")});
+document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;EventLog.append("setup","Ficha confirmada; transición a generación de mazmorra.");document.getElementById("ready-summary").innerHTML=summaryHTML(result.value.character);show("ready")});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 document.getElementById("run-tests").addEventListener("click",runStage1Tests);
-const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
+const eventList=document.getElementById("event-log");EventLog.list().slice().reverse().forEach(entry=>{const li=document.createElement("li");li.textContent=entry.type+" · "+entry.message;eventList.append(li)});\nconst creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
+window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
 })();
 </script></body></html>
