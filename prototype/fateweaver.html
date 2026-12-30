@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171923">
+  <title>Fateweaver — Base técnica</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11131a;
+      --panel: #1b1e29;
+      --panel-2: #232735;
+      --line: #34394a;
+      --text: #edf0f6;
+      --muted: #a8afbf;
+      --accent: #d7b46a;
+      --good: #78c69a;
+      --bad: #e17d7d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #25283a 0%, var(--bg) 58%);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { width: min(980px, calc(100% - 32px)); margin: 40px auto; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0; color: var(--accent); letter-spacing: .08em; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+    .subtitle { margin: 5px 0 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr); gap: 16px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    h2 { font-size: 1rem; margin: 0 0 12px; color: var(--accent); }
+    dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0; }
+    dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+    .status { display: inline-block; border: 1px solid var(--line); background: var(--panel-2); padding: 3px 9px; border-radius: 99px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    button { border: 1px solid #79643d; background: #3a3020; color: #fff2d5; padding: 9px 13px; border-radius: 8px; font: inherit; cursor: pointer; }
+    button:hover { background: #4b3d27; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button.secondary { background: var(--panel-2); border-color: var(--line); color: var(--text); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #log { max-height: 280px; overflow: auto; padding-left: 20px; margin: 0; }
+    #log li { padding: 4px 0; color: var(--muted); }
+    #log li strong { color: var(--text); }
+    .note { color: var(--muted); font-size: .9rem; }
+    #test-result { margin-top: 12px; white-space: pre-wrap; color: var(--muted); }
+    .ok { color: var(--good) !important; } .error { color: var(--bad) !important; }
+    footer { margin-top: 18px; color: var(--muted); font-size: .82rem; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } dl { grid-template-columns: 110px 1fr; } main { margin-top: 24px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>FATEWEAVER</h1>
+      <p class="subtitle">Tejedor del Destino · Base técnica de desarrollo · Etapa 0</p>
+    </header>
+
+    <div class="grid">
+      <section aria-labelledby="state-title">
+        <h2 id="state-title">Estado de la aplicación</h2>
+        <dl>
+          <dt>Fase</dt><dd><span class="status" id="phase">boot</span></dd>
+          <dt>Partida iniciada</dt><dd id="started">No</dd>
+          <dt>Turno</dt><dd id="turn">—</dd>
+          <dt>Identificador</dt><dd id="game-id">—</dd>
+          <dt>Modo</dt><dd id="mode">Normal</dd>
+          <dt>Último evento</dt><dd id="last-event">Inicialización</dd>
+        </dl>
+        <div class="actions">
+          <button id="run-tests" type="button">Ejecutar pruebas técnicas</button>
+          <button id="reset" class="secondary" type="button">Reiniciar estado</button>
+        </div>
+        <p id="test-result" class="note" role="status" aria-live="polite">Las pruebas comprueban únicamente la infraestructura de esta etapa. No prueban reglas de juego.</p>
+      </section>
+
+      <section aria-labelledby="architecture-title">
+        <h2 id="architecture-title">Módulos previstos</h2>
+        <ul>
+          <li>Catálogos y datos</li>
+          <li>Estado central</li>
+          <li>Reglas y cálculos</li>
+          <li>Coordinador de flujo</li>
+          <li>Interfaz y vistas</li>
+          <li>Registro y diagnóstico</li>
+        </ul>
+        <p class="note">La base no incorpora todavía razas, equipo, dados, mapa, enemigos ni reglas de combate.</p>
+      </section>
+
+      <section style="grid-column: 1 / -1" aria-labelledby="log-title">
+        <h2 id="log-title">Registro técnico</h2>
+        <ol id="log" aria-live="polite"></ol>
+      </section>
+    </div>
+    <footer>Prototipo de infraestructura · Funciona localmente · Sin dependencias externas</footer>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ============================================================
+    // 1. CONSTANTES Y CATÁLOGOS
+    // Los catálogos de juego se incorporarán en etapas posteriores.
+    // ============================================================
+    const APP = Object.freeze({
+      name: "Fateweaver",
+      version: "0.1.0-stage0",
+      phases: Object.freeze([
+        "boot",
+        "intro",
+        "race-selection",
+        "equipment-selection",
+        "character-review",
+        "dungeon-generation",
+        "turn-announcement",
+        "dice-weaving",
+        "game",
+        "victory",
+        "defeat"
+      ])
+    });
+
+    const Catalogs = Object.freeze({
+      races: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
+      equipment: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
+      enemies: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
+      rooms: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
+      traps: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
+      objectives: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
+      judges: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) })
+    });
+
+    // ============================================================
+    // 2. IDENTIFICADORES Y AZAR
+    // El proveedor de azar se puede sustituir en pruebas.
+    // ============================================================
+    const Ids = (() => {
+      let sequence = 0;
+      return {
+        next(prefix = "id") {
+          sequence += 1;
+          return prefix + "-" + sequence.toString(36).padStart(4, "0");
+        },
+        reset() { sequence = 0; }
+      };
+    })();
+
+    const Random = (() => {
+      let provider = () => Math.random();
+      return {
+        value() {
+          const result = provider();
+          if (!(result >= 0 && result < 1)) {
+            throw new Error("El proveedor de azar debe devolver un número entre 0 y 1.");
+          }
+          return result;
+        },
+        setProvider(nextProvider) {
+          if (typeof nextProvider !== "function") throw new TypeError("Proveedor de azar inválido.");
+          provider = nextProvider;
+        },
+        useDefault() { provider = () => Math.random(); }
+      };
+    })();
+
+    // ============================================================
+    // 3. ESTADO CENTRAL
+    // No almacenar aquí valores derivados que puedan calcularse
+    // desde catálogos y estados primarios.
+    // ============================================================
+    function createInitialState() {
+      return {
+        app: { phase: "boot", screen: "boot" },
+        game: {
+          id: Ids.next("game"),
+          started: false,
+          turn: null,
+          mode: "normal",
+          outcome: null
+        },
+        character: null,
+        dice: {
+          results: [],
+          rerollsRemaining: 0,
+          combinations: [],
+          available: [],
+          exhausted: [],
+          unassigned: []
+        },
+        dungeon: {
+          rooms: [],
+          currentRoomId: null
+        },
+        enemies: [],
+        traps: [],
+        objectives: {
+          activeId: null,
+          completed: [],
+          progress: {}
+        },
+        judge: {
+          instanceId: null,
+          summoned: false,
+          defeated: false,
+          failedObjectives: []
+        },
+        turnState: {
+          movementPoints: 0,
+          pendingResolution: null,
+          confirmationRequired: false
+        },
+        log: []
+      };
+    }
+
+    let state = createInitialState();
+
+    // ============================================================
+    // 4. REGISTRO DE EVENTOS
+    // El registro se alimenta desde operaciones del motor.
+    // ============================================================
+    const EventLog = {
+      append(type, message, details = null) {
+        const entry = Object.freeze({
+          id: Ids.next("event"),
+          at: new Date().toISOString(),
+          type,
+          message,
+          details
+        });
+        state.log.push(entry);
+        renderLog();
+        return entry;
+      },
+      clear() {
+        state.log = [];
+        renderLog();
+      }
+    };
+
+    // ============================================================
+    // 5. COORDINADOR DE FLUJO
+    // Solo permite transiciones declaradas. Las reglas de cada
+    // fase se implementarán en sus etapas correspondientes.
+    // ============================================================
+    const Flow = (() => {
+      const allowed = {
+        boot: ["intro"],
+        intro: ["race-selection"],
+        "race-selection": ["equipment-selection"],
+        "equipment-selection": ["character-review"],
+        "character-review": ["race-selection", "equipment-selection", "dungeon-generation"],
+        "dungeon-generation": ["turn-announcement"],
+        "turn-announcement": ["dice-weaving"],
+        "dice-weaving": ["game"],
+        game: ["turn-announcement", "victory", "defeat"],
+        victory: [],
+        defeat: []
+      };
+
+      return {
+        canTransition(from, to) {
+          return Boolean(allowed[from] && allowed[from].includes(to));
+        },
+        transition(to) {
+          const from = state.app.phase;
+          if (!this.canTransition(from, to)) {
+            return { ok: false, error: "Transición no permitida: " + from + " → " + to };
+          }
+          state.app.phase = to;
+          state.app.screen = to;
+          EventLog.append("phase", "Fase: " + from + " → " + to);
+          render();
+          return { ok: true };
+        }
+      };
+    })();
+
+    // ============================================================
+    // 6. ACCIONES DE DOMINIO
+    // Las futuras acciones de juego se añadirán aquí o en módulos
+    // especializados. La UI no mutará directamente el estado.
+    // ============================================================
+    const Actions = {
+      reset() {
+        Ids.reset();
+        state = createInitialState();
+        EventLog.append("system", "Estado técnico reiniciado.");
+        render();
+      }
+    };
+
+    // ============================================================
+    // 7. RENDERIZADO
+    // Solo presenta el estado; no implementa reglas del juego.
+    // ============================================================
+    function setText(id, value) {
+      document.getElementById(id).textContent = String(value);
+    }
+
+    function renderLog() {
+      const list = document.getElementById("log");
+      list.replaceChildren();
+      for (const entry of state.log.slice().reverse()) {
+        const item = document.createElement("li");
+        const time = document.createElement("strong");
+        time.textContent = new Date(entry.at).toLocaleTimeString();
+        item.append(time, document.createTextNode(" · " + entry.message));
+        list.append(item);
+      }
+    }
+
+    function render() {
+      setText("phase", state.app.phase);
+      setText("started", state.game.started ? "Sí" : "No");
+      setText("turn", state.game.turn ?? "—");
+      setText("game-id", state.game.id);
+      setText("mode", state.game.mode === "normal" ? "Normal" : state.game.mode);
+      setText("last-event", state.log.at(-1)?.message ?? "Sin eventos");
+      renderLog();
+    }
+
+    // ============================================================
+    // 8. PRUEBAS TÉCNICAS MÍNIMAS
+    // Estas pruebas no certifican ninguna regla de juego.
+    // ============================================================
+    function runInfrastructureTests() {
+      const results = [];
+      const check = (name, condition) => {
+        results.push({ name, passed: Boolean(condition) });
+      };
+
+      check("La fase inicial es boot", state.app.phase === "boot");
+      check("El estado tiene identificador de partida", typeof state.game.id === "string" && state.game.id.length > 0);
+      check("No hay personaje inventado en la base", state.character === null);
+      check("La transición boot → intro está permitida", Flow.canTransition("boot", "intro"));
+      check("No se permite saltar de boot a game", !Flow.canTransition("boot", "game"));
+      check("Los catálogos están vacíos y marcados como no cargados",
+        Object.values(Catalogs).every(c => c.status === "not-loaded" && c.entries.length === 0));
+
+      const original = Random.value;
+      Random.setProvider(() => 0.25);
+      check("El proveedor de azar se puede sustituir", Random.value() === 0.25);
+      Random.setProvider(original === 0.25 ? () => Math.random() : () => original);
+      Random.useDefault();
+
+      const passed = results.filter(r => r.passed).length;
+      const failed = results.length - passed;
+      const output = results.map(r => (r.passed ? "✓ " : "✗ ") + r.name).join("\n");
+      const target = document.getElementById("test-result");
+      target.textContent = output + "\n\n" + passed + "/" + results.length + " pruebas superadas.";
+      target.className = failed ? "error" : "ok";
+      EventLog.append("test", "Pruebas técnicas: " + passed + "/" + results.length + " superadas.");
+      return { passed, failed, results };
+    }
+
+    // ============================================================
+    // 9. ARRANQUE
+    // ============================================================
+    document.getElementById("run-tests").addEventListener("click", runInfrastructureTests);
+    document.getElementById("reset").addEventListener("click", Actions.reset);
+
+    EventLog.append("system", "Base técnica " + APP.version + " inicializada.");
+    render();
+
+    // Superficie de diagnóstico local; no expone mutación desde UI.
+    window.FateweaverDev = Object.freeze({
+      getState: () => structuredClone(state),
+      getCatalogStatus: () => Object.fromEntries(
+        Object.entries(Catalogs).map(([key, value]) => [key, value.status])
+      ),
+      runTests: runInfrastructureTests
+    });
+  })();
+  </script>
+</body>
+</html>
