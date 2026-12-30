@@ -267,6 +267,22 @@ Al realizar una acción de movimiento, la interfaz debe conservar el procedimien
 
 La animación es una presentación visual del movimiento ya validado; no altera el coste, los puntos de movimiento, la conexión entre habitaciones, la resolución de enemigos o trampas ni ninguna otra regla mecánica. Debe adaptarse al tamaño y disposición de la cuadrícula en las distintas pantallas para que el peón llegue a la casilla correcta. La duración orientativa es de **250–350 milisegundos**, ajustable durante la implementación para obtener un desplazamiento rápido pero perceptible.
 
+**Interacciones de la habitación**
+
+Las interacciones propias de la habitación ocupada por el jugador se realizan desde el visor ampliado situado debajo de la cuadrícula. No se colocan botones ni controles de interacción dentro de las casillas de la cuadrícula. Esta separación mantiene la cuadrícula despejada y reservada a la representación espacial de la mazmorra, sus habitaciones, conexiones y peones; el visor ampliado concentra la información y los controles necesarios para interactuar con la habitación actual. Cuando se consulta otra habitación revelada, sus interacciones se muestran identificadas, pero permanecen bloqueadas y no pueden ejecutarse desde esa vista.
+
+**Navegación flotante entre secciones de la pestaña Mazmorra**
+
+La pestaña Mazmorra incorpora un control compacto de navegación flotante, situado en el lateral derecho de la interfaz y superpuesto al contenido:
+
+- En su estado inicial permanece cerrado y muestra únicamente un botón pequeño.
+- Al tocar ese botón, se despliega un conjunto vertical de tres botones de acceso rápido: **Cuadrícula**, **Visor de habitación** y **Enemigos**.
+- Al seleccionar uno de los accesos, la pantalla se desplaza suavemente hasta la sección correspondiente y el menú vuelve a cerrarse.
+- El jugador también puede cerrar el menú tocando de nuevo el botón principal.
+- El control flotante no reserva una columna ni espacio permanente en el diseño: cuando está cerrado, el contenido aprovecha todo el ancho disponible. Cuando se despliega, los botones se superponen temporalmente a la interfaz.
+- Los botones deben conservar contraste y tamaño táctil adecuados, adaptarse a pantallas móviles y evitar, en la medida de lo posible, cubrir información o controles importantes. El despliegue no debe alterar la distribución ni el tamaño de las secciones.
+- El acceso rápido a la cuadrícula no sustituye el botón de ubicación del visor de habitación: el primero navega hasta la cuadrícula; el segundo devuelve el visor a la habitación actual del jugador.
+
 **Límite de alcance y coherencia**
 
 - Esta sección define la organización visual y los comportamientos de interfaz confirmados para la pantalla principal; no reemplaza las reglas mecánicas de las secciones de personaje, mapa, movimiento, enemigos, combate, trampas u objetivos.
