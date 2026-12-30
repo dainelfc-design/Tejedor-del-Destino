@@ -38,10 +38,6 @@
     [3,3],[2,3],[1,3],[0,3]
   ].map(([x,y],index)=>Object.freeze({position:index+1,x,y})));
 
-  function clone(value) {
-    return JSON.parse(JSON.stringify(value));
-  }
-
   function createEngine(options = {}) {
     const random = options.random || Math.random;
     if (typeof random !== "function") throw new TypeError("Se necesita un proveedor de azar.");
