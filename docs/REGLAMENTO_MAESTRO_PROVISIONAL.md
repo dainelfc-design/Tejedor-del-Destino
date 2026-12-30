@@ -806,6 +806,8 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 
 Los dados son el recurso que el jugador asigna a las acciones de su turno. El jugador dispone de cuatro acciones básicas: **Moverse, Interactuar, Combatir y Previsión**. Cada acción debe validar el color, valor, cantidad y disponibilidad de los dados que indique su regla. El combate se resuelve en una ventana independiente de la exploración y de las interacciones de habitación.
 
+**Orden libre de las acciones:** durante la fase de acciones, el jugador puede realizar **Moverse, Interactuar, Combatir y Previsión en cualquier orden y tantas veces como sus dados disponibles y las condiciones de cada acción lo permitan**. Puede alternar entre distintos tipos de acción y volver a realizar uno ya utilizado; no existe una secuencia obligatoria ni un límite de una acción por tipo, salvo que una regla específica establezca expresamente una restricción. Cada acción consume los dados que correspondan y debe respetar los requisitos de su propia regla.
+
 ### 6.1. Secuencia general de dados
 
 **CONFIRMADO.** El turno sigue este orden:
