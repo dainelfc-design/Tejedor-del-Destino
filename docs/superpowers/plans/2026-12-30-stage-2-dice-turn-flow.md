@@ -47,7 +47,7 @@ Implementar el motor de dados como lógica de dominio independiente del mapa. El
 
 - Servicios de dominio `Dice` y `Turn` integrados en `prototype/fateweaver.html`.
 - Interfaz de prueba sin mapa accesible después de confirmar el personaje.
-- Durante la selección de combinaciones, la interfaz muestra una guía dinámica de la habilidad racial: qué buscar, su efecto y si el requisito ya está cumplido. Resalta con borde dorado los candidatos que pueden activar la habilidad; para Artesano, cualquier combinación contribuye hasta confirmar dos.
+- Durante la selección de combinaciones, la interfaz muestra una guía dinámica de la habilidad racial: qué buscar, su efecto y si el requisito ya está cumplido. Resalta con borde dorado los candidatos que pueden activar la habilidad; para Explorador, solo una escalera de exactamente 3 dados consecutivos (no una de 4 o 5); para Artesano, cualquier combinación contribuye hasta confirmar dos.
 - La misma guía advierte que los dados que no formen parte de una combinación confirmada no estarán disponibles durante ese turno.
 - Preparación antes de la tirada. Los turnos con evento del track o comprobación de etapa quedan bloqueados hasta que el sistema futuro resuelva esa preparación; no se simulan eventos de enemigos ni objetivos.
 - Las seis habilidades raciales se disparan desde combinaciones confirmadas. Se resuelven directamente la curación, la elección de Adaptabilidad, los valores del Arcanista y la recompensa del Artesano. Los modificadores de Explorador y Piel Gruesa quedan en el estado del turno para su consumo por trampas/daño en etapas posteriores.
