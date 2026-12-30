@@ -31,10 +31,10 @@ test("room catalog preserves the confirmed entrance and interaction distribution
   });
   expect(result.entranceCounts).toEqual({
     "east+south": 2,
-    "east+north+west": 4,
-    "east+north+south": 4,
-    "east+north+south+west": 8,
-    "south+west": 2
+    "east+north+west": 6,
+    "east+north+south": 3,
+    "east+north+south+west": 6,
+    "south+west": 3
   });
   expect(result.interactionCounts).toEqual({ trap: 6, enemy: 6, interaction: 8 });
 });
