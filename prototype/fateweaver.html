@@ -40,14 +40,14 @@ const IconRenderer=Object.freeze({render:renderIcon,has:key=>Boolean(IconRegistr
 const IconCredits=Object.freeze({list:()=>Object.values(IconRegistry).map(({title,author,source,license})=>({title,author,source,license}))});
 
 const raceRows=[
-["human","Humano",2,1,2,10,"Adaptabilidad","trio","Trío: tres dados del mismo valor.","+1 ataque o +1 defensa durante el turno."],
-["elf","Elfo",1,2,2,10,"Explorador","straight-three","Escalera de 3: tres valores consecutivos.","Reduce en 1 el requisito para superar trampas; no reduce el requisito para desactivarlas."],
-["dwarf","Enano",2,2,1,12,"Artesano","two-combinations","Al menos dos combinaciones confirmadas.","Con al menos dos combinaciones, obtiene un objeto del mazo o del descarte y decide equiparlo o descartarlo."],
-["half-orc","Semiorco",3,1,1,12,"Piel Gruesa","full","Full: un trío y una pareja.","Reduce en 2 todo el daño recibido durante el turno; no reduce costes voluntarios de HP."],
-["gnome","Gnomo",1,1,3,10,"Arcanista","five-straight","Escalera de 5: cinco valores consecutivos.","Tras confirmar una escalera de cinco, puede cambiar los valores de esos dados antes de las acciones; no crea nuevas combinaciones ni activa habilidades."],
-["fairy","Hada",1,3,1,11,"Regeneración","five-kind","Cinco iguales: cinco dados del mismo valor.","Al conseguir cinco dados iguales, cura 5 HP sin superar el máximo."]
+{id:"human",name:"Humano",red:2,green:1,blue:2,maxHp:10,ability:{name:"Adaptabilidad",trigger:"trio",triggerLabel:"Trío: tres dados del mismo valor.",effect:"+1 ataque o +1 defensa durante el turno."}},
+{id:"elf",name:"Elfo",red:1,green:2,blue:2,maxHp:10,ability:{name:"Explorador",trigger:"straight-three",triggerLabel:"Escalera de 3: tres valores consecutivos.",effect:"Reduce en 1 el requisito para superar trampas; no reduce el requisito para desactivarlas."}},
+{id:"dwarf",name:"Enano",red:2,green:2,blue:1,maxHp:12,ability:{name:"Artesano",trigger:"two-combinations",triggerLabel:"Al menos dos combinaciones confirmadas.",effect:"Con al menos dos combinaciones, obtiene un objeto del mazo o del descarte y decide equiparlo o descartarlo."}},
+{id:"half-orc",name:"Semiorco",red:3,green:1,blue:1,maxHp:12,ability:{name:"Piel Gruesa",trigger:"full",triggerLabel:"Full: un trío y una pareja.",effect:"Reduce en 2 todo el daño recibido durante el turno; no reduce costes voluntarios de HP."}},
+{id:"gnome",name:"Gnomo",red:1,green:1,blue:3,maxHp:10,ability:{name:"Arcanista",trigger:"five-straight",triggerLabel:"Escalera de 5: cinco valores consecutivos.",effect:"Tras confirmar una escalera de cinco, puede cambiar los valores de esos dados antes de las acciones; no crea nuevas combinaciones ni activa habilidades."}},
+{id:"fairy",name:"Hada",red:1,green:3,blue:1,maxHp:11,ability:{name:"Regeneración",trigger:"five-kind",triggerLabel:"Cinco iguales: cinco dados del mismo valor.",effect:"Al conseguir cinco dados iguales, cura 5 HP sin superar el máximo."}}
 ];
-const races=Object.fromEntries(raceRows.map(([id,name,red,green,blue,maxHp,abilityName,trigger,triggerLabel,effect])=>[id,{id,name,dice:{red,green,blue},maxHp,ability:{name,trigger,triggerLabel,effect}}]));
+const races=Object.fromEntries(raceRows.map(r=>[r.id,{id:r.id,name:r.name,dice:{red:r.red,green:r.green,blue:r.blue},maxHp:r.maxHp,ability:{...r.ability}}]));
 const gearRows=[
 ["light-sword","Espada corta","base","weapon","melee",1,0,6,6,""],
 ["bastard-sword","Espada bastarda","base","weapon","melee",2,0,6,10,""],
@@ -215,6 +215,7 @@ function runStage1Tests(){
  test("each_race_starts_with_five_dice",()=>Object.values(Catalogs.races).forEach(r=>assert(r.dice.red+r.dice.green+r.dice.blue===5,r.name+" no suma cinco dados.")));
  test("race_stats_match_master_rules",()=>{const expected={human:[2,1,2,10],elf:[1,2,2,10],dwarf:[2,2,1,12],"half-orc":[3,1,1,12],gnome:[1,1,3,10],fairy:[1,3,1,11]};for(const [id,v]of Object.entries(expected)){const r=Catalogs.races[id];assert([r.dice.red,r.dice.green,r.dice.blue,r.maxHp].join()===v.join(),"Valores incorrectos: "+id)}});
  test("race_ability_metadata_is_complete",()=>Object.values(Catalogs.races).forEach(r=>assert(r.ability.name&&r.ability.trigger&&r.ability.triggerLabel&&r.ability.effect,r.name+" carece de metadatos.")));
+ test("race_ability_names_match_master_rules",()=>{const expected={human:"Adaptabilidad",elf:"Explorador",dwarf:"Artesano","half-orc":"Piel Gruesa",gnome:"Arcanista",fairy:"Regeneración"};Object.entries(expected).forEach(([id,name])=>assert(Catalogs.races[id]?.ability.name===name,id+" debe mostrar "+name+" como nombre de habilidad."))});
  test("race_ability_trigger_labels_are_explicit",()=>{const expected={human:"Trío: tres dados del mismo valor.",elf:"Escalera de 3: tres valores consecutivos.",dwarf:"Al menos dos combinaciones confirmadas.","half-orc":"Full: un trío y una pareja.",gnome:"Escalera de 5: cinco valores consecutivos.",fairy:"Cinco iguales: cinco dados del mismo valor."};Object.entries(expected).forEach(([id,label])=>assert(Catalogs.races[id]?.ability.triggerLabel===label,id+" muestra una condición de activación incorrecta."))});
  test("race_ability_summary_shows_name_and_activation",()=>{const r=Catalogs.races.human;const html=raceAbilityHTML(r);assert(html.includes(r.ability.name)&&html.includes(r.ability.triggerLabel),"La ficha racial no muestra el nombre de la habilidad y su combinación.")});
  test("initial_loadout_accepts_only_base_weapons_and_light_shield",()=>{const c=Character.create("human").value;assert(Equipment.validateLoadout(c,{primary:"light-sword",secondary:"throwing-dagger"}).ok,"Armas base válidas rechazadas.");assert(Equipment.validateLoadout(c,{primary:"light-sword",secondary:"light-shield"}).ok,"Escudo ligero base rechazado.");for(const id of ["warrior-axe","rapier","combat-mace","war-axe"]){assert(!Equipment.validateLoadout(c,{primary:id,secondary:"light-shield"}).ok,"Se aceptó equipo no base: "+id)}});
