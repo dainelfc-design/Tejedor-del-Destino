@@ -1,382 +1,181 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171923">
-  <title>Fateweaver — Base técnica</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #11131a;
-      --panel: #1b1e29;
-      --panel-2: #232735;
-      --line: #34394a;
-      --text: #edf0f6;
-      --muted: #a8afbf;
-      --accent: #d7b46a;
-      --good: #78c69a;
-      --bad: #e17d7d;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(ellipse at top, #25283a 0%, var(--bg) 58%);
-      color: var(--text);
-      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    main { width: min(980px, calc(100% - 32px)); margin: 40px auto; }
-    header { margin-bottom: 24px; }
-    h1 { margin: 0; color: var(--accent); letter-spacing: .08em; font-size: clamp(1.7rem, 4vw, 2.5rem); }
-    .subtitle { margin: 5px 0 0; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr); gap: 16px; }
-    section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-    h2 { font-size: 1rem; margin: 0 0 12px; color: var(--accent); }
-    dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0; }
-    dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
-    .status { display: inline-block; border: 1px solid var(--line); background: var(--panel-2); padding: 3px 9px; border-radius: 99px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    button { border: 1px solid #79643d; background: #3a3020; color: #fff2d5; padding: 9px 13px; border-radius: 8px; font: inherit; cursor: pointer; }
-    button:hover { background: #4b3d27; }
-    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    button.secondary { background: var(--panel-2); border-color: var(--line); color: var(--text); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    #log { max-height: 280px; overflow: auto; padding-left: 20px; margin: 0; }
-    #log li { padding: 4px 0; color: var(--muted); }
-    #log li strong { color: var(--text); }
-    .note { color: var(--muted); font-size: .9rem; }
-    #test-result { margin-top: 12px; white-space: pre-wrap; color: var(--muted); }
-    .ok { color: var(--good) !important; } .error { color: var(--bad) !important; }
-    footer { margin-top: 18px; color: var(--muted); font-size: .82rem; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } dl { grid-template-columns: 110px 1fr; } main { margin-top: 24px; } }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171923">
+<title>Fateweaver — Preparación del personaje</title>
+<style>
+:root{color-scheme:dark;--bg:#11131a;--panel:#1b1e29;--panel2:#252a38;--line:#3a4052;--text:#edf0f6;--muted:#a8afbf;--gold:#d7b46a;--green:#78c69a;--red:#e17d7d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25283a,var(--bg) 65%);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(1060px,calc(100% - 28px));margin:28px auto 60px}header{margin-bottom:22px}h1{margin:0;color:var(--gold);letter-spacing:.1em;font-size:clamp(1.8rem,5vw,2.7rem)}h2{color:var(--gold);font-size:1.15rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 8px}.sub,.muted,.note{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.col{display:grid;gap:10px}.race-list{display:grid;gap:8px}.race{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2)}.race.selected{border-color:var(--gold)}button,select{font:inherit;color:var(--text);background:#343044;border:1px solid #79643d;border-radius:8px;padding:9px 12px;cursor:pointer}button.secondary{background:var(--panel2);border-color:var(--line)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}.stats{display:flex;gap:7px;flex-wrap:wrap}.chip{background:#303547;border:1px solid var(--line);border-radius:20px;padding:4px 9px;font-size:.9rem}.dice{font-weight:700}.red{color:#ef7777}.green{color:#7ed39b}.blue{color:#80b7ff}.equipment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.equipment-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2)}.equipment-card p{margin:5px 0;color:var(--muted);font-size:.9rem}.equipment-card.selected{border-color:var(--gold)}label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:4px}select{width:100%}dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}dt{color:var(--muted)}dd{margin:0}#test-output{white-space:pre-wrap;max-height:320px;overflow:auto;font:13px/1.5 ui-monospace,monospace}.good{color:var(--green)}.bad{color:var(--red)}footer{color:var(--muted);font-size:.82rem;margin-top:22px}@media(max-width:600px){main{margin-top:16px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.panel{padding:14px}}
+</style>
 </head>
-<body>
-  <main>
-    <header>
-      <h1>FATEWEAVER</h1>
-      <p class="subtitle">Tejedor del Destino · Base técnica de desarrollo · Etapa 0</p>
-    </header>
-
-    <div class="grid">
-      <section aria-labelledby="state-title">
-        <h2 id="state-title">Estado de la aplicación</h2>
-        <dl>
-          <dt>Fase</dt><dd><span class="status" id="phase">boot</span></dd>
-          <dt>Partida iniciada</dt><dd id="started">No</dd>
-          <dt>Turno</dt><dd id="turn">—</dd>
-          <dt>Identificador</dt><dd id="game-id">—</dd>
-          <dt>Modo</dt><dd id="mode">Normal</dd>
-          <dt>Último evento</dt><dd id="last-event">Inicialización</dd>
-        </dl>
-        <div class="actions">
-          <button id="run-tests" type="button">Ejecutar pruebas técnicas</button>
-          <button id="reset" class="secondary" type="button">Reiniciar estado</button>
-        </div>
-        <p id="test-result" class="note" role="status" aria-live="polite">Las pruebas comprueban únicamente la infraestructura de esta etapa. No prueban reglas de juego.</p>
-      </section>
-
-      <section aria-labelledby="architecture-title">
-        <h2 id="architecture-title">Módulos previstos</h2>
-        <ul>
-          <li>Catálogos y datos</li>
-          <li>Estado central</li>
-          <li>Reglas y cálculos</li>
-          <li>Coordinador de flujo</li>
-          <li>Interfaz y vistas</li>
-          <li>Registro y diagnóstico</li>
-        </ul>
-        <p class="note">La base no incorpora todavía razas, equipo, dados, mapa, enemigos ni reglas de combate.</p>
-      </section>
-
-      <section style="grid-column: 1 / -1" aria-labelledby="log-title">
-        <h2 id="log-title">Registro técnico</h2>
-        <ol id="log" aria-live="polite"></ol>
-      </section>
-    </div>
-    <footer>Prototipo de infraestructura · Funciona localmente · Sin dependencias externas</footer>
-  </main>
-
-  <script>
-  (() => {
-    "use strict";
-
-    // ============================================================
-    // 1. CONSTANTES Y CATÁLOGOS
-    // Los catálogos de juego se incorporarán en etapas posteriores.
-    // ============================================================
-    const APP = Object.freeze({
-      name: "Fateweaver",
-      version: "0.1.0-stage0",
-      phases: Object.freeze([
-        "boot",
-        "intro",
-        "race-selection",
-        "equipment-selection",
-        "character-review",
-        "dungeon-generation",
-        "turn-announcement",
-        "dice-weaving",
-        "game",
-        "victory",
-        "defeat"
-      ])
-    });
-
-    const Catalogs = Object.freeze({
-      races: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
-      equipment: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
-      enemies: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
-      rooms: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
-      traps: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
-      objectives: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) }),
-      judges: Object.freeze({ status: "not-loaded", entries: Object.freeze([]) })
-    });
-
-    // ============================================================
-    // 2. IDENTIFICADORES Y AZAR
-    // El proveedor de azar se puede sustituir en pruebas.
-    // ============================================================
-    const Ids = (() => {
-      let sequence = 0;
-      return {
-        next(prefix = "id") {
-          sequence += 1;
-          return prefix + "-" + sequence.toString(36).padStart(4, "0");
-        },
-        reset() { sequence = 0; }
-      };
-    })();
-
-    const Random = (() => {
-      let provider = () => Math.random();
-      return {
-        value() {
-          const result = provider();
-          if (!(result >= 0 && result < 1)) {
-            throw new Error("El proveedor de azar debe devolver un número entre 0 y 1.");
-          }
-          return result;
-        },
-        setProvider(nextProvider) {
-          if (typeof nextProvider !== "function") throw new TypeError("Proveedor de azar inválido.");
-          provider = nextProvider;
-        },
-        useDefault() { provider = () => Math.random(); }
-      };
-    })();
-
-    // ============================================================
-    // 3. ESTADO CENTRAL
-    // No almacenar aquí valores derivados que puedan calcularse
-    // desde catálogos y estados primarios.
-    // ============================================================
-    function createInitialState() {
-      return {
-        app: { phase: "boot", screen: "boot" },
-        game: {
-          id: Ids.next("game"),
-          started: false,
-          turn: null,
-          mode: "normal",
-          outcome: null
-        },
-        character: null,
-        dice: {
-          results: [],
-          rerollsRemaining: 0,
-          combinations: [],
-          available: [],
-          exhausted: [],
-          unassigned: []
-        },
-        dungeon: {
-          rooms: [],
-          currentRoomId: null
-        },
-        enemies: [],
-        traps: [],
-        objectives: {
-          activeId: null,
-          completed: [],
-          progress: {}
-        },
-        judge: {
-          instanceId: null,
-          summoned: false,
-          defeated: false,
-          failedObjectives: []
-        },
-        turnState: {
-          movementPoints: 0,
-          pendingResolution: null,
-          confirmationRequired: false
-        },
-        log: []
-      };
-    }
-
-    let state = createInitialState();
-
-    // ============================================================
-    // 4. REGISTRO DE EVENTOS
-    // El registro se alimenta desde operaciones del motor.
-    // ============================================================
-    const EventLog = {
-      append(type, message, details = null) {
-        const entry = Object.freeze({
-          id: Ids.next("event"),
-          at: new Date().toISOString(),
-          type,
-          message,
-          details
-        });
-        state.log.push(entry);
-        renderLog();
-        return entry;
-      },
-      clear() {
-        state.log = [];
-        renderLog();
-      }
-    };
-
-    // ============================================================
-    // 5. COORDINADOR DE FLUJO
-    // Solo permite transiciones declaradas. Las reglas de cada
-    // fase se implementarán en sus etapas correspondientes.
-    // ============================================================
-    const Flow = (() => {
-      const allowed = {
-        boot: ["intro"],
-        intro: ["race-selection"],
-        "race-selection": ["equipment-selection"],
-        "equipment-selection": ["character-review"],
-        "character-review": ["race-selection", "equipment-selection", "dungeon-generation"],
-        "dungeon-generation": ["turn-announcement"],
-        "turn-announcement": ["dice-weaving"],
-        "dice-weaving": ["game"],
-        game: ["turn-announcement", "victory", "defeat"],
-        victory: [],
-        defeat: []
-      };
-
-      return {
-        canTransition(from, to) {
-          return Boolean(allowed[from] && allowed[from].includes(to));
-        },
-        transition(to) {
-          const from = state.app.phase;
-          if (!this.canTransition(from, to)) {
-            return { ok: false, error: "Transición no permitida: " + from + " → " + to };
-          }
-          state.app.phase = to;
-          state.app.screen = to;
-          EventLog.append("phase", "Fase: " + from + " → " + to);
-          render();
-          return { ok: true };
-        }
-      };
-    })();
-
-    // ============================================================
-    // 6. ACCIONES DE DOMINIO
-    // Las futuras acciones de juego se añadirán aquí o en módulos
-    // especializados. La UI no mutará directamente el estado.
-    // ============================================================
-    const Actions = {
-      reset() {
-        Ids.reset();
-        state = createInitialState();
-        EventLog.append("system", "Estado técnico reiniciado.");
-        render();
-      }
-    };
-
-    // ============================================================
-    // 7. RENDERIZADO
-    // Solo presenta el estado; no implementa reglas del juego.
-    // ============================================================
-    function setText(id, value) {
-      document.getElementById(id).textContent = String(value);
-    }
-
-    function renderLog() {
-      const list = document.getElementById("log");
-      list.replaceChildren();
-      for (const entry of state.log.slice().reverse()) {
-        const item = document.createElement("li");
-        const time = document.createElement("strong");
-        time.textContent = new Date(entry.at).toLocaleTimeString();
-        item.append(time, document.createTextNode(" · " + entry.message));
-        list.append(item);
-      }
-    }
-
-    function render() {
-      setText("phase", state.app.phase);
-      setText("started", state.game.started ? "Sí" : "No");
-      setText("turn", state.game.turn ?? "—");
-      setText("game-id", state.game.id);
-      setText("mode", state.game.mode === "normal" ? "Normal" : state.game.mode);
-      setText("last-event", state.log.at(-1)?.message ?? "Sin eventos");
-      renderLog();
-    }
-
-    // ============================================================
-    // 8. PRUEBAS TÉCNICAS MÍNIMAS
-    // Estas pruebas no certifican ninguna regla de juego.
-    // ============================================================
-    function runInfrastructureTests() {
-      const results = [];
-      const check = (name, condition) => {
-        results.push({ name, passed: Boolean(condition) });
-      };
-
-      check("La fase inicial es boot", state.app.phase === "boot");
-      check("El estado tiene identificador de partida", typeof state.game.id === "string" && state.game.id.length > 0);
-      check("No hay personaje inventado en la base", state.character === null);
-      check("La transición boot → intro está permitida", Flow.canTransition("boot", "intro"));
-      check("No se permite saltar de boot a game", !Flow.canTransition("boot", "game"));
-      check("Los catálogos están vacíos y marcados como no cargados",
-        Object.values(Catalogs).every(c => c.status === "not-loaded" && c.entries.length === 0));
-
-      Random.setProvider(() => 0.25);
-      const injectedValue = Random.value();
-      Random.useDefault();
-      check("El proveedor de azar se puede sustituir", injectedValue === 0.25);
-      check("El proveedor de azar vuelve al modo normal tras la prueba",
-        Random.value() >= 0 && Random.value() < 1);
-
-      const passed = results.filter(r => r.passed).length;
-      const failed = results.length - passed;
-      const output = results.map(r => (r.passed ? "✓ " : "✗ ") + r.name).join("\n");
-      const target = document.getElementById("test-result");
-      target.textContent = output + "\n\n" + passed + "/" + results.length + " pruebas superadas.";
-      target.className = failed ? "error" : "ok";
-      EventLog.append("test", "Pruebas técnicas: " + passed + "/" + results.length + " superadas.");
-      return { passed, failed, results };
-    }
-
-    // ============================================================
-    // 9. ARRANQUE
-    // ============================================================
-    document.getElementById("run-tests").addEventListener("click", runInfrastructureTests);
-    document.getElementById("reset").addEventListener("click", Actions.reset);
-
-    EventLog.append("system", "Base técnica " + APP.version + " inicializada.");
-    render();
-
-    // Superficie de diagnóstico local; no expone mutación desde UI.
-    window.FateweaverDev = Object.freeze({
-      getState: () => structuredClone(state),
-      getCatalogStatus: () => Object.fromEntries(
-        Object.entries(Catalogs).map(([key, value]) => [key, value.status])
-      ),
-      runTests: runInfrastructureTests
-    });
-  })();
-  </script>
-</body>
-</html>
+<body><main>
+<header><h1>FATEWEAVER</h1><p class="sub">Tejedor del Destino · Preparación del personaje</p></header>
+<section id="view-intro" class="panel"><h2>La prueba del destino</h2><p>Todos los Fateweaver afrontan una prueba al alcanzar la mayoría de edad. Para desligarse de su destino y aspirar a una existencia superior, adoptan un cuerpo mortal y recorren una mazmorra donde otros vástagos se enfrentaron antes a su destino. Algunos superaron la prueba; otros quedaron atrapados en ella. Ahora ha llegado tu turno de tejer tu propia obra.</p><div class="actions"><button id="continue-intro">Continuar</button></div></section>
+<section id="view-race" class="panel hidden"><h2>Escoge tu raza</h2><p class="muted">Los hilos del destino se manifiestan en el cuerpo mortal mediante tres atributos: Fuerza (rojo), Destreza (verde) e Intelecto y magia (azul). Consultar una raza no equivale a seleccionarla.</p><div id="race-list" class="race-list"></div><div class="actions"><button id="confirm-race" disabled>Confirmar raza</button><button class="secondary" data-back="intro">Volver</button></div></section>
+<section id="view-equipment" class="panel hidden"><h2>Equipo inicial</h2><p class="muted">La Armadura Ligera se equipa automáticamente. No comienzas con accesorios. Escoge una configuración de manos válida.</p><div class="row"><div style="flex:1;min-width:220px"><label for="loadout-mode">Configuración</label><select id="loadout-mode"><option value="two-one">Dos armas de una mano</option><option value="weapon-shield">Arma de una mano y escudo</option><option value="two-hand">Arma de dos manos</option></select></div></div><div id="equipment-pickers" class="equipment-grid" style="margin-top:14px"></div><div class="actions"><button id="confirm-equipment">Revisar personaje</button><button class="secondary" data-back="race-selection">Volver a raza</button></div><p id="equipment-error" class="bad" role="alert"></p></section>
+<section id="view-review" class="panel hidden"><h2>Revisión del personaje</h2><div id="character-summary"></div><p class="muted">Puedes regresar y modificar la raza o el equipo antes de comenzar. La partida no empieza hasta confirmar esta ficha.</p><div class="actions"><button id="edit-race" class="secondary">Cambiar raza</button><button id="edit-equipment" class="secondary">Cambiar equipo</button><button id="start-game">Comenzar</button></div></section>
+<section id="view-ready" class="panel hidden"><h2>Tu prueba comienza</h2><p>Que tus hilos sean firmes y tu voluntad más fuerte que el destino que te aguarda.</p><p class="muted">Personaje confirmado. La generación de la mazmorra y el motor de turnos pertenecen a etapas posteriores.</p><dl id="ready-summary"></dl></section>
+<section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Diagnóstico de Etapa 1</h2><button id="run-tests" class="secondary">Ejecutar pruebas</button></div><p class="note">Las pruebas de dominio son independientes del personaje activo. No prueban todavía generación de mazmorra ni combate.</p><pre id="test-output">Pruebas aún no ejecutadas.</pre></section>
+<footer>Prototipo de desarrollo · HTML autónomo · Sin recursos externos</footer>
+</main>
+<script>
+(()=>{
+"use strict";
+const APP=Object.freeze({name:"Fateweaver",version:"0.2.0-stage1"});
+const deepFreeze=o=>{Object.freeze(o);Object.values(o).forEach(v=>{if(v&&typeof v==="object"&&!Object.isFrozen(v))deepFreeze(v)});return o};
+const raceRows=[
+["human","Humano",2,1,2,10,"Adaptabilidad","trio","+1 ataque o +1 defensa durante el turno."],
+["elf","Elfo",1,2,2,10,"Explorador","straight-three","Reduce en 1 el requisito para superar trampas; no reduce el requisito para desactivarlas."],
+["dwarf","Enano",2,2,1,12,"Artesano","two-combinations","Con al menos dos combinaciones, obtiene un objeto del mazo o del descarte y decide equiparlo o descartarlo."],
+["half-orc","Semiorco",3,1,1,12,"Piel Gruesa","full","Reduce en 2 todo el daño recibido durante el turno; no reduce costes voluntarios de HP."],
+["gnome","Gnomo",1,1,3,10,"Arcanista","five-straight","Tras confirmar una escalera de cinco, puede cambiar los valores de esos dados antes de las acciones; no crea nuevas combinaciones ni activa habilidades."],
+["dryad","Dríade",1,3,1,11,"Regeneración","five-kind","Al conseguir cinco dados iguales, cura 5 HP sin superar el máximo."]
+];
+const races=Object.fromEntries(raceRows.map(([id,name,red,green,blue,maxHp,abilityName,trigger,effect])=>[id,{id,name,dice:{red,green,blue},maxHp,ability:{name,trigger,effect}}]));
+const gearRows=[
+["light-sword","Espada corta","base","weapon","melee",1,0,6,6,""],
+["bastard-sword","Espada bastarda","base","weapon","melee",2,0,6,10,""],
+["throwing-dagger","Daga Arrojadiza","base","weapon","ranged",1,1,6,6,""],
+["shortbow","Arco corto","base","weapon","ranged",2,2,6,10,""],
+["wand","Varita","base","weapon","magic",1,1,0,0,"magic:1"],
+["magic-staff","Bastón mágico","base","weapon","magic",2,2,0,0,"magic:2"],
+["light-shield","Escudo ligero","base","shield","defense",1,0,4,0,"defense:die"],
+["light-armor","Armadura Ligera","base","armor","defense",0,0,4,0,"defense:die"],
+["warrior-axe","Hacha del Guerrero","warrior","weapon","melee",1,0,6,8,"red-attack-per-die:1"],
+["warrior-chest","Peto del Guerrero","warrior","armor","defense",0,0,4,0,"permanent-defense:1;red-attack:1;green-no-move"],
+["warrior-shield","Escudo del Guerrero","warrior","shield","defense",1,0,4,0,"red-attack:1"],
+["rapier","Estoque","thief","weapon","melee",1,0,6,8,"red-attack-per-die:1"],
+["poison-dagger","Daga Envenenada","thief","weapon","ranged",1,2,6,6,"green-attack-per-die:1"],
+["leather-armor","Armadura de Cuero","thief","armor","defense",0,0,4,0,"green-defense:1;red-attack:1"],
+["energy-staff","Bastón de energía","mage","weapon","magic",2,2,0,0,"magic:2;blue-five-pure:1"],
+["mage-robe","Túnica de Mago","mage","armor","defense",0,0,4,0,"blue-defense:1"],
+["magic-orb","Orbe Mágico","mage","accessory","passive",0,0,0,0,"magic-pure:1"],
+["combat-mace","Maza de Combate","none","weapon","melee",1,0,6,8,"red-attack-per-die:1"],
+["war-axe","Hacha de Guerra","none","weapon","melee",2,0,6,12,"red-attack-per-die:1"],
+["shuriken","Shuriken","none","weapon","ranged",1,1,6,6,"green-attack-per-die:1"],
+["longbow","Arco Largo","none","weapon","ranged",2,3,6,10,"green-attack-per-die:1"],
+["reinforced-wand","Varita Reforzada","none","weapon","magic",1,2,0,0,"magic:1;blue-five-pure:1"],
+["arcane-staff","Báculo Arcano","none","weapon","dual",2,2,0,0,"magic:2;melee-mode"],
+["hide-armor","Armadura de Pieles","none","armor","defense",0,0,4,0,"green-defense:1"],
+["scale-armor","Armadura de Escamas","none","armor","defense",0,0,4,0,"permanent-defense:1;green-no-move;red-defense:1"],
+["heavy-shield","Escudo Pesado","none","shield","defense",1,0,6,0,"red-defense:1"],
+["strength-ring","Anillo de Fuerza","none","accessory","passive",0,0,0,0,"red-melee-attack:1"],
+["precision-ring","Anillo de Precisión","none","accessory","passive",0,0,0,0,"green-ranged-attack:1"],
+["shadow-cloak","Capa de Sombras","none","accessory","passive",0,0,0,0,"pass-through-revealed-enemies"],
+["seer-tiara","Tiara del Vidente","none","accessory","passive",0,0,0,0,"foresight-blue-any"],
+["fate-bracelet","Pulsera del Destino","none","accessory","passive",0,0,0,0,"reroll:1"],
+["aim-helm","Yelmo de Puntería","none","accessory","passive",0,0,0,0,"range-ranged-magic:1"],
+["healing-bracelet","Pulsera de Sanación","none","accessory","passive",0,0,0,0,"healing:1"],
+["traveler-pendant","Colgante del Viajero","none","accessory","passive",0,0,0,0,"teleport-damage:1"]
+];
+const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,range,maxDie,maxSum,effect])=>[id,{id,name,set,type,mode,hands,range,maxDie,maxSum,effects:effect?effect.split(";").map(token=>{const [kind,value]=token.split(":");return {kind,value:value===undefined?true:Number(value)}}):[]} ]));
+deepFreeze(races);deepFreeze(equipment);
+const Catalogs=Object.freeze({races,equipment});
+const Random=(()=>{let provider=Math.random;return{value(){const n=provider();if(!(n>=0&&n<1))throw Error("El proveedor de azar debe devolver un número entre 0 y 1.");return n},setProvider(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},useDefault(){provider=Math.random}}})();
+const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
+const Character={
+ create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:"character",raceId,hp:race.maxHp,maxHp:race.maxHp,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
+};
+const Equipment={
+ validateLoadout(character,loadout){
+  if(!character||!Catalogs.races[character.raceId])return Result.fail("INVALID_CHARACTER","Personaje inválido.");
+  const primary=Catalogs.equipment[loadout?.primary],secondary=loadout?.secondary?Catalogs.equipment[loadout.secondary]:null;
+  if(!primary||primary.type!=="weapon")return Result.fail("INVALID_PRIMARY","La mano principal necesita un arma.");
+  if(primary.hands===2){if(secondary)return Result.fail("TWO_HAND_CONFLICT","Un arma de dos manos ocupa ambas manos.");}
+  else if(!secondary)return Result.fail("MISSING_SECONDARY","Falta una pieza en la mano secundaria.");
+  else if(secondary.type==="shield"&&secondary.id!=="light-shield"&&secondary.id!=="warrior-shield"&&secondary.id!=="heavy-shield")return Result.fail("INVALID_SECONDARY","La pieza secundaria no es válida.");
+  else if(secondary.type!=="weapon"&&secondary.type!=="shield")return Result.fail("INVALID_SECONDARY","La mano secundaria requiere un arma de una mano o un escudo.");
+  else if(secondary.type==="weapon"&&secondary.hands!==1)return Result.fail("INVALID_SECONDARY","La mano secundaria solo admite armas de una mano.");
+  if(primary.hands!==2&&primary.hands!==1)return Result.fail("INVALID_PRIMARY_HANDS","Configuración de manos inválida.");
+  if(loadout?.armor&&loadout.armor!=="light-armor")return Result.fail("INITIAL_ARMOR_LOCKED","La armadura inicial es Armadura Ligera.");
+  if(loadout?.accessories?.length)return Result.fail("INITIAL_ACCESSORY","No se equipa accesorio inicial.");
+  return Result.ok({primary:primary.id,secondary:secondary?.id??null,armor:"light-armor",accessories:[]});
+ },
+ applyLoadout(character,loadout){const valid=this.validateLoadout(character,loadout);if(!valid.ok)return valid;const next=structuredClone(character);next.equipment={...valid.value};next.deck=this.buildInitialDeck(valid.value,()=>Random.value());return Result.ok(next)},
+ getDerived(character){
+  const ids=Object.values(character.equipment).flat().filter(Boolean),items=ids.map(id=>Catalogs.equipment[id]).filter(Boolean),counts={warrior:0,thief:0,mage:0};
+  for(const item of items)if(counts[item.set]!==undefined)counts[item.set]++;
+  return{setCounts:counts,accessorySlots:counts.mage>=2?2:1,bonuses:{warriorAttack:counts.warrior>=2?1:0,warriorRedDie:counts.warrior>=3?1:0,thiefTrapDisable:counts.thief>=2?1:0,thiefGreenDie:counts.thief>=3?1:0,mageAccessory:counts.mage>=2?1:0,mageBlueDie:counts.mage>=3?1:0},permanentDefense:items.reduce((n,item)=>n+item.effects.filter(e=>e.kind==="permanent-defense").reduce((a,e)=>a+Number(e.value),0),0)}
+ },
+ buildInitialDeck(loadout,random=()=>Random.value()){
+  const excluded=new Set(["light-armor",loadout.primary,loadout.secondary].filter(Boolean));
+  const deck=Object.keys(Catalogs.equipment).filter(id=>!excluded.has(id));
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  return deck;
+ }
+};
+const Setup=(()=>{let selectedRace=null,character=null,selectedLoadout=null;return{
+ get state(){return{selectedRace,character:character?structuredClone(character):null,selectedLoadout:structuredClone(selectedLoadout)}},
+ selectRace(id){if(!Catalogs.races[id])return Result.fail("UNKNOWN_RACE","Raza desconocida.");selectedRace=id;return Result.ok(id)},
+ createDraft(){if(!selectedRace)return Result.fail("RACE_REQUIRED","Selecciona una raza.");const result=Character.create(selectedRace);if(result.ok)character=result.value;return result},
+ applyLoadout(loadout){if(!character){const draft=this.createDraft();if(!draft.ok)return draft}const result=Equipment.applyLoadout(character,loadout);if(result.ok){character=result.value;selectedLoadout=structuredClone(loadout)}return result},
+ review(){if(!character||!selectedLoadout)return Result.fail("SETUP_INCOMPLETE","Completa la raza y el equipo antes de revisar.");return Result.ok(structuredClone(character))},
+ confirm(){const result=this.review();if(!result.ok)return result;return Result.ok({character:result.value,phase:"dungeon-generation"})},
+ reset(){selectedRace=null;character=null;selectedLoadout=null}
+}})();
+function assert(condition,message){if(!condition)throw Error(message)}
+function runStage1Tests(){
+ const tests=[];const test=(name,fn)=>{try{fn();tests.push({name,passed:true})}catch(error){tests.push({name,passed:false,error:error.message})}};
+ test("race_catalog_has_exactly_six_entries",()=>assert(Object.keys(Catalogs.races).length===6,"Se esperaban seis razas."));
+ test("each_race_starts_with_five_dice",()=>Object.values(Catalogs.races).forEach(r=>assert(r.dice.red+r.dice.green+r.dice.blue===5,r.name+" no suma cinco dados.")));
+ test("race_stats_match_master_rules",()=>{const expected={human:[2,1,2,10],elf:[1,2,2,10],dwarf:[2,2,1,12],"half-orc":[3,1,1,12],gnome:[1,1,3,10],dryad:[1,3,1,11]};for(const [id,v]of Object.entries(expected)){const r=Catalogs.races[id];assert([r.dice.red,r.dice.green,r.dice.blue,r.maxHp].join()===v.join(),"Valores incorrectos: "+id)}});
+ test("race_ability_metadata_is_complete",()=>Object.values(Catalogs.races).forEach(r=>assert(r.ability.name&&r.ability.trigger&&r.ability.effect,r.name+" carece de metadatos.")));
+ test("equipment_catalog_contains_all_master_items",()=>assert(Object.keys(Catalogs.equipment).length===34,"Se esperaban 34 piezas; hay "+Object.keys(Catalogs.equipment).length));
+ test("equipment_ids_are_unique",()=>assert(new Set(gearRows.map(r=>r[0])).size===gearRows.length,"Hay IDs duplicados."));
+ test("light_armor_is_initial_only",()=>{const c=Character.create("human");assert(c.ok&&c.value.equipment.armor==="light-armor","Armadura Ligera no se equipa automáticamente.");assert(!Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"}).includes("light-armor"),"Armadura Ligera aparece en el mazo.")});
+ test("valid_initial_two_one_hand_weapons",()=>assert(Equipment.validateLoadout(Character.create("human").value,{primary:"light-sword",secondary:"throwing-dagger"}).ok,"Dos armas de una mano deberían ser válidas."));
+ test("valid_initial_one_hand_and_shield",()=>assert(Equipment.validateLoadout(Character.create("human").value,{primary:"light-sword",secondary:"light-shield"}).ok,"Arma y escudo deberían ser válidos."));
+ test("valid_initial_two_hand_weapon",()=>assert(Equipment.validateLoadout(Character.create("human").value,{primary:"bastard-sword",secondary:null}).ok,"Arma de dos manos debería ser válida."));
+ test("shield_cannot_occupy_primary_hand",()=>assert(!Equipment.validateLoadout(Character.create("human").value,{primary:"light-shield",secondary:"light-sword"}).ok,"Se aceptó escudo en mano principal."));
+ test("two_hand_weapon_blocks_other_hand_items",()=>assert(!Equipment.validateLoadout(Character.create("human").value,{primary:"bastard-sword",secondary:"light-shield"}).ok,"Se aceptó pieza junto a arma de dos manos."));
+ test("only_one_armor_slot",()=>assert(!Equipment.validateLoadout(Character.create("human").value,{primary:"light-sword",secondary:"light-shield",armor:"scale-armor"}).ok,"Se permitió cambiar armadura inicial."));
+ test("initial_loadout_has_no_accessory",()=>assert(!Equipment.validateLoadout(Character.create("human").value,{primary:"light-sword",secondary:"light-shield",accessories:["magic-orb"]}).ok,"Se permitió accesorio inicial."));
+ test("invalid_loadout_does_not_mutate_character",()=>{const c=Character.create("human").value,before=JSON.stringify(c);Equipment.applyLoadout(c,{primary:"bastard-sword",secondary:"light-shield"});assert(JSON.stringify(c)===before,"La acción inválida mutó el personaje.")});
+ test("character_starts_with_light_armor_and_no_accessories",()=>{const c=Character.create("elf").value;assert(c.equipment.armor==="light-armor"&&c.equipment.accessories.length===0,"Equipo inicial incorrecto.")});
+ test("unknown_race_is_rejected",()=>assert(!Character.create("dragon").ok,"Se aceptó una raza inexistente."));
+ test("characters_are_state_isolated",()=>{const a=Character.create("human").value,b=Character.create("human").value;a.hp--;assert(a.hp!==b.hp,"Dos personajes comparten estado.")});
+ test("mage_set_grants_second_accessory_slot",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb"]};assert(Equipment.getDerived(c).accessorySlots===2,"No se concedió la segunda ranura Mago.")});
+ test("initial_deck_excludes_equipped_and_is_unique",()=>{const d=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0.5);assert(!d.includes("light-sword")&&!d.includes("light-shield")&&!d.includes("light-armor")&&new Set(d).size===d.length,"Mazo inicial incorrecto.")});
+ test("setup_requires_race_and_loadout_before_review",()=>{Setup.reset();assert(!Setup.review().ok,"Se revisó una preparación incompleta.");Setup.selectRace("human");Setup.createDraft();Setup.applyLoadout({primary:"light-sword",secondary:"light-shield"});assert(Setup.review().ok,"No se pudo revisar el personaje preparado.");Setup.reset()});
+ const passed=tests.filter(t=>t.passed).length,failed=tests.length-passed;
+ document.getElementById("test-output").textContent=tests.map(t=>(t.passed?"✓ ":"✗ ")+t.name+(t.error?" — "+t.error:"")).join("\n")+"\n\n"+passed+"/"+tests.length+" pruebas superadas.";
+ document.getElementById("test-output").className=failed?"bad":"good";
+ return{passed,failed,tests};
+}
+let selectedRaceForUI=null;
+function show(view){document.querySelectorAll("main>section[id^='view-']").forEach(el=>el.classList.add("hidden"));document.getElementById("view-"+view).classList.remove("hidden");}
+function renderRaces(){
+ const root=document.getElementById("race-list");root.replaceChildren();
+ Object.values(Catalogs.races).forEach(r=>{
+  const card=document.createElement("article");card.className="race"+(selectedRaceForUI===r.id?" selected":"");
+  const btn=document.createElement("button");btn.className="secondary";btn.textContent=r.name;btn.addEventListener("click",()=>{const open=card.querySelector(".race-detail");if(open){open.remove();return}root.querySelectorAll(".race-detail").forEach(x=>x.remove());const detail=document.createElement("div");detail.className="race-detail";detail.innerHTML='<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p><strong>'+r.ability.name+'</strong><p>'+r.ability.effect+'</p>';card.append(detail)});
+  card.append(btn);root.append(card);
+ });
+ document.getElementById("confirm-race").disabled=!selectedRaceForUI;
+}
+function choices(filter){return Object.values(Catalogs.equipment).filter(x=>filter(x))}
+function optionSelect(id,items,placeholder){const sel=document.createElement("select");sel.id=id;sel.innerHTML='<option value="">'+placeholder+'</option>';items.forEach(item=>{const o=document.createElement("option");o.value=item.id;o.textContent=item.name;sel.append(o)});return sel}
+function renderEquipmentPickers(){
+ const root=document.getElementById("equipment-pickers");root.replaceChildren();const mode=document.getElementById("loadout-mode").value;
+ const primaryItems=choices(x=>x.type==="weapon"&&(mode==="two-hand"?x.hands===2:x.hands===1));
+ const primary=optionSelect("pick-primary",primaryItems,"Selecciona el arma principal");root.append(primary);
+ if(mode!=="two-hand"){
+  const secondaryItems=choices(x=>(x.type==="weapon"&&x.hands===1)||(x.type==="shield"));
+  const secondary=optionSelect("pick-secondary",secondaryItems,"Selecciona la pieza secundaria");root.append(secondary);
+ }
+}
+function selectedLoadoutFromUI(){const mode=document.getElementById("loadout-mode").value;return{primary:document.getElementById("pick-primary")?.value||"",secondary:mode==="two-hand"?null:(document.getElementById("pick-secondary")?.value||""),armor:"light-armor",accessories:[]}}
+function summaryHTML(c){const race=Catalogs.races[c.raceId],eq=c.equipment;const names=id=>id?Catalogs.equipment[id].name:"—";return'<dl><dt>Raza</dt><dd>'+race.name+'</dd><dt>Dados iniciales</dt><dd><span class="red">Rojo '+race.dice.red+'</span> · <span class="green">Verde '+race.dice.green+'</span> · <span class="blue">Azul '+race.dice.blue+'</span></dd><dt>Salud</dt><dd>'+c.hp+' / '+c.maxHp+' HP</dd><dt>Mano principal</dt><dd>'+names(eq.primary)+'</dd><dt>Mano secundaria</dt><dd>'+names(eq.secondary)+'</dd><dt>Armadura</dt><dd>'+names(eq.armor)+'</dd><dt>Accesorio</dt><dd>Vacío</dd><dt>Habilidad racial</dt><dd>'+race.ability.name+' — '+race.ability.effect+'</dd><dt>Mazo inicial</dt><dd>'+c.deck.length+' piezas</dd></dl>'}
+document.getElementById("continue-intro").addEventListener("click",()=>{show("race");renderRaces()});
+document.getElementById("confirm-race").addEventListener("click",()=>{const r=Setup.selectRace(selectedRaceForUI);if(!r.ok)return;Setup.createDraft();show("equipment");renderEquipmentPickers()});
+document.getElementById("loadout-mode").addEventListener("change",renderEquipmentPickers);
+document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";document.getElementById("character-summary").innerHTML=summaryHTML(result.value);show("review")});
+document.getElementById("edit-race").addEventListener("click",()=>{Setup.reset();selectedRaceForUI=null;renderRaces();show("race")});
+document.getElementById("edit-equipment").addEventListener("click",()=>{show("equipment");renderEquipmentPickers()});
+document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;document.getElementById("ready-summary").innerHTML=summaryHTML(result.value.character);show("ready")});
+document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
+document.getElementById("run-tests").addEventListener("click",runStage1Tests);
+window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Random,runStage1Tests,getState:()=>Setup.state});
+})();
+</script></body></html>
