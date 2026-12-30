@@ -106,12 +106,12 @@ const Equipment={
  validateLoadout(character,loadout){
   if(!character||!Catalogs.races[character.raceId])return Result.fail("INVALID_CHARACTER","Personaje inválido.");
   const primary=Catalogs.equipment[loadout?.primary],secondary=loadout?.secondary?Catalogs.equipment[loadout.secondary]:null;
-  if(!primary||primary.type!=="weapon")return Result.fail("INVALID_PRIMARY","La mano principal necesita un arma.");
+  if(!primary||primary.set!=="base"||primary.type!=="weapon")return Result.fail("INVALID_PRIMARY","La mano principal solo admite un arma del equipo base.");
   if(secondary&&secondary.id===primary.id)return Result.fail("DUPLICATE_EQUIPMENT","No puedes equipar la misma pieza en ambas manos.");
   if(primary.hands===2){if(secondary)return Result.fail("TWO_HAND_CONFLICT","Un arma de dos manos ocupa ambas manos.");}
   else if(!secondary)return Result.fail("MISSING_SECONDARY","Falta una pieza en la mano secundaria.");
-  else if(secondary.type==="shield"&&secondary.id!=="light-shield"&&secondary.id!=="warrior-shield"&&secondary.id!=="heavy-shield")return Result.fail("INVALID_SECONDARY","La pieza secundaria no es válida.");
-  else if(secondary.type!=="weapon"&&secondary.type!=="shield")return Result.fail("INVALID_SECONDARY","La mano secundaria requiere un arma de una mano o un escudo.");
+  else if(secondary.set!=="base"||(secondary.type==="shield"&&secondary.id!=="light-shield"))return Result.fail("INVALID_SECONDARY","La mano secundaria solo admite una pieza de mano del equipo base.");
+  else if(secondary.type!=="weapon"&&secondary.type!=="shield")return Result.fail("INVALID_SECONDARY","La mano secundaria requiere un arma base de una mano o el Escudo Ligero.");
   else if(secondary.type==="weapon"&&secondary.hands!==1)return Result.fail("INVALID_SECONDARY","La mano secundaria solo admite armas de una mano.");
   if(primary.hands!==2&&primary.hands!==1)return Result.fail("INVALID_PRIMARY_HANDS","Configuración de manos inválida.");
   if(loadout?.armor&&loadout.armor!=="light-armor")return Result.fail("INITIAL_ARMOR_LOCKED","La armadura inicial es Armadura Ligera.");
@@ -295,16 +295,19 @@ function renderRaces(){
  const root=document.getElementById("race-list");root.replaceChildren();
  Object.values(Catalogs.races).forEach(r=>{
   const card=document.createElement("article");card.className="race"+(selectedRaceForUI===r.id?" selected":"");
-  const btn=document.createElement("button");btn.className="secondary";btn.innerHTML=renderIcon("race."+r.id,r.name)+" "+r.name;btn.addEventListener("click",()=>{const open=card.querySelector(".race-detail");if(open){open.remove();return}root.querySelectorAll(".race-detail").forEach(x=>x.remove());const detail=document.createElement("div");detail.className="race-detail";detail.innerHTML='<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p><strong>'+r.ability.name+'</strong><p><strong>Se activa con:</strong> '+r.ability.triggerLabel+'</p><p>'+r.ability.effect+'</p>';card.append(detail)});
+  const btn=document.createElement("button");btn.className="secondary";btn.innerHTML=renderIcon("race."+r.id,r.name)+" "+r.name;btn.addEventListener("click",()=>{const open=card.querySelector(".race-detail");if(open){open.remove();return}root.querySelectorAll(".race-detail").forEach(x=>x.remove());const detail=document.createElement("div");detail.className="race-detail";detail.innerHTML='<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p>'+raceAbilityHTML(r);card.append(detail)});
   const choose=document.createElement("button");choose.className="secondary";choose.textContent=selectedRaceForUI===r.id?"Seleccionada":"Elegir raza";choose.addEventListener("click",()=>{selectedRaceForUI=r.id;root.querySelectorAll(".race").forEach(node=>node.classList.remove("selected"));card.classList.add("selected");root.querySelectorAll(".race button[data-choice]").forEach(node=>node.textContent="Elegir raza");choose.textContent="Seleccionada";document.getElementById("confirm-race").disabled=false});choose.dataset.choice="true";card.append(btn,choose);root.append(card);
  });
  document.getElementById("confirm-race").disabled=!selectedRaceForUI;
 }
 function choices(filter){return Object.values(Catalogs.equipment).filter(x=>filter(x))}
+function initialLoadoutItems(){return choices(x=>x.set==="base"&&(x.type==="weapon"||x.id==="light-shield"))}
+function raceAbilityHTML(r){return '<strong>Habilidad: '+r.ability.name+'</strong><p><strong>Se activa con:</strong> '+r.ability.triggerLabel+'</p><p>'+r.ability.effect+'</p>'}
 function optionSelect(id,items,placeholder){const sel=document.createElement("select");sel.id=id;sel.innerHTML='<option value="">'+placeholder+'</option>';items.forEach(item=>{const o=document.createElement("option");o.value=item.id;o.textContent=item.name+" · "+(item.hands===2?"2 manos":item.hands===1?"1 mano":item.type==="armor"?"Armadura":item.type==="shield"?"Escudo":"Accesorio")+(item.range>0?" · alcance "+item.range:"");sel.append(o)});return sel}
 function renderEquipmentPickers(){
  const root=document.getElementById("equipment-pickers");root.replaceChildren();const mode=document.getElementById("loadout-mode").value;
- const primaryItems=choices(x=>x.type==="weapon"&&(mode==="two-hand"?x.hands===2:x.hands===1));
+ const available=initialLoadoutItems();
+ const primaryItems=available.filter(x=>x.type==="weapon"&&(mode==="two-hand"?x.hands===2:x.hands===1));
  const addPicker=(id,items,placeholder,label)=>{
   const card=document.createElement("div");card.className="equipment-card";
   const heading=document.createElement("h3");heading.textContent=label;
@@ -315,7 +318,7 @@ function renderEquipmentPickers(){
  };
  addPicker("pick-primary",primaryItems,"Selecciona el arma principal","Mano principal");
  if(mode!=="two-hand"){
-  const secondaryItems=choices(x=>(x.type==="weapon"&&x.hands===1)||x.type==="shield");
+  const secondaryItems=available.filter(x=>(x.type==="weapon"&&x.hands===1)||x.id==="light-shield");
   addPicker("pick-secondary",secondaryItems,"Selecciona la pieza secundaria","Mano secundaria");
  }
 }
