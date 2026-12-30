@@ -199,6 +199,7 @@ const Dungeon=(()=>{
  }
  function move(map,movement,targetPosition,rotation){
   if(!map||!Array.isArray(map.rooms)||!movement?.active)return Result.fail("NO_ACTIVE_MOVEMENT","No hay un movimiento activo.");
+  if(movement.pendingPosition!==undefined)return Result.fail("MOVE_ANIMATION_PENDING","Debes completar el desplazamiento actual antes de mover de nuevo.");
   if(movement.pointsRemaining<=0)return Result.fail("NO_MOVEMENT_POINTS","No quedan puntos de movimiento.");
   const source=map.rooms.find(room=>room.position===map.playerPosition);
   const target=map.rooms.find(room=>room.position===targetPosition);
@@ -217,12 +218,20 @@ const Dungeon=(()=>{
   }else if(!effectiveEntries(target).includes(arrivalSide)){
    return Result.fail("DOOR_NOT_CONNECTED","Las puertas de las habitaciones no están conectadas.");
   }
-  map.playerPosition=target.position;
+  movement.pendingPosition=target.position;
+  return Result.ok({position:target.position,pendingPosition:target.position,requiresAnimation:true,animationDurationMs:300,pointsRemaining:movement.pointsRemaining,active:movement.active});
+ }
+ function completeMove(map,movement){
+  if(!map||!Array.isArray(map.rooms)||!movement?.active)return Result.fail("NO_ACTIVE_MOVEMENT","No hay un movimiento activo.");
+  if(movement.pendingPosition===undefined)return Result.fail("NO_PENDING_MOVE","No hay un desplazamiento pendiente de animación.");
+  if(!map.rooms.some(room=>room.position===movement.pendingPosition))return Result.fail("UNKNOWN_ROOM","La habitación de destino ya no existe.");
+  map.playerPosition=movement.pendingPosition;
+  delete movement.pendingPosition;
   movement.pointsRemaining--;
   if(movement.pointsRemaining===0)movement.active=false;
   return Result.ok({position:map.playerPosition,pointsRemaining:movement.pointsRemaining,active:movement.active});
  }
- return Object.freeze({spiralPositions,orientationForEntry,generate,startMovement,move});
+ return Object.freeze({spiralPositions,orientationForEntry,generate,startMovement,move,completeMove});
 })();
 const Character={
  create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
