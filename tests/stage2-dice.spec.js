@@ -625,17 +625,29 @@ test("racial candidate guidance stops highlighting once its requirement is met",
   expect(result).toEqual({ humanSatisfied: true, humanNoMoreHighlight: true, dwarfSatisfied: true, dwarfNoMoreHighlight: true });
 });
 
-test("combination phase shows racial reminder and unassigned-dice warning", async ({ page }) => {
+test("dice-linking instruction is prominent directly below the initial roll prompt", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
-    const dev = window.FateweaverDev;
+    const status = document.getElementById("turn-status");
+    const warning = document.getElementById("turn-linking-warning");
+    const dice = document.getElementById("dice-pool");
+    const style = getComputedStyle(warning);
     return {
-      guidanceContainer: Boolean(document.getElementById("combo-guidance")),
-      warningText: document.body.textContent.includes("Enlaza tantos dados como puedas mediante combinaciones confirmadas. Los dados que no queden enlazados no estarán disponibles para usar durante este turno."),
-      highlightStyle: Boolean(document.querySelector("style")?.textContent.includes("racial-match"))
+      exists: Boolean(warning),
+      immediatelyBelowPrompt: status.nextElementSibling === warning,
+      beforeDice: Boolean(warning.compareDocumentPosition(dice) & Node.DOCUMENT_POSITION_FOLLOWING),
+      prominent: parseFloat(style.fontSize) >= 17,
+      text: warning.textContent.trim()
     };
   });
-  expect(result).toEqual({ guidanceContainer: true, warningText: true, highlightStyle: true });
+  expect(result.exists).toBe(true);
+  expect(result.immediatelyBelowPrompt).toBe(true);
+  expect(result.beforeDice).toBe(true);
+  expect(result.prominent).toBe(true);
+  expect(result.text).toContain("Enlaza tantos dados como puedas");
+  expect(result.text).toContain("no estarán disponibles para usar durante este turno");
+  await expect(page.locator("#turn-racial-reminder")).toBeVisible();
+  await expect(page.locator("#turn-racial-reminder")).toContainText("Explorador");
 });
 
 
