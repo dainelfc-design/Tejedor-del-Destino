@@ -117,6 +117,8 @@ Un coordinador controlará las fases y transiciones de la aplicación:
 - En la fase inicial, presentar los dados en blanco y usar el control narrativo «Lanzar dados»; no exponer nombres de pasos técnicos como «Completar preparación».
 - Identificar visualmente el dado azul solo como «Intelecto».
 - Presentar las combinaciones candidatas en tarjetas compactas con sus valores y colores, manteniendo intactos los candidatos y sus identificadores de dados generados por el dominio.
+- Mantener la selección de combinaciones en estado provisional y reversible hasta la confirmación explícita. Pulsar una combinación seleccionada la retira y libera sus dados; no permitir solapamientos entre combinaciones provisionales.
+- Durante la selección, resaltar los dados enlazados provisionalmente y oscurecer los dados restantes como vista previa. Al confirmar, los dados enlazados pasan a `available` y los restantes a `inactive`; el estado `inactive` no puede utilizarse en acciones durante ese turno.
 - En selección de equipo, rotular el botón de avance «Confirmar selección» y ubicarlo a la derecha del botón «Volver a raza».
 - Mostrar la salud con un corazón rojo y los valores HP actual/máximo tanto en la ficha como en la pantalla de dados.
 - Renderizar el aviso principal de enlazar tantos dados como sea posible inmediatamente debajo del texto inicial de lanzamiento, con jerarquía visual destacada (mayor tamaño y peso tipográfico); mantenerlo visible durante preparación, relances y fase de combinaciones.
@@ -166,6 +168,8 @@ Se establecerán invariantes que se comprobarán durante las pruebas:
 
 - Un dado no puede estar asignado a dos combinaciones ni a dos espacios de equipo simultáneamente.
 - Un dado fuera de las combinaciones confirmadas no puede convertirse en disponible por accidente.
+- Las selecciones provisionales pueden retirarse y modificarse antes de confirmar; no cambian el estado de los dados ni activan habilidades raciales hasta la confirmación.
+- Tras confirmar combinaciones, todo dado no enlazado queda `inactive` durante el resto del turno y no puede gastarse ni volver a seleccionarse.
 - Un enemigo derrotado no puede continuar activándose ni contraatacar.
 - Cada instancia enemiga mantiene su propio estado.
 - Una habitación no revelada no participa en cálculos de rutas, alcance, línea de visión ni camino directo.
@@ -214,8 +218,9 @@ Trabajo:
 
 Trabajo:
 - Tirada inicial y hasta dos relances base, más modificadores de relance.
-- Selección de dados concretos para las nueve combinaciones y confirmación sin compartir dados.
-- Clasificación visual de dados disponibles, agotados y fuera de combinaciones.
+- Selección provisional y reversible de dados concretos para las nueve combinaciones; retirar una selección libera sus dados y las combinaciones seleccionadas no pueden solaparse.
+- Confirmación explícita que convierte las selecciones en combinaciones definitivas: dados enlazados disponibles y dados restantes inactivos hasta terminar el turno.
+- Clasificación visual de dados disponibles, agotados e inactivos fuera de combinaciones.
 - Distribución racial y dados adicionales de conjuntos.
 - Activación de habilidades raciales y resolución de sus elecciones/recompensas propias de esta fase.
 - Preparación del turno, transiciones y reglas de finalización, confirmaciones y excepciones documentadas.
