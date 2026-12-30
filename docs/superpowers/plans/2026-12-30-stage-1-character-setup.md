@@ -139,10 +139,10 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - Modify: `prototype/fateweaver.html`
 
 **Interfaces:**
-- Produces: `Catalogs.races`; cada raza tiene `id`, `name`, `dice` (conteos red/green/blue), `maxHp`, `ability` con identificador de condición, texto visible explícito de la combinación requerida y efecto; la UI consume estos campos sin mantener una tabla paralela.
+- Produces: `Catalogs.races`; cada raza tiene `id`, `name`, `dice` (conteos red/green/blue), `maxHp`, `ability` con identificador de condición, texto visible explícito de la combinación requerida y efecto; la UI consume estos campos sin mantener una tabla paralela y muestra explícitamente nombre, combinación de activación y efecto.
 - Consumes: ninguna lógica de UI.
 
-- [ ] **Step 1: Añadir pruebas RED** `race_catalog_has_exactly_six_entries`, `each_race_starts_with_five_dice`, `race_stats_match_master_rules`, `race_ability_metadata_is_complete` y `race_ability_trigger_labels_are_explicit`. Afirmar:
+- [ ] **Step 1: Añadir pruebas RED** `race_catalog_has_exactly_six_entries`, `each_race_starts_with_five_dice`, `race_stats_match_master_rules`, `race_ability_metadata_is_complete`, `race_ability_trigger_labels_are_explicit` y `race_ability_summary_shows_name_and_activation`. Afirmar:
   - Humano: 2/1/2, 10 HP; Elfo: 1/2/2, 10; Enano: 2/2/1, 12; Semiorco: 3/1/1, 12; Gnomo: 1/1/3, 10; Hada: 1/3/1, 11.
   - Habilidades y condición visible exacta: Adaptabilidad — trío (tres dados del mismo valor); Explorador — escalera de 3 (tres valores consecutivos); Artesano — al menos dos combinaciones confirmadas; Piel Gruesa — full (un trío y una pareja); Arcanista — escalera de 5 (cinco valores consecutivos); Regeneración — cinco iguales (cinco dados del mismo valor). Mantener los efectos descritos en el reglamento maestro.
 - [ ] **Step 2: Ejecutar pruebas y verificar RED** por ausencia del catálogo.
@@ -189,9 +189,9 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - Consumes: personaje y catálogo.
 - Produces: `Equipment.validateLoadout(character, loadout)` y `Equipment.applyLoadout(character, loadout)`.
 
-- [ ] **Step 1: Añadir pruebas RED** `valid_initial_two_one_hand_weapons`, `valid_initial_one_hand_and_shield`, `valid_initial_two_hand_weapon`, `shield_cannot_occupy_primary_hand`, `two_hand_weapon_blocks_other_hand_items`, `only_one_armor_slot`, `initial_loadout_has_no_accessory`, `invalid_loadout_does_not_mutate_character`.
+- [ ] **Step 1: Añadir pruebas RED** `valid_initial_two_one_hand_weapons`, `valid_initial_one_hand_and_shield`, `valid_initial_two_hand_weapon`, `shield_cannot_occupy_primary_hand`, `two_hand_weapon_blocks_other_hand_items`, `only_one_armor_slot`, `initial_loadout_has_no_accessory`, `invalid_loadout_does_not_mutate_character`, `initial_loadout_accepts_only_base_weapons_and_light_shield`, `initial_loadout_picker_catalog_contains_only_base_hand_items`.
 - [ ] **Step 2: Ejecutar y confirmar RED** por ausencia de validación.
-- [ ] **Step 3: Implementar validación pura** de exactamente dos espacios de mano (principal/secundaria), escudo solo secundario, arma dos manos bloquea ambas manos, una ranura de armadura, máximo inicial de un accesorio y configuración inicial conforme a las tres opciones. Armadura Ligera se equipa automáticamente y no es seleccionable.
+- [ ] **Step 3: Implementar validación pura** de exactamente dos espacios de mano (principal/secundaria), escudo solo secundario, arma dos manos bloquea ambas manos, una ranura de armadura, máximo inicial de un accesorio y configuración inicial conforme a las tres opciones. En la preparación inicial, la mano principal solo admite armas del conjunto `base`; la mano secundaria admite armas base de una mano o el Escudo Ligero base. Rechazar en dominio piezas de conjuntos y piezas sin conjunto, aunque se intenten enviar directamente a la operación. Armadura Ligera se equipa automáticamente y no es seleccionable.
 - [ ] **Step 4: Implementar aplicación transaccional**: validar todo primero; si falla, no modificar ninguna zona ni pieza. Las piezas iniciales escogidas pasan a equipada y quedan excluidas del mazo.
 - [ ] **Step 5: Ejecutar pruebas de incompatibilidad y no-mutación**; después suite completa.
 - [ ] **Step 6: Refactorizar** para que una única función de dominio controle la compatibilidad; no repetir reglas en manejadores de UI.
@@ -223,7 +223,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 
 - [ ] **Step 1: Añadir pruebas RED** `initial_deck_excludes_selected_items`, `initial_deck_excludes_light_armor`, `initial_deck_contains_all_other_equipment`, `every_equipment_piece_has_exactly_one_zone`, `deck_shuffle_is_reproducible_with_injected_random`.
 - [ ] **Step 2: Ejecutar y confirmar RED**.
-- [ ] **Step 3: Implementar construcción del mazo** con equipo base no escogido excepto Armadura Ligera, todas las piezas Guerrero/Ladrón/Mago y todo equipo sin conjunto; mezclar una sola vez mediante proveedor de azar inyectado. No incluir piezas iniciales escogidas.
+- [ ] **Step 3: Implementar construcción del mazo** con las seis armas base no escogidas y el Escudo Ligero si no fue elegido, excepto Armadura Ligera; añadir todas las piezas Guerrero/Ladrón/Mago y todo equipo sin conjunto. Mezclar el conjunto resultante en un único mazo una sola vez mediante proveedor de azar inyectado. El selector inicial nunca muestra las piezas de conjuntos ni las piezas sin conjunto. No incluir piezas iniciales escogidas.
 - [ ] **Step 4: Ejecutar pruebas** de inclusión/exclusión, unicidad de zonas y orden reproducible.
 - [ ] **Step 5: Refactorizar** para que el catálogo sea la única fuente de IDs y propiedades; suite completa verde.
 
