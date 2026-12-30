@@ -150,7 +150,7 @@ function renderRaces(){
  Object.values(Catalogs.races).forEach(r=>{
   const card=document.createElement("article");card.className="race"+(selectedRaceForUI===r.id?" selected":"");
   const btn=document.createElement("button");btn.className="secondary";btn.textContent=r.name;btn.addEventListener("click",()=>{const open=card.querySelector(".race-detail");if(open){open.remove();return}root.querySelectorAll(".race-detail").forEach(x=>x.remove());const detail=document.createElement("div");detail.className="race-detail";detail.innerHTML='<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p><strong>'+r.ability.name+'</strong><p>'+r.ability.effect+'</p>';card.append(detail)});
-  card.append(btn);root.append(card);
+  const choose=document.createElement("button");choose.className="secondary";choose.textContent=selectedRaceForUI===r.id?"Seleccionada":"Elegir raza";choose.addEventListener("click",()=>{selectedRaceForUI=r.id;root.querySelectorAll(".race").forEach(node=>node.classList.remove("selected"));card.classList.add("selected");root.querySelectorAll(".race button[data-choice]").forEach(node=>node.textContent="Elegir raza");choose.textContent="Seleccionada";document.getElementById("confirm-race").disabled=false});choose.dataset.choice="true";card.append(btn,choose);root.append(card);
  });
  document.getElementById("confirm-race").disabled=!selectedRaceForUI;
 }
