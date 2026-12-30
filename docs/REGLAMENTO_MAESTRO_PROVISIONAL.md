@@ -690,9 +690,9 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Configuración | Cantidad |
 |---|---:|
 | Sur + Este | 2 |
-| Sur + Oeste | 3 |
-| Norte + Este + Oeste | 6 |
-| Sur + Norte + Este | 3 |
+| Sur + Oeste | 2 |
+| Norte + Este + Oeste | 5 |
+| Sur + Norte + Este | 5 |
 | Norte + Sur + Este + Oeste | 6 |
 | **Total** | **20** |
 
@@ -701,9 +701,9 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Configuración de entradas | Trampas | Enemigos | Solo interacción | Total |
 |---|---:|---:|---:|---:|
 | Sur + Este | 1 | 0 | 1 | 2 |
-| Sur + Oeste | 0 | 1 | 2 | 3 |
-| Norte + Este + Oeste | 2 | 1 | 3 | 6 |
-| Sur + Norte + Este | 1 | 2 | 0 | 3 |
+| Sur + Oeste | 0 | 1 | 1 | 2 |
+| Norte + Este + Oeste | 2 | 1 | 2 | 5 |
+| Sur + Norte + Este | 1 | 2 | 2 | 5 |
 | Norte + Sur + Este + Oeste | 2 | 2 | 2 | 6 |
 | **Total** | **6** | **6** | **8** | **20** |
 
@@ -773,7 +773,7 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 1 | Cámara de los Dardos | Sí | No | Sí | No | Trampa | Prueba automática al entrar: Dardos | Desactivar Dardos (opcional) |
 | 2 | Cámara de Recuperación | Sí | No | Sí | No | Solo interacción | Buscar | Ninguna |
 | 3 | Vestíbulo del Guardián Errante | Sí | No | No | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
-| 4 | Cámara de los Portales | No | Sí | Sí | Sí | Solo interacción | Teletransportación | Ninguna |
+| 4 | Cámara de los Portales | Sí | Sí | Sí | No | Solo interacción | Teletransportación | Ninguna |
 | 5 | Cámara de la Llama Azul | No | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Bola de fuego | Desactivar Bola de fuego (opcional) |
 | 6 | Cruce del Acechador | Sí | Sí | Sí | No | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 7 | Cámara del Derrumbe | Sí | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Derrumbe | Desactivar Derrumbe (opcional) |
@@ -785,7 +785,7 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 13 | Sala del Destino Inestable | No | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Inestabilidad del destino | Desactivar Inestabilidad del destino (opcional) |
 | 14 | Cruce de la Sombra | Sí | Sí | Sí | No | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 15 | Cámara de la Roca Rodante | Sí | Sí | Sí | Sí | Trampa | Prueba automática al entrar: Roca rodante | Desactivar Roca rodante (opcional) |
-| 16 | Cámara de la Muerte Súbita | Sí | No | No | Sí | Solo interacción | Destino Mortal | Ninguna |
+| 16 | Cámara de la Muerte Súbita | Sí | Sí | Sí | No | Solo interacción | Destino Mortal | Ninguna |
 | 17 | Altar del Intercambio Vital | Sí | Sí | Sí | Sí | Solo interacción | Convertidor de destino | Ninguna |
 | 18 | Cámara del Devorador | Sí | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
