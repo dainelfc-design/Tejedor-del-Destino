@@ -191,6 +191,90 @@ Este anuncio comunica que la partida ha comenzado, identifica el turno actual y 
 - La secuencia mecánica de tirada inicial, relances, combinaciones, habilidades raciales y acciones permanece definida en las reglas generales de las secciones 6.1 y 6.2; la pantalla debe implementarlas sin duplicar ni alterar esas reglas.
 
 
+### 2.5. Pantalla principal de juego: pestañas, estado y pestaña Mazmorra
+
+**CONFIRMADO — ESTRUCTURA Y COMPORTAMIENTO DE INTERFAZ.** Esta sección define la organización general de la pantalla principal de juego, a la que se accede después de confirmar el comienzo de la fase de acciones desde **Tejido de dados**. La pantalla permanece como espacio principal de interacción durante el turno. Los detalles mecánicos de acciones, movimiento, enemigos y habitaciones siguen definidos en sus secciones correspondientes; esta sección documenta cómo se presentan y cómo se interactúa visualmente con ellos.
+
+**Navegación por pestañas**
+
+La pantalla principal se organiza mediante cuatro pestañas:
+
+1. **Mazmorra:** muestra la cuadrícula de habitaciones y permite consultar la sala actual y las demás salas reveladas, además de acceder a las interacciones disponibles en la habitación ocupada.
+2. **Personaje:** muestra la ficha del personaje y la información que contiene.
+3. **Objetivos:** permite consultar el objetivo activo y el track completo de turnos.
+4. **Ayuda:** contiene un menú desplegable con explicaciones y ayuda sobre el juego.
+
+**Barra superior fija de estado**
+
+En la parte superior de la pantalla debe permanecer visible una fila horizontal con la información esencial del estado actual del jugador:
+
+- Turno actual.
+- HP actuales del personaje.
+- XP acumulada.
+- Representación individual de los dados y su estado durante el turno.
+
+La representación de los dados debe conservar siempre el color identificativo de cada dado (rojo, azul o verde). Los estados se distinguen de la siguiente manera:
+
+- **Disponible:** color normal del dado y borde dorado.
+- **Agotado:** el mismo color propio del dado, pero oscurecido, sin borde.
+- **Fuera de las combinaciones iniciales:** el mismo color propio del dado, oscurecido, sin borde y con una cruz superpuesta.
+
+No se deben sustituir los colores de los dados agotados o no asignados por negro o gris genérico. El tono oscurecido debe permitir reconocer a qué color pertenece cada dado.
+
+**Pestaña Mazmorra: cuadrícula y representación de elementos**
+
+- La mazmorra se representa mediante la cuadrícula de 4 × 4 habitaciones definida en las reglas del mapa.
+- Las habitaciones no reveladas se muestran oscuras y sin ningún identificador: no deben contener números, signos de interrogación, iconos ni marcas que permitan distinguir su contenido o identidad.
+- Las habitaciones reveladas utilizan un color claro asociado a su tipo:
+  - **Cámara del Juez:** tono naranja.
+  - **Sala de enemigos:** tono rojizo.
+  - **Sala de trampas:** tono verdoso oscuro mientras la trampa permanezca activa y tono verdoso más claro cuando esté desactivada.
+  - **Sala de objetivo:** tono azulado claro.
+- Estos colores pueden aplicarse al fondo de la habitación o, si no se utiliza un fondo ilustrado, al borde de la casilla. La diferencia de color debe seguir siendo visible y coherente.
+- El jugador se representa mediante un peón verde con un borde negro fino que facilite el contraste con la habitación.
+- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa y el listado de enemigos.
+
+**Visor ampliado de habitación**
+
+Debajo de la cuadrícula se muestra una representación ampliada de una habitación:
+
+- Cuando el visor corresponde a la habitación ocupada por el jugador, muestra el nombre de la sala, sus salidas y los iconos de las interacciones que pueden realizarse en ella.
+- Al seleccionar otra habitación ya revelada de la cuadrícula, el visor muestra esa habitación ampliada en modo de consulta. Sus interacciones permanecen identificadas visualmente, pero bloqueadas: no se pueden ejecutar desde una habitación que el jugador no ocupa.
+- Un botón de ubicación, con una representación visual similar a la de un control GPS, devuelve el visor a la habitación actual del jugador.
+- Tocar directamente la casilla donde se encuentra el peón del jugador también devuelve el visor a su habitación actual.
+- El visor no debe revelar información de habitaciones que todavía estén ocultas.
+
+**Listado de enemigos activos**
+
+Debajo del visor ampliado aparece una lista vertical de los enemigos activos:
+
+- Cada ficha muestra el nombre y las estadísticas del enemigo.
+- El fondo o tono de cada ficha debe corresponder al color asignado al peón de ese enemigo en la cuadrícula.
+- Al tocar una ficha de enemigo, la interfaz se desplaza hasta la cuadrícula de la mazmorra y el peón correspondiente parpadea para que el jugador pueda localizarlo visualmente.
+- La identificación debe corresponder al enemigo seleccionado, incluso si hay varios enemigos activos en la misma habitación o en habitaciones distintas.
+
+**Movimiento visual del peón del jugador**
+
+Al realizar una acción de movimiento, la interfaz debe conservar el procedimiento de selección y confirmación de movimiento definido en las reglas de movimiento y en el prototipo histórico de Fateweaver, adaptándolo a la estructura actual:
+
+1. El jugador selecciona una casilla adyacente conectada con la habitación que ocupa.
+2. La interfaz presenta la opción de movimiento correspondiente.
+3. El jugador selecciona el dado que va a consumir y confirma la acción.
+4. Si la habitación de destino todavía no está revelada, la interfaz presenta la selección de orientación de la nueva habitación conforme a las reglas de conexión del mapa. El jugador confirma la orientación.
+5. Una vez confirmada la orientación, se revela la habitación y se actualiza su representación en la cuadrícula.
+6. El peón del jugador no debe cambiar instantáneamente de una casilla a otra: debe desplazarse de forma visible y rápida desde la posición anterior hasta el centro de la nueva habitación mediante una animación breve.
+7. Durante el desplazamiento animado no se deben permitir nuevas acciones que puedan interferir con el movimiento. Al terminar, la interfaz refleja la posición final del personaje y permite continuar conforme a las reglas de resolución de la habitación.
+
+La animación es una presentación visual del movimiento ya validado; no altera el coste, los puntos de movimiento, la conexión entre habitaciones, la resolución de enemigos o trampas ni ninguna otra regla mecánica. Debe adaptarse al tamaño y disposición de la cuadrícula en las distintas pantallas para que el peón llegue a la casilla correcta. La duración orientativa es de **250–350 milisegundos**, ajustable durante la implementación para obtener un desplazamiento rápido pero perceptible.
+
+**Límite de alcance y coherencia**
+
+- Esta sección define la organización visual y los comportamientos de interfaz confirmados para la pantalla principal; no reemplaza las reglas mecánicas de las secciones de personaje, mapa, movimiento, enemigos, combate, trampas u objetivos.
+- Las fichas y estadísticas mostradas deben proceder de los datos reales del estado de la partida. La interfaz no debe mantener copias independientes que puedan quedar desactualizadas.
+- Los controles de interacción deben estar disponibles únicamente cuando correspondan a la habitación ocupada, al estado del personaje y a las reglas aplicables.
+- Los detalles de diseño gráfico, dimensiones, ilustraciones, tipografía, distribución exacta de cada control y contenido completo del menú de ayuda permanecen abiertos mientras no se definan expresamente.
+
+
 ---
 
 ## 3. La ficha del personaje es la fuente única de verdad
