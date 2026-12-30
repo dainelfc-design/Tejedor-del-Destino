@@ -670,8 +670,15 @@ test("racial candidate guidance stops highlighting once its requirement is met",
   expect(result).toEqual({ humanSatisfied: true, humanNoMoreHighlight: true, dwarfSatisfied: true, dwarfNoMoreHighlight: true });
 });
 
-test("dice-linking instruction is prominent directly below the initial roll prompt", async ({ page }) => {
+test("dice-linking instruction and racial reminder are visible when the first turn begins", async ({ page }) => {
   await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="elf"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await expect(page.locator("#view-dice")).toBeVisible();
+
   const result = await page.evaluate(() => {
     const status = document.getElementById("turn-status");
     const warning = document.getElementById("turn-linking-warning");
