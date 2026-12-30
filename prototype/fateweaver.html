@@ -75,7 +75,15 @@ const gearRows=[
 ["healing-bracelet","Pulsera de Sanación","none","accessory","passive",0,0,0,0,"healing:1"],
 ["traveler-pendant","Colgante del Viajero","none","accessory","passive",0,0,0,0,"teleport-damage:1"]
 ];
-const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,range,maxDie,maxSum,effect])=>[id,{id,name,set,type,mode,hands,range,maxDie,maxSum,effects:effect?effect.split(";").map(token=>{const [kind,value]=token.split(":");return {kind,value:value===undefined?true:Number(value)}}):[]} ]));
+const iconByEquipmentId={"light-sword":"equipment.short-sword","bastard-sword":"equipment.broadsword","throwing-dagger":"equipment.dagger","shortbow":"equipment.bow","wand":"equipment.wand","magic-staff":"equipment.staff","light-shield":"equipment.shield-heavy","light-armor":"equipment.armor-light","warrior-axe":"equipment.axe","warrior-chest":"equipment.armor-heavy","warrior-shield":"equipment.shield-heavy","rapier":"equipment.rapier","poison-dagger":"equipment.dagger","leather-armor":"equipment.armor-light","energy-staff":"equipment.staff","mage-robe":"equipment.armor-light","combat-mace":"equipment.short-sword","war-axe":"equipment.axe","shuriken":"equipment.dagger","longbow":"equipment.bow","reinforced-wand":"equipment.wand","arcane-staff":"equipment.staff","hide-armor":"equipment.armor-light","scale-armor":"equipment.armor-heavy","heavy-shield":"equipment.shield-heavy"};
+function requirementsFor(type,mode,maxDie,maxSum){
+ if(type==="weapon"&&mode==="magic")return{dice:2,colors:["blue"],maxEach:null,maxSum:null};
+ if(type==="weapon"&&mode==="dual")return{modalities:{magic:{dice:2,colors:["blue"],maxEach:null,maxSum:null},melee:{dice:2,colors:["red","green","blue"],maxEach:6,maxSum:null}}};
+ if(type==="weapon")return{dice:2,colors:["red","green","blue"],maxEach,maxSum};
+ if(type==="armor"||type==="shield")return{dice:1,colors:["red","green","blue"],maxEach};
+ return{dice:0,colors:[]};
+}
+const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,range,maxDie,maxSum,effect])=>[id,{id,name,set,type,mode,hands,range,maxDie,maxSum,requirements:requirementsFor(type,mode,maxDie,maxSum),iconKey:iconByEquipmentId[id]||null,effects:effect?effect.split(";").map(token=>{const [kind,value]=token.split(":");return {kind,value:value===undefined?true:Number(value)}}):[]} ]));
 deepFreeze(races);deepFreeze(equipment);
 const Catalogs=Object.freeze({races,equipment});
 const Random=(()=>{let provider=Math.random;return{value(){const n=provider();if(!(n>=0&&n<1))throw Error("El proveedor de azar debe devolver un número entre 0 y 1.");return n},setProvider(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},useDefault(){provider=Math.random}}})();
@@ -102,7 +110,7 @@ const Equipment={
  getDerived(character){
   const ids=Object.values(character.equipment).flat().filter(Boolean),items=ids.map(id=>Catalogs.equipment[id]).filter(Boolean),counts={warrior:0,thief:0,mage:0};
   for(const item of items)if(counts[item.set]!==undefined)counts[item.set]++;
-  return{setCounts:counts,accessorySlots:counts.mage>=2?2:1,bonuses:{warriorAttack:counts.warrior>=2?1:0,warriorRedDie:counts.warrior>=3?1:0,thiefTrapDisable:counts.thief>=2?1:0,thiefGreenDie:counts.thief>=3?1:0,mageAccessory:counts.mage>=2?1:0,mageBlueDie:counts.mage>=3?1:0},permanentDefense:items.reduce((n,item)=>n+item.effects.filter(e=>e.kind==="permanent-defense").reduce((a,e)=>a+Number(e.value),0),0)}
+  return{setCounts:counts,accessorySlots:counts.mage>=2?2:1,bonuses:{warriorAttack:counts.warrior>=2?1:0,warriorRedDie:counts.warrior>=3?1:0,thiefTrapDisable:counts.thief>=2?1:0,thiefGreenDie:counts.thief>=3?1:0,mageAccessory:counts.mage>=2?1:0,mageBlueDie:counts.mage>=3?1:0},activeEffects:items.flatMap(item=>item.effects.map(effect=>({source:item.id,...effect}))),permanentDefense:items.reduce((n,item)=>n+item.effects.filter(e=>e.kind==="permanent-defense").reduce((a,e)=>a+Number(e.value),0),0)}
  },
  prepareEquipmentChange(character,patch){
   const candidate=structuredClone(character);
@@ -151,6 +159,10 @@ function runStage1Tests(){
  test("race_stats_match_master_rules",()=>{const expected={human:[2,1,2,10],elf:[1,2,2,10],dwarf:[2,2,1,12],"half-orc":[3,1,1,12],gnome:[1,1,3,10],dryad:[1,3,1,11]};for(const [id,v]of Object.entries(expected)){const r=Catalogs.races[id];assert([r.dice.red,r.dice.green,r.dice.blue,r.maxHp].join()===v.join(),"Valores incorrectos: "+id)}});
  test("race_ability_metadata_is_complete",()=>Object.values(Catalogs.races).forEach(r=>assert(r.ability.name&&r.ability.trigger&&r.ability.effect,r.name+" carece de metadatos.")));
  test("equipment_catalog_contains_all_master_items",()=>assert(Object.keys(Catalogs.equipment).length===34,"Se esperaban 34 piezas; hay "+Object.keys(Catalogs.equipment).length));
+ test("equipment_metadata_matches_master_rules",()=>{Object.values(Catalogs.equipment).forEach(item=>assert(item.id&&item.name&&item.set&&item.type&&item.mode&&item.requirements&&Array.isArray(item.effects),"Metadatos incompletos: "+item.id))});
+ test("magic_weapon_values_match_master_rules",()=>{const effect=(id,kind)=>Catalogs.equipment[id].effects.find(x=>x.kind===kind)?.value;assert(effect("wand","magic")===1&&effect("reinforced-wand","magic")===1&&effect("reinforced-wand","blue-five-pure")===1&&effect("magic-staff","magic")===2&&effect("energy-staff","magic")===2&&effect("energy-staff","blue-five-pure")===1&&effect("magic-orb","magic-pure")===1,"Daño mágico estructurado incorrecto.")});
+ test("tiara_only_affects_foresight",()=>{const effects=Catalogs.equipment["seer-tiara"].effects.map(x=>x.kind);assert(effects.includes("foresight-blue-any")&&!effects.includes("foresight-far"),"La Tiara modifica una interacción que no corresponde.")});
+ test("arcane_staff_has_separate_modalities",()=>{const item=Catalogs.equipment["arcane-staff"];assert(item.mode==="dual"&&item.requirements.modalities.magic.colors.includes("blue")&&item.requirements.modalities.melee.dice===2,"Modalidades del Báculo Arcano incorrectas.")});
  test("equipment_ids_are_unique",()=>assert(new Set(gearRows.map(r=>r[0])).size===gearRows.length,"Hay IDs duplicados."));
  test("light_armor_is_initial_only",()=>{const c=Character.create("human");assert(c.ok&&c.value.equipment.armor==="light-armor","Armadura Ligera no se equipa automáticamente.");assert(!Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"}).includes("light-armor"),"Armadura Ligera aparece en el mazo.")});
  test("valid_initial_two_one_hand_weapons",()=>assert(Equipment.validateLoadout(Character.create("human").value,{primary:"light-sword",secondary:"throwing-dagger"}).ok,"Dos armas de una mano deberían ser válidas."));
