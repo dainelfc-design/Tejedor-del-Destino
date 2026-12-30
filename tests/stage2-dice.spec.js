@@ -307,3 +307,17 @@ test("preparation cannot be skipped when a track event or stage check is pending
   });
   expect(result).toEqual({ turn2Event: "generation", turn2Blocked: true, turn2Phase: "preparation", turn3Allowed: true, turn7ObjectiveCheck: true });
 });
+
+test("turn flow respects the fixed 18-turn limit", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const invalid = dev.Turn.start(character, { turnNumber: 19 });
+    const finalTurn = dev.Turn.start(character, { turnNumber: 18 }).value;
+    finalTurn.phase = "ended";
+    const next = dev.Turn.beginNext(finalTurn);
+    return { invalidRejected: !invalid.ok, nextRejected: !next.ok, code: next.error?.code };
+  });
+  expect(result).toEqual({ invalidRejected: true, nextRejected: true, code: "TURN_LIMIT_REACHED" });
+});
