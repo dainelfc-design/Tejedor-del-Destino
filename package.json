@@ -1,0 +1,14 @@
+{
+  "name": "tejedor-del-destino",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pruebas automatizadas del prototipo offline de Tejedor del Destino",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0"
+  }
+}
