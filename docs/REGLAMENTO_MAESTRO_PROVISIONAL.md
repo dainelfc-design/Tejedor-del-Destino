@@ -866,10 +866,20 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 
 ### 6.6. Interrupciones y excepciones del movimiento
 
-- Entrar en una habitación con un enemigo activo provoca una emboscada e inicia el combate. La emboscada interrumpe el movimiento y se pierde cualquier punto de movimiento restante del dado verde utilizado.
-- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y obliga a resolver el evento de trampa antes de continuar. Resolver la trampa no hace perder por sí solo el punto de movimiento restante: si no se produce una emboscada y aún queda un punto, el jugador puede continuar moviéndose.
+**Definición de emboscada:** se produce una emboscada exclusivamente cuando el jugador entra en una habitación que todavía no estaba revelada y, al revelarla y confirmar su entrada, descubre que contiene un enemigo. Encontrar un enemigo en una habitación que ya estaba revelada no constituye una emboscada. Revelar una habitación a distancia mediante Previsión o Previsión Lejana tampoco constituye una emboscada, porque el jugador no entra en ella.
+
+**Entrada en habitaciones con enemigos**
+- Siempre que el jugador entre en una habitación que contenga un enemigo activo, su movimiento queda interrumpido y debe resolver el encuentro mediante combate, salvo que tenga equipada la **Capa de Sombras**. La capa permite atravesar habitaciones con enemigos sin que su presencia bloquee el movimiento.
+- Si la habitación ya estaba revelada antes de entrar, el encuentro no es una emboscada. Sin la Capa de Sombras, el movimiento se interrumpe, pero el jugador conserva todos los puntos de movimiento acumulados. Si derrota al enemigo y todavía tiene puntos, puede continuar moviéndose sin gastar otro dado. Si no le quedan puntos, no puede continuar moviéndose con ese desplazamiento.
+- Si la habitación estaba sin revelar y el jugador descubre al enemigo al entrar, se produce una emboscada. Sin la Capa de Sombras, el movimiento se interrumpe y el jugador pierde todos los puntos de movimiento acumulados que aún conservaba. Con la Capa de Sombras, la emboscada se produce igualmente, pero el jugador conserva esos puntos y puede continuar moviéndose: la capa evita el bloqueo del movimiento y la pérdida de puntos, pero no evita ni elimina la emboscada.
+- La Capa de Sombras no elimina al enemigo, no lo desactiva ni impide que permanezca activo. Su efecto se limita a permitir el desplazamiento a través de habitaciones con enemigos y a evitar la pérdida de puntos de movimiento que, de otro modo, causaría una emboscada.
+
+**Trampas e interacciones**
+- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y obliga a resolver el evento de trampa antes de continuar. Resolver la prueba de la trampa no hace perder por sí solo los puntos de movimiento restantes. Si no hay un enemigo que bloquee el movimiento y todavía quedan puntos, el jugador puede continuar moviéndose.
+- La Capa de Sombras no evita ni elimina la obligación de resolver una trampa activa.
 - La interacción normal de una habitación no consume ni modifica los puntos de movimiento que queden del dado utilizado para moverse.
-- La Capa de Sombras permite que entrar en combate no bloquee el movimiento. Se aplica esta excepción al bloqueo por combate; no elimina la obligación de resolver una trampa activa.
+
+**Restricciones de equipo**
 - El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
 - Los efectos de equipo se consultan desde la ficha central del personaje. No se deben codificar excepciones independientes en la interfaz.
 
@@ -905,7 +915,7 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 - Para utilizar Previsión, el jugador debe agotar un dado azul de valor **4 o más**.
 - Previsión permite revelar una habitación adyacente que todavía no haya sido revelada, siempre que exista una puerta/salida abierta desde la habitación actual hacia esa posición.
 - La habitación revelada debe orientarse y colocarse respetando las reglas de conexión y orientación de la sección 5.1. El jugador no puede revelar una posición sin una puerta que permita conectarla.
-- Si la habitación revelada contiene un enemigo, se genera inmediatamente un enemigo en ella, pero no se inicia combate mientras el jugador no se encuentre en esa habitación y el jugador no pierde HP por revelarla a distancia. Si contiene una trampa, esta queda activa y se resolverá si el jugador entra en la habitación.
+- Revelar una habitación mediante Previsión no equivale a entrar en ella y nunca provoca por sí solo una emboscada, un combate ni la activación de una trampa. Si la habitación revelada contiene un enemigo, se genera inmediatamente un enemigo en ella y queda activo; el jugador no entra en combate, no recibe daño y no pierde puntos de movimiento por revelarlo a distancia. Si contiene una trampa, esta queda activa, pero no se realiza su prueba ni se intenta desactivarla en ese momento. La trampa se resolverá cuando el jugador entre en esa habitación.
 - La habilidad del accesorio Tiara del Vidente modifica únicamente el requisito de esta acción: permite utilizar Previsión con un dado azul de cualquier valor. No modifica Previsión Lejana, que es una interacción distinta descrita en la sección 7.4.
 
 
