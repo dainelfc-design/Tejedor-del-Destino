@@ -791,6 +791,8 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
 | 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
+**Salas especiales:** la Sala del Juez, la Sala de los Presagios (Objetivo I) y la Sala de Adivinación (Objetivo II) tienen cuatro entradas, una en cada lado: Norte, Este, Sur y Oeste. Esta configuración se conserva al girar la carta 180°.
+
 **Reglas comunes según el tipo de habitación:**
 - **Habitaciones con trampas:** la prueba de superación se resuelve automáticamente al entrar si la trampa sigue activa. No existe una acción para activarla ni una interacción manual para superar su activación. La única interacción opcional es intentar desactivarla, conforme a la Parte V.
 - **Habitaciones con enemigos:** el enemigo se genera automáticamente cuando se revela por primera vez la habitación, ya sea al entrar o mediante Previsión/Previsión Lejana. No existe una interacción manual para generar enemigos. La interacción secundaria es **Buscar**, disponible cuando no haya un encuentro obligatorio pendiente. Los eventos de Generación del track se resuelven por separado en la Cámara del Juez.
