@@ -574,7 +574,7 @@ Ningún subsistema puede inventar, duplicar o mantener por separado información
 
 **CONFIRMADO.** Todas las razas comienzan con exactamente cinco dados. Las habilidades se comprueban al inicio del turno, después de completar los relances y seleccionar las combinaciones que se utilizarán, salvo que la propia habilidad especifique una resolución posterior dentro de esa fase.
 
-Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación de la Dríade, no son temporales.
+Las ventajas temporales duran el turno en que se activan y desaparecen al finalizarlo. Los efectos instantáneos, como la curación del Hada, no son temporales.
 
 | Raza | Dados iniciales | HP inicial |
 |---|---|---:|
@@ -583,7 +583,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 | Enano | 2 rojos, 2 verdes, 1 azul | 12 |
 | Semiorco | 3 rojos, 1 verde, 1 azul | 12 |
 | Gnomo | 1 rojo, 1 verde, 3 azules | 10 |
-| Dríade | 1 rojo, 3 verdes, 1 azul | 11 |
+| Hada | 1 rojo, 3 verdes, 1 azul | 11 |
 
 #### Humano — Adaptabilidad
 
@@ -620,7 +620,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 - Los valores modificados son los valores que tendrán esos dados durante el turno.
 - Los cambios no generan nuevas combinaciones ni permiten activar nuevas habilidades raciales.
 
-#### Dríade — Regeneración
+#### Hada — Regeneración
 
 - **Activación:** conseguir cinco dados iguales.
 - Cura 5 HP.
