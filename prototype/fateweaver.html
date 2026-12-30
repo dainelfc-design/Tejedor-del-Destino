@@ -173,7 +173,56 @@ const Dungeon=(()=>{
   const judge=mapRooms.find(room=>room.kind==="judge");
   return Result.ok({id:Ids.next("dungeon"),rooms:mapRooms,playerPosition:judge.position});
  }
- return Object.freeze({spiralPositions,orientationForEntry,generate});
+ function effectiveEntries(room,rotation=room.rotation||0){
+  const entries=room.entries||[];
+  return rotation===180?entries.map(side=>rotatedSide[side]):entries.slice();
+ }
+ function adjacentSide(from,to){
+  const dx=to.x-from.x,dy=to.y-from.y;
+  if(Math.abs(dx)+Math.abs(dy)!==1)return null;
+  if(dx===1)return "east";
+  if(dx===-1)return "west";
+  if(dy===1)return "south";
+  return "north";
+ }
+ function movementPoints(character,die){
+  if(die.color!=="green")return 1;
+  return ["warrior-chest","scale-armor"].includes(character.equipment?.armor)?1:2;
+ }
+ function startMovement(map,turn,dieId){
+  if(turn?.phase!=="actions")return Result.fail("INVALID_PHASE","El movimiento solo puede iniciarse durante las acciones.");
+  const die=turn.dice?.find(item=>item.id===dieId);
+  if(!die||die.status!=="available")return Result.fail("DICE_UNAVAILABLE","Debes utilizar un dado disponible.");
+  const points=movementPoints(turn.character,die);
+  die.status="exhausted";
+  return Result.ok({dieId,pointsRemaining:points,active:true});
+ }
+ function move(map,movement,targetPosition,rotation){
+  if(!map||!Array.isArray(map.rooms)||!movement?.active)return Result.fail("NO_ACTIVE_MOVEMENT","No hay un movimiento activo.");
+  if(movement.pointsRemaining<=0)return Result.fail("NO_MOVEMENT_POINTS","No quedan puntos de movimiento.");
+  const source=map.rooms.find(room=>room.position===map.playerPosition);
+  const target=map.rooms.find(room=>room.position===targetPosition);
+  if(!source||!target)return Result.fail("UNKNOWN_ROOM","La habitación indicada no existe.");
+  const side=adjacentSide(source,target);
+  if(!side)return Result.fail("NOT_ADJACENT","El destino no es una habitación adyacente.");
+  if(!effectiveEntries(source).includes(side))return Result.fail("DOOR_NOT_CONNECTED","La habitación actual no tiene una salida hacia ese destino.");
+  const arrivalSide=rotatedSide[side];
+  if(!target.revealed){
+   const orientation=orientationForEntry(target.catalogId,arrivalSide);
+   if(!orientation.ok)return orientation;
+   if(rotation===undefined)return Result.ok({requiresOrientation:true,validOrientations:[orientation.value.rotation],targetPosition});
+   if(rotation!==orientation.value.rotation)return Result.fail("INVALID_ORIENTATION","La orientación elegida no conecta con la habitación actual.");
+   target.rotation=rotation;
+   target.revealed=true;
+  }else if(!effectiveEntries(target).includes(arrivalSide)){
+   return Result.fail("DOOR_NOT_CONNECTED","Las puertas de las habitaciones no están conectadas.");
+  }
+  map.playerPosition=target.position;
+  movement.pointsRemaining--;
+  if(movement.pointsRemaining===0)movement.active=false;
+  return Result.ok({position:map.playerPosition,pointsRemaining:movement.pointsRemaining,active:movement.active});
+ }
+ return Object.freeze({spiralPositions,orientationForEntry,generate,startMovement,move});
 })();
 const Character={
  create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
