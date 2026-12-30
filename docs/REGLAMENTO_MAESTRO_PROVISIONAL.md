@@ -2045,7 +2045,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 ## 32. Por diseñar o confirmar
 
 - Detalles de interfaz y presentación que no cambien reglas.
-- Modelo definitivo de persistencia/guardado de partidas.
+- **Implementación del guardado y la carga de partidas:** fuera del alcance de la primera versión. El modelo de estado que deberá conservarse en una futura aplicación queda descrito en `docs/PLAN_TECNICO_IMPLEMENTACION.md`, sección 3.2. La primera versión mantiene la partida solo en memoria durante la sesión y pierde el estado al cerrar o recargar; no debe incorporar persistencia local, perfiles ni carga de partidas.
 - Tratamiento de estados temporales y su duración exacta, cuando se definan.
 - Catálogo de contenido todavía no documentado.
 - Estilo visual de iconos: usar superficies claras detrás de cada icono, con una transparencia leve; mantener la silueta SVG opaca y nítida (negra por defecto, con colores específicos solo donde estén aprobados, como las variantes de esqueletos). El fondo del SVG debe permanecer transparente.
