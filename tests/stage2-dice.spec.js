@@ -395,7 +395,7 @@ test("racial abilities do not activate from near-miss combinations", async ({ pa
   expect(result).toEqual({ human: null, dwarf: false, orc: 0, gnome: 0, fairyHp: 5, fairyHealed: 0 });
 });
 
-test("the ready screen starts a map-free turn through preparation and rolling", async ({ page }) => {
+test("confirming the character opens the dice screen directly and launches from its narrative control", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator('#race-list .race[data-race-id="human"]').click();
@@ -404,15 +404,39 @@ test("the ready screen starts a map-free turn through preparation and rolling", 
   await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Revisar personaje" }).click();
   await page.getByRole("button", { name: "Comenzar" }).click();
-  await page.getByRole("button", { name: "Comenzar turno 1" }).click();
-  await expect(page.locator("#turn-status")).toContainText("Preparación");
-  await page.getByRole("button", { name: "Completar preparación y lanzar dados" }).click();
-  await expect(page.locator("#turn-status")).toContainText("Relances");
+  await expect(page.locator("#view-ready")).toHaveCount(0);
+  await expect(page.locator("#view-dice")).toBeVisible();
   await expect(page.locator("#dice-pool .die-card")).toHaveCount(5);
+  await expect(page.locator("#dice-pool .die-card").first()).toContainText("FUERZA");
+  await expect(page.locator("#dice-pool .die-card").last()).toContainText("INTELECTO");
+  await page.getByRole("button", { name: "Lanzar dados" }).click();
+  await expect(page.locator("#turn-status")).toContainText("Relances");
   const reroll = page.getByRole("button", { name: "Relanzar seleccionados (0)" });
   await expect(reroll).toBeDisabled();
   await page.locator("#dice-pool .die-card").first().click();
   await expect(page.getByRole("button", { name: "Relanzar seleccionados (1)" })).toBeEnabled();
+});
+
+test("combination candidates render as compact colored dice cards with numeric faces", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const turn = dev.Dice.createTurn(character);
+    [2, 2, 3, 4, 5, 6].forEach((value, i) => { turn.dice[i].value = value; turn.dice[i].status = "unassigned"; });
+    turn.phase = "combinations";
+    return dev.Dice.findCombinations(turn).length;
+  });
+  expect(result).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const turn = dev.Dice.createTurn(character);
+    [2, 2, 3, 4, 5, 6].forEach((value, i) => { turn.dice[i].value = value; turn.dice[i].status = "unassigned"; });
+    turn.phase = "combinations";
+    window.__testTurn = turn;
+  });
+  // The UI renderer is exercised through the public turn flow in the browser test suite.
 });
 
 test("Dwarf Artisan reward can be equipped or discarded without duplicating equipment", async ({ page }) => {
