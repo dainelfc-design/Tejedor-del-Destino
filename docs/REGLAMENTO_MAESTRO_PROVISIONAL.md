@@ -1074,8 +1074,13 @@ Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no compl
 
 ### 8.8. Victoria y derrota
 
-- **Victoria:** si el jugador derrota al Juez en cualquier momento, sin importar el turno, ha superado su destino, se convierte en un Tejedor del Destino de pleno derecho y gana la partida.
-- **Derrota:** si termina el turno 18 sin haber derrotado al Juez, el jugador pierde por no haber podido contener su destino.
+La partida termina inmediatamente cuando se cumple cualquiera de las siguientes condiciones:
+
+- **Victoria:** si el jugador derrota al Juez en cualquier momento, sin importar el turno, ha superado su destino, se convierte en un Tejedor del Destino de pleno derecho y gana la partida. La victoria se declara en el mismo instante en que el Juez es derrotado; no es necesario completar ni finalizar el turno en curso.
+- **Derrota por salud:** si los puntos de salud del jugador llegan a 0 en cualquier momento de la partida, pierde inmediatamente. La derrota se declara en ese instante, sin esperar a que termine la fase, acción, combate o turno en curso.
+- **Derrota por límite de tiempo:** si termina el turno 18 sin haber derrotado al Juez, el jugador pierde por no haber podido contener su destino.
+
+Estas condiciones se resuelven en el momento en que se producen. Una vez declarada la victoria o la derrota, no se realizan más acciones ni resoluciones del turno.
 
 
 ---
