@@ -125,7 +125,7 @@ Las interrupciones críticas tendrán prioridad: HP a cero conduce a derrota inm
 La interfaz se organizará por vistas y componentes:
 
 - Pantalla de introducción.
-- Selección de raza: mostrar dados, HP, nombre de la habilidad racial, combinación exacta de activación y efecto desde el catálogo único.
+- Selección de raza: presentar las seis razas como tarjetas completas, con icono, nombre, distribución de dados, HP, nombre de la habilidad racial, combinación exacta de activación y efecto visibles simultáneamente desde el catálogo único. Toda la tarjeta será seleccionable al pulsarla o enfocarla con teclado; la selección activa tendrá un estado visual claro. Un único botón «Confirmar raza» permanecerá debajo de todas las tarjetas y solo estará habilitado cuando haya una raza seleccionada.
 - Selección de equipo inicial: ofrecer exclusivamente las seis armas del equipo base y el Escudo Ligero base según la configuración de manos. Mostrar el icono junto al nombre de la pieza elegida en la vista previa existente, sin crear un selector ni una interacción duplicados. Las piezas no elegidas se incorporan al mazo inicial junto con todo el equipo de conjuntos y sin conjunto.
 - Revisión de personaje.
 - Pantalla Tejido de dados.
