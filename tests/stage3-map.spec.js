@@ -22,12 +22,15 @@ test("room catalog preserves the confirmed entrance and interaction distribution
     const rooms = Object.values(window.FateweaverDev.Catalogs.rooms);
     const entranceCounts = {};
     const interactionCounts = { trap: 0, enemy: 0, interaction: 0 };
+    const interactionByEntrance = {};
     for (const room of rooms) {
       const key = [...room.entries].sort().join("+");
       entranceCounts[key] = (entranceCounts[key] || 0) + 1;
       interactionCounts[room.type]++;
+      interactionByEntrance[key] ||= { trap: 0, enemy: 0, interaction: 0 };
+      interactionByEntrance[key][room.type]++;
     }
-    return { entranceCounts, interactionCounts };
+    return { entranceCounts, interactionCounts, interactionByEntrance };
   });
   expect(result.entranceCounts).toEqual({
     "east+south": 2,
@@ -37,6 +40,13 @@ test("room catalog preserves the confirmed entrance and interaction distribution
     "south+west": 2
   });
   expect(result.interactionCounts).toEqual({ trap: 6, enemy: 6, interaction: 8 });
+  expect(result.interactionByEntrance).toEqual({
+    "east+south": { trap: 1, enemy: 0, interaction: 1 },
+    "south+west": { trap: 0, enemy: 1, interaction: 1 },
+    "east+north+west": { trap: 2, enemy: 1, interaction: 2 },
+    "east+north+south": { trap: 1, enemy: 2, interaction: 2 },
+    "east+north+south+west": { trap: 2, enemy: 2, interaction: 2 }
+  });
 });
 
 test("spiral positions match the exact 4 by 4 layout from the master rules", async ({ page }) => {
