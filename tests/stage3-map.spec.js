@@ -31,8 +31,8 @@ test("room catalog preserves the confirmed entrance and interaction distribution
   });
   expect(result.entranceCounts).toEqual({
     "east+south": 2,
-    "north+east+west": 4,
-    "north+east+south": 4,
+    "east+north+west": 4,
+    "east+north+south": 4,
     "east+north+south+west": 8,
     "south+west": 2
   });
