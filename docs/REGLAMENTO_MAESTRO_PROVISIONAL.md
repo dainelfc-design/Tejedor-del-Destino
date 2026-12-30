@@ -931,11 +931,12 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 
 ### 6.9. Finalización del turno del jugador
 
-El turno del jugador puede terminar de tres maneras:
+El turno del jugador puede terminar de las siguientes maneras:
 
 1. **Finalización voluntaria:** el jugador pulsa el control «Finalizar turno». Si todavía tiene dados disponibles, la interfaz le informa de cuáles perderá al terminar y solicita confirmación. Si confirma, el turno termina y los dados disponibles no utilizados se pierden. Si cancela, regresa a la partida y conserva esos dados.
 2. **Agotamiento de dados:** cuando el jugador ya no tiene dados disponibles para realizar acciones, la interfaz muestra una notificación indicando que se ha quedado sin dados. El turno no termina automáticamente: el jugador puede seguir consultando el estado de la partida o elegir terminarlo para pasar a uno nuevo y realizar otra tirada.
 3. **Combate no resuelto a favor del jugador:** si el enemigo sobrevive a la resolución del ataque, realiza un único contraataque. Después de mostrar una notificación con la modalidad y el daño recibido, el jugador debe confirmar obligatoriamente la finalización del turno. Al confirmar, pierde todos los dados disponibles restantes y los puntos de movimiento acumulados; no puede regresar a la exploración ni realizar otras acciones durante ese turno. El turno no se cierra automáticamente antes de esa confirmación. Esta regla no se aplica cuando el enemigo es derrotado; en ese caso se procede conforme a la sección 14.6.
+4. **Fallo de Derrumbe:** si el jugador falla la prueba automática de la trampa Derrumbe, el turno termina inmediatamente, sin confirmación adicional y sin importar los dados disponibles restantes, tal como indica la tabla de trampas. Esta es una excepción expresa a los procedimientos normales de finalización.
 
 En cualquier forma de finalización, una vez cerrado el turno se aplica el avance del marcador y el comienzo del siguiente turno conforme a la sección 8.1.
 
@@ -952,7 +953,7 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 - No se puede elegir la habitación que contiene el portal desde el que se inicia la teletransportación.
 - Se puede elegir una habitación con cualquier cantidad de enemigos.
 - Si el destino tiene una trampa activa, se resuelve la prueba de esa trampa.
-- Si el destino tiene enemigos, se entra automáticamente en combate. Si hay varios, el jugador elige con cuál enfrentarse durante ese turno.
+- Si el destino tiene enemigos, se entra automáticamente en combate. Si hay varios, el jugador elige con cuál enfrentarse durante ese turno. La Capa de Sombras no evita este combate, porque su efecto solo se aplica al desplazamiento normal a través de habitaciones previamente reveladas.
 - La teletransportación no consume ni cuenta como puntos de movimiento.
 
 ### 7.3. Fuente de curación
@@ -1080,15 +1081,15 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 **Al comenzar el turno 7 — Objetivo I**
 - Comprobar si el jugador ha completado el Objetivo I.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
-- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita y aplicar la penalización común indicada abajo.
 
 **Al comenzar el turno 13 — Objetivo II**
 - Comprobar si el jugador ha completado el Objetivo II.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
-- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita y aplicar la misma penalización común.
 - Después de esta comprobación se resuelve el evento del turno 13: generación del Juez.
 
-Las bonificaciones por objetivos incumplidos se acumulan. Cada objetivo no completado aporta una vez sus tres bonificaciones; no se sustituyen entre sí.
+**Penalización común por cada objetivo incumplido:** el Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque. Se aplica una sola vez por cada objetivo fallido; si ambos objetivos fracasan, los incrementos se acumulan. Esta sección es la única definición mecánica de la penalización.
 
 ### 8.7. Generación y activación del Juez
 
@@ -1203,10 +1204,9 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 ## 12. Tipos de ataque de enemigos
 
 **Definiciones comunes de alcance y trayectoria**
-- La habitación que ocupa el atacante o el objetivo es rango 0; cada habitación conectada adicional recorrida suma 1 al rango.
+- La habitación que ocupa el atacante o el objetivo es rango 0; cada transición entre habitaciones conectadas suma 1 al rango. Se utiliza un recorrido válido por habitaciones reveladas y conectadas; las habitaciones no reveladas nunca cuentan ni pueden atravesarse. Si existen varios recorridos válidos, basta con que uno cumpla el alcance.
 - **Línea de visión:** existe cuando el recorrido entre las habitaciones es recto, siguiendo conexiones consecutivas sin cambiar de dirección. No se puede doblar una esquina.
 - **Camino directo:** es un recorrido continuo entre habitaciones conectadas, sin exigir que sea recto; puede cambiar de dirección y doblar esquinas.
-- Solo se consideran habitaciones reveladas y conectadas. Las habitaciones no reveladas no cuentan para el rango, la línea de visión ni el camino directo.
 ### Cuerpo a cuerpo
 - Rango 0.
 - Solo ataca si comparte habitación con el jugador.
