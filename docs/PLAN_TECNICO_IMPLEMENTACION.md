@@ -47,6 +47,10 @@ Contendrá definiciones estáticas, sin estado de partida:
 
 Los datos mecánicos de cada elemento se definirán una sola vez. Por ejemplo, el alcance de un arma debe proceder de su ficha de catálogo tanto para validar objetivos como para resolver el ataque.
 
+Los fragmentos de destino se modelarán mediante definiciones de efecto permanente tipado y extensible (por ejemplo, modificadores de HP, ataque, daño, movimiento, defensa, regeneración o robo de vida). La arquitectura y los puntos de aplicación pueden prepararse, pero el catálogo, magnitudes y reglas de acumulación permanecerán sin definir hasta aprobación del usuario.
+
+Los enemigos se organizarán mediante perfiles/categorías y fuentes de generación extensibles. La arquitectura debe poder incorporar en el futuro guardianes y élites generados por objetivos; por ahora no se crearán fichas, habilidades ni reglas para ellos y no se activarán en generación.
+
 El contenido pendiente se marcará como no disponible o incompleto. No se crearán fichas provisionales con estadísticas inventadas.
 
 ### 3.2. Estado central de partida
@@ -353,10 +357,10 @@ Estos elementos no impiden construir la arquitectura ni los sistemas generales, 
 
 - Objetivos 5 al 10.
 - Cinco Jueces adicionales.
-- Catálogo y efectos de fragmentos de destino.
-- Reglas completas de guardianes y élites.
+- Catálogo, valores y efectos concretos de fragmentos de destino (la infraestructura extensible no está bloqueada).
+- Contenido y reglas de guardianes y élites, diferidos hasta que existan objetivos que los generen; la arquitectura extensible no está bloqueada.
 - Escenarios/layouts definitivos del modo de prueba.
-- Textos literales todavía pendientes.
+- Textos literales pendientes de redacción y revisión. ChatGPT está autorizado a preparar borradores creativos, que deberán consultarse y aprobarse con el usuario antes de incorporarlos como textos definitivos.
 
 Si una etapa necesita uno de esos elementos, se probará con contenido ya confirmado o con datos ficticios exclusivos de pruebas, claramente separados y nunca presentados como contenido oficial del juego.
 
