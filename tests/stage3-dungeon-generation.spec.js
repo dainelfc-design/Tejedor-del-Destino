@@ -40,12 +40,14 @@ test("room catalog preserves the exact opening distribution", async ({ page }) =
     }
     return counts;
   });
+  // These counts follow the individual room entries in section 5.4.
+  // Section 5.1 currently publishes a conflicting aggregate distribution.
   expect(distribution).toEqual({
     "E+S": 2,
-    "E+N+W": 4,
-    "E+N+S": 4,
-    "E+N+S+W": 8,
-    "S+W": 2
+    "E+N+W": 6,
+    "E+N+S": 3,
+    "E+N+S+W": 6,
+    "S+W": 3
   });
 });
 
