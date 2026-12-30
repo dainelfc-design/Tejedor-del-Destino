@@ -402,15 +402,20 @@ test("confirming the character opens the dice screen directly and launches from 
   await page.getByRole("button", { name: "Confirmar raza" }).click();
   await page.locator("#pick-primary").selectOption({ index: 1 });
   await page.locator("#pick-secondary").selectOption("light-shield");
-  await page.getByRole("button", { name: "Revisar personaje" }).click();
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
   await page.getByRole("button", { name: "Comenzar" }).click();
   await expect(page.locator("#view-ready")).toHaveCount(0);
   await expect(page.locator("#view-dice")).toBeVisible();
   await expect(page.locator("#dice-pool .die-card")).toHaveCount(5);
   await expect(page.locator("#dice-pool .die-card").first()).toContainText("FUERZA");
   await expect(page.locator("#dice-pool .die-card").last()).toContainText("INTELECTO");
+  await expect(page.locator("#turn-racial-reminder")).toBeVisible();
+  await expect(page.locator("#turn-racial-reminder")).toContainText("Adaptabilidad");
+  await expect(page.locator("#turn-hp")).toContainText("❤️");
   await page.getByRole("button", { name: "Lanzar dados" }).click();
   await expect(page.locator("#turn-status")).toContainText("Relances");
+  await expect(page.locator("#turn-racial-reminder")).toBeVisible();
+  await expect(page.locator("#turn-racial-reminder")).toContainText("Adaptabilidad");
   const reroll = page.getByRole("button", { name: "Relanzar seleccionados (0)" });
   await expect(reroll).toBeDisabled();
   await page.locator("#dice-pool .die-card").first().click();
@@ -424,7 +429,7 @@ test("combination candidates render as compact colored dice cards with numeric f
   await page.getByRole("button", { name: "Confirmar raza" }).click();
   await page.locator("#pick-primary").selectOption({ index: 1 });
   await page.locator("#pick-secondary").selectOption("light-shield");
-  await page.getByRole("button", { name: "Revisar personaje" }).click();
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
   await page.getByRole("button", { name: "Comenzar" }).click();
   await page.evaluate(() => {
     const values = [1, 1, 2, 3, 4];
