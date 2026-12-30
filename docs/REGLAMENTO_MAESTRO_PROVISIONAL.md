@@ -172,7 +172,8 @@ Este anuncio comunica que la partida ha comenzado, identifica el turno actual y 
 - La cara/etiqueta del dado azul se identifica únicamente como **INTELECTO**. La afinidad mágica sigue formando parte del significado del atributo, pero no se añade al nombre visible del dado.
 - Las combinaciones disponibles se presentan como tarjetas compactas que muestran el nombre de la combinación, el número de opción cuando existen varias variantes y una representación de los dados concretos con sus valores y colores. La selección conserva la elección de dados específicos y la prohibición de compartir dados entre combinaciones.
 - Durante la preparación y los relances permanece visible un recordatorio de la habilidad racial, su condición de activación y su efecto; no se espera a la fase de combinaciones para informar al jugador.
-- La interfaz recuerda desde el inicio de la fase que el jugador debe enlazar tantos dados como pueda en combinaciones confirmadas y que los dados no enlazados no estarán disponibles para acciones durante ese turno.
+- La instrucción para enlazar tantos dados como sea posible debe aparecer inmediatamente debajo del mensaje inicial «Los dados aguardan tu voluntad. Lanza los dados para comenzar.»; se muestra con mayor tamaño y peso tipográfico que el texto secundario. Permanece visible durante preparación, relances y confirmación de combinaciones.
+- El mensaje aclara que los dados que no queden enlazados en combinaciones confirmadas no estarán disponibles para usar durante ese turno.
 - La salud se representa con un corazón rojo junto al valor actual y máximo de HP.
 - Las tarjetas de combinaciones deben ser compactas, con dados pequeños y una cuadrícula que aproveche el ancho disponible sin dejar grandes espacios vacíos.
 - En la selección de equipo, el botón que conduce a la ficha de revisión se denomina **Confirmar selección** y se coloca a la derecha de **Volver a raza**.
