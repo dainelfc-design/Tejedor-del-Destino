@@ -1,0 +1,204 @@
+# Etapa 1 — Preparación del personaje: Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Implementar la preparación inicial del personaje de Tejedor del Destino —razas, equipo, ranuras, efectos derivados y mazo— de forma verificable y conectada al flujo existente, sin iniciar todavía la mazmorra ni el motor de turnos.
+
+**Architecture:** El HTML único seguirá siendo el artefacto ejecutable offline. Dentro de él se mantendrán límites explícitos entre catálogos inmutables, estado primario del personaje, operaciones de dominio, cálculos derivados y vistas; las pruebas de etapa se ejecutarán desde el modo de diagnóstico del propio archivo. Las acciones de interfaz llamarán operaciones de dominio y nunca mutarán directamente el personaje.
+
+**Tech Stack:** HTML, CSS y JavaScript nativos; sin dependencias externas, compilación, CDN ni servidor. Pruebas técnicas ejecutables en navegador desde el HTML; azar inyectable para el orden del mazo.
+
+**Spec:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md` (secciones 3.2, 3.4, 3.6, 4.1–4.2 y 17–23); arquitectura base en `docs/PLAN_TECNICO_IMPLEMENTACION.md`; punto de partida `prototype/fateweaver.html` en `work/stage-0-foundation`.
+
+## Global Constraints
+
+- La aplicación final debe entregarse como un único archivo HTML que funcione sin conexión.
+- Cada dato o regla mecánica tendrá una definición canónica.
+- Los valores calculados se derivan de catálogos y estado actual; no se mantienen copias manuales que puedan quedar desactualizadas.
+- Las acciones del jugador pasarán por funciones de dominio que validen requisitos y actualicen el estado.
+- No se incorporarán dependencias externas sin necesidad demostrada.
+- No se inventarán reglas, estadísticas, contenido, textos literales ni comportamientos pendientes.
+- Una pieza de equipo debe estar en una única zona: equipada, mazo o descarte.
+- El documento maestro prevalece sobre el código y sobre documentación técnica anterior.
+- No se añadirá una fase de revisión independiente entre selección de equipo y generación de mazmorra.
+- No se tocará el HTML legado ni se integrará a `main` durante esta etapa.
+
+## Review Focus
+
+1. **Sustitución de equipo a dos manos y de dos manos:** al cambiar de configuración, liberar ambas ranuras de mano y no dejar piezas huérfanas.
+2. **Estado tras rechazar una acción:** una selección incompatible no debe alterar equipo, zonas, efectos ni mazo.
+3. **Identidad y unicidad del equipo:** ninguna pieza puede aparecer equipada y en el mazo/descarte, ni duplicarse por volver atrás.
+4. **Límites de accesorios al perder la bonificación Mago:** no inventar qué accesorio se conserva; si el caso aparece antes de que la regla se aclare, exigir decisión explícita y no mutar.
+5. **Reinicio y repetición de preparación:** resetear o volver a una selección anterior no debe conservar raza, HP, efectos o piezas de una preparación previa.
+
+---
+
+## Mapa de archivos
+
+- **Modificar:** `prototype/fateweaver.html` — único artefacto ejecutable; incorporar catálogos, dominio, vistas y pruebas de la etapa en secciones internas ya establecidas, sin añadir bloques duplicados al final.
+- **Crear:** este plan en `docs/superpowers/plans/2026-12-30-stage-1-character-setup.md`.
+- **No crear** módulos JavaScript externos, paquetes, build scripts ni dependencias: contradirían el requisito del HTML único offline.
+- **No modificar:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`, `docs/PLAN_TECNICO_IMPLEMENTACION.md`, HTML legado ni rama `main`.
+
+## Contratos de dominio acordados
+
+Los nombres siguientes son contratos internos de esta etapa; se deben mantener consistentes en todas las tareas:
+
+- `Catalogs.races`: catálogo inmutable indexado por ID de raza.
+- `Catalogs.equipment`: catálogo inmutable indexado por ID de pieza.
+- `Character.create(raceId)`: devuelve un personaje inicial con identidad, HP, dados y Armadura Ligera equipada; devuelve error de dominio si el ID no existe.
+- `Equipment.validateLoadout(character, loadout)`: devuelve resultado válido o error identificable, sin mutar.
+- `Equipment.applyLoadout(character, loadout)`: aplica únicamente una configuración validada y devuelve nuevo estado.
+- `Equipment.getDerived(character)`: calcula ranuras disponibles, conteos de conjunto y bonificaciones activas desde equipo equipado.
+- `Equipment.buildInitialDeck(loadout, random)`: devuelve las piezas no iniciales en orden mezclado, excluyendo Armadura Ligera.
+- `Setup`: controla selección de raza, selección de una configuración inicial y confirmación que transiciona directamente a la fase de generación de mazmorra.
+- Las operaciones fallidas devolverán un resultado explícito y no mutarán el estado recibido.
+
+## Task 1: Pruebas de etapa y superficie de diagnóstico
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Consume: infraestructura actual `FateweaverDev`, `Random`, estado inicial y pruebas técnicas existentes.
+- Produces: `runStage1Tests()` y acceso de diagnóstico de solo lectura a catálogos/operaciones de etapa una vez creados.
+
+- [ ] **Step 1: Escribir pruebas RED para contratos aún ausentes.** Añadir pruebas con nombres explícitos para catálogo de seis razas, cinco dados por raza, inicialización de personaje, compatibilidad de ranuras, mazo inicial y transición de preparación. Las pruebas deben afirmar los valores exactos indicados en las tareas siguientes.
+- [ ] **Step 2: Ejecutar las pruebas en navegador y confirmar RED.** Abrir `prototype/fateweaver.html`, ejecutar el modo de pruebas y registrar que fallan por APIs/datos aún no implementados, no por errores de sintaxis o del propio harness.
+- [ ] **Step 3: Mantener la suite aislada.** Las pruebas no deben alterar el estado de partida activo; cada caso construirá su propio estado y usará un proveedor de azar determinista restaurado al finalizar.
+- [ ] **Step 4: Ejecutar regresión de infraestructura.** Confirmar que las 8 pruebas de infraestructura actuales siguen pasando antes de ampliar el motor.
+
+## Task 2: Catálogo de razas y habilidades
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Produces: `Catalogs.races`; cada raza tiene `id`, `name`, `dice` (conteos red/green/blue), `maxHp`, `ability` con datos suficientes para mostrar y resolver su habilidad más adelante.
+- Consumes: ninguna lógica de UI.
+
+- [ ] **Step 1: Añadir pruebas RED** `race_catalog_has_exactly_six_entries`, `each_race_starts_with_five_dice`, `race_stats_match_master_rules`, `race_ability_metadata_is_complete`. Afirmar:
+  - Humano: 2/1/2, 10 HP; Elfo: 1/2/2, 10; Enano: 2/2/1, 12; Semiorco: 3/1/1, 12; Gnomo: 1/1/3, 10; Dríade: 1/3/1, 11.
+  - Habilidades: Adaptabilidad (trío; +1 ataque o +1 defensa), Explorador (tres consecutivos; −1 requisito para superar trampa, no desactivar), Artesano (≥2 combinaciones; objeto de mazo o descarte), Piel Gruesa (full; −2 daño recibido durante turno, no costes voluntarios), Arcanista (escalera cinco; cambia valores de esos cinco dados antes de acciones, no genera nuevas combinaciones), Regeneración (cinco iguales; cura 5 sin superar máximo).
+- [ ] **Step 2: Ejecutar pruebas y verificar RED** por ausencia del catálogo.
+- [ ] **Step 3: Implementar catálogo inmutable** en la sección de catálogos existente. Los textos visibles se derivan de estos datos; no duplicar estadísticas en la UI. No implementar todavía la resolución de las habilidades durante el turno: corresponde a la etapa de dados/turnos.
+- [ ] **Step 4: Ejecutar pruebas de raza** y confirmar los seis casos, valores exactos y cinco dados.
+- [ ] **Step 5: Refactorizar** nombres/forma de datos si es necesario, manteniendo una sola definición por raza; repetir suite.
+
+## Task 3: Catálogo completo de equipo
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Produces: `Catalogs.equipment`, con IDs estables, tipo, ranura, manos, modalidad, requisitos de dados, alcance cuando aplique, conjunto y efectos estructurados.
+- Consumes: nada de la UI; no calcular efectos desde textos descriptivos.
+
+- [ ] **Step 1: Añadir pruebas RED** `equipment_catalog_contains_all_master_items`, `equipment_ids_are_unique`, `equipment_metadata_matches_master_rules`, `light_armor_is_initial_only`.
+- [ ] **Step 2: Ejecutar y confirmar RED** por ausencia/incompletitud del catálogo.
+- [ ] **Step 3: Implementar las 26 piezas de equipo** según las secciones 18–22: ocho base (incluida Armadura Ligera), tres Guerrero, tres Ladrón, tres Mago, y nueve sin conjunto (cinco armas, dos armaduras, un escudo y ocho accesorios; verificar el total directamente con la lista del reglamento al codificar, sin omitir ninguna pieza). Representar por separado +ataque, +daño puro, defensa permanente, bonificaciones de color, alcance, requisitos y efectos pasivos. El texto no será fuente de lógica.
+- [ ] **Step 4: Ejecutar pruebas de catálogo** con comprobación por pieza de ranura/manos, dados/requisitos, alcance y efecto. Afirmar explícitamente Varita (1 puro), Varita Reforzada (1 +1 si azul ≥5), Bastón mágico (2), Bastón de energía (2 +1 por cada azul ≥5), Orbe (+1 daño puro mágico), Tiara (solo Previsión, no Previsión Lejana), y Báculo Arcano con modalidades separadas.
+- [ ] **Step 5: Refactorizar** el esquema común sin borrar diferencias específicas de piezas; suite completa verde.
+
+## Task 4: Modelo central de personaje
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Consumes: `Catalogs.races`, `Catalogs.equipment`.
+- Produces: `Character.create(raceId)`, con `raceId`, `hp`, `maxHp`, `dice` e `equipment` como estado primario. No guardar bonificaciones derivables.
+
+- [ ] **Step 1: Añadir pruebas RED** `create_character_for_each_race`, `character_starts_with_light_armor_and_no_accessories`, `unknown_race_is_rejected`, `characters_are_state_isolated`.
+- [ ] **Step 2: Ejecutar y confirmar RED** por falta del modelo.
+- [ ] **Step 3: Implementar `Character.create(raceId)`** con HP inicial igual al máximo, distribución de cinco dados de la raza, Armadura Ligera equipada automáticamente y manos/accesorios vacíos antes de elegir configuración.
+- [ ] **Step 4: Ejecutar pruebas** para las seis razas, aislamiento y rechazo de ID inválido.
+- [ ] **Step 5: Refactorizar** sin almacenar datos derivados; suite completa verde.
+
+## Task 5: Ranuras, compatibilidad y sustitución
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Consumes: personaje y catálogo.
+- Produces: `Equipment.validateLoadout(character, loadout)` y `Equipment.applyLoadout(character, loadout)`.
+
+- [ ] **Step 1: Añadir pruebas RED** `valid_initial_two_one_hand_weapons`, `valid_initial_one_hand_and_shield`, `valid_initial_two_hand_weapon`, `shield_cannot_occupy_primary_hand`, `two_hand_weapon_blocks_other_hand_items`, `only_one_armor_slot`, `initial_loadout_has_no_accessory`, `invalid_loadout_does_not_mutate_character`.
+- [ ] **Step 2: Ejecutar y confirmar RED** por ausencia de validación.
+- [ ] **Step 3: Implementar validación pura** de exactamente dos espacios de mano (principal/secundaria), escudo solo secundario, arma dos manos bloquea ambas manos, una ranura de armadura, máximo inicial de un accesorio y configuración inicial conforme a las tres opciones. Armadura Ligera se equipa automáticamente y no es seleccionable.
+- [ ] **Step 4: Implementar aplicación transaccional**: validar todo primero; si falla, no modificar ninguna zona ni pieza. Las piezas iniciales escogidas pasan a equipada y quedan excluidas del mazo.
+- [ ] **Step 5: Ejecutar pruebas de incompatibilidad y no-mutación**; después suite completa.
+- [ ] **Step 6: Refactorizar** para que una única función de dominio controle la compatibilidad; no repetir reglas en manejadores de UI.
+
+## Task 6: Bonificaciones de conjunto y efectos derivados
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Consumes: personaje equipado y catálogo.
+- Produces: `Equipment.getDerived(character)`, que devuelve conteos de piezas por conjunto, ranuras disponibles y bonificaciones activas calculadas.
+
+- [ ] **Step 1: Añadir pruebas RED** `warrior_set_two_and_three_piece_thresholds`, `thief_set_two_and_three_piece_thresholds`, `mage_set_two_and_three_piece_thresholds`, `derived_effects_change_after_replacement`, `accessory_capacity_returns_to_one_when_mage_threshold_lost`.
+- [ ] **Step 2: Ejecutar y confirmar RED**.
+- [ ] **Step 3: Implementar cálculo derivado**: Guerrero 2 piezas +1 ataque total cuerpo a cuerpo, 3 piezas +1 dado rojo; Ladrón 2 piezas −1 valor requerido para desactivar trampas, 3 piezas +1 dado verde; Mago 2 piezas +1 espacio accesorio, 3 piezas +1 dado azul.
+- [ ] **Step 4: Añadir prueba de caso ambiguo de accesorios.** Si perder la segunda ranura Mago deja dos accesorios equipados, la operación debe devolver `decision_required` sin mutar. No decidir automáticamente cuál se conserva: el reglamento no especifica criterio.
+- [ ] **Step 5: Ejecutar pruebas de umbrales, sustitución y caso ambiguo**, luego suite completa.
+- [ ] **Step 6: Refactorizar** para que los efectos se calculen desde piezas equipadas; evitar mantener conteos o bonus duplicados en el estado.
+
+## Task 7: Construcción del mazo inicial
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Consumes: catálogo y configuración inicial validada.
+- Produces: `Equipment.buildInitialDeck(loadout, random)` y zonas únicas de cada pieza.
+
+- [ ] **Step 1: Añadir pruebas RED** `initial_deck_excludes_selected_items`, `initial_deck_excludes_light_armor`, `initial_deck_contains_all_other_equipment`, `every_equipment_piece_has_exactly_one_zone`, `deck_shuffle_is_reproducible_with_injected_random`.
+- [ ] **Step 2: Ejecutar y confirmar RED**.
+- [ ] **Step 3: Implementar construcción del mazo** con equipo base no escogido excepto Armadura Ligera, todas las piezas Guerrero/Ladrón/Mago y todo equipo sin conjunto; mezclar una sola vez mediante proveedor de azar inyectado. No incluir piezas iniciales escogidas.
+- [ ] **Step 4: Ejecutar pruebas** de inclusión/exclusión, unicidad de zonas y orden reproducible.
+- [ ] **Step 5: Refactorizar** para que el catálogo sea la única fuente de IDs y propiedades; suite completa verde.
+
+## Task 8: Flujo de preparación e interfaz
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+**Interfaces:**
+- Consumes: `Character.create`, `Equipment.validateLoadout`, `Equipment.applyLoadout`, `Equipment.buildInitialDeck`, `Equipment.getDerived`, `Flow`.
+- Produces: `Setup` y vistas de introducción, selección de raza y selección de equipo.
+
+- [ ] **Step 1: Añadir pruebas RED** `setup_starts_at_intro`, `race_selection_updates_character_preview`, `race_list_is_vertical_and_single_expanded`, `equipment_selection_offers_exactly_three_configurations`, `confirm_setup_transitions_directly_to_dungeon_generation`, `back_navigation_does_not_duplicate_equipment`.
+- [ ] **Step 2: Ejecutar y confirmar RED** por ausencia de vistas/transiciones.
+- [ ] **Step 3: Implementar secuencia** introducción/lore → selección de raza → selección de equipo inicial → generación de mazmorra. La lista de razas es vertical; solo una ficha racial se despliega a la vez, inmediatamente debajo de la raza elegida. La selección de equipo permite exactamente las tres configuraciones reglamentarias. Mostrar una vista resumida de personaje dentro de la propia pantalla de selección si resulta útil, pero no añadir una fase/pantalla independiente de revisión entre equipo y generación.
+- [ ] **Step 4: Conectar confirmación** para validar, aplicar equipo, construir el mazo y transicionar directamente a la fase de generación. La generación real de mazmorra queda fuera de esta etapa; la transición solo debe dejar el estado preparado en la fase correcta.
+- [ ] **Step 5: Probar navegación atrás/adelante y reinicio** para asegurar que no se duplican piezas, mazo o efectos.
+- [ ] **Step 6: Ejecutar la suite completa** y verificar en navegador real la secuencia de preparación.
+
+## Task 9: Verificación de cierre de etapa
+
+**Files:**
+- Modify: `prototype/fateweaver.html`
+
+- [ ] **Step 1: Ejecutar pruebas unitarias de etapa** desde el modo de diagnóstico y guardar el resultado verificable.
+- [ ] **Step 2: Ejecutar regresión de infraestructura** (incluidas las 8 pruebas de Etapa 0).
+- [ ] **Step 3: Probar manualmente en navegador real** las seis razas, tres configuraciones iniciales, retroceso de navegación, reset y transición a generación.
+- [ ] **Step 4: Revisar consola y errores**; comprobar acciones inválidas, estados de zonas, IDs únicos y ausencia de referencias obsoletas.
+- [ ] **Step 5: Realizar revisión de código** de las secciones modificadas: sin funciones duplicadas, sin lógica de reglas en UI, sin parches al final, sin dependencias online.
+- [ ] **Step 6: Informar exactamente** pruebas ejecutadas, resultado, limitaciones y defectos pendientes. No declarar etapa completada si falta una verificación.
+
+---
+
+## Auto-revisión del plan
+
+- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
+- **Consistencia:** los contratos de `Catalogs`, `Character`, `Equipment` y `Setup` se mantienen idénticos entre tareas. Las tareas posteriores consumen solo interfaces producidas antes.
+- **Pruebas:** cada unidad comienza con RED, se confirma el motivo de fallo, se implementa lo mínimo, se corre la prueba focal y la suite de regresión.
+- **Review Focus:** cada uno de los cinco riesgos tiene una prueba en la tarea propietaria.
+- **Proporción:** se evita describir algoritmos obvios; se fijan interfaces, valores exactos, secuencia y resultados esperados.
+- **Pendiente explícito:** el reglamento no define qué accesorio conservar al perder la segunda ranura Mago; el plan bloquea la mutación automática en ese caso hasta que exista una regla confirmada.
+- **Decisión de flujo:** no hay pantalla separada de revisión; el resumen se integra en selección de equipo y la confirmación pasa directamente a generación de mazmorra.
+- **Nota de inventario:** la cantidad total de piezas debe obtenerse de los IDs reales del catálogo del reglamento al implementar. La cifra orientativa incluida en el paso de catálogo no debe usarse como validación ciega si la enumeración no coincide; la prueba de completitud debe comparar cada ID de pieza listado en las secciones 18–22. (Corrección importante: el paso 3 enumera 8 base + 3 Guerrero + 3 Ladrón + 3 Mago + 17 sin conjunto; no fijar total hasta auditar la lista exacta.)
