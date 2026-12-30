@@ -70,16 +70,79 @@
         revealed:drawOrder[index].id==="judge-room"
       }));
       const start = cells.find(cell=>cell.card.id==="judge-room");
+      function getCell(x,y) {
+        return cells.find(cell=>cell.x===x && cell.y===y) || null;
+      }
+      function openingsAt(card, rotation=0) {
+        if (rotation!==0 && rotation!==180) throw new RangeError("La orientación solo puede ser 0 o 180 grados.");
+        return rotation===0 ? card.openings.slice() : card.openings.map(side=>OPPOSITE[side]);
+      }
+      function sideBetween(a,b) {
+        const dx=b.x-a.x, dy=b.y-a.y;
+        if (dx===0 && dy===-1) return "N";
+        if (dx===1 && dy===0) return "E";
+        if (dx===0 && dy===1) return "S";
+        if (dx===-1 && dy===0) return "W";
+        return null;
+      }
+      function isConnected(a,b) {
+        if (!a || !b || !a.revealed || !b.revealed) return false;
+        const side=sideBetween(a,b);
+        if (!side) return false;
+        const aOpenings=openingsAt(a.card,a.rotation||0);
+        const bOpenings=openingsAt(b.card,b.rotation||0);
+        return aOpenings.includes(side) && bOpenings.includes(OPPOSITE[side]);
+      }
+      function adjacentRevealed(x,y) {
+        return cells.filter(cell=>cell.revealed && sideBetween(cell,{x,y})!==null);
+      }
+      function validOrientations(x,y,fromX,fromY) {
+        const target=getCell(x,y), source=getCell(fromX,fromY);
+        if (!target || target.revealed || !source || !source.revealed || !sideBetween(source,target)) return [];
+        return [0,180].filter(rotation=>{
+          const side=sideBetween(source,target);
+          return openingsAt(source.card,source.rotation||0).includes(side) &&
+            openingsAt(target.card,rotation).includes(OPPOSITE[side]);
+        });
+      }
+      function reveal(x,y,fromX,fromY,rotation=0) {
+        const target=getCell(x,y), source=getCell(fromX,fromY);
+        if (!target) throw new RangeError("La casilla de destino no existe.");
+        if (target.revealed) throw new Error("La habitación ya está revelada.");
+        if (!source || !source.revealed) throw new Error("La habitación de origen debe estar revelada.");
+        if (rotation!==0 && rotation!==180) throw new RangeError("La orientación solo puede ser 0 o 180 grados.");
+        const valid=validOrientations(x,y,fromX,fromY);
+        if (!valid.includes(rotation)) throw new Error("No existe una conexión válida con la habitación de origen en esa orientación.");
+        target.rotation=rotation;
+        target.revealed=true;
+        return {position:target.position,x:target.x,y:target.y,revealed:true,
+          card:{id:target.card.id,name:target.card.name,kind:target.card.kind,
+            rotation,openings:openingsAt(target.card,rotation)}};
+      }
       return {
         width:4,
         height:4,
         cells,
         start:{x:start.x,y:start.y,position:start.position},
         piles:{top:top.map(card=>card.id),middle:middle.map(card=>card.id),lower:lower.map(card=>card.id)},
+        getCell,
+        openingsAt,
+        isConnected,
+        adjacentRevealed,
+        validOrientations,
+        reveal,
+        getConnections() {
+          const connections=[];
+          for (const a of cells) if (a.revealed) for (const b of cells) {
+            if (a.position<b.position && isConnected(a,b)) connections.push([a.position,b.position]);
+          }
+          return connections;
+        },
         getPublicMap() {
-          return cells.map(({position,x,y,card,revealed})=>({
+          return cells.map(({position,x,y,card,revealed,rotation})=>({
             position,x,y,revealed,
-            ...(revealed?{card:{id:card.id,name:card.name,kind:card.kind}}:{})
+            ...(revealed?{card:{id:card.id,name:card.name,kind:card.kind,
+              rotation:rotation||0,openings:openingsAt(card,rotation||0)}}:{})
           }));
         },
       };
