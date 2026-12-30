@@ -113,6 +113,10 @@ Un coordinador controlará las fases y transiciones de la aplicación:
 - Anuncio de turno.
 - Tejido de dados.
 - Pantalla principal de juego.
+- Tras confirmar la ficha, abrir directamente la pantalla de dados; no crear una vista intermedia de bienvenida/resumen.
+- En la fase inicial, presentar los dados en blanco y usar el control narrativo «Lanzar dados»; no exponer nombres de pasos técnicos como «Completar preparación».
+- Identificar visualmente el dado azul solo como «Intelecto».
+- Presentar las combinaciones candidatas en tarjetas compactas con sus valores y colores, manteniendo intactos los candidatos y sus identificadores de dados generados por el dominio.
 - Resoluciones e interrupciones.
 - Victoria o derrota.
 
