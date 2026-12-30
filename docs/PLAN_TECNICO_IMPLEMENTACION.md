@@ -397,21 +397,20 @@ Si una etapa necesita uno de esos elementos, se probará con contenido ya confir
 
 Los cambios de código se harán en la rama de trabajo acordada y se integrarán a `main` cuando estén revisados. El documento maestro seguirá siendo la fuente de reglas; este plan será la fuente del orden y método de implementación.
 
-## 11. Primer bloque de trabajo recomendado
+## 11. Siguiente bloque de trabajo recomendado
 
-El primer bloque de trabajo debe limitarse a la **Etapa 0 — Preparación técnica**.
+La base técnica, la preparación del personaje y el motor de dados/flujo de turno ya cuentan con implementación en el prototipo y pruebas automatizadas. El siguiente bloque de desarrollo corresponde a la **Etapa 3 — Mapa, generación y exploración**, después de cerrar cualquier ajuste pendiente de Etapa 2.
 
 Entregables:
-- Un HTML mínimo que abra offline.
-- Esqueleto organizado por capas.
-- Estado inicial tipado conceptualmente y documentado.
-- Catálogos separados de la lógica.
-- Coordinador de fases.
-- Función de azar sustituible.
-- Registro técnico básico.
-- Un pequeño conjunto de pruebas que demuestre que el estado y las transiciones funcionan.
+- Modelo de mazmorra con identificadores estables para habitaciones.
+- Generación reproducible que conserve el orden y la disposición resultantes.
+- Estado oculto/revelado, orientación, entradas, salidas y conexiones.
+- Validación de colocación y giro de habitaciones.
+- Movimiento del jugador y consumo de puntos de movimiento.
+- Cálculo de adyacencia y rutas usando únicamente habitaciones reveladas.
+- Base de pruebas reproducibles para generación, conexión, orientación y movimiento.
 
-No incluir todavía el motor completo de combate, la generación de mazmorra ni contenido pendiente. El objetivo es comprobar que la base es mantenible antes de añadir complejidad.
+No incorporar todavía combate completo ni inventar contenido de habitaciones, enemigos u objetivos que pertenezca a etapas posteriores. La prioridad es que el mapa y su estado sean fiables y verificables antes de conectar trampas y enemigos.
 
 ---
 
