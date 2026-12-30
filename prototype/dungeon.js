@@ -119,12 +119,38 @@
           card:{id:target.card.id,name:target.card.name,kind:target.card.kind,
             rotation,openings:openingsAt(target.card,rotation)}};
       }
+      let playerPosition={x:start.x,y:start.y,position:start.position};
+      let movementPoints=0;
+      function beginMovement(color, options={}) {
+        const points = color==="red" || color==="blue" ? 1 :
+          color==="green" ? (options.greenReduced ? 1 : 2) : 0;
+        if (!points) throw new RangeError("El color del dado de movimiento no es válido.");
+        movementPoints += points;
+        return {position:{...playerPosition},movementPoints,added:points};
+      }
+      function moveTo(x,y) {
+        if (movementPoints<1) throw new Error("No quedan puntos de movimiento.");
+        const target=getCell(x,y);
+        const source=getCell(playerPosition.x,playerPosition.y);
+        if (!target || !target.revealed || !isConnected(source,target)) {
+          throw new Error("Solo puedes entrar en una habitación revelada y conectada.");
+        }
+        playerPosition={x:target.x,y:target.y,position:target.position};
+        movementPoints-=1;
+        return {position:{...playerPosition},movementPoints};
+      }
+      function getMovementState() {
+        return {position:{...playerPosition},movementPoints};
+      }
       return {
         width:4,
         height:4,
         cells,
         start:{x:start.x,y:start.y,position:start.position},
         piles:{top:top.map(card=>card.id),middle:middle.map(card=>card.id),lower:lower.map(card=>card.id)},
+        beginMovement,
+        moveTo,
+        getMovementState,
         getCell,
         openingsAt,
         isConnected,
