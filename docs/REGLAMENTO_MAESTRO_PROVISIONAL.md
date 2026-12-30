@@ -206,12 +206,12 @@ La pantalla principal se organiza mediante cuatro pestañas:
 
 **Barra superior fija de estado**
 
-En la parte superior de la pantalla debe permanecer visible una fila horizontal con la información esencial del estado actual del jugador:
+En la parte superior de la pantalla debe permanecer visible una fila horizontal con módulos independientes y delimitados visualmente mediante recuadros. La estructura debe ser modular para permitir añadir otros indicadores en el futuro sin reorganizar por completo la barra.
 
-- Turno actual.
-- HP actuales del personaje.
-- XP acumulada.
-- Representación individual de los dados y su estado durante el turno.
+- **Turno:** muestra el número del turno actual dentro de su propio recuadro.
+- **Salud:** muestra los HP actuales y máximos en el formato `actual/máximo ❤️` (por ejemplo, `10/10 ❤️`).
+- **Experiencia:** muestra la cantidad de XP acumulada acompañada del símbolo de estrella (por ejemplo, `5 ⭐`).
+- **Dados:** ocupa un espacio independiente y muestra individualmente cada dado y su estado durante el turno.
 
 La representación de los dados debe conservar siempre el color identificativo de cada dado (rojo, azul o verde). Los estados se distinguen de la siguiente manera:
 
@@ -232,7 +232,17 @@ No se deben sustituir los colores de los dados agotados o no asignados por negro
   - **Sala de objetivo:** tono azulado claro.
 - Estos colores pueden aplicarse al fondo de la habitación o, si no se utiliza un fondo ilustrado, al borde de la casilla. La diferencia de color debe seguir siendo visible y coherente.
 - El jugador se representa mediante un peón verde con un borde negro fino que facilite el contraste con la habitación.
-- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa y el listado de enemigos.
+- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa, el visor y el listado de enemigos.
+
+**Representación de varios enemigos en una misma habitación**
+
+Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación se represente en el visor ampliado.
+
+- Al tocar el círculo blanco, la interfaz muestra los nombres de todos los enemigos presentes en esa habitación.
+- Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar directamente su peón se muestra el nombre de ese enemigo.
+- La interacción muestra únicamente los nombres de los enemigos, sin estadísticas ni información adicional, para evitar saturar visualmente el mapa y el visor.
+- Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos situado debajo del visor.
+- El indicador debe reflejar el número real y actualizado de enemigos presentes en la habitación. No debe confundirse con la cantidad de tipos de enemigo ni con el número total de enemigos de la partida.
 
 **Visor ampliado de habitación**
 
@@ -240,6 +250,7 @@ Debajo de la cuadrícula se muestra una representación ampliada de una habitaci
 
 - Cuando el visor corresponde a la habitación ocupada por el jugador, muestra el nombre de la sala, sus salidas y los iconos de las interacciones que pueden realizarse en ella.
 - Al seleccionar otra habitación ya revelada de la cuadrícula, el visor muestra esa habitación ampliada en modo de consulta. Sus interacciones permanecen identificadas visualmente, pero bloqueadas: no se pueden ejecutar desde una habitación que el jugador no ocupa.
+- La representación de los peones enemigos y el indicador de cantidad de enemigos debe seguir las mismas reglas descritas para la cuadrícula.
 - Un botón de ubicación, con una representación visual similar a la de un control GPS, devuelve el visor a la habitación actual del jugador.
 - Tocar directamente la casilla donde se encuentra el peón del jugador también devuelve el visor a su habitación actual.
 - El visor no debe revelar información de habitaciones que todavía estén ocultas.
@@ -267,6 +278,21 @@ Al realizar una acción de movimiento, la interfaz debe conservar el procedimien
 
 La animación es una presentación visual del movimiento ya validado; no altera el coste, los puntos de movimiento, la conexión entre habitaciones, la resolución de enemigos o trampas ni ninguna otra regla mecánica. Debe adaptarse al tamaño y disposición de la cuadrícula en las distintas pantallas para que el peón llegue a la casilla correcta. La duración orientativa es de **250–350 milisegundos**, ajustable durante la implementación para obtener un desplazamiento rápido pero perceptible.
 
+**Presentación visual de eventos al comenzar cada turno**
+
+Al terminar un turno, el marcador del track avanza conforme a las reglas temporales. Antes de permitir la tirada inicial de dados del turno siguiente, la pantalla principal debe presentar el nuevo turno y resolver visualmente, en el orden correspondiente, las comprobaciones y los eventos de inicio definidos en las reglas del track.
+
+1. En los turnos **7 y 13**, primero se comprueba el resultado del objetivo de la etapa anterior y se presenta la notificación correspondiente. Esta comprobación debe ocurrir antes del anuncio del nuevo turno y de cualquier evento de ese turno.
+2. Después se muestra una notificación que identifica el número del nuevo turno e indica si hay un evento programado.
+3. Si el turno no tiene evento, la notificación lo indica expresamente y no se reproduce ninguna animación de evento.
+4. Si hay evento, la pestaña Mazmorra presenta la animación correspondiente:
+   - **Generación de enemigo:** se muestra la cuadrícula y aparece un nuevo peón enemigo en la Cámara del Juez. El peón realiza un pequeño parpadeo para destacar su aparición. En el turno 13, cuando se genera el Juez, su peón también se destaca mediante ese parpadeo.
+   - **Activación de enemigos:** se representa el movimiento de cada enemigo activo de forma individual y secuencial, utilizando la misma animación de desplazamiento definida para el movimiento del jugador. Si un enemigo alcanza una posición desde la que realiza un ataque, primero parpadea el peón de ese enemigo y después parpadea el peón del jugador para indicar que ha recibido el ataque. Se completa la secuencia de un enemigo antes de animar al siguiente; no se deben mover todos simultáneamente.
+   - **Fortalecimiento:** el borde rojo de los peones de todos los enemigos normales parpadea aproximadamente tres veces y después vuelve a su apariencia normal. El Juez no participa en esta animación ni recibe el fortalecimiento.
+5. Una vez completadas las notificaciones y todas las animaciones del evento, se muestra la pantalla **Tejido de dados** para que el jugador realice la tirada inicial.
+
+Estas animaciones comunican visualmente los cambios de estado que ya se han resuelto mediante las reglas del juego. No modifican resultados, orden de activación, movimiento, daño, estadísticas ni efectos mecánicos. La secuencia debe impedir que el jugador inicie la tirada o realice acciones mientras se están presentando las notificaciones y animaciones de inicio de turno.
+
 **Interacciones de la habitación**
 
 Las interacciones propias de la habitación ocupada por el jugador se realizan desde el visor ampliado situado debajo de la cuadrícula. No se colocan botones ni controles de interacción dentro de las casillas de la cuadrícula. Esta separación mantiene la cuadrícula despejada y reservada a la representación espacial de la mazmorra, sus habitaciones, conexiones y peones; el visor ampliado concentra la información y los controles necesarios para interactuar con la habitación actual. Cuando se consulta otra habitación revelada, sus interacciones se muestran identificadas, pero permanecen bloqueadas y no pueden ejecutarse desde esa vista.
@@ -286,10 +312,10 @@ La pestaña Mazmorra incorpora un control compacto de navegación flotante, situ
 **Límite de alcance y coherencia**
 
 - Esta sección define la organización visual y los comportamientos de interfaz confirmados para la pantalla principal; no reemplaza las reglas mecánicas de las secciones de personaje, mapa, movimiento, enemigos, combate, trampas u objetivos.
-- Las fichas y estadísticas mostradas deben proceder de los datos reales del estado de la partida. La interfaz no debe mantener copias independientes que puedan quedar desactualizadas.
+- Las fichas, estadísticas, cantidades y estados mostrados deben proceder de los datos reales del estado de la partida. La interfaz no debe mantener copias independientes que puedan quedar desactualizadas.
 - Los controles de interacción deben estar disponibles únicamente cuando correspondan a la habitación ocupada, al estado del personaje y a las reglas aplicables.
+- Las animaciones de inicio de turno son visualizaciones secuenciales de los eventos resueltos por las reglas del track y no una implementación alternativa de dichas reglas.
 - Los detalles de diseño gráfico, dimensiones, ilustraciones, tipografía, distribución exacta de cada control y contenido completo del menú de ayuda permanecen abiertos mientras no se definan expresamente.
-
 
 ---
 
