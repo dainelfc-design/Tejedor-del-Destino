@@ -274,8 +274,8 @@ const Dice=(()=>{
  };
 })();
 const Turn={
- start(character,options={}){const state=Dice.createTurn(character,options);state.phase="preparation";return Result.ok(state)},
- completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");state.phase="rolling";return Dice.rollInitial(state)},
+ start(character,options={}){const state=Dice.createTurn(character,options);state.phase="preparation";const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation"};const event=events[state.turnNumber]||"none",objectiveCheck=[7,13].includes(state.turnNumber);state.preparation={event,objectiveCheck,externalPending:event!=="none"||objectiveCheck};return Result.ok(state)},
+ completePreparation(state,options={}){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(state.preparation?.externalPending&&!options.externalResolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver el evento del track y las comprobaciones de etapa antes de lanzar los dados.");state.phase="rolling";return Dice.rollInitial(state)},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
   if(reason==="collapse"){state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=reason;return Result.ok({ended:true,confirmationRequired:false})}
