@@ -227,7 +227,7 @@ const Dice=(()=>{
  function triggerRacialAbilities(state){
   const types=state.combinations.map(c=>c.type),race=state.character?.raceId;
   if(race==="human"&&types.includes("triple"))state.pendingRacialChoice={type:"adaptability",options:["attack","defense"]};
-  if(race==="elf"&&types.some(t=>["straight3","straight4","straight5"].includes(t)))state.racialEffects.trapOvercomeModifier=-1;
+  if(race==="elf"&&types.includes("straight3"))state.racialEffects.trapOvercomeModifier=-1;
   if(race==="dwarf"&&state.combinations.length>=2&&((state.character.deck?.length||0)+(state.character.discard?.length||0)>0))state.pendingRacialReward=true;
   if(race==="half-orc"&&types.includes("full"))state.racialEffects.damageReduction=2;
   if(race==="gnome"&&types.includes("straight5"))state.pendingGnomeDice=state.combinations.find(c=>c.type==="straight5").diceIds.slice();
