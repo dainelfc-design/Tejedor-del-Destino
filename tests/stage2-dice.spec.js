@@ -598,3 +598,36 @@ test("combination phase shows racial reminder and unassigned-dice warning", asyn
   });
   expect(result).toEqual({ guidanceContainer: true, warningText: true, highlightStyle: true });
 });
+
+
+test("initial equipment offers only dual one-handed weapons or a two-handed weapon", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const modes = dev.INITIAL_LOADOUT_CONFIGS.map(x => x.id);
+    const mode = document.getElementById("loadout-mode");
+    mode.value = "two-one";
+    mode.dispatchEvent(new Event("change", { bubbles: true }));
+    const secondary = [...document.querySelectorAll("#pick-secondary option")].map(x => x.value).filter(Boolean);
+    const twoHanded = [...document.querySelectorAll("#pick-primary option")].filter(x => x.value && dev.Catalogs.equipment[x.value].hands === 2).map(x => x.value);
+    return { modes, secondaryHasShield: secondary.includes("light-shield"), secondaryHasTwoHanded: secondary.some(id => dev.Catalogs.equipment[id]?.hands === 2), primaryTwoHandedInDualMode: twoHanded };
+  });
+  expect(result.modes).toEqual(["two-one", "two-hand"]);
+  expect(result.secondaryHasShield).toBe(true);
+  expect(result.secondaryHasTwoHanded).toBe(false);
+  expect(result.primaryTwoHandedInDualMode).toEqual([]);
+});
+
+test("unassigned dice stay visibly color-coded during the roll and reroll phase", async ({ page }) => {
+  await page.goto(gameFile);
+  const styles = await page.evaluate(() => {
+    const style = [...document.querySelectorAll("style")].map(x => x.textContent).join("\\n");
+    return {
+      red: style.includes(".die-card.red"),
+      green: style.includes(".die-card.green"),
+      blue: style.includes(".die-card.blue"),
+      unassignedDimmed: /\\.die-card\\.exhausted,\\.die-card\\.unassigned,\\.die-card\\.lost\\s*\\{[^}]*brightness\\(/.test(style)
+    };
+  });
+  expect(styles).toEqual({ red: true, green: true, blue: true, unassignedDimmed: false });
+});
