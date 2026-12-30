@@ -280,3 +280,24 @@ test("Dwarf Artisan reward can be equipped or discarded without duplicating equi
   });
   expect(result).toEqual({ pending: false, blockedUntilResolved: true, rewardOk: true, armor: "hide-armor", oldArmorDiscarded: true, uniqueZones: true });
 });
+
+test("preparation cannot be skipped when a track event or stage check is pending", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const turn2 = dev.Turn.start(character, { turnNumber: 2 }).value;
+    const blocked = dev.Turn.completePreparation(turn2);
+    const turn3 = dev.Turn.start(character, { turnNumber: 3 }).value;
+    const allowed = dev.Turn.completePreparation(turn3);
+    const turn7 = dev.Turn.start(character, { turnNumber: 7 }).value;
+    return {
+      turn2Event: turn2.preparation.event,
+      turn2Blocked: !blocked.ok,
+      turn2Phase: turn2.phase,
+      turn3Allowed: allowed.ok,
+      turn7ObjectiveCheck: turn7.preparation.objectiveCheck
+    };
+  });
+  expect(result).toEqual({ turn2Event: "generation", turn2Blocked: true, turn2Phase: "preparation", turn3Allowed: true, turn7ObjectiveCheck: true });
+});
