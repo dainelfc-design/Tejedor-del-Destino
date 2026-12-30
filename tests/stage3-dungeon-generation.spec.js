@@ -280,3 +280,51 @@ test("public map projection never exposes hidden room identities after another r
   expect(result.hidden.length).toBe(14);
   expect(result.hidden.every(cell=>!Object.hasOwn(cell,"card"))).toBe(true);
 });
+
+
+test("movement spends one die and consumes one point per connected room transition", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+    const target=dungeon.cells.find(cell=>!cell.revealed &&
+      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+    const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
+    dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
+    const started=dungeon.beginMovement("green");
+    const entered=dungeon.moveTo(target.x,target.y);
+    const returned=dungeon.moveTo(source.x,source.y);
+    return {started:started.movementPoints,afterEntry:entered.movementPoints,
+      afterReturn:returned.movementPoints,finalPosition:returned.position.position};
+  });
+  expect(result).toEqual({started:2,afterEntry:1,afterReturn:0,finalPosition:1});
+});
+
+test("movement cannot enter hidden or disconnected rooms and invalid moves spend no points", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    const before=dungeon.getMovementState();
+    dungeon.beginMovement("red");
+    let rejected=false;
+    try {
+      const hidden=dungeon.cells.find(cell=>!cell.revealed);
+      dungeon.moveTo(hidden.x,hidden.y);
+    } catch { rejected=true; }
+    return {rejected,points:dungeon.getMovementState().movementPoints,
+      position:dungeon.getMovementState().position.position,before:before.position.position};
+  });
+  expect(result).toEqual({rejected:true,points:1,position:1,before:1});
+});
+
+test("green movement is reduced to one point by the documented armor modifier", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    return {
+      normal:dungeon.beginMovement("green").added,
+      reduced:dungeon.beginMovement("green",{greenReduced:true}).added
+    };
+  });
+  expect(result).toEqual({normal:2,reduced:1});
+});
