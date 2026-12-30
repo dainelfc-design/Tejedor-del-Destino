@@ -358,3 +358,22 @@ test("equipment can grant a third reroll without adding another die", async ({ p
   });
   expect(result).toEqual({ base: 2, extra: 3, sameDice: true });
 });
+
+test("each completed equipment set adds only its documented color die", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const cases = [
+      ["dwarf", { primary: "warrior-axe", secondary: "warrior-shield", armor: "warrior-chest", accessories: [] }, "red"],
+      ["elf", { primary: "rapier", secondary: "poison-dagger", armor: "leather-armor", accessories: [] }, "green"],
+      ["gnome", { primary: "energy-staff", secondary: null, armor: "mage-robe", accessories: ["magic-orb"] }, "blue"]
+    ];
+    return cases.map(([race, equipment, color]) => {
+      const character = dev.Character.create(race).value;
+      character.equipment = equipment;
+      const dice = dev.Dice.createTurn(character).dice;
+      return { color, added: dice.filter(d => d.color === color).length, total: dice.length };
+    });
+  });
+  expect(result).toEqual([{ color: "red", added: 3, total: 6 }, { color: "green", added: 3, total: 6 }, { color: "blue", added: 4, total: 6 }]);
+});
