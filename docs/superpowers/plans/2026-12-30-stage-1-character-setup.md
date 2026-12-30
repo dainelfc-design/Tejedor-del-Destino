@@ -62,7 +62,7 @@ La interfaz utilizará como referencia artística el estilo de Game-icons.net. L
 - Cada entrada tendrá fallback accesible si falta el icono: nombre textual y/o símbolo neutral; un icono ausente nunca debe romper la pantalla.
 - El icono es presentación, no regla: cambiar un icono no cambia estadísticas, compatibilidad, efectos ni estado del juego.
 - Registrar por icono su título, autor y URL de origen. Game-icons.net declara la colección bajo CC BY 3.0; los créditos visibles deberán atribuir a los autores correspondientes y enlazar la fuente/licencia. Verificar la atribución específica de cada activo antes de distribuir la versión final.
-- No seleccionar arbitrariamente iconos definitivos durante la implementación de la infraestructura. La selección visual se hará mediante un inventario revisable por categoría y se aprobará antes de incorporar el lote artístico.
+- No seleccionar arbitrariamente iconos definitivos durante la implementación de la infraestructura. La selección visual de las seis razas ya fue aprobada por el usuario y debe respetarse; los iconos de las demás categorías seguirán sujetos a revisión y aprobación antes de incorporarlos.
 
 **Contratos internos:**
 
@@ -80,11 +80,24 @@ El HTML ejecutable será netamente offline desde esta etapa y no realizará soli
 - La descarga y revisión de activos desde Game-icons.net es una tarea de preparación/desarrollo, no una dependencia del juego. Los SVG seleccionados se validarán, se integrarán en el sprite local y el HTML final no dependerá del sitio.
 - Añadir una comprobación de auditoría que busque referencias de red en HTML/CSS/JS y una prueba manual desconectando la red antes de abrir el archivo. La prueba debe comprobar que la preparación y las pantallas implementadas funcionan sin conexión.
 
-## Inventario preliminar de iconos candidatos
+## Selección aprobada de iconos de raza
 
-La revisión inicial del catálogo confirma candidatos claros para varias categorías. Esta lista es orientativa, no una selección final; cada icono deberá revisarse visualmente antes de incorporarlo y conservar su autoría individual.
+El usuario aprobó visualmente la selección de los seis iconos de raza. Esta selección es definitiva para la implementación salvo que el usuario solicite un cambio. No sustituir ni reinterpretar los iconos por iniciativa propia.
 
-- **Razas/personajes:** `monk-face` (Humano; https://game-icons.net/1x1/delapouite/monk-face.html), `woman-elf-face` (Elfo; candidato visual), `dwarf-face` (Enano), `orc-head` (Semiorco; candidato visual), `wizard-face` (Gnomo; https://game-icons.net/1x1/delapouite/wizard-face.html), `fairy` (Hada; https://game-icons.net/1x1/delapouite/fairy.html). Los iconos son candidatos asignados por el usuario y quedan sujetos a revisión visual e integración SVG local.
+| Raza | Clave semántica | Icono | Autor | Fuente |
+|---|---|---|---|---|
+| Humano | `race.human` | Monk Face (`monk-face`) | Delapouite | https://game-icons.net/1x1/delapouite/monk-face.html |
+| Elfo | `race.elf` | Woman Elf Face (`woman-elf-face`) | Delapouite | https://game-icons.net/1x1/delapouite/woman-elf-face.html |
+| Enano | `race.dwarf` | Dwarf Face (`dwarf-face`) | Delapouite | https://game-icons.net/1x1/delapouite/dwarf-face.html |
+| Semiorco | `race.half-orc` | Orc Head (`orc-head`) | Delapouite | https://game-icons.net/1x1/delapouite/orc-head.html |
+| Gnomo | `race.gnome` | Wizard Face (`wizard-face`) | Delapouite | https://game-icons.net/1x1/delapouite/wizard-face.html |
+| Hada | `race.fairy` | Fairy (`fairy`) | Delapouite | https://game-icons.net/1x1/delapouite/fairy.html |
+
+Los seis activos se integrarán como SVG locales dentro del HTML offline. Conservar la atribución individual y la licencia CC BY 3.0 en `IconCredits`. La aprobación de la selección no significa que los SVG ya estén descargados, sanitizados o integrados.
+
+## Inventario de iconos candidatos para otras categorías
+
+La selección de iconos de equipo, enemigos, trampas, habitaciones y habilidades sigue siendo orientativa; cada activo deberá cotejarse con el contenido real y aprobarse antes de incorporarlo.
 - **Equipo:** `battle-axe`, `sharp-axe`, `halberd`, `pocket-bow`, `shield`, `breastplate`, `leather-armor`, `ring`.
 - **Enemigos:** `goblin`, `goblin-head`, `slime`, `troll`, `golem-head`, `grim-reaper`; el icono final se elegirá según el bestiario real del reglamento.
 - **Trampas:** `spikes`, `fire-ring`, `fire-wave`, `gift-trap`, además de la categoría general Trap.
@@ -235,7 +248,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - [ ] **Step 4: Implementar el renderizador único** con opciones de tamaño/estilo y fallback accesible. Las vistas consumirán claves semánticas; no insertarán SVG ni rutas directamente.
 - [ ] **Step 5: Implementar créditos** a partir de los metadatos de los activos realmente integrados. No inventar autores ni atribuciones.
 - [ ] **Step 6: Probar unicidad, fallback, ausencia de referencias online, aislamiento del estado y atribución; ejecutar regresión.**
-- [ ] **Step 7: Dejar preparada la asociación de claves para razas, equipo, enemigos, trampas, habitaciones y habilidades. La selección de los iconos concretos queda pendiente de revisión visual y no se inventará en esta tarea.**
+- [ ] **Step 7: Asociar las seis claves semánticas de raza con los iconos aprobados en el inventario. Dejar preparadas las claves para equipo, enemigos, trampas, habitaciones y habilidades; sus iconos concretos siguen pendientes de aprobación.**
 
 ## Task 9: Flujo de preparación e interfaz
 
@@ -270,7 +283,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 
 ## Auto-revisión del plan
 
-- **Política offline:** ningún recurso de ejecución se descargará ni consultará por red; la adquisición de iconos será exclusivamente de desarrollo y el HTML contendrá todos los activos necesarios.\n- **Inventario preliminar:** hay candidatos confirmados para armas, armaduras, monstruos, trampas, habitaciones y efectos; quedan por resolver visualmente algunas razas.\n- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección concreta de iconos requiere revisión y atribución por activo.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
+- **Política offline:** ningún recurso de ejecución se descargará ni consultará por red; la adquisición de iconos será exclusivamente de desarrollo y el HTML contendrá todos los activos necesarios.\n- **Selección de razas:** los seis iconos de raza están aprobados por el usuario y documentados con clave semántica, autor y URL; los SVG aún deben descargarse, revisarse y sanitizarse antes de integrarse. Los iconos de las demás categorías siguen siendo candidatos.\n- **Arquitectura visual:** el sprite SVG local, el registro semántico, el renderizador y los créditos quedan aislados de reglas y vistas; la selección de las seis razas está aprobada y cada activo requiere atribución individual.\n- **Cobertura de especificación:** incluye razas/habilidades como datos, catálogo completo de equipo, modelo central, reglas de manos/armadura/accesorios, efectos de conjunto, preparación de mazo y flujo de preparación. La resolución efectiva de habilidades, ataques, defensa de combate y trampas queda para etapas posteriores; en esta etapa solo se almacenan datos y se calculan bonificaciones de conjunto pertinentes.
 - **Consistencia:** los contratos de `Catalogs`, `Character`, `Equipment` y `Setup` se mantienen idénticos entre tareas. Las tareas posteriores consumen solo interfaces producidas antes.
 - **Pruebas:** cada unidad comienza con RED, se confirma el motivo de fallo, se implementa lo mínimo, se corre la prueba focal y la suite de regresión.
 - **Review Focus:** cada uno de los cinco riesgos tiene una prueba en la tarea propietaria.
