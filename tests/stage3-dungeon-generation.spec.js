@@ -4,22 +4,6 @@ import { pathToFileURL } from "node:url";
 
 const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
 
-async function loadDungeon(page, random = () => 0.37) {
-  await page.goto(gameFile);
-  return page.evaluate((values) => {
-    const dev = window.FateweaverDev;
-    let index = 0;
-    dev.Random.setProvider(() => values[index++ % values.length]);
-    const dungeon = dev.Dungeon.create();
-    dev.Random.useDefault();
-    return {
-      dungeon,
-      catalog: window.FateweaverDungeon.rooms,
-      spiral: window.FateweaverDungeon.spiral
-    };
-  }, Array.from({ length: 128 }, (_, i) => random(i)));
-}
-
 test("Stage 3 exposes the room catalog and generation service", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => ({
@@ -62,7 +46,7 @@ test("room catalog preserves the exact interaction distribution", async ({ page 
 });
 
 test("generation creates exactly sixteen cards with thirteen unique normal rooms", async ({ page }) => {
-  const result = await loadDungeon(page);
+  await page.goto(gameFile);
   const summary = await page.evaluate(() => {
     const dungeon = window.FateweaverDev.Dungeon.create();
     const cards = dungeon.cells.map(cell => cell.card);
@@ -72,11 +56,11 @@ test("generation creates exactly sixteen cards with thirteen unique normal rooms
       unique: new Set(cards.map(card => card.id)).size,
       judges: cards.filter(card => card.id === "judge-room").length,
       objective1: cards.filter(card => card.id === "objective-1").length,
-      objective2: cards.filter(card => card.id === "objective-2").length
+      objective2: cards.filter(card => card.id === "objective-2").length,
+      catalog: window.FateweaverDungeon.rooms.length
     };
   });
-  expect(summary).toEqual({ total: 16, normal: 13, unique: 16, judges: 1, objective1: 1, objective2: 1 });
-  expect(result.catalog).toHaveLength(20);
+  expect(summary).toEqual({ total: 16, normal: 13, unique: 16, judges: 1, objective1: 1, objective2: 1, catalog: 20 });
 });
 
 test("judge and objectives are restricted to their correct pile positions", async ({ page }) => {
