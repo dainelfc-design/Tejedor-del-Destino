@@ -343,8 +343,11 @@
         Object.values(Catalogs).every(c => c.status === "not-loaded" && c.entries.length === 0));
 
       Random.setProvider(() => 0.25);
-      check("El proveedor de azar se puede sustituir", Random.value() === 0.25);
+      const injectedValue = Random.value();
       Random.useDefault();
+      check("El proveedor de azar se puede sustituir", injectedValue === 0.25);
+      check("El proveedor de azar vuelve al modo normal tras la prueba",
+        Random.value() >= 0 && Random.value() < 1);
 
       const passed = results.filter(r => r.passed).length;
       const failed = results.length - passed;
