@@ -85,13 +85,6 @@
             ...(revealed?{card:{id:card.id,name:card.name,kind:card.kind}}:{})
           }));
         },
-        reveal(x,y) {
-          const cell=cells.find(item=>item.x===x&&item.y===y);
-          if(!cell)return {ok:false,error:{code:"OUT_OF_BOUNDS",message:"La posición está fuera de la cuadrícula."}};
-          if(cell.revealed)return {ok:false,error:{code:"ALREADY_REVEALED",message:"La habitación ya está revelada."}};
-          cell.revealed=true;
-          return {ok:true,value:{x,y,card:clone(cell.card)}};
-        }
       };
     }
     return Object.freeze({create});
