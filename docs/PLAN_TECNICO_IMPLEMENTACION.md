@@ -125,8 +125,8 @@ Las interrupciones críticas tendrán prioridad: HP a cero conduce a derrota inm
 La interfaz se organizará por vistas y componentes:
 
 - Pantalla de introducción.
-- Selección de raza: mostrar dados, HP, combinación exacta de activación de la habilidad racial y su efecto desde el catálogo único.
-- Selección de equipo inicial: mostrar el icono junto al nombre de la pieza elegida en la vista previa existente, sin crear un selector ni una interacción duplicados.
+- Selección de raza: mostrar dados, HP, nombre de la habilidad racial, combinación exacta de activación y efecto desde el catálogo único.
+- Selección de equipo inicial: ofrecer exclusivamente las seis armas del equipo base y el Escudo Ligero base según la configuración de manos. Mostrar el icono junto al nombre de la pieza elegida en la vista previa existente, sin crear un selector ni una interacción duplicados. Las piezas no elegidas se incorporan al mazo inicial junto con todo el equipo de conjuntos y sin conjunto.
 - Revisión de personaje.
 - Pantalla Tejido de dados.
 - Pantalla de mazmorra.
