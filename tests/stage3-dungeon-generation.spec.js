@@ -14,7 +14,7 @@ test("Stage 3 exposes the room catalog and generation service", async ({ page })
   expect(result).toEqual({ engine: true, roomCount: 20, spiralCount: 16 });
 });
 
-test("room catalog preserves the exact opening distribution", async ({ page }) => {
+test("room catalog preserves the room-level opening configurations", async ({ page }) => {
   await page.goto(gameFile);
   const distribution = await page.evaluate(() => {
     const counts = {};
