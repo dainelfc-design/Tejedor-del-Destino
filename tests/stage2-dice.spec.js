@@ -409,6 +409,10 @@ test("the ready screen starts a map-free turn through preparation and rolling", 
   await page.getByRole("button", { name: "Completar preparación y lanzar dados" }).click();
   await expect(page.locator("#turn-status")).toContainText("Relances");
   await expect(page.locator("#dice-pool .die-card")).toHaveCount(5);
+  const reroll = page.getByRole("button", { name: "Relanzar seleccionados (0)" });
+  await expect(reroll).toBeDisabled();
+  await page.locator("#dice-pool .die-card").first().click();
+  await expect(page.getByRole("button", { name: "Relanzar seleccionados (1)" })).toBeEnabled();
 });
 
 test("Dwarf Artisan reward can be equipped or discarded without duplicating equipment", async ({ page }) => {
@@ -633,7 +637,7 @@ test("unassigned dice stay visibly color-coded during the roll and reroll phase"
     const filter = getComputedStyle(probe).filter;
     const colors = ["red", "green", "blue"].map(color => {
       probe.className = "die-card " + color + " unassigned";
-      return getComputedStyle(probe).backgroundImage;
+      return getComputedStyle(probe).borderTopColor;
     });
     probe.remove();
     return { colors, unassignedFilter: filter };
