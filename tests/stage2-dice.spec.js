@@ -419,24 +419,25 @@ test("confirming the character opens the dice screen directly and launches from 
 
 test("combination candidates render as compact colored dice cards with numeric faces", async ({ page }) => {
   await page.goto(gameFile);
-  const result = await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const character = dev.Character.create("human").value;
-    const turn = dev.Dice.createTurn(character);
-    [2, 2, 3, 4, 5, 6].forEach((value, i) => { turn.dice[i].value = value; turn.dice[i].status = "unassigned"; });
-    turn.phase = "combinations";
-    return dev.Dice.findCombinations(turn).length;
-  });
-  expect(result).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Revisar personaje" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
   await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const character = dev.Character.create("human").value;
-    const turn = dev.Dice.createTurn(character);
-    [2, 2, 3, 4, 5, 6].forEach((value, i) => { turn.dice[i].value = value; turn.dice[i].status = "unassigned"; });
-    turn.phase = "combinations";
-    window.__testTurn = turn;
+    const values = [1, 1, 2, 3, 4];
+    let index = 0;
+    window.FateweaverDev.Random.setProvider(() => (values[index++ % values.length] - 1) / 6);
   });
-  // The UI renderer is exercised through the public turn flow in the browser test suite.
+  await page.getByRole("button", { name: "Lanzar dados" }).click();
+  await page.getByRole("button", { name: "Terminar relances" }).click();
+  const cards = page.locator("#combo-candidates .combo-card");
+  await expect(cards).toHaveCountGreaterThan(0);
+  await expect(cards.first().locator(".combo-die")).toHaveCountGreaterThan(1);
+  await expect(cards.first().locator(".combo-die").first()).toContainText(/[1-6]/);
+  await expect(cards.first().locator(".combo-die.red, .combo-die.green, .combo-die.blue").first()).toBeVisible();
 });
 
 test("Dwarf Artisan reward can be equipped or discarded without duplicating equipment", async ({ page }) => {
