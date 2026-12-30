@@ -594,7 +594,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 
 #### Elfo — Explorador
 
-- **Activación:** conseguir tres dados consecutivos.
+- **Activación:** confirmar una escalera de exactamente 3 dados consecutivos. Una escalera de 4 o 5 dados no activa esta habilidad; el jugador decide libremente qué combinación confirmar.
 - Durante ese turno, reduce en 1 el valor necesario para **superar** una trampa.
 - No reduce los requisitos para desactivar trampas.
 
