@@ -46,7 +46,7 @@ test("the selected equipment preview places its icon beside the item name", asyn
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Humano" }).click();
-  await page.getByRole("button", { name: "Elegir raza" }).click();
+  await page.locator("#race-list .race button[data-choice]").first().click();
   await page.getByRole("button", { name: "Confirmar raza" }).click();
 
   await page.locator("#pick-primary").selectOption({ index: 1 });
