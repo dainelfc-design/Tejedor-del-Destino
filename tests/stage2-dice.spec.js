@@ -145,3 +145,75 @@ test("collapse ends the turn immediately without confirmation", async ({ page })
   expect(result).toEqual({ ok: true, confirmationRequired: false, phase: "ended" });
 });
 
+
+test("all nine combination families are recognized exactly", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const samples = {
+      pair: [2, 2, 4, 5, 6],
+      twoPairs: [2, 2, 5, 5, 6],
+      triple: [3, 3, 3, 5, 6],
+      four: [4, 4, 4, 4, 6],
+      five: [5, 5, 5, 5, 5],
+      full: [2, 2, 2, 6, 6],
+      straight3: [1, 2, 3, 5, 5],
+      straight4: [1, 2, 3, 4, 6],
+      straight5: [1, 2, 3, 4, 5]
+    };
+    return Object.entries(samples).map(([type, values]) => {
+      const state = dev.Dice.createTurn(dev.Character.create("human").value);
+      values.forEach((value, i) => { state.dice[i].value = value; });
+      dev.Dice.finishRerolls(state);
+      return [type, dev.Dice.findCombinations(state).some(c => c.type === type && c.diceIds.length === values.filter((_, i) => i < ({pair:2,twoPairs:4,triple:3,four:4,five:5,full:5,straight3:3,straight4:4,straight5:5})[type]).length)];
+    });
+  });
+  expect(result.every(([, found]) => found)).toBe(true);
+});
+
+test("turn preparation precedes the initial roll", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const started = dev.Turn.start(dev.Character.create("human").value, { turnNumber: 3 });
+    const before = { phase: started.value.phase, values: started.value.dice.map(d => d.value) };
+    const prepared = dev.Turn.completePreparation(started.value);
+    return { before, prepared: prepared.ok, after: started.value.phase, allRolled: started.value.dice.every(d => Number.isInteger(d.value)) };
+  });
+  expect(result.before).toEqual({ phase: "preparation", values: [null, null, null, null, null] });
+  expect(result.prepared).toBe(true);
+  expect(result.after).toBe("rerolling");
+  expect(result.allRolled).toBe(true);
+});
+
+test("racial turn effects trigger only from confirmed combinations", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const create = (race, values, type, count) => {
+      const state = dev.Dice.createTurn(dev.Character.create(race).value);
+      values.forEach((value, i) => { state.dice[i].value = value; });
+      dev.Dice.finishRerolls(state);
+      const ids = state.dice.slice(0, count).map(d => d.id);
+      const confirmed = dev.Dice.confirmCombination(state, { type, diceIds: ids });
+      dev.Dice.finishCombinations(state);
+      return { state, confirmed };
+    };
+    const human = create("human", [3, 3, 3, 2, 5], "triple", 3).state;
+    const orc = create("half-orc", [2, 2, 2, 5, 5], "full", 5).state;
+    const fairyCharacter = dev.Character.create("fairy").value;
+    fairyCharacter.hp = 4;
+    const fairy = dev.Dice.createTurn(fairyCharacter);
+    [6, 6, 6, 6, 6].forEach((v, i) => { fairy.dice[i].value = v; });
+    dev.Dice.finishRerolls(fairy);
+    dev.Dice.confirmCombination(fairy, { type: "five", diceIds: fairy.dice.map(d => d.id) });
+    dev.Dice.finishCombinations(fairy);
+    return {
+      humanChoice: human.pendingRacialChoice?.type,
+      orcReduction: orc.racialEffects.damageReduction,
+      fairyHp: fairyCharacter.hp,
+      fairyHealed: fairy.racialEffects.healed
+    };
+  });
+  expect(result).toEqual({ humanChoice: "adaptability", orcReduction: 2, fairyHp: 9, fairyHealed: 5 });
+});
