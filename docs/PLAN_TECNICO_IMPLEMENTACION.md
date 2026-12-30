@@ -55,21 +55,24 @@ El contenido pendiente se marcará como no disponible o incompleto. No se crear�
 
 ### 3.2. Estado central de partida
 
-Una estructura central será la autoridad sobre el estado actual. Como mínimo deberá contemplar:
+Una estructura central será la autoridad sobre el estado actual. Debe contener el estado completo y recuperable de una partida, no solo los datos visibles en la pantalla actual.
 
-- Fase general de la aplicación y pantalla actual.
-- Personaje: raza, HP, XP, equipo equipado, ranuras y efectos activos.
-- Dados: resultados, relances, combinaciones confirmadas, dados disponibles, agotados y fuera de combinaciones.
-- Turno: número, evento de preparación, puntos de movimiento y acciones realizadas.
-- Mazmorra: habitaciones, orientación, conexiones, revelación, ocupantes y estados de interacción.
-- Enemigos: identificador único de instancia, tipo, HP, posición, estado y orden de aparición.
-- Trampas: estado activa/desactivada, recompensa ya obtenida y demás indicadores requeridos.
-- Objetivos: objetivo asignado, etapa, pasos, progreso y resultado.
-- Juez: instancia, convocatoria, posición, estadísticas base y fortalecimientos acumulados.
-- Estado de resolución: combate, notificación pendiente, confirmación requerida e interrupciones.
-- Registro cronológico de acontecimientos.
+Como mínimo deberá contemplar:
 
-**Regla de identidad:** cada enemigo y cada habitación tendrán identificadores de instancia. Dos enemigos del mismo tipo no compartirán por accidente HP, posición ni estado.
+- **Flujo y turno:** fase general de la aplicación, pantalla actual, número y posición del turno, evento de preparación, puntos de movimiento, acciones realizadas y cualquier resolución pendiente.
+- **Personaje:** ficha completa, raza, atributos, HP actual y máximo, XP, modificadores y puntos temporales con su duración/estado, habilidad racial, equipo equipado, ranuras, conjuntos activos y cualquier reliquia o recompensa que forme parte de su estado.
+- **Dados:** identidad, color y valor de cada dado; tirada actual, relances restantes, combinaciones provisionales o confirmadas, y estado individual (disponible, agotado, inactivo/fuera de combinación u otro estado definido por el motor).
+- **Mazmorra:** resultado concreto de la generación y estado actual del mapa. Conservar la disposición y el orden de las habitaciones, sus identificadores, posiciones, orientación, conexiones, contenido, estado oculto/revelado y estado de cada interacción. No depender de volver a generar la mazmorra para reconstruir una partida guardada.
+- **Trampas:** instancia y habitación a la que pertenecen, estado activa/desactivada, consecuencias o recompensas ya resueltas y cualquier estado pendiente.
+- **Enemigos:** orden exacto de la pila/mazo disponible, enemigos que siguen en esa pila, instancias activas en la mazmorra, tipo, identificador, HP, posición, estado, orden de aparición y cualquier modificación acumulada. Las instancias del mismo tipo deben conservar estados independientes.
+- **Equipo y recompensas:** orden de la pila de equipo disponible, contenido y orden de la pila de descartes, equipo equipado por el personaje y cualquier estado de cartas o recompensas que ya se hayan obtenido. No reconstruir las pilas únicamente a partir de sus cantidades.
+- **Track y objetivos:** posición actual del marcador, etapa, objetivo u objetivos asignados, progreso de cada objetivo, cumplimiento o fracaso, recompensas obtenidas, posesión de reliquia cuando corresponda, convocatoria del Juez y penalizaciones/fortalecimientos persistentes. Separar la posición visible del track de los indicadores persistentes que no se revierten.
+- **Juez:** instancia, estado de convocatoria, posición, HP, estadísticas y fortalecimientos acumulados.
+- **Resolución e historial:** combate seleccionado, asignaciones pendientes, notificaciones y confirmaciones obligatorias, interrupciones, elecciones raciales pendientes y registro cronológico de acontecimientos.
+
+**Regla de identidad:** cada habitación, enemigo, trampa y elemento de estado que pueda tener evolución independiente tendrá un identificador estable. Dos instancias del mismo tipo no compartirán por accidente HP, posición, orientación, progreso ni estado.
+
+**Regla para una futura captura de guardado:** la captura deberá permitir reanudar la partida exactamente donde se interrumpió. Por ello conservará tanto los datos de dominio como el orden de las pilas/mazos y las decisiones provisionales o resoluciones pendientes que sean necesarias para continuar sin repetir ni omitir efectos. Si se decide permitir guardado solo entre turnos, esa restricción deberá definirse expresamente antes de implementarla.
 
 Los valores derivados —por ejemplo, defensa total, daño preparado o enemigos actualmente atacables— se calcularán desde el estado y los catálogos. No se guardarán como copias independientes salvo que una regla exija conservar expresamente un valor histórico.
 
@@ -227,7 +230,7 @@ Trabajo:
 
 **Criterio de salida:** se pueden ejecutar turnos de prueba sin mapa, verificando que los dados y el flujo respetan el reglamento.
 
-**Estado:** implementada en `prototype/fateweaver.html`. Playwright/Chromium verificó 23 pruebas (5 de regresión de Etapa 1 y 18 de Etapa 2) en la ejecución CI `52819440764`, con resultado satisfactorio.
+**Estado:** implementada en `prototype/fateweaver.html`. La ejecución CI más reciente disponible en esta rama (`52839640735`, commit `8fc94e1168891b1e0748d9100ebfde84e8fdea16`) terminó satisfactoriamente en Chromium. La suite cubre pruebas de regresión de Etapa 1 y pruebas de Etapa 2; no equivale todavía a una validación integral de una partida completa ni de los sistemas de mazmorra, enemigos y combate.
 
 **Límite de integración:** los eventos del track y las comprobaciones de objetivos que requieren enemigos/mapa quedan pendientes de las etapas que implementan esos sistemas. El motor bloquea la tirada inicial hasta que la preparación externa se marque como resuelta. Los modificadores raciales destinados a trampas y combate quedan almacenados para que esos sistemas los consuman posteriormente.
 
@@ -363,7 +366,7 @@ No es necesario resolver todos los detalles técnicos hoy, pero sí antes de que
 3. Formato de identificadores únicos para instancias.
 4. Contrato de las acciones: parámetros, validación, resultado y eventos emitidos.
 5. Qué estados temporales deben persistir entre turnos y cuáles se recalculan.
-6. Si habrá guardado de partida. El reglamento todavía no define persistencia; no se debe añadir un sistema de guardado por suposición.
+6. **Persistencia de partidas:** no implementar guardado, carga ni persistencia local en esta primera versión. Sí debe quedar definido el modelo de estado completo descrito en la sección 3.2, de modo que una futura aplicación pueda serializar y restaurar la mazmorra, personaje, pilas/mazos, enemigos, track, objetivos y resoluciones pendientes sin reconstruir ni perder información. Los detalles técnicos del formato de archivo y de la política de guardado se decidirán cuando se aborde esa futura funcionalidad.
 7. Formato de escenarios de prueba y herramienta de ejecución compatible con el entorno offline.
 
 La decisión de tecnología debe priorizar simplicidad, legibilidad y funcionamiento local. No se incorporará un framework pesado ni dependencias externas sin una necesidad demostrada.
