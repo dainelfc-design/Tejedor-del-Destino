@@ -325,7 +325,8 @@ document.getElementById("edit-race").addEventListener("click",()=>{Setup.returnT
 document.getElementById("edit-equipment").addEventListener("click",()=>{Setup.returnToEquipment();show("equipment");renderEquipmentPickers()});
 document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;EventLog.append("setup","Ficha confirmada; transición a generación de mazmorra.");document.getElementById("ready-summary").innerHTML=summaryHTML(result.value.character);show("ready")});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
-document.getElementById("run-tests").addEventListener("click",runStage1Tests);\ndocument.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
+document.getElementById("run-tests").addEventListener("click",runStage1Tests); 
+document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
 window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
