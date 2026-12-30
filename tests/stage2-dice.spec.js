@@ -66,6 +66,7 @@ test("combination discovery returns exact candidate dice without reserving them"
     const character = dev.Character.create("human").value;
     const state = dev.Dice.createTurn(character);
     state.dice.forEach((die, index) => { die.value = [2, 2, 3, 4, 5][index]; });
+    state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     const candidates = dev.Dice.findCombinations(state);
     return {
@@ -83,6 +84,7 @@ test("confirmed combinations cannot share dice and only their dice become availa
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
     [4, 4, 4, 2, 2].forEach((value, i) => { state.dice[i].value = value; });
+    state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     const triple = dev.Dice.confirmCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
     const overlap = dev.Dice.confirmCombination(state, { type: "pair", diceIds: [state.dice[0].id, state.dice[3].id] });
@@ -105,6 +107,7 @@ test("dice can be spent only once and spent dice become exhausted", async ({ pag
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
     [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; });
+    state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
     dev.Dice.finishCombinations(state);
@@ -121,6 +124,7 @@ test("turn ending with available dice requires confirmation; cancel preserves st
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
     [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; });
+    state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
     dev.Dice.finishCombinations(state);
@@ -164,7 +168,8 @@ test("all nine combination families are recognized exactly", async ({ page }) =>
     return Object.entries(samples).map(([type, values]) => {
       const state = dev.Dice.createTurn(dev.Character.create("human").value);
       values.forEach((value, i) => { state.dice[i].value = value; });
-      dev.Dice.finishRerolls(state);
+      state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
       return [type, dev.Dice.findCombinations(state).some(c => c.type === type && c.diceIds.length === values.filter((_, i) => i < ({pair:2,twoPairs:4,triple:3,four:4,five:5,full:5,straight3:3,straight4:4,straight5:5})[type]).length)];
     });
   });
@@ -193,7 +198,8 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     const create = (race, values, type, count) => {
       const state = dev.Dice.createTurn(dev.Character.create(race).value);
       values.forEach((value, i) => { state.dice[i].value = value; });
-      dev.Dice.finishRerolls(state);
+      state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
       const ids = state.dice.slice(0, count).map(d => d.id);
       const confirmed = dev.Dice.confirmCombination(state, { type, diceIds: ids });
       dev.Dice.finishCombinations(state);
@@ -205,6 +211,7 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     fairyCharacter.hp = 4;
     const fairy = dev.Dice.createTurn(fairyCharacter);
     [6, 6, 6, 6, 6].forEach((v, i) => { fairy.dice[i].value = v; });
+    fairy.phase = "rerolling";
     dev.Dice.finishRerolls(fairy);
     dev.Dice.confirmCombination(fairy, { type: "five", diceIds: fairy.dice.map(d => d.id) });
     dev.Dice.finishCombinations(fairy);
