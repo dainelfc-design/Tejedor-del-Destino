@@ -249,15 +249,15 @@ const Dice=(()=>{
   getCombinationGuidance(state){
    const race=Catalogs.races[state.character?.raceId],types=state.combinations.map(c=>c.type),id=state.character?.raceId;
    if(!race)return{abilityName:"",requirement:"",effect:"",satisfied:false,reminder:""};
-   const satisfied=id==="human"?types.includes("triple"):id==="elf"?types.some(t=>["straight3","straight4","straight5"].includes(t)):id==="dwarf"?state.combinations.length>=2:id==="half-orc"?types.includes("full"):id==="gnome"?types.includes("straight5"):id==="fairy"?types.includes("five"):false;
-   const target={human:"un trío",elf:"una escalera de 3, 4 o 5 dados consecutivos",dwarf:"dos combinaciones confirmadas", "half-orc":"un Full (trío + pareja)",gnome:"una escalera de 5 dados consecutivos",fairy:"cinco dados iguales"}[id];
+   const satisfied=id==="human"?types.includes("triple"):id==="elf"?types.includes("straight3"):id==="dwarf"?state.combinations.length>=2:id==="half-orc"?types.includes("full"):id==="gnome"?types.includes("straight5"):id==="fairy"?types.includes("five"):false;
+   const target={human:"un trío",elf:"una escalera de exactamente 3 dados consecutivos",dwarf:"dos combinaciones confirmadas", "half-orc":"un Full (trío + pareja)",gnome:"una escalera de 5 dados consecutivos",fairy:"cinco dados iguales"}[id];
    return{abilityName:race.ability.name,requirement:race.ability.triggerLabel,effect:race.ability.effect,satisfied,reminder:satisfied?"Requisito cumplido: "+race.ability.name+" está activada.":"Busca "+target+" para activar "+race.ability.name+"."};
   },
   isRacialCandidate(state,combination){
    if(state.phase!=="combinations"||!combination||this.getCombinationGuidance(state).satisfied)return false;
    const id=state.character?.raceId,type=combination.type;
    if(id==="human")return type==="triple";
-   if(id==="elf")return["straight3","straight4","straight5"].includes(type);
+   if(id==="elf")return type==="straight3";
    if(id==="dwarf")return state.combinations.length<2;
    if(id==="half-orc")return type==="full";
    if(id==="gnome")return type==="straight5";
