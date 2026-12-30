@@ -95,7 +95,7 @@ const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,ra
 deepFreeze(races);deepFreeze(equipment);
 const Catalogs=Object.freeze({races,equipment});
 const Ids=(()=>{let sequence=0;return{next(prefix="id"){sequence++;return prefix+"-"+sequence.toString(36).padStart(4,"0")},snapshot(){return sequence},restore(value){sequence=value},reset(){sequence=0}}})();
-const EventLog=(()=>{let entries=[];return{append(type,message,details=null){const entry=Object.freeze({id:Ids.next("event"),at:new Date().toISOString(),type,message,details});entries.push(entry);return entry},list(){return entries.map(x=>({...x}))},clear(){entries=[]},restore(value){entries=value.map(x=>({...x}))}}})();
+const EventLog=(()=>{let entries=[];return{append(type,message,details=null){const entry=Object.freeze({id:Ids.next("event"),at:new Date().toISOString(),type,message,details});entries.push(entry);renderEventLog();return entry},list(){return entries.map(x=>({...x}))},clear(){entries=[]},restore(value){entries=value.map(x=>({...x}))}}})();
 const Random=(()=>{let provider=Math.random;return{value(){const n=provider();if(!(n>=0&&n<1))throw Error("El proveedor de azar debe devolver un número entre 0 y 1.");return n},setProvider(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},useDefault(){provider=Math.random}}})();
 const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
 const Character={
@@ -215,6 +215,7 @@ function runStage1Tests(){
  test("invalid_loadout_does_not_mutate_character",()=>{const c=Character.create("human").value,before=JSON.stringify(c);Equipment.applyLoadout(c,{primary:"bastard-sword",secondary:"light-shield"});assert(JSON.stringify(c)===before,"La acción inválida mutó el personaje.")});
  test("character_starts_with_light_armor_and_no_accessories",()=>{const c=Character.create("elf").value;assert(c.equipment.armor==="light-armor"&&c.equipment.accessories.length===0,"Equipo inicial incorrecto.")});
  test("unknown_race_is_rejected",()=>assert(!Character.create("dragon").ok,"Se aceptó una raza inexistente."));
+ test("character_instances_have_unique_ids",()=>{const a=Character.create("human").value,b=Character.create("human").value;assert(a.id!==b.id,"Los personajes comparten identificador.")});
  test("characters_are_state_isolated",()=>{const a=Character.create("human").value,b=Character.create("human").value;a.hp--;assert(a.hp!==b.hp,"Dos personajes comparten estado.")});
  test("mage_set_grants_second_accessory_slot",()=>{const c=Character.create("human").value;c.equipment={primary:"energy-staff",secondary:null,armor:"mage-robe",accessories:["magic-orb"]};assert(Equipment.getDerived(c).accessorySlots===2,"No se concedió la segunda ranura Mago.")});
  test("initial_deck_excludes_equipped_and_is_unique",()=>{const d=Equipment.buildInitialDeck({primary:"light-sword",secondary:"light-shield"},()=>0.5);assert(!d.includes("light-sword")&&!d.includes("light-shield")&&!d.includes("light-armor")&&new Set(d).size===d.length,"Mazo inicial incorrecto.")});
@@ -292,6 +293,7 @@ function renderEquipmentPickers(){
  }
 }
 function selectedLoadoutFromUI(){const mode=document.getElementById("loadout-mode").value;return{primary:document.getElementById("pick-primary")?.value||"",secondary:mode==="two-hand"?null:(document.getElementById("pick-secondary")?.value||""),armor:"light-armor",accessories:[]}}
+function renderEventLog(){const list=document.getElementById("event-log");if(!list)return;list.replaceChildren();EventLog.list().slice().reverse().forEach(entry=>{const li=document.createElement("li");li.textContent=entry.type+" · "+entry.message;list.append(li)})}
 function summaryHTML(c){const race=Catalogs.races[c.raceId],eq=c.equipment;const names=id=>id?Catalogs.equipment[id].name:"—";return'<dl><dt>Raza</dt><dd>'+race.name+'</dd><dt>Dados iniciales</dt><dd><span class="red">Rojo '+race.dice.red+'</span> · <span class="green">Verde '+race.dice.green+'</span> · <span class="blue">Azul '+race.dice.blue+'</span></dd><dt>Salud</dt><dd>'+c.hp+' / '+c.maxHp+' HP</dd><dt>Mano principal</dt><dd>'+names(eq.primary)+'</dd><dt>Mano secundaria</dt><dd>'+names(eq.secondary)+'</dd><dt>Armadura</dt><dd>'+names(eq.armor)+'</dd><dt>Accesorio</dt><dd>Vacío</dd><dt>Habilidad racial</dt><dd>'+race.ability.name+' — '+race.ability.effect+'</dd><dt>Mazo inicial</dt><dd>'+c.deck.length+' piezas</dd></dl>'}
 EventLog.append("system","Base técnica de Etapa 1 inicializada.");
 document.getElementById("continue-intro").addEventListener("click",()=>{show("race");renderRaces()});
@@ -303,7 +305,7 @@ document.getElementById("edit-equipment").addEventListener("click",()=>{Setup.re
 document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;EventLog.append("setup","Ficha confirmada; transición a generación de mazmorra.");document.getElementById("ready-summary").innerHTML=summaryHTML(result.value.character);show("ready")});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 document.getElementById("run-tests").addEventListener("click",runStage1Tests);
-const eventList=document.getElementById("event-log");EventLog.list().slice().reverse().forEach(entry=>{const li=document.createElement("li");li.textContent=entry.type+" · "+entry.message;eventList.append(li)});
+renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
 window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
 })();
