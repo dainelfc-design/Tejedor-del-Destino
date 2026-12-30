@@ -125,8 +125,8 @@ Las interrupciones críticas tendrán prioridad: HP a cero conduce a derrota inm
 La interfaz se organizará por vistas y componentes:
 
 - Pantalla de introducción.
-- Selección de raza.
-- Selección de equipo inicial.
+- Selección de raza: mostrar dados, HP, combinación exacta de activación de la habilidad racial y su efecto desde el catálogo único.
+- Selección de equipo inicial: mostrar el icono junto al nombre de la pieza elegida en la vista previa existente, sin crear un selector ni una interacción duplicados.
 - Revisión de personaje.
 - Pantalla Tejido de dados.
 - Pantalla de mazmorra.
@@ -139,7 +139,7 @@ La interfaz se organizará por vistas y componentes:
 - Ayuda.
 - Modo de prueba.
 
-Los componentes visuales recibirán información ya calculada y emitirán acciones. No contendrán reglas duplicadas.
+Los componentes visuales recibirán información ya calculada y emitirán acciones. No contendrán reglas duplicadas. La condición visible de cada habilidad racial y su efecto se consumirán del catálogo único de razas; la vista de equipo reutilizará el selector y la vista previa existentes para colocar el icono junto al nombre de la pieza.
 
 Las ventanas contextuales deberán poder cerrarse o confirmarse conforme al estado de la acción. Cerrar una ventana de combate, por ejemplo, no debe borrar el combate ni las asignaciones pendientes.
 
