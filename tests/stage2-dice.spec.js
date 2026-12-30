@@ -434,8 +434,8 @@ test("combination candidates render as compact colored dice cards with numeric f
   await page.getByRole("button", { name: "Lanzar dados" }).click();
   await page.getByRole("button", { name: "Terminar relances" }).click();
   const cards = page.locator("#combo-candidates .combo-card");
-  await expect(cards).toHaveCountGreaterThan(0);
-  await expect(cards.first().locator(".combo-die")).toHaveCountGreaterThan(1);
+  expect(await cards.count()).toBeGreaterThan(0);
+  expect(await cards.first().locator(".combo-die").count()).toBeGreaterThan(1);
   await expect(cards.first().locator(".combo-die").first()).toContainText(/[1-6]/);
   await expect(cards.first().locator(".combo-die.red, .combo-die.green, .combo-die.blue").first()).toBeVisible();
 });
