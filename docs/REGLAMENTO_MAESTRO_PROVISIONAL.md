@@ -1737,6 +1737,46 @@ La Cámara del Juez también es el lugar al que se devuelve la reliquia del prim
 
 La Cámara debe permitir volver al menú principal de sus interacciones después de cerrar una consulta. Cada interacción debe estar disponible únicamente cuando corresponda al estado real de la partida.
 
+### 25.6. Juez: Met Atron
+
+**CONFIRMADO — primera ficha de Juez definida.** Met Atron es uno de los Tejedores más antiguos. Su personalidad es arrogante y transmite la autoridad de una entidad que considera a los aspirantes muy por debajo de su nivel. No se presenta personalmente: ha enviado únicamente un avatar, porque no considera digno a ningún aspirante de estar frente a él. El avatar es poderoso, pero no posee habilidades propias.
+
+**Estadísticas base**
+
+| Atributo | Valor |
+|---|---:|
+| Salud máxima | 16 |
+| Defensa | 6 |
+| Movimiento por activación | 2 |
+| Tipo de ataque de activación | A distancia |
+| Daño base de activación | 4 |
+| Alcance de activación | 2 |
+| Contraataque cuerpo a cuerpo | +3 |
+| Contraataque a distancia | +4 |
+| Contraataque mágico | +2 |
+| Habilidades propias | Ninguna |
+
+Los valores anteriores son los valores base de Met Atron. Los incrementos que reciba por objetivos incumplidos se aplican conforme a la sección 8.6 y se acumulan permanentemente: por cada objetivo incumplido obtiene +1 al daño de activación, +1 defensa y +1 a cada uno de sus tres valores de contraataque. Estos incrementos no constituyen habilidades propias.
+
+**Generación y activación**
+
+- Met Atron se genera conforme al evento del turno 13 descrito en la sección 8.7.
+- No se mueve ni ataca durante el mismo turno en que es convocado.
+- En cada activación posterior se mueve hasta 2 habitaciones hacia el jugador.
+- Si al terminar su movimiento se encuentra a distancia 2 o menos y tiene línea de visión hacia el jugador, realiza su ataque a distancia durante esa misma activación.
+- Su ataque de activación causa 4 de daño base, antes de aplicar los incrementos permanentes que correspondan por objetivos incumplidos.
+- El daño de activación se resuelve conforme a las reglas generales de la sección 13. No se confunde con el contraataque que Met Atron realiza durante un combate iniciado por el jugador; este último utiliza el valor de contraataque correspondiente al tipo de ataque elegido según la sección 14.5.
+
+**Habilidades y fortalecimientos**
+
+Met Atron no tiene habilidades especiales propias. No se le asignan habilidades adicionales aleatorias por objetivos incumplidos: su fortalecimiento procede exclusivamente de las bonificaciones generales descritas en la sección 8.6. Tampoco recibe los fortalecimientos destinados a enemigos normales de la sección 8.5.
+
+**Mensaje de generación**
+
+Al convocarse Met Atron, mostrar exactamente:
+
+«Puedes correr, esconderte y gritar todo lo que quieras... No saldrás de aquí.»
+
 # PARTE IX — REQUISITOS DE IMPLEMENTACIÓN Y PRUEBAS
 
 ## 26. Arquitectura de software
@@ -1841,7 +1881,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
 2. Diseñar los otros siete objetivos del catálogo inicial de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
-3. Diseñar los seis Jueces: estadísticas, habilidades, reglas particulares y textos narrativos.
+3. (Parcialmente resuelto en la sección 25.6) Primera ficha de Juez: Met Atron. Quedan por diseñar los otros cinco Jueces del catálogo, con sus estadísticas, habilidades, reglas particulares y textos narrativos.
 4. Diseñar el catálogo de fragmentos de destino y sus efectos.
 5. Precisar el objetivo de la Sala de Adivinación y cualquier texto o secuencia de interacción que deba recuperarse o confirmarse.
 6. Completar las reglas de guardianes, élites y enemigos especiales.
