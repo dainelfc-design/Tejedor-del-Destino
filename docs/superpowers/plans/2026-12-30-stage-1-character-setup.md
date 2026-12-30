@@ -20,7 +20,7 @@
 - No se inventarán reglas, estadísticas, contenido, textos literales ni comportamientos pendientes.
 - Una pieza de equipo debe estar en una única zona: equipada, mazo o descarte.
 - El documento maestro prevalece sobre el código y sobre documentación técnica anterior.
-- No se añadirá una fase de revisión independiente entre selección de equipo y generación de mazmorra.
+- Después de confirmar el equipo, se abrirá la ventana de revisión y confirmación del personaje definida en las secciones 2.1 y 2.3 del reglamento.
 - No se tocará el HTML legado ni se integrará a `main` durante esta etapa.
 
 ## Review Focus
@@ -28,7 +28,7 @@
 1. **Sustitución de equipo a dos manos y de dos manos:** al cambiar de configuración, liberar ambas ranuras de mano y no dejar piezas huérfanas.
 2. **Estado tras rechazar una acción:** una selección incompatible no debe alterar equipo, zonas, efectos ni mazo.
 3. **Identidad y unicidad del equipo:** ninguna pieza puede aparecer equipada y en el mazo/descarte, ni duplicarse por volver atrás.
-4. **Límites de accesorios al perder la bonificación Mago:** no inventar qué accesorio se conserva; si el caso aparece antes de que la regla se aclare, exigir decisión explícita y no mutar.
+4. **Pérdida de la ranura adicional Mago:** si hay dos accesorios equipados, el jugador elige cuál descarta; confirmar la elección antes de mutar y conservar el otro.
 5. **Reinicio y repetición de preparación:** resetear o volver a una selección anterior no debe conservar raza, HP, efectos o piezas de una preparación previa.
 
 ---
@@ -51,7 +51,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - `Equipment.applyLoadout(character, loadout)`: aplica únicamente una configuración validada y devuelve nuevo estado.
 - `Equipment.getDerived(character)`: calcula ranuras disponibles, conteos de conjunto y bonificaciones activas desde equipo equipado.
 - `Equipment.buildInitialDeck(loadout, random)`: devuelve las piezas no iniciales en orden mezclado, excluyendo Armadura Ligera.
-- `Setup`: controla selección de raza, selección de una configuración inicial y confirmación que transiciona directamente a la fase de generación de mazmorra.
+- `Setup`: controla introducción, selección de raza, selección de equipo, ventana de revisión del personaje, retorno editable a raza/equipo y confirmación final que inicia la generación oculta de mazmorra.
 - Las operaciones fallidas devolverán un resultado explícito y no mutarán el estado recibido.
 
 ## Task 1: Pruebas de etapa y superficie de diagnóstico
@@ -140,11 +140,11 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - Consumes: personaje equipado y catálogo.
 - Produces: `Equipment.getDerived(character)`, que devuelve conteos de piezas por conjunto, ranuras disponibles y bonificaciones activas calculadas.
 
-- [ ] **Step 1: Añadir pruebas RED** `warrior_set_two_and_three_piece_thresholds`, `thief_set_two_and_three_piece_thresholds`, `mage_set_two_and_three_piece_thresholds`, `derived_effects_change_after_replacement`, `accessory_capacity_returns_to_one_when_mage_threshold_lost`.
+- [ ] **Step 1: Añadir pruebas RED** `warrior_set_two_and_three_piece_thresholds`, `thief_set_two_and_three_piece_thresholds`, `mage_set_two_and_three_piece_thresholds`, `derived_effects_change_after_replacement`, `accessory_capacity_returns_to_one_when_mage_threshold_lost`, `player_selects_accessory_to_discard_when_mage_threshold_lost`, `cancel_accessory_discard_keeps_both_accessories_and_set_bonus_state_unchanged`.
 - [ ] **Step 2: Ejecutar y confirmar RED**.
 - [ ] **Step 3: Implementar cálculo derivado**: Guerrero 2 piezas +1 ataque total cuerpo a cuerpo, 3 piezas +1 dado rojo; Ladrón 2 piezas −1 valor requerido para desactivar trampas, 3 piezas +1 dado verde; Mago 2 piezas +1 espacio accesorio, 3 piezas +1 dado azul.
-- [ ] **Step 4: Añadir prueba de caso ambiguo de accesorios.** Si perder la segunda ranura Mago deja dos accesorios equipados, la operación debe devolver `decision_required` sin mutar. No decidir automáticamente cuál se conserva: el reglamento no especifica criterio.
-- [ ] **Step 5: Ejecutar pruebas de umbrales, sustitución y caso ambiguo**, luego suite completa.
+- [ ] **Step 4: Implementar la resolución interactiva de exceso de accesorios.** Si al perder la bonificación Mago quedan dos accesorios equipados, la operación devuelve `decision_required` con ambos IDs; la interfaz solicita al jugador cuál descartar. Confirmar descarta únicamente el accesorio elegido y conserva el otro. Cancelar no altera el equipo ni aplica parcialmente el cambio de conjunto.
+- [ ] **Step 5: Ejecutar pruebas** de selección de accesorio a descartar, confirmación, cancelación, no-mutación y conservación del accesorio no elegido; luego suite completa.
 - [ ] **Step 6: Refactorizar** para que los efectos se calculen desde piezas equipadas; evitar mantener conteos o bonus duplicados en el estado.
 
 ## Task 7: Construcción del mazo inicial
@@ -171,7 +171,7 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - Consumes: `Character.create`, `Equipment.validateLoadout`, `Equipment.applyLoadout`, `Equipment.buildInitialDeck`, `Equipment.getDerived`, `Flow`.
 - Produces: `Setup` y vistas de introducción, selección de raza y selección de equipo.
 
-- [ ] **Step 1: Añadir pruebas RED** `setup_starts_at_intro`, `race_selection_updates_character_preview`, `race_list_is_vertical_and_single_expanded`, `equipment_selection_offers_exactly_three_configurations`, `confirm_setup_transitions_directly_to_dungeon_generation`, `back_navigation_does_not_duplicate_equipment`.
+- [ ] **Step 1: Añadir pruebas RED** `setup_starts_at_intro`, `race_selection_updates_character_preview`, `race_list_is_vertical_and_single_expanded`, `equipment_selection_offers_exactly_three_configurations`, `confirm_character_opens_review_window`, `review_window_can_return_to_race_or_equipment`, `final_character_confirmation_starts_dungeon_generation`, `back_navigation_does_not_duplicate_equipment`.
 - [ ] **Step 2: Ejecutar y confirmar RED** por ausencia de vistas/transiciones.
 - [ ] **Step 3: Implementar secuencia** introducción/lore → selección de raza → selección de equipo inicial → generación de mazmorra. La lista de razas es vertical; solo una ficha racial se despliega a la vez, inmediatamente debajo de la raza elegida. La selección de equipo permite exactamente las tres configuraciones reglamentarias. Mostrar una vista resumida de personaje dentro de la propia pantalla de selección si resulta útil, pero no añadir una fase/pantalla independiente de revisión entre equipo y generación.
 - [ ] **Step 4: Conectar confirmación** para validar, aplicar equipo, construir el mazo y transicionar directamente a la fase de generación. La generación real de mazmorra queda fuera de esta etapa; la transición solo debe dejar el estado preparado en la fase correcta.
@@ -199,6 +199,6 @@ Los nombres siguientes son contratos internos de esta etapa; se deben mantener c
 - **Pruebas:** cada unidad comienza con RED, se confirma el motivo de fallo, se implementa lo mínimo, se corre la prueba focal y la suite de regresión.
 - **Review Focus:** cada uno de los cinco riesgos tiene una prueba en la tarea propietaria.
 - **Proporción:** se evita describir algoritmos obvios; se fijan interfaces, valores exactos, secuencia y resultados esperados.
-- **Pendiente explícito:** el reglamento no define qué accesorio conservar al perder la segunda ranura Mago; el plan bloquea la mutación automática en ese caso hasta que exista una regla confirmada.
-- **Decisión de flujo:** no hay pantalla separada de revisión; el resumen se integra en selección de equipo y la confirmación pasa directamente a generación de mazmorra.
+- **Accesorios Mago:** la regla queda explicitada en el reglamento: cuando se pierde la segunda ranura y hay dos accesorios equipados, el jugador escoge cuál descartar; la elección se confirma antes de aplicar el cambio.
+- **Flujo de confirmación:** existe una ventana de revisión del personaje después de confirmar el equipo. Desde ella se puede volver a raza o equipo; solo al confirmar la ficha y pulsar «Comenzar» se inicia la generación oculta de la mazmorra.
 - **Inventario de equipo:** el catálogo contiene 34 piezas: 8 base + 3 Guerrero + 3 Ladrón + 3 Mago + 17 sin conjunto. La prueba de completitud debe comparar cada ID de pieza listado en las secciones 18–22.
