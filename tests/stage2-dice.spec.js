@@ -249,3 +249,32 @@ test("the ready screen starts a map-free turn through preparation and rolling", 
   await expect(page.locator("#turn-status")).toContainText("Relances");
   await expect(page.locator("#dice-pool .die-card")).toHaveCount(5);
 });
+
+test("Dwarf Artisan reward can be equipped or discarded without duplicating equipment", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("dwarf").value;
+    character.equipment = { primary: "light-sword", secondary: "light-shield", armor: "light-armor", accessories: [] };
+    character.deck = ["hide-armor"];
+    const state = dev.Dice.createTurn(character);
+    [2, 2, 3, 3, 4].forEach((v, i) => { state.dice[i].value = v; state.dice[i].status = "unassigned"; });
+    state.phase = "rerolling";
+    dev.Dice.finishRerolls(state);
+    dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
+    dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(2, 4).map(d => d.id) });
+    dev.Dice.finishCombinations(state);
+    const blocked = dev.Dice.spend(state, [state.dice[4].id]);
+    const reward = dev.Dice.resolveDwarfReward(state, { source: "deck", itemId: "hide-armor", action: "equip", slot: "armor" });
+    const zones = [...Object.values(state.character.equipment).flat().filter(Boolean), ...state.character.deck, ...state.character.discard];
+    return {
+      pending: state.pendingRacialReward,
+      blockedUntilResolved: !blocked.ok,
+      rewardOk: reward.ok,
+      armor: state.character.equipment.armor,
+      oldArmorDiscarded: state.character.discard.includes("light-armor"),
+      uniqueZones: new Set(zones).size === zones.length
+    };
+  });
+  expect(result).toEqual({ pending: false, blockedUntilResolved: true, rewardOk: true, armor: "hide-armor", oldArmorDiscarded: true, uniqueZones: true });
+});
