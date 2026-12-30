@@ -1107,7 +1107,7 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 ### 8.7. Generación y activación del Juez
 
 - El Juez se genera al comienzo del turno 13, como evento propio de ese turno.
-- Desde que se genera, el Juez queda activo y se activa todos los turnos: se mueve hacia el jugador y ataca si alcanza el rango de su ataque.
+- Desde que se genera, el Juez queda activo, pero **no se mueve ni ataca durante el mismo turno de su convocatoria**. Su primera activación ocurre en el turno siguiente. A partir de entonces, se activa en cada turno posterior: se mueve hacia el jugador y ataca si alcanza el rango de su ataque.
 - Los fortalecimientos I, II y III no modifican las estadísticas del Juez. Solo recibe las bonificaciones correspondientes a los objetivos incumplidos.
 
 ## 8.8 Victoria y derrota
