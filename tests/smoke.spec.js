@@ -38,7 +38,7 @@ test("racial detail explains the exact combination that activates the ability", 
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator("#race-list .race[data-race-id=\"human\"]").click();
 
-  await expect(page.locator(".race-detail")).toContainText(
+  await expect(page.locator("#race-list .race[data-race-id=\"human\"] .race-detail")).toContainText(
     "Trío: tres dados del mismo valor."
   );
 });
@@ -46,7 +46,7 @@ test("racial detail explains the exact combination that activates the ability", 
 test("the selected equipment preview places its icon beside the item name", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
-  await page.getByRole("button", { name: "Humano" }).click();
+  await page.locator("#race-list .race[data-race-id=\"human\"]").click();
   
   await page.getByRole("button", { name: "Confirmar raza" }).click();
 
