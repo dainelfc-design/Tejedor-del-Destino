@@ -144,3 +144,4 @@ test("collapse ends the turn immediately without confirmation", async ({ page })
   });
   expect(result).toEqual({ ok: true, confirmationRequired: false, phase: "ended" });
 });
+
