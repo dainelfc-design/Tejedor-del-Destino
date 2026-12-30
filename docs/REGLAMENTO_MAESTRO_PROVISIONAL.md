@@ -84,7 +84,7 @@ Esta información establece el contexto narrativo de la mazmorra y da sentido a 
 
 ### 2.2. Introducción a los atributos y los hilos del destino
 
-**CONFIRMADO — FLUJO NARRATIVO Y PRESENTACIÓN DE MECÁNICAS.** Esta pantalla aparece inmediatamente después de que el jugador pulse **Continuar** en la introducción general de Fateweaver y antes de mostrar las razas disponibles.
+**CONFIRMADO — CONTENIDO INTEGRADO EN LA SELECCIÓN DE RAZA.** Esta explicación no constituye una pantalla independiente. Se presenta dentro de la pantalla de selección de raza, antes o junto a la lista de razas, para que el jugador conozca los colores y atributos al comparar las opciones.
 
 **Función narrativa**
 El texto explica que, al adoptar un cuerpo mortal para afrontar la prueba, los hilos del destino del Fateweaver adquieren una manifestación física. Esa manifestación se expresa mediante los atributos del cuerpo y se representa visualmente con los dados de distintos colores.
@@ -96,11 +96,10 @@ El texto explica que, al adoptar un cuerpo mortal para afrontar la prueba, los h
 
 Los colores son la representación visible de los hilos del destino y de los atributos que estos manifiestan en el cuerpo adoptado.
 
-**Secuencia de pantallas**
-1. El jugador pulsa **Continuar** en la introducción general.
-2. Se muestra esta explicación narrativa sobre el cuerpo mortal, los hilos del destino y los atributos.
-3. Se presentan los tres colores de dados y sus significados.
-4. Al terminar la explicación, el jugador continúa a la pantalla de **selección de raza**, donde puede comparar la distribución de dados de cada raza.
+**Presentación**
+- Después de pulsar **Continuar** en la introducción, el jugador pasa directamente a la pantalla de selección de raza.
+- La explicación narrativa sobre los hilos del destino, los atributos y los tres colores de dados aparece integrada en esa misma pantalla.
+- No se intercala una pantalla independiente entre la introducción y la selección de raza.
 
 **Comportamiento y coherencia**
 - Esta explicación debe aparecer antes de que el jugador tenga que escoger una raza.
@@ -451,7 +450,7 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - Presenta sus estadísticas base y sus valores actuales: vida actual y máxima, ataque, defensa, daño de activación y daño de contraataque, siempre que esos atributos estén definidos para el Juez seleccionado.
 - Los valores base y los incrementos acumulados deben distinguirse visualmente. Los valores actuales reflejan todas las modificaciones aplicables y no se calculan mediante una copia independiente de las estadísticas del Juez.
 - Incluye un registro individual de los objetivos incumplidos. Cada entrada identifica la etapa/objetivo que fracasó y muestra la penalización que produjo.
-- Cada objetivo incumplido concede permanentemente al Juez **+1 ataque, +1 defensa y +1 contraataque**, conforme a la sección 8.6. Las penalizaciones se acumulan si fracasan ambos objetivos; no se sustituyen entre sí.
+- Cada objetivo incumplido concede permanentemente al Juez **+1 al daño de activación, +1 defensa y +1 a cada uno de sus tres valores de contraataque**, conforme a la sección 8.6. Las penalizaciones se acumulan si fracasan ambos objetivos; no se sustituyen entre sí.
 - Incluye un resumen de los incrementos acumulados, mostrando por separado el total añadido a ataque, defensa y contraataque.
 - La vida actual se actualiza durante el combate. Las estadísticas y los incrementos se actualizan automáticamente cuando se aplica una penalización u otro efecto que modifique al Juez.
 - La tarjeta muestra el estado del Juez: **pendiente**, **generado** o **derrotado**.
@@ -760,31 +759,31 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 |---:|---|:---:|:---:|:---:|:---:|---|---|---|
 | 1 | Cámara de los Dardos | Sí | No | Sí | No | Trampa | Activar trampa: Dardos | Intentar desactivar Dardos |
 | 2 | Cámara de Recuperación | Sí | No | Sí | No | Solo interacción | Buscar | Ninguna |
-| 3 | Vestíbulo del Guardián Errante | Sí | No | No | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 3 | Vestíbulo del Guardián Errante | Sí | No | No | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 4 | Cámara de los Portales | No | Sí | Sí | Sí | Solo interacción | Teletransportación | Ninguna |
 | 5 | Cámara de la Llama Azul | No | Sí | Sí | Sí | Trampa | Activar trampa: Bola de fuego | Intentar desactivar Bola de fuego |
-| 6 | Cruce del Acechador | Sí | Sí | Sí | No | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 6 | Cruce del Acechador | Sí | Sí | Sí | No | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 7 | Cámara del Derrumbe | Sí | Sí | Sí | Sí | Trampa | Activar trampa: Derrumbe | Intentar desactivar Derrumbe |
 | 8 | Fuente de la Vida | No | Sí | Sí | Sí | Solo interacción | Fuente de curación | Ninguna |
-| 9 | Sala del Vigía | No | Sí | Sí | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 9 | Sala del Vigía | No | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 10 | Cámara de las Púas | Sí | Sí | Sí | No | Trampa | Activar trampa: Foso de púas | Intentar desactivar Foso de púas |
 | 11 | Observatorio del Porvenir | Sí | No | No | Sí | Solo interacción | Previsión Lejana | Ninguna |
-| 12 | Cámara del Cazador | Sí | Sí | Sí | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 12 | Cámara del Cazador | Sí | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 13 | Sala del Destino Inestable | No | Sí | Sí | Sí | Trampa | Activar trampa: Inestabilidad del destino | Intentar desactivar Inestabilidad del destino |
-| 14 | Cruce de la Sombra | Sí | Sí | Sí | No | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 14 | Cruce de la Sombra | Sí | Sí | Sí | No | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 15 | Cámara de la Roca Rodante | Sí | Sí | Sí | Sí | Trampa | Activar trampa: Roca rodante | Intentar desactivar Roca rodante |
 | 16 | Cámara de la Muerte Súbita | Sí | No | No | Sí | Solo interacción | Destino Mortal | Ninguna |
 | 17 | Altar del Intercambio Vital | Sí | Sí | Sí | Sí | Solo interacción | Convertidor de destino | Ninguna |
-| 18 | Cámara del Devorador | Sí | Sí | Sí | Sí | Enemigo | Generar un enemigo aleatorio en esta habitación | Buscar |
+| 18 | Cámara del Devorador | Sí | Sí | Sí | Sí | Enemigo | Generación automática al revelar la habitación | Buscar |
 | 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
 | 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
 **Reglas comunes según el tipo de habitación:**
-- **Habitaciones con trampas:** la interacción principal activa/resuelve la trampa indicada en la ficha. La interacción secundaria permite intentar desactivar esa misma trampa. Superar la prueba de activación no desactiva la trampa; su prueba y su desactivación son acciones independientes. Se aplican los requisitos, consecuencias y recompensas de la Parte V.
-- **Habitaciones con enemigos:** la interacción principal saca un enemigo aleatorio de la pila de enemigos y lo activa en la posición de esa habitación. La habitación no determina qué enemigo aparece. Inicialmente se genera un solo enemigo. La interacción secundaria es siempre **Buscar**.
+- **Habitaciones con trampas:** la trampa se resuelve automáticamente cuando el jugador entra en la habitación y está activa. No existe una interacción manual para activarla. La interacción secundaria permite intentar desactivar esa misma trampa, de forma opcional, conforme a la Parte V.
+- **Habitaciones con enemigos:** el enemigo se genera automáticamente cuando se revela por primera vez la habitación, ya sea al entrar o mediante Previsión/Previsión Lejana. No existe una interacción manual para generar enemigos. La interacción secundaria es **Buscar**, disponible cuando no haya un encuentro obligatorio pendiente. Los eventos de Generación del track se resuelven por separado en la Cámara del Juez.
 - **Habitaciones de solo interacción:** tienen únicamente la interacción principal propia indicada en la tabla; no tienen interacción secundaria.
 - Una habitación conserva sus propiedades aunque no sea seleccionada para una partida.
-- La generación de un enemigo por interacción de habitación no debe confundirse con los eventos de Generación del track ni con el descubrimiento de una habitación no revelada: cada caso conserva su propio procedimiento y consecuencias según las secciones 8 y 10.
+- La generación al revelar una habitación y la generación por evento del track son los únicos procedimientos ordinarios de generación; ambos utilizan la pila de enemigos según la sección 10.
 
 ---
 
@@ -874,15 +873,20 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 **Definición de emboscada:** se produce una emboscada exclusivamente cuando el jugador entra en una habitación que todavía no estaba revelada y, al revelarla y confirmar su entrada, descubre que contiene un enemigo. Encontrar un enemigo en una habitación que ya estaba revelada no constituye una emboscada. Revelar una habitación a distancia mediante Previsión o Previsión Lejana tampoco constituye una emboscada, porque el jugador no entra en ella.
 
 **Entrada en habitaciones con enemigos**
-- Siempre que el jugador entre en una habitación que contenga un enemigo activo, su movimiento queda interrumpido y debe resolver el encuentro mediante combate, salvo que tenga equipada la **Capa de Sombras**. La capa permite atravesar habitaciones con enemigos sin que su presencia bloquee el movimiento.
+- Si el jugador entra en una habitación ya revelada que contiene enemigos activos, sin la **Capa de Sombras** se inicia combate y el movimiento queda bloqueado. Con la Capa de Sombras puede atravesarla sin iniciar combate.
+- La Capa de Sombras solo permite atravesar habitaciones previamente reveladas con enemigos. No evita el daño ni el combate de una emboscada y no evita el efecto de una trampa activa.
 - Si la habitación ya estaba revelada antes de entrar, el encuentro no es una emboscada. Sin la Capa de Sombras, el movimiento se interrumpe, pero el jugador conserva todos los puntos de movimiento acumulados. Si derrota al enemigo y todavía tiene puntos, puede continuar moviéndose sin gastar otro dado. Si no le quedan puntos, no puede continuar moviéndose con ese desplazamiento.
-- Si la habitación estaba sin revelar y el jugador descubre al enemigo al entrar, se produce una emboscada. Sin la Capa de Sombras, el movimiento se interrumpe y el jugador pierde todos los puntos de movimiento acumulados que aún conservaba. Con la Capa de Sombras, la emboscada se produce igualmente, pero el jugador conserva esos puntos y puede continuar moviéndose: la capa evita el bloqueo del movimiento y la pérdida de puntos, pero no evita ni elimina la emboscada.
-- La Capa de Sombras no elimina al enemigo, no lo desactiva ni impide que permanezca activo. Su efecto se limita a permitir el desplazamiento a través de habitaciones con enemigos y a evitar la pérdida de puntos de movimiento que, de otro modo, causaría una emboscada.
+- Si la habitación estaba sin revelar y, al revelarla y confirmar la entrada, aparece un enemigo, se produce una emboscada: el jugador recibe inmediatamente 1 punto de daño y se inicia combate normalmente, incluso si tiene la Capa de Sombras. La capa no evita ni reduce el daño, no evita el combate y no permite atravesar esa emboscada.
+- La Capa de Sombras no elimina ni desactiva enemigos. Su efecto se limita a permitir el desplazamiento a través de habitaciones ya reveladas que contengan enemigos, sin iniciar combate.
 
 **Trampas e interacciones**
-- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y obliga a resolver el evento de trampa antes de continuar. Resolver la prueba de la trampa no hace perder por sí solo los puntos de movimiento restantes. Si no hay un enemigo que bloquee el movimiento y todavía quedan puntos, el jugador puede continuar moviéndose.
+- Entrar en una habitación con una trampa activa interrumpe temporalmente el desplazamiento y obliga a resolver primero la prueba de superación. Si hay también un enemigo, la trampa se resuelve antes del combate. Tras la notificación del resultado, el movimiento se reanuda si ningún enemigo lo bloquea y quedan puntos de movimiento. La prueba de superación no consume los puntos de movimiento restantes.
 - La Capa de Sombras no evita ni elimina la obligación de resolver una trampa activa.
-- La interacción normal de una habitación no consume ni modifica los puntos de movimiento que queden del dado utilizado para moverse.
+- Si una habitación revelada contiene una trampa activa y un enemigo que llegó allí posteriormente, la trampa se resuelve primero y después se inicia el combate.
+- Una habitación que se revela por primera vez no puede contener simultáneamente el símbolo de enemigo y el de trampa.
+- La prueba de superación es obligatoria si existe un dado disponible que cumpla sus requisitos: el jugador elige uno de esos dados, lo consume y supera la trampa. Si no dispone de un dado válido, recibe la consecuencia de la trampa.
+- Intentar desactivar una trampa es opcional. La interfaz solo ofrece dados disponibles que cumplan el requisito de color y valor efectivo. Si el jugador asigna uno, lo consume y desactiva la trampa; si no hay dado válido, no puede asignar ninguno. Una trampa que no se desactive permanece activa y vuelve a resolverse cuando el jugador entre de nuevo.
+- La activación/resolución de la trampa ocurre automáticamente al entrar; no es una acción manual independiente.
 
 **Restricciones de equipo**
 - El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
@@ -1046,10 +1050,11 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 
 ### 8.3. Evento de Generación
 
-- Se genera un enemigo normal en la Cámara del Juez.
+- Se genera un enemigo normal aleatorio en la Cámara del Juez.
 - El enemigo generado queda activo.
 - La generación no inicia combate inmediatamente, aunque el jugador se encuentre en la Cámara del Juez.
 - Cada evento de Generación crea únicamente ese enemigo; no genera enemigos adicionales.
+- La selección se realiza con las reglas de disponibilidad y repetición de la sección 10.4.
 
 ### 8.4. Evento de Activación
 
@@ -1066,12 +1071,21 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 - De forma general, solo está activo el fortalecimiento que se encuentra en la posición del jugador en el track o el último fortalecimiento que el jugador haya sobrepasado.
 - Al retroceder mediante Revertir el destino desde un espacio de fortalecimiento, se aplica durante ese turno el fortalecimiento anterior. Al finalizar el turno, el marcador avanza de nuevo y se reactivan los efectos del fortalecimiento al que regresa.
 
+### 8.5.1. Revertir el destino y persistencia de eventos
+
+- **Revertir el destino** retrocede el marcador visible del track un espacio, pero no interrumpe ni reinicia el turno actual; únicamente se muestra la notificación correspondiente.
+- Al retroceder desde el turno 18, el marcador pasa al turno 17. Se ejecuta el evento asociado al espacio de destino como si correspondiera a ese turno, incluidos los eventos de generación, activación o fortalecimiento.
+- Los eventos de generación, activación y fortalecimiento se vuelven a resolver cuando el retroceso lleva a un espacio que contiene ese evento.
+- Los objetivos ya comprobados al comenzar los turnos 7 y 13 no vuelven a comprobarse. Una vez activado el Objetivo II, permanece activo aunque el marcador retroceda a un turno anterior.
+- Una vez convocado Met Atron en el turno 13, permanece activo aunque el marcador retroceda a un turno anterior. No se genera una segunda copia del Juez.
+- La aplicación debe mantener separado el índice visible del track de los estados persistentes de comprobación de objetivos y convocatoria del Juez. La generación del Juez es una convocatoria única; los demás eventos del track se repiten al volver a su espacio.
+
 ### 8.6. Comprobación de objetivos al cambiar de etapa
 
 **Al comenzar el turno 7 — Objetivo I**
 - Comprobar si el jugador ha completado el Objetivo I.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
-- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 ataque, +1 contraataque y +1 defensa.
+- Si no lo completó, anunciar que el sello que contiene al Juez se debilita. El Juez obtiene permanentemente +1 al daño de activación, +1 defensa y +1 a cada uno de sus tres valores de contraataque.
 
 **Al comenzar el turno 13 — Objetivo II**
 - Comprobar si el jugador ha completado el Objetivo II.
@@ -1149,7 +1163,7 @@ La interfaz debe mostrar y validar el umbral efectivo según el equipo realmente
 
 ## 10. Generación de enemigos
 
-Los enemigos pueden generarse de tres maneras:
+Los enemigos se generan automáticamente y pueden aparecer de tres maneras:
 
 ### 10.1. Al entrar en una habitación no revelada
 
@@ -1171,7 +1185,14 @@ Los enemigos pueden generarse de tres maneras:
 - No se pierde HP por esta generación.
 - La generación del Juez en el turno 13 es un evento distinto y se describe en la sección 8.7.
 
-El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación no revelada.
+El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación no revelada. La Capa de Sombras no lo evita y tampoco evita el combate de emboscada.
+
+### 10.4. Disponibilidad y selección de enemigos
+
+- Cada generación selecciona aleatoriamente un enemigo de la pila que no esté activo en ninguna habitación de la mazmorra.
+- Los enemigos derrotados regresan a la disponibilidad de la pila.
+- Si no queda ningún enemigo disponible porque todos están activos, se repiten en el orden en que aparecieron originalmente; la pila no se agota de forma permanente.
+- Cada enemigo activo conserva su identidad, posición, HP y estado individual. Una nueva generación nunca duplica una ficha que ya esté activa.
 
 ## 11. Activación y movimiento de enemigos
 
@@ -1194,7 +1215,7 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 
 ### A distancia
 - Requiere línea recta y línea de visión hacia el jugador dentro del rango.
-- Si empieza su activación en la misma habitación que el jugador, se mueve una habitación alejándose y luego intenta atacar desde esa posición.
+- Si empieza su activación en la misma habitación que el jugador, intenta alejarse una habitación y atacar desde una posición válida. Si no existe una habitación conectada, revelada y válida a la que pueda alejarse, ataca desde la misma habitación con −1 al daño.
 - Si no tiene línea de visión, no puede atacar.
 
 ### Mágico
@@ -1207,8 +1228,8 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 
 - Se usa el valor de contraataque correspondiente al tipo de ataque de activación.
 - El daño se aplica automáticamente al jugador.
-- El jugador no puede bloquearlo.
-- Como la activación ocurre antes de lanzar los dados nuevos, no puede usar esos dados para defenderse.
+- El daño de activación se reduce por la defensa permanente del jugador y por los modificadores temporales de defensa que estén activos en ese momento. El daño efectivo nunca es inferior a 0, salvo que una regla especial indique expresamente otra cosa.
+- Los dados que se lanzarán durante el turno no pueden utilizarse para defenderse de una activación, porque todavía no están disponibles. La defensa aportada por dados asignados en una ventana de combate no se aplica a este daño.
 - Los ataques de varios enemigos en la misma activación se aplican en conjunto.
 
 ## 14. Combate iniciado por el jugador
@@ -1218,8 +1239,7 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 Si el jugador comienza su turno en una habitación con uno o más enemigos, decide al inicio si combate o no.
 
 - Si combate, selecciona un enemigo de esa habitación al que pueda atacar con su equipo y las reglas de alcance.
-- No puede atacar a distancia a un enemigo que comparte habitación con él.
-- Si solo tiene armas a distancia, no puede iniciar combate contra enemigos en su misma habitación.
+- Puede atacar a un enemigo en su misma habitación con un arma física a distancia, aplicando −1 al ataque por tratarse de rango 0. No existe una prohibición absoluta de atacar a distancia en la misma habitación.
 - Si decide no combatir, puede interactuar con la habitación y moverse normalmente.
 - Esta decisión no impide iniciar combate más tarde durante el mismo turno.
 - Por ejemplo, puede usar primero la Fuente de la Vida y luego iniciar combate si permanece en esa habitación.
@@ -1266,7 +1286,7 @@ Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo es
 - Después de derrotar al enemigo, si quedan dados disponibles, el jugador puede terminar voluntariamente el turno o continuar combatiendo.
 - Si el jugador decide terminar el turno, pierde los dados disponibles que no haya utilizado y los puntos de movimiento acumulados que conserve.
 - Si decide continuar, selecciona otro enemigo en la misma habitación o dentro del alcance de sus armas, respetando el tipo y el alcance.
-- Un ataque físico a distancia no puede dirigirse a un enemigo en la misma habitación.
+- Un ataque físico a distancia puede dirigirse a un enemigo en la misma habitación, aplicando −1 al ataque por rango 0.
 - Si el enemigo sobrevive a la resolución del ataque, realiza su contraataque y, después de mostrar el resultado, el jugador debe confirmar la finalización del turno. Al confirmar, pierde todos los dados disponibles restantes y los puntos de movimiento acumulados. No puede regresar a la exploración ni realizar otras acciones durante ese turno.
 - Si el jugador decide combatir sin asignar dados, se aplica el contraataque más alto del enemigo conforme a la sección 14.5 y, después, debe confirmar la finalización del turno con la misma pérdida de dados disponibles y movimiento acumulado.
 - La finalización posterior a un contraataque no es una elección entre continuar y terminar: el turno debe concluir.
@@ -1348,10 +1368,15 @@ Elegir una opción:
 2. **Equipo:** obtener una pieza nueva del mazo de equipo.
 
 Al elegir Equipo:
-- Robar la carta superior y revelarla.
-- Decidir si equiparla o descartarla.
-- Si se equipa y la ranura está ocupada, la pieza sustituida pasa al descarte.
-- Si el mazo está agotado, aplicar la regla confirmada de recuperación desde el descarte como Buscar.
+- Robar la carta superior y revelar la pieza. Si el mazo está agotado, elegir una pieza de la pila de descarte; no se considera agotada la posibilidad de obtener equipo mientras haya piezas en el descarte.
+- Siempre se abre la ventana contextual de gestión del objeto nuevo, incluso si existe una ranura libre.
+- Si se obtienen varias piezas, el jugador selecciona primero cuál desea gestionar.
+- La ventana muestra las ranuras compatibles y permite equipar la pieza, sustituir una pieza equipada o descartarla. El jugador puede deshacer una sustitución antes de confirmar.
+- El jugador siempre puede descartar el objeto nuevo o desequipar piezas equipadas para hacerle espacio. No existen requisitos de equipo adicionales a la compatibilidad de ranura salvo que la ficha de una pieza indique expresamente lo contrario.
+- Un arma de dos manos requiere liberar ambas manos. Si sustituye dos armas de una mano, ambas pasan al descarte; si sustituye solo una, esa pieza pasa al descarte y la otra mano queda libre. Si un arma de dos manos es sustituida por una de una mano, la otra mano queda libre.
+- Si la pieza puede ocupar más de una ranura compatible, el jugador elige en cuál equiparla.
+- La ventana muestra el progreso de los conjuntos equipados, con marcas para las piezas presentes y resaltado del efecto de conjunto cuando esté activo.
+- La sustitución no se confirma hasta que el jugador la acepte; debe poder cancelar la operación y volver al estado anterior o descartar el objeto nuevo.
 
 ## 16. Enemigos básicos definidos
 
