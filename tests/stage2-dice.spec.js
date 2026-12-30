@@ -673,8 +673,10 @@ test("racial candidate guidance stops highlighting once its requirement is met",
 test("dice-linking instruction and racial reminder are visible when the first turn begins", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
-  await page.locator('#race-list .race[data-race-id="elf"]').click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
   await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Confirmar selección" }).click();
   await page.getByRole("button", { name: "Comenzar" }).click();
   await expect(page.locator("#view-dice")).toBeVisible();
