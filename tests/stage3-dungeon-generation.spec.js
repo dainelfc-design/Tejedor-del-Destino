@@ -174,3 +174,109 @@ test("the generator rejects an invalid random provider result", async ({ page })
   });
   expect(result).toContain("entre 0 y 1");
 });
+
+
+test("room orientation supports only zero and one-hundred-eighty degree rotations", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon = window.FateweaverDev.Dungeon.create();
+    const room = window.FateweaverDungeon.rooms.find(item => item.openings.length === 2);
+    return {
+      original: dungeon.openingsAt(room, 0).slice().sort(),
+      rotated: dungeon.openingsAt(room, 180).slice().sort(),
+      invalid: (() => { try { dungeon.openingsAt(room, 90); return false; } catch { return true; } })()
+    };
+  });
+  expect(result.invalid).toBe(true);
+  expect(result.rotated).not.toEqual(result.original);
+});
+
+test("the starting judge room is the only revealed room and has no accidental connections", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon = window.FateweaverDev.Dungeon.create();
+    return {
+      revealed: dungeon.getPublicMap().filter(cell => cell.revealed).length,
+      connections: dungeon.getConnections(),
+      adjacent: dungeon.adjacentRevealed(dungeon.start.x + 1, dungeon.start.y).length
+    };
+  });
+  expect(result.revealed).toBe(1);
+  expect(result.connections).toEqual([]);
+  expect(result.adjacent).toBe(1);
+});
+
+test("a hidden room can be revealed only through a reciprocal connection", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon = window.FateweaverDev.Dungeon.create();
+    const source = dungeon.getCell(dungeon.start.x, dungeon.start.y);
+    const target = dungeon.cells.find(cell => !cell.revealed &&
+      Math.abs(cell.x-source.x) + Math.abs(cell.y-source.y) === 1);
+    const valid = dungeon.validOrientations(target.x,target.y,source.x,source.y);
+    const chosen = valid[0];
+    const revealed = dungeon.reveal(target.x,target.y,source.x,source.y,chosen);
+    return {
+      valid,
+      revealed: revealed.revealed,
+      orientation: revealed.card.rotation,
+      connected: dungeon.isConnected(source,target),
+      publicHasIdentity: dungeon.getPublicMap().find(cell=>cell.position===target.position).card.id===target.card.id
+    };
+  });
+  expect(result.valid.length).toBeGreaterThan(0);
+  expect(result.revealed).toBe(true);
+  expect(result.connected).toBe(true);
+  expect(result.publicHasIdentity).toBe(true);
+});
+
+test("an invalid orientation cannot reveal a room or change its hidden state", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    let found = null;
+    for (let seed=1;seed<=100 && !found;seed++) {
+      let state=seed;
+      window.FateweaverDev.Random.setProvider(() => {
+        state=(state*48271)%2147483647;
+        return state/2147483647;
+      });
+      const dungeon=window.FateweaverDev.Dungeon.create();
+      const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+      for (const target of dungeon.cells.filter(cell=>!cell.revealed &&
+        Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1)) {
+        const valid=dungeon.validOrientations(target.x,target.y,source.x,source.y);
+        const invalid=[0,180].find(rotation=>!valid.includes(rotation));
+        if (invalid!==undefined) { found={dungeon,target,source,invalid}; break; }
+      }
+    }
+    window.FateweaverDev.Random.useDefault();
+    if (!found) return {found:false};
+    let rejected=false;
+    try { found.dungeon.reveal(found.target.x,found.target.y,found.source.x,found.source.y,found.invalid); }
+    catch { rejected=true; }
+    return {found:true,rejected,revealed:found.target.revealed};
+  });
+  expect(result.found).toBe(true);
+  expect(result.rejected).toBe(true);
+  expect(result.revealed).toBe(false);
+});
+
+test("public map projection never exposes hidden room identities after another room is revealed", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+    const target=dungeon.cells.find(cell=>!cell.revealed &&
+      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+    const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
+    dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
+    const projection=dungeon.getPublicMap();
+    return {
+      hidden:projection.filter(cell=>!cell.revealed),
+      visible:projection.filter(cell=>cell.revealed).length
+    };
+  });
+  expect(result.visible).toBe(2);
+  expect(result.hidden.length).toBe(14);
+  expect(result.hidden.every(cell=>!Object.hasOwn(cell,"card"))).toBe(true);
+});
