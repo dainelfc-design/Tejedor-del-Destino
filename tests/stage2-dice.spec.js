@@ -631,7 +631,7 @@ test("combination phase shows racial reminder and unassigned-dice warning", asyn
     const dev = window.FateweaverDev;
     return {
       guidanceContainer: Boolean(document.getElementById("combo-guidance")),
-      warningText: document.body.textContent.includes("Los dados que no queden incluidos en una combinación confirmada no estarán disponibles durante este turno."),
+      warningText: document.body.textContent.includes("Enlaza tantos dados como puedas mediante combinaciones confirmadas. Los dados que no queden enlazados no estarán disponibles para usar durante este turno."),
       highlightStyle: Boolean(document.querySelector("style")?.textContent.includes("racial-match"))
     };
   });
