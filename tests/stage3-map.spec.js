@@ -154,3 +154,112 @@ test("room orientation can only be original or rotated 180 degrees and must conn
   });
   expect(result).toBe(true);
 });
+
+
+test("movement starts by spending one available die and grants points by die color", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const { Dungeon, Dice, Character } = window.FateweaverDev;
+    const character = Character.create("human").value;
+    const turn = Dice.createTurn(character);
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => { die.status = "available"; die.value = index + 1; });
+    const map = { rooms: [], playerPosition: 1 };
+    const red = Dungeon.startMovement(map, turn, turn.dice.find(d => d.color === "red").id);
+    const greenDie = turn.dice.find(d => d.color === "green");
+    const green = Dungeon.startMovement(map, turn, greenDie.id);
+    return {
+      red: red.ok ? red.value.pointsRemaining : red.error.code,
+      green: green.ok ? green.value.pointsRemaining : green.error.code,
+      redSpent: turn.dice.find(d => d.color === "red").status,
+      greenSpent: greenDie.status
+    };
+  });
+  expect(result).toEqual({ red: 1, green: 2, redSpent: "exhausted", greenSpent: "exhausted" });
+});
+
+test("movement rejects unavailable dice, invalid phases, and non-adjacent destinations without mutation", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const { Dungeon, Dice, Character } = window.FateweaverDev;
+    const character = Character.create("human").value;
+    const turn = Dice.createTurn(character);
+    const map = { rooms: [{ position: 1, x: 1, y: 1, entries: ["east","south","west","north"], rotation: 0 }], playerPosition: 1 };
+    const die = turn.dice[0];
+    const wrongPhase = Dungeon.startMovement(map, turn, die.id);
+    turn.phase = "actions";
+    die.status = "inactive";
+    const unavailable = Dungeon.startMovement(map, turn, die.id);
+    die.status = "available";
+    const started = Dungeon.startMovement(map, turn, die.id);
+    const before = JSON.stringify({ map, movement: started.value });
+    const nonAdjacent = Dungeon.move(map, started.value, 16);
+    return { wrongPhase: wrongPhase.error.code, unavailable: unavailable.error.code, nonAdjacent: nonAdjacent.error.code, unchanged: before === JSON.stringify({ map, movement: started.value }) };
+  });
+  expect(result).toEqual({ wrongPhase: "INVALID_PHASE", unavailable: "DICE_UNAVAILABLE", nonAdjacent: "NOT_ADJACENT", unchanged: true });
+});
+
+test("movement only crosses connected doors and reveals a hidden room after orientation confirmation", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const { Dungeon, Dice, Character } = window.FateweaverDev;
+    const character = Character.create("human").value;
+    const turn = Dice.createTurn(character);
+    turn.phase = "actions";
+    turn.dice.forEach(d => d.status = "available");
+    const source = { position: 1, x: 1, y: 1, entries: ["east"], rotation: 0, revealed: true };
+    const target = { position: 2, x: 2, y: 1, catalogId: "room-1", entries: ["north","east","west"], rotation: 0, revealed: false };
+    const map = { rooms: [source, target], playerPosition: 1 };
+    const movement = Dungeon.startMovement(map, turn, turn.dice[0].id).value;
+    const preview = Dungeon.move(map, movement, 2);
+    const confirmed = Dungeon.move(map, movement, 2, 180);
+    return {
+      preview: preview.ok ? preview.value.requiresOrientation : preview.error.code,
+      confirmed: confirmed.ok,
+      revealed: target.revealed,
+      rotation: target.rotation,
+      position: map.playerPosition,
+      pointsRemaining: movement.pointsRemaining
+    };
+  });
+  expect(result).toEqual({ preview: true, confirmed: true, revealed: true, rotation: 180, position: 2, pointsRemaining: 0 });
+});
+
+test("movement preserves remaining points when entering a revealed connected room", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const { Dungeon, Dice, Character } = window.FateweaverDev;
+    const character = Character.create("human").value;
+    const turn = Dice.createTurn(character);
+    turn.phase = "actions";
+    turn.dice.forEach(d => d.status = "available");
+    const map = { playerPosition: 1, rooms: [
+      { position: 1, x: 1, y: 1, entries: ["east","west"], rotation: 0, revealed: true },
+      { position: 2, x: 2, y: 1, entries: ["east","west"], rotation: 0, revealed: true },
+      { position: 3, x: 3, y: 1, entries: ["east","west"], rotation: 0, revealed: true }
+    ] };
+    const movement = Dungeon.startMovement(map, turn, turn.dice.find(d => d.color === "green").id).value;
+    const first = Dungeon.move(map, movement, 2);
+    const second = Dungeon.move(map, movement, 3);
+    return { first: first.ok, second: second.ok, position: map.playerPosition, remaining: movement.pointsRemaining };
+  });
+  expect(result).toEqual({ first: true, second: true, position: 3, remaining: 0 });
+});
+
+test("green movement bonus is disabled by Peto del Guerrero and Armadura de Escamas", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const { Dungeon, Dice, Character } = window.FateweaverDev;
+    function points(armor) {
+      const character = Character.create("human").value;
+      character.equipment.armor = armor;
+      const turn = Dice.createTurn(character);
+      turn.phase = "actions";
+      const die = turn.dice.find(d => d.color === "green");
+      die.status = "available";
+      return Dungeon.startMovement({ rooms: [], playerPosition: 1 }, turn, die.id).value.pointsRemaining;
+    }
+    return { light: points("light-armor"), warrior: points("warrior-chest"), scale: points("scale-armor") };
+  });
+  expect(result).toEqual({ light: 2, warrior: 1, scale: 1 });
+});
