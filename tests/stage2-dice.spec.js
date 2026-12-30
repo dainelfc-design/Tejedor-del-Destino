@@ -65,7 +65,7 @@ test("combination discovery returns exact candidate dice without reserving them"
     const dev = window.FateweaverDev;
     const character = dev.Character.create("human").value;
     const state = dev.Dice.createTurn(character);
-    state.dice.forEach((die, index) => { die.value = [2, 2, 3, 4, 5][index]; });
+    state.dice.forEach((die, index) => { die.value = [2, 2, 3, 4, 5][index]; die.status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     const candidates = dev.Dice.findCombinations(state);
@@ -83,7 +83,7 @@ test("confirmed combinations cannot share dice and only their dice become availa
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
-    [4, 4, 4, 2, 2].forEach((value, i) => { state.dice[i].value = value; });
+    [4, 4, 4, 2, 2].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     const triple = dev.Dice.confirmCombination(state, { type: "triple", diceIds: state.dice.slice(0, 3).map(d => d.id) });
@@ -106,7 +106,7 @@ test("dice can be spent only once and spent dice become exhausted", async ({ pag
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
-    [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; });
+    [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
@@ -123,7 +123,7 @@ test("turn ending with available dice requires confirmation; cancel preserves st
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const state = dev.Dice.createTurn(dev.Character.create("human").value);
-    [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; });
+    [1, 1, 2, 3, 4].forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
     state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
     dev.Dice.confirmCombination(state, { type: "pair", diceIds: state.dice.slice(0, 2).map(d => d.id) });
@@ -167,7 +167,7 @@ test("all nine combination families are recognized exactly", async ({ page }) =>
     };
     return Object.entries(samples).map(([type, values]) => {
       const state = dev.Dice.createTurn(dev.Character.create("human").value);
-      values.forEach((value, i) => { state.dice[i].value = value; });
+      values.forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
       state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
       return [type, dev.Dice.findCombinations(state).some(c => c.type === type && c.diceIds.length === values.filter((_, i) => i < ({pair:2,twoPairs:4,triple:3,four:4,five:5,full:5,straight3:3,straight4:4,straight5:5})[type]).length)];
@@ -197,7 +197,7 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     const dev = window.FateweaverDev;
     const create = (race, values, type, count) => {
       const state = dev.Dice.createTurn(dev.Character.create(race).value);
-      values.forEach((value, i) => { state.dice[i].value = value; });
+      values.forEach((value, i) => { state.dice[i].value = value; state.dice[i].status = "unassigned"; });
       state.phase = "rerolling";
     dev.Dice.finishRerolls(state);
       const ids = state.dice.slice(0, count).map(d => d.id);
@@ -210,7 +210,7 @@ test("racial turn effects trigger only from confirmed combinations", async ({ pa
     const fairyCharacter = dev.Character.create("fairy").value;
     fairyCharacter.hp = 4;
     const fairy = dev.Dice.createTurn(fairyCharacter);
-    [6, 6, 6, 6, 6].forEach((v, i) => { fairy.dice[i].value = v; });
+    [6, 6, 6, 6, 6].forEach((v, i) => { fairy.dice[i].value = v; fairy.dice[i].status = "unassigned"; });
     fairy.phase = "rerolling";
     dev.Dice.finishRerolls(fairy);
     dev.Dice.confirmCombination(fairy, { type: "five", diceIds: fairy.dice.map(d => d.id) });
