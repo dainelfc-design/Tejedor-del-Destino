@@ -384,7 +384,7 @@ test("racial combination guidance identifies each race's required candidate", as
     const dev = window.FateweaverDev;
     const cases = [
       ["human", "triple", true, "pair", false],
-      ["elf", "straight3", true, "pair", false],
+      ["elf", "straight3", true, "straight4", false],
       ["dwarf", "pair", true, "full", true],
       ["half-orc", "full", true, "triple", false],
       ["gnome", "straight5", true, "straight4", false],
@@ -407,6 +407,15 @@ test("racial combination guidance identifies each race's required candidate", as
     ["half-orc", true, false], ["gnome", true, false], ["fairy", true, false]
   ]);
   expect(result.every(x => x.guidance.abilityName && x.guidance.reminder && x.guidance.requirement)).toBe(true);
+  const elf = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const state = dev.Dice.createTurn(dev.Character.create("elf").value);
+    state.phase = "combinations";
+    state.combinations.push({ type: "straight4", diceIds: [], values: [] });
+    return { satisfied: dev.Dice.getCombinationGuidance(state).satisfied, reminder: dev.Dice.getCombinationGuidance(state).reminder };
+  });
+  expect(elf.satisfied).toBe(false);
+  expect(elf.reminder).toContain("escalera de 3");
 });
 
 test("racial candidate guidance stops highlighting once its requirement is met", async ({ page }) => {
