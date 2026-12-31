@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { gameFile } from "./helpers.js";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
 
 async function startGame(page) {
   await page.goto(gameFile);
