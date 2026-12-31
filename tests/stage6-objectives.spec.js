@@ -168,3 +168,25 @@ test("normal enemy defense and counterattacks follow the active strengthening on
   expect(result.catalog.defense).toBe(5);
   expect(result.catalog.counterattack).toEqual({ melee: 2, ranged: 1, magic: 1 });
 });
+
+test("track enemy generation uses the hidden Judge Chamber without exposing its location", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const judgeRoom = dungeon.cells.find(room => room.card.kind === "judge");
+    const generated = dev.generateTrackEnemy();
+    return {
+      generated: generated.ok,
+      generatedPosition: generated.ok ? generated.value.roomPosition : null,
+      judgePosition: judgeRoom?.position,
+      publicJudgeVisible: dungeon.getPublicMap().some(room => room.card.kind === "judge"),
+      activeEnemyCount: dev.Enemies.getActive().length
+    };
+  });
+
+  expect(result.generated).toBe(true);
+  expect(result.generatedPosition).toBe(result.judgePosition);
+  expect(result.activeEnemyCount).toBe(1);
+  expect(result.publicJudgeVisible).toBe(false);
+});
