@@ -826,7 +826,7 @@ test("stage objective resolver refuses objectives without implemented resolution
 });
 
 
-test("incomplete predecessor offering is blocked rather than recorded as a player failure", async ({ page }) => {
+test("predecessor objective fails at its deadline when the tribute was not offered", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
@@ -835,16 +835,16 @@ test("incomplete predecessor offering is blocked rather than recorded as a playe
     track.recordObjective2Milestone(state, 1, "enemyDefeated");
     track.recordObjective2Milestone(state, 1, "trapDisabled");
     state.currentTurn = 6;
-    const before = JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount });
     const resolution = track.resolveStageObjective(state, 1, { xp: 0 });
     return {
-      code: resolution.error?.code,
-      before,
-      after: JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount })
+      completed: resolution.value?.completed,
+      penaltyApplied: resolution.value?.penaltyApplied,
+      check: state.objectiveChecks[1],
+      penalties: state.judgePenaltyCount,
+      cleared: state.objectiveProgress.stage1
     };
   });
-  expect(result.code).toBe("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED");
-  expect(result.after).toBe(result.before);
+  expect(result).toEqual({ completed: false, penaltyApplied: true, check: false, penalties: 1, cleared: null });
 });
 
 test("stage two objective resolution uses its assigned catalog entry and preserves the historical result", async ({ page }) => {
