@@ -604,8 +604,8 @@ test("track cannot cross either stage boundary before its assigned objective is 
       blockedSecond: blockedSecond.error?.code,
       secondResolution: resolvedSecond.value?.completed,
       secondTurn: advancedSecond.value?.turn,
-      unsupportedResolution: unsupportedResolution.error?.code,
-      blockedUnsupported: blockedUnsupported.error?.code
+      unsupportedResolution: unsupportedResolution.value,
+      blockedUnsupported: blockedUnsupported.value?.turn
     };
   });
   expect(result).toEqual({
@@ -615,8 +615,8 @@ test("track cannot cross either stage boundary before its assigned objective is 
     blockedSecond: "OBJECTIVE_STAGE_UNRESOLVED",
     secondResolution: true,
     secondTurn: 13,
-    unsupportedResolution: "OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED",
-    blockedUnsupported: "OBJECTIVE_STAGE_UNRESOLVED"
+    unsupportedResolution: { stage: 1, objectiveId: 3, completed: false, penaltyApplied: true, experienceAwarded: 0, relicConsumed: false, alreadyResolved: false, judgePenaltyCount: 1 },
+    blockedUnsupported: 7
   });
 });
 
@@ -710,7 +710,7 @@ test("TurnFlow advances the active turn only after resolving the stage objective
   expect(result.cleared).toBeNull();
 });
 
-test("TurnFlow leaves the turn and track unchanged when an objective resolver is not implemented", async ({ page }) => {
+test("TurnFlow resolves objective III failure and advances the stage without leaving stale progress", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -719,27 +719,22 @@ test("TurnFlow leaves the turn and track unchanged when an objective resolver is
     track.currentTurn = 6;
     const turn = dev.Turn.start(dev.getTurn().character, { turnNumber: 6 }).value;
     turn.phase = "ended";
-    const beforeXP = turn.character.xp;
     const advanced = dev.TurnFlow.advance(track, turn);
     return {
-      code: advanced.error?.code,
+      ok: advanced.ok,
       trackTurn: track.currentTurn,
-      turnNumber: turn.turnNumber,
+      turnNumber: advanced.value?.nextTurn?.turnNumber,
       objectiveResult: track.objectiveResults[1],
       penalty: track.judgePenaltyCount,
-      xp: turn.character.xp,
-      beforeXP
+      progress: track.objectiveProgress.stage1
     };
   });
-  expect(result).toEqual({
-    code: "OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED",
-    trackTurn: 6,
-    turnNumber: 6,
-    objectiveResult: null,
-    penalty: 0,
-    xp: result.beforeXP,
-    beforeXP: result.beforeXP
-  });
+  expect(result.ok).toBe(true);
+  expect(result.trackTurn).toBe(7);
+  expect(result.turnNumber).toBe(7);
+  expect(result.objectiveResult).toMatchObject({ objectiveId: 3, completed: false, penaltyApplied: true });
+  expect(result.penalty).toBe(1);
+  expect(result.progress).toBeNull();
 });
 
 test("turn 13 preparation stays blocked until the Judge encounter exists", async ({ page }) => {
@@ -832,18 +827,19 @@ test("stage objective resolution does not penalize a completed objective twice",
   expect(result.progress).toBeNull();
 });
 
-test("stage objective resolver refuses objectives without implemented resolution rules without mutating state", async ({ page }) => {
+test("stage objective resolver applies objective III failure and clears its operational progress", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState({ objectiveIds: [3, 4], random: () => 0.9 });
     state.currentTurn = 6;
-    const before = JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount });
     const resolution = track.resolveStageObjective(state, 1, { xp: 0 });
-    return { code: resolution.error?.code, before, after: JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount }) };
+    return { result: resolution.value, check: state.objectiveChecks[1], progress: state.objectiveProgress.stage1, penalties: state.judgePenaltyCount };
   });
-  expect(result.code).toBe("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED");
-  expect(result.after).toBe(result.before);
+  expect(result.result).toMatchObject({ objectiveId: 3, completed: false, penaltyApplied: true });
+  expect(result.check).toBe(false);
+  expect(result.progress).toBeNull();
+  expect(result.penalties).toBe(1);
 });
 
 
