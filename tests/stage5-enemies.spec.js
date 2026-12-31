@@ -228,7 +228,8 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
   expect(result.pendingCombat).toEqual({
     roomPosition: targetPosition,
     enemyIds: [result.enemies[0].id],
-    trigger: "ambush"
+    trigger: "ambush",
+    defeatedThisTurn: false
   });
   expect(result.blocked).toContain("Movimiento detenido");
 });
