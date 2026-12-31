@@ -772,7 +772,7 @@ test("help tab does not advertise interactions or combat before those systems ar
     window.FateweaverDev.show("help");
   });
   const actionsHelp = await page.locator("#view-help .help-card").filter({ has: page.getByRole("heading", { name: "Acciones" }) }).innerText();
-  expect(actionsHelp).toContain("todavía no está integrada");
+  expect(actionsHelp).toContain("todavía no están integradas");
   expect(actionsHelp).not.toMatch(/puedes .*combatir/i);
 });
 
