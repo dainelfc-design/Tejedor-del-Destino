@@ -1080,7 +1080,23 @@ function selectedDungeonRoom(){
  const position=selectedDungeonPosition??currentDungeonPosition()?.position;
  return map.find(cell=>cell.position===position&&cell.revealed)||map.find(cell=>cell.revealed)||null;
 }
-function renderDungeonStatusBar(){if(!activeTurn)return;const c=activeTurn.character||{};document.getElementById("status-turn").textContent=String(activeTurn.turnNumber??"—");document.getElementById("status-hp").textContent=String(c.hp??"—")+"/"+String(c.maxHp??"—")+" ❤️";document.getElementById("status-xp").textContent=String(c.xp??"—")+" ⭐";const root=document.getElementById("status-dice");root.replaceChildren();(activeTurn.dice||[]).forEach((d,i)=>{const item=document.createElement("span");item.className="status-die "+d.color+" "+d.status;item.textContent=d.value??"·";item.title=(d.color||"Dado")+" · "+(d.status||"sin estado");item.setAttribute("aria-label","Dado "+(i+1)+", "+d.color+", "+d.status);root.append(item)})}
+function renderDungeonStatusBar(){
+ if(!activeTurn)return;
+ const c=activeTurn.character||{},derived=Equipment.getDerived(c),effects=derived.activeEffects||[];
+ const sumEffect=kind=>effects.filter(effect=>effect.kind===kind).reduce((total,effect)=>total+Number(effect.value||0),0);
+ const racial=activeTurn.racialEffects?.adaptability||{};
+ const attack=(derived.bonuses.warriorAttack||0)+sumEffect("red-attack")+(racial.attack||0);
+ const defense=(derived.permanentDefense||0)+(racial.defense||0);
+ const magic=sumEffect("magic-pure");
+ document.getElementById("status-turn").textContent=String(activeTurn.turnNumber??"—");
+ document.getElementById("status-hp").textContent=String(c.hp??"—")+"/"+String(c.maxHp??"—")+" ❤️";
+ document.getElementById("status-xp").textContent=c.xp===undefined?"— ⭐":String(c.xp)+" ⭐";
+ document.getElementById("status-attack").textContent=String(attack);
+ document.getElementById("status-defense").textContent=String(defense);
+ document.getElementById("status-magic").textContent=String(magic);
+ const root=document.getElementById("status-dice");root.replaceChildren();
+ (activeTurn.dice||[]).forEach((d,i)=>{const item=document.createElement("span");item.className="status-die "+d.color+" "+d.status;item.textContent=d.value??"·";item.title=(d.color||"Dado")+" · "+(d.status||"sin estado");item.setAttribute("aria-label","Dado "+(i+1)+", "+d.color+", "+d.status);root.append(item)});
+}
 function updateDungeonSectionNavigation(){const nav=document.getElementById("dungeon-section-navigation"),menu=document.getElementById("dungeon-section-menu"),toggle=document.getElementById("dungeon-section-toggle");const visible=currentView==="dungeon";if(nav)nav.hidden=!visible;if(!visible&&menu&&toggle){menu.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Abrir navegación de mazmorra")}}
 function renderDungeonView(){
  if(!activeDungeon)return;
