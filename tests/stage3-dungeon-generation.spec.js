@@ -788,10 +788,16 @@ test("dungeon status bar reflects live turn, health and individual die states", 
   await page.evaluate(() => {
     const turn = window.FateweaverDev.getTurn(); turn.phase = "actions"; turn.character.hp = 7;
     turn.dice[0].status = "available"; turn.dice[1].status = "exhausted"; turn.dice[2].status = "unassigned";
+    turn.character.equipment = { primary: "warrior-axe", secondary: "warrior-shield", armor: "warrior-chest", accessories: ["magic-orb"] };
+    turn.racialEffects.adaptability = { attack: 1, defense: 0 };
     window.FateweaverDev.show("dungeon");
   });
   await expect(page.locator("#status-turn")).toHaveText("1");
   await expect(page.locator("#status-hp")).toHaveText("7/10 ❤️");
+  await expect(page.locator("#status-attack")).toHaveText("4");
+  await expect(page.locator("#status-defense")).toHaveText("1");
+  await expect(page.locator("#status-magic")).toHaveText("1");
+  await expect(page.locator("#status-xp")).toHaveText("— ⭐");
   const expectedDice = await page.evaluate(() => window.FateweaverDev.getTurn().dice.length);
   expect(expectedDice).toBeGreaterThan(0);
   await expect(page.locator("#status-dice .status-die")).toHaveCount(expectedDice);
