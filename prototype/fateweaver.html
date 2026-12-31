@@ -499,6 +499,15 @@ body[data-theme="gold"]{--font-display:"Cinzel",Georgia,serif;--font-body:Inter,
 body[data-theme]{font-family:var(--font-body);color:var(--text)}
 body[data-theme] .brand h1,body[data-theme] #setup-views h2,body[data-theme] #setup-views h3,body[data-theme] #setup-views .race-heading,body[data-theme] #setup-views .sheet-section h3,body[data-theme] .chapter,body[data-theme] .dungeon-heading h2,body[data-theme] .dungeon-room-viewer h3,body[data-theme] .dungeon-movement h3{font-family:var(--font-display)!important}
 body[data-theme] .dungeon-room{color:var(--room-label);border-color:var(--line)}
+/* El selector de botones del wizard tiene mayor especificidad: fijar explícitamente las salas dentro del mapa. */
+body[data-theme] #setup-views #view-dungeon .dungeon-room{color:var(--room-label)!important;background:var(--surface-start)!important;border-color:var(--line)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--judge{background:var(--room-judge)!important;border-color:var(--gold)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--enemy{background:var(--room-enemy)!important;border-color:#d98b96!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--trap{background:var(--room-trap)!important;border-color:#79b99a!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--objective-1,body[data-theme] #setup-views #view-dungeon .dungeon-room--objective-2{background:var(--room-objective)!important;border-color:#83b8e8!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--interaction{background:var(--room-interaction)!important;border-color:var(--muted)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room.hidden-room{background:var(--room-hidden)!important;border-color:var(--room-hidden-border)!important;color:var(--text)!important}
+
 body[data-theme] .dungeon-room--judge{background:var(--room-judge);border-color:var(--gold)}
 body[data-theme] .dungeon-room--enemy{background:var(--room-enemy);border-color:#d98b96}
 body[data-theme] .dungeon-room--trap{background:var(--room-trap);border-color:#79b99a}
