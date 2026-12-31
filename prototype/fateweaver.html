@@ -1519,7 +1519,7 @@ const Combat=(()=>{
     counterattack={mode:entry[0],raw:entry[1],damage:Math.max(0,entry[1]-defense),highestDie:0,canCounterattack:true};
    }
   }
-  return Result.ok({enemy,weaponResults,defenseResults,physical,magic,totalDamage,remainingHp,defense,counterattack,usedDice:used,defeated:remainingHp===0});
+  const attackTotal=weaponResults.reduce((sum,item)=>sum+Number(item.attack||0),0);\n  return Result.ok({enemy,weaponResults,defenseResults,attackTotal,physical,magic,totalDamage,remainingHp,defense,counterattack,usedDice:used,defeated:remainingHp===0});
  }
  function resolve(enemyId,assignments={}){
   if(!activeTurn||activeTurn.phase!=="actions")return fail("INVALID_PHASE","El combate solo puede resolverse durante la fase de acciones.");
@@ -1614,7 +1614,7 @@ function renderCombatWindow(message=""){
  const preview=Combat.preview(enemy.id,state),summary=document.createElement("div");summary.className="combat-summary";
  if(preview.ok){
   const p=preview.value;
-  [["Ataque físico",p.physical],["Daño mágico puro",p.magic],["Daño total",p.totalDamage],["HP restante enemigo",p.remainingHp],["Defensa preparada",p.defense],["Contraataque",p.counterattack?(p.counterattack.mode+" · "+p.counterattack.damage+" daño"):"No puede devolver el ataque"]].forEach(([label,value])=>{const box=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("p");strong.textContent=label;small.textContent=String(value);box.append(strong,small);summary.append(box)});
+  [["Ataque preparado",p.attackTotal],["Ataque físico",p.physical],["Daño mágico puro",p.magic],["Daño total",p.totalDamage],["HP restante enemigo",p.remainingHp],["Defensa preparada",p.defense],["Contraataque",p.counterattack?(p.counterattack.mode+" · "+p.counterattack.damage+" daño"):"No puede devolver el ataque"]].forEach(([label,value])=>{const box=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("p");strong.textContent=label;small.textContent=String(value);box.append(strong,small);summary.append(box)});
   const hp=document.createElement("p");hp.textContent="Tu salud: "+character.hp+"/"+character.maxHp;summary.append(hp);
  }else{const warning=document.createElement("p");warning.className="combat-warning";warning.textContent=preview.error.message;summary.append(warning)}
  windowBox.append(summary);
@@ -2040,7 +2040,7 @@ function renderDungeonRoomDetails(){
  const type=document.createElement("p");type.textContent="Tipo: "+({judge:"Cámara del Juez",enemy:"Sala de enemigos",trap:"Sala de trampas","objective-1":"Sala de objetivo","objective-2":"Sala de objetivo",interaction:"Sala de interacción"})[room.card.kind];box.append(type);
  const exits=document.createElement("p");exits.className="room-exits";exits.textContent="Salidas: "+(room.card.openings.length?room.card.openings.join(" · "):"Ninguna");box.append(exits);
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Modo de consulta. Las interacciones de esta habitación no están disponibles desde aquí.";box.append(note)}
- if(room.card.kind==="enemy"){const enemies=Enemies.getActiveAt(room.position);if(enemies.length){const note=document.createElement("p");note.className="bad";note.textContent=enemies.length+" enemigo(s) activo(s) en esta habitación.";box.append(note)}}
+ const roomEnemies=Enemies.getActiveAt(room.position);if(roomEnemies.length){const note=document.createElement("p");note.className="bad";note.textContent=roomEnemies.length+" enemigo(s) activo(s) en esta habitación.";box.append(note)}
  if(isCurrent&&room.card.kind==="trap"){const disabled=disabledDungeonTraps.has(room.card.id),note=document.createElement("p");note.className=disabled?"good":"muted";note.textContent=disabled?"Trampa desactivada: no volverá a activarse ni ofrecerá otra recompensa.":pendingTrapActivation?.roomId===room.card.id?"Trampa activa: debes resolver su prueba de activación antes de continuar.":"Trampa activa: su prueba de entrada ya se resolvió. Puedes intentar desactivarla mediante Interactuar.";box.append(note)}
  renderDungeonRoomInteractions();
 }
