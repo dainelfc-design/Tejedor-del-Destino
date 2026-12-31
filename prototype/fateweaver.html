@@ -510,6 +510,10 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
       function getMovementState() {
         return {position:{...playerPosition},movementPoints};
       }
+      function clearMovementPoints() {
+        movementPoints=0;
+        return {position:{...playerPosition},movementPoints};
+      }
       function teleportTo(position) {
         const target=cells.find(cell=>cell.position===position&&cell.revealed);
         if (!target) throw new Error("El destino debe ser una habitación revelada.");
@@ -584,6 +588,7 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
         beginMovement,
         moveTo,
         getMovementState,
+        clearMovementPoints,
         teleportTo,
         shortestPath,
         distanceBetween,
