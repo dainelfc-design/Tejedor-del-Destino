@@ -48,15 +48,16 @@ test("track advances one turn at a time and stops after turn 18", async ({ page 
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
-    state.objectiveAssignments = { stage1: 2, stage2: 2 };
     const character = { xp: 0 };
     const turns = [state.currentTurn];
     for (let index = 0; index < 17; index++) {
       if (state.currentTurn === 6 || state.currentTurn === 12) {
         const stage = state.currentTurn === 6 ? 1 : 2;
-        track.recordObjective2Milestone(state, stage, "enemyDefeated");
-        track.recordObjective2Milestone(state, stage, "trapDisabled");
-        track.recordPredecessorRespects(state, stage);
+        if (track.objectiveIdForStage(state, stage) === 2) {
+          track.recordObjective2Milestone(state, stage, "enemyDefeated");
+          track.recordObjective2Milestone(state, stage, "trapDisabled");
+          track.recordPredecessorRespects(state, stage);
+        }
         const resolution = track.resolveStageObjective(state, stage, character);
         if (!resolution.ok) throw new Error(resolution.error.message);
       }
@@ -401,7 +402,6 @@ test("track preparation steps contain only events for the new turn after objecti
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
-    state.objectiveAssignments = { stage1: 2, stage2: 2 };
     const character = { xp: 0 };
     state.currentTurn = 6;
     track.recordObjective2Milestone(state, 1, "enemyDefeated");
@@ -411,9 +411,6 @@ test("track preparation steps contain only events for the new turn after objecti
     state.currentTurn = 7;
     const turn7 = track.preparationSteps(state);
     state.currentTurn = 12;
-    track.recordObjective2Milestone(state, 2, "enemyDefeated");
-    track.recordObjective2Milestone(state, 2, "trapDisabled");
-    track.recordPredecessorRespects(state, 2);
     track.resolveStageObjective(state, 2, character);
     state.currentTurn = 13;
     const turn13 = track.preparationSteps(state);
@@ -741,8 +738,8 @@ test("turn 13 preparation stays blocked until the Judge encounter exists", async
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    const track = dev.Track.createState({ objectiveIds: [2, 1], random: () => 0.999999 });
-    track.objectiveAssignments = { stage1: 2, stage2: 2 };
+    const track = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.999999 });
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
     track.currentTurn = 12;
     dev.Track.recordObjective2Milestone(track, 2, "enemyDefeated");
     dev.Track.recordObjective2Milestone(track, 2, "trapDisabled");
