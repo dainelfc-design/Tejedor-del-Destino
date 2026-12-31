@@ -190,3 +190,37 @@ test("track enemy generation uses the visible starting Judge Chamber without exp
   expect(result.activeEnemyCount).toBe(1);
   expect(result.publicJudgeVisible).toBe(true);
 });
+
+
+test("judge chamber keeps Look at Destiny visible and explains the XP requirement", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTurn().phase = "actions";
+    dev.show("dungeon");
+    dev.renderDungeonRoomInteractions();
+    const labels = [...document.querySelectorAll("#dungeon-interaction-controls button")].map(button => button.textContent.trim());
+    document.querySelectorAll("#dungeon-interaction-controls button").forEach(button => {
+      if (button.textContent.trim() === "Mirar al destino") button.click();
+    });
+    return {
+      visible: labels.includes("Mirar al destino"),
+      message: document.querySelector("#fateweaver-info-notification p")?.textContent
+    };
+  });
+  expect(result.visible).toBe(true);
+  expect(result.message).toBe("Lo siento, aún no cuentas con la experiencia necesaria para mirar o aprender alguno de tus destinos. regresa más tarde.");
+});
+
+test("judge chamber exposes the objective consultation in its interaction menu", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTurn().phase = "actions";
+    dev.show("dungeon");
+    dev.renderDungeonRoomInteractions();
+    const labels = [...document.querySelectorAll("#dungeon-interaction-controls button")].map(button => button.textContent.trim());
+    return { visible: labels.includes("Consulta del Objetivo") };
+  });
+  expect(result.visible).toBe(true);
+});
