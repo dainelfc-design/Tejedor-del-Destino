@@ -130,6 +130,10 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
     diceView.classList.remove("hidden");
     diceView.classList.add("active");
     diceView.setAttribute("aria-hidden", "false");
+    for (let ancestor = diceView.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      ancestor.classList.remove("hidden");
+      if (ancestor.id === "setup-views") ancestor.style.display = "block";
+    }
     const pool = document.querySelector("#dice-pool");
     const controls = document.querySelector("#dice-controls");
     const colors = ["red", "green", "blue", "red", "green", "blue"];
