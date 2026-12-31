@@ -289,6 +289,22 @@ body[data-theme] button.secondary,body[data-theme] select{background:var(--surfa
 body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-start);border-color:var(--gold)}
 .dungeon-player-token{will-change:transform}
 @media(prefers-reduced-motion:reduce){.dungeon-player-token{will-change:auto}}
+
+/* Etapa 5 · ventana de combate */
+.combat-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:1rem;background:rgba(3,7,12,.82);backdrop-filter:blur(5px)}
+.combat-window{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:var(--panel,#151d2a);border:1px solid var(--gold,#9f8550);border-radius:14px;padding:1rem;box-shadow:0 20px 70px #000b}
+.combat-window-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.combat-window-header h3{margin:.1rem 0 .5rem}
+.combat-stats,.combat-assignment-grid,.combat-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.55rem;margin:.8rem 0}
+.combat-stat,.combat-assignment{padding:.65rem;border:1px solid var(--line,#394657);border-radius:9px;background:rgba(255,255,255,.025)}
+.combat-assignment label{display:block;margin-bottom:.35rem}
+.combat-assignment select{width:100%;margin:.15rem 0}
+.combat-summary{padding:.75rem;border:1px solid var(--line,#394657);border-radius:9px}
+.combat-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+.combat-close{min-width:2.5rem}
+.combat-warning{color:var(--danger,#e58a83)}
+@media(max-width:560px){.combat-overlay{padding:.35rem}.combat-window{padding:.7rem;max-height:94vh}.combat-assignment-grid,.combat-stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.combat-overlay{backdrop-filter:none}}
 </style>
 
 
@@ -1252,6 +1268,9 @@ let disabledDungeonTraps=new Set();
 let pendingRoomInteraction=null;
 let pendingEnemyRoomPositions=new Set();
 let pendingEnemyCombat=null;
+let combatAssignments={};
+let activeCombatEnemyId=null;
+let pendingEnemyReward=null;
 let dungeonMovementBlocked=false;
 function currentDungeonPosition(){return activeDungeon?.getMovementState().position||activeDungeon?.start||null}
 function selectedDungeonRoom(){
@@ -2176,7 +2195,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,renderCharacterTab,renderObjectivesTab,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,renderCharacterTab,renderObjectivesTab,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
 })();
 
 (()=>{
