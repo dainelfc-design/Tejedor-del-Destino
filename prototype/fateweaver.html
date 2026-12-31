@@ -898,9 +898,9 @@ const TrapRules=(()=>{
  };
  Object.values(definitions).forEach(item=>{Object.freeze(item.failure);Object.freeze(item)});
  function get(id){return definitions[id]||null}
- function getActivationOptions(id,dice,raceId){
+ function getActivationOptions(id,dice,overcomeModifier=0){
   const trap=get(id);if(!trap)return[];
-  const threshold=Math.max(1,trap.minimumOther-(raceId==="elf"?1:0));
+  const threshold=Math.max(1,trap.minimumOther+Number(overcomeModifier||0));
   return(dice||[]).filter(d=>d.status==="available"&&(trap.preferredColor===d.color||(d.value>=threshold)));
  }
  function getFailure(id){const trap=get(id);return trap?{...trap.failure}:null}
@@ -1252,7 +1252,7 @@ function resolveTrapFailure(choice=null){
 }
 function resolveTrapActivation(dieId){
  if(!pendingTrapActivation||pendingTrapActivation.status!=="activation"||!activeTurn||activeTurn.phase!=="actions")return;
- const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.character.raceId);
+ const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.racialEffects?.trapOvercomeModifier||0);
  if(options.length){
   if(!dieId){renderDungeonTrapResolution();return}
   const die=options.find(d=>d.id===dieId);if(!die)return;
@@ -1284,7 +1284,7 @@ function renderDungeonTrapResolution(){
  diceBox.replaceChildren();actions.replaceChildren();
  const addAction=(label,fn,secondary=false)=>{const button=document.createElement("button");button.type="button";button.textContent=label;if(secondary)button.className="secondary";button.addEventListener("click",fn);actions.append(button);return button};
  if(pendingTrapActivation.status==="activation"){
-  const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.character.raceId);
+  const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.racialEffects?.trapOvercomeModifier||0);
   message.textContent=options.length?"Debes elegir y agotar un dado válido para superar la activación.":"No tienes un dado válido. Se aplica la consecuencia de la trampa.";
   options.forEach(die=>{const button=document.createElement("button");button.type="button";button.className="trap-die-choice";button.textContent=(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value;button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapActivation(die.id));diceBox.append(button)});
   if(!options.length)resolveTrapFailure();
