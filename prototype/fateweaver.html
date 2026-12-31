@@ -724,9 +724,11 @@ const EnemyCatalog=Object.freeze([
  {id:"banshee",name:"Banshee",hp:1,defense:5,counterattack:{melee:1,ranged:2,magic:2},speed:4,activationType:"ranged",range:3},
  {id:"corrupted-warlock",name:"Brujo Corrupto",hp:1,defense:4,counterattack:{melee:1,ranged:1,magic:3},speed:2,activationType:"magic",range:2}
 ].map(enemy=>Object.freeze({...enemy,counterattack:Object.freeze({...enemy.counterattack})})));
+const JudgeDefinition=Object.freeze({id:"met-atron",name:"Met Atron",description:"Avatar de uno de los Tejedores más antiguos. Arrogante y poderoso; no posee habilidades propias.",hp:16,defense:6,speed:2,activationType:"ranged",activationDamage:4,range:2,counterattack:Object.freeze({melee:3,ranged:4,magic:2}),skills:Object.freeze([])});
 const Enemies=(()=>{
  let instances=[],repeatCursor=0;
- const copy=enemy=>enemy?{...enemy,counterattack:{...EnemyCatalog.find(def=>def.id===enemy.typeId)?.counterattack}}:null;
+ const definitionFor=typeId=>EnemyCatalog.find(def=>def.id===typeId)||(typeId===JudgeDefinition.id?JudgeDefinition:null);
+ const copy=enemy=>{if(!enemy)return null;const definition=definitionFor(enemy.typeId);return{...enemy,counterattack:{...(definition?.counterattack||{})}}};
  function generate(roomPosition,mode="remote"){
   if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la habitación no es válida.");
   if(!["ambush","remote","track"].includes(mode))return Result.fail("INVALID_ENEMY_MODE","El modo de generación no es válido.");
@@ -738,6 +740,13 @@ const Enemies=(()=>{
   const instance={id:Ids.next("enemy"),typeId:definition.id,name:definition.name,roomPosition,hp:definition.hp,maxHp:definition.hp,status:"active",spawnMode:mode,appearanceOrder:instances.length+1};
   instances.push(instance);
   return Result.ok({...copy(instance),definition});
+ }
+ function summonJudge(roomPosition){
+  if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la Cámara del Juez no es válida.");
+  const existing=instances.find(enemy=>enemy.typeId===JudgeDefinition.id);
+  if(existing)return Result.ok(copy(existing));
+  const instance={id:Ids.next("judge"),typeId:JudgeDefinition.id,name:JudgeDefinition.name,roomPosition,hp:JudgeDefinition.hp,maxHp:JudgeDefinition.hp,status:"active",spawnMode:"judge",appearanceOrder:instances.length+1};
+  instances.push(instance);return Result.ok(copy(instance));
  }
  function damage(id,amount){
   const enemy=instances.find(item=>item.id===id&&item.status==="active");
@@ -752,7 +761,7 @@ const Enemies=(()=>{
   if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la habitación no es válida.");
   enemy.roomPosition=roomPosition;return Result.ok(copy(enemy));
  }
- return Object.freeze({catalog:EnemyCatalog,generate,damage,move,getAll:()=>instances.map(copy),getActive:()=>instances.filter(enemy=>enemy.status==="active").map(copy),getActiveAt:position=>instances.filter(enemy=>enemy.status==="active"&&enemy.roomPosition===position).map(copy),getById:id=>copy(instances.find(enemy=>enemy.id===id)||null),reset(){instances=[];repeatCursor=0}});
+ return Object.freeze({catalog:EnemyCatalog,judge:JudgeDefinition,generate,summonJudge,damage,move,getAll:()=>instances.map(copy),getActive:()=>instances.filter(enemy=>enemy.status==="active").map(copy),getActiveNormal:()=>instances.filter(enemy=>enemy.status==="active"&&enemy.typeId!==JudgeDefinition.id).map(copy),getActiveJudge:()=>instances.filter(enemy=>enemy.status==="active"&&enemy.typeId===JudgeDefinition.id).map(copy),getActiveAt:position=>instances.filter(enemy=>enemy.status==="active"&&enemy.roomPosition===position).map(copy),getById:id=>copy(instances.find(enemy=>enemy.id===id)||null),getJudge:()=>copy(instances.find(enemy=>enemy.typeId===JudgeDefinition.id)||null),reset(){instances=[];repeatCursor=0}});
 })();
 const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
 /* ============================================================
@@ -974,9 +983,11 @@ const Track=(()=>{
    const info=turnInfo(state.currentTurn),steps=[];
    steps.push({type:"announce-turn",turn:state.currentTurn,event:info.event});
    if(info.event==="generation")steps.push({type:"generate-enemy",turn:state.currentTurn});
-   else if(info.event==="activation")steps.push({type:"activate-enemies",turn:state.currentTurn});
+   else if(info.event==="activation")steps.push({type:"activate-enemies",turn:state.currentTurn,includeNormal:true,includeJudge:Boolean(state.judgeSummoned&&!state.judgeDefeated&&(state.currentTurn>13||state.judgeActivationStarted))});
    else if(info.event.startsWith("strengthening-"))steps.push({type:"apply-strengthening",turn:state.currentTurn,level:info.strengthening});
    else if(info.event==="judge-generation"&&!state.judgeSummoned)steps.push({type:"summon-judge",turn:state.currentTurn});
+   const judgeActivationDue=Boolean(state.judgeSummoned&&!state.judgeDefeated&&(state.currentTurn>13||state.judgeActivationStarted));
+   if(judgeActivationDue&&info.event!=="activation")steps.push({type:"activate-enemies",turn:state.currentTurn,includeNormal:false,includeJudge:true});
    return Result.ok(steps);
   }
   function selectObjectives(options={}){
@@ -989,7 +1000,7 @@ const Track=(()=>{
   }
   function createState(options={}){
    const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
-   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
+   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeActivationStarted:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
   }
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
   function roomKindForStage(stage){return stage===1?"objective-1":stage===2?"objective-2":null}
@@ -1072,7 +1083,7 @@ const Track=(()=>{
    progress.journeyCompleted=true;character.journeyMovementBonus=true;
    return Result.ok({alreadyCompleted:false,completed:true,movementBonusGranted:true});
   }
-  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
+  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeActivationStarted:Boolean(state.judgeActivationStarted),judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    if(state.currentTurn===6&&!state.objectiveResults?.[1])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","Debes resolver el Objetivo I antes de avanzar al turno 7.");
@@ -1120,7 +1131,7 @@ const Track=(()=>{
    if(!state.objectiveResults?.[2])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","El Objetivo II debe resolverse antes de convocar al Juez.");
    state.judgeSummoned=true;return Result.ok({alreadySummoned:false});
   }
-  function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
+  function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");if(state.judgeDefeated)return Result.ok({victory:true,alreadyDefeated:true});state.judgeDefeated=true;return Result.ok({victory:true,alreadyDefeated:false})}
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
   return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,roomKindForStage,stageForRoomKind,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,recordObjective3Echo,deliverObjective3Echoes,recordObjective4RoomVisit,completeObjective4Journey,resolveStageObjective,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
@@ -1137,6 +1148,10 @@ function recordObjective2GameplayMilestone(milestone){
 }
 function enemyDefinitionForTrack(enemyOrId){
  const typeId=typeof enemyOrId==="string"?enemyOrId:enemyOrId?.typeId;
+ if(typeId===JudgeDefinition.id){
+  const penalty=Number(activeTrack?.judgePenaltyCount||0);
+  return{...JudgeDefinition,defense:JudgeDefinition.defense+penalty,activationDamage:JudgeDefinition.activationDamage+penalty,counterattack:Object.fromEntries(Object.entries(JudgeDefinition.counterattack).map(([mode,value])=>[mode,value+penalty]))};
+ }
  const base=EnemyCatalog.find(item=>item.id===typeId);
  if(!base)return null;
  const bonus=Track.normalEnemyBonus(activeTrack);
@@ -1163,7 +1178,11 @@ const TurnFlow=(()=>{
   if(!track||!turn||!Number.isInteger(track.currentTurn)||!Number.isInteger(turn.turnNumber))return Result.fail("INVALID_TURN_FLOW_STATE","No se puede avanzar con un estado de turno o track inválido.");
   if(turn.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual antes de avanzar.");
   if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno activo no coinciden.");
-  if(track.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
+  if(track.currentTurn>=18){
+   if(track.judgeDefeated)return Result.ok({gameOver:true,outcome:"victory",objectiveResolution:null,trackTurn:18});
+   if(track.judgeSummoned)return Result.ok({gameOver:true,outcome:"defeat-time",objectiveResolution:null,trackTurn:18});
+   return Result.fail("JUDGE_NOT_SUMMONED","No se puede resolver el final por tiempo sin haber convocado al Juez.");
+  }
   if(!turn.character||!Catalogs.races[turn.character.raceId])return Result.fail("INVALID_TURN_CHARACTER","No se puede preparar el turno siguiente sin un personaje válido.");
   let objectiveResolution=null;
   if(track.currentTurn===6||track.currentTurn===12){
@@ -1180,7 +1199,6 @@ const TurnFlow=(()=>{
  function prepare(track,turn){
   if(!track||!turn||turn.phase!=="preparation")return Result.fail("INVALID_PREPARATION_STATE","Solo se puede resolver la preparación de un turno nuevo.");
   if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno en preparación no coinciden.");
-  if(track.currentTurn===13)return Result.fail("JUDGE_ENCOUNTER_NOT_IMPLEMENTED","El turno 13 requiere la implementación de la entidad y el combate del Juez. El turno permanece en preparación; no se permitirá lanzar dados sin ese encuentro.");
   const preparation=turn.preparation;
   if(!preparation)return Result.fail("MISSING_PREPARATION_STATE","El turno no contiene un estado de preparación.");
   if(preparation.resolved)return Result.ok({alreadyResolved:true,defeat:false,steps:preparation.completedSteps||[]});
@@ -1198,14 +1216,16 @@ const TurnFlow=(()=>{
      result=generateTrackEnemy();
      if(!result?.ok)return result||Result.fail("TRACK_GENERATION_FAILED","No se pudo resolver la generación de enemigos.");
     }else if(step.type==="activate-enemies"){
-     result=activateDungeonEnemies();
+     result=activateDungeonEnemies({includeNormal:step.includeNormal!==false,includeJudge:Boolean(step.includeJudge)});
      if(!result?.ok)return result||Result.fail("TRACK_ACTIVATION_FAILED","No se pudo resolver la activación de enemigos.");
      if(result.value?.defeat){preparation.completedSteps.push(step.type);preparation.externalPending=false;preparation.resolved=true;return Result.ok({alreadyResolved:false,defeat:true,steps:preparation.completedSteps.slice()})}
     }else if(step.type==="apply-strengthening"){
      const bonus=Track.normalEnemyBonus(track);
      EventLog.append("track","Fortalecimiento "+step.level+" activo: +"+bonus.defense+" defensa y +"+bonus.counterattack+" contraataque para enemigos normales.");
     }else if(step.type==="summon-judge"){
-     return Result.fail("JUDGE_ENCOUNTER_NOT_IMPLEMENTED","El turno 13 requiere la implementación de la entidad y el combate del Juez. El turno permanece en preparación; no se permitirá lanzar dados sin ese encuentro.");
+     result=generateTrackJudge();
+     if(!result?.ok)return result||Result.fail("JUDGE_GENERATION_FAILED","No se pudo convocar a Met Atron.");
+     const summoned=Track.summonJudge(track);if(!summoned.ok)return summoned;
     }else{
      return Result.fail("UNKNOWN_TRACK_PREPARATION_STEP","El paso de preparación "+step.type+" no está implementado.");
     }
@@ -1365,7 +1385,8 @@ function renderObjectivesTab(){
  });
  const assigned=activeTrack?.objectiveAssignments||{};const objectiveName=id=>Track.objectiveCatalog.find(item=>item.id===id)?.name||"Objetivo pendiente";document.getElementById("objective-current-summary").textContent=current<=6?"Objetivo I · "+objectiveName(assigned.stage1)+" · Turnos restantes: "+(7-current):current<=12?"Objetivo II · "+objectiveName(assigned.stage2)+" · Turnos restantes: "+(13-current):"Etapa III · Enfrentamiento con el Juez.";
  document.getElementById("objective-next-summary").textContent=current<=6?"Objetivo II · Se activa en la etapa II.":current<=12?"Etapa III · El enfrentamiento con el Juez comienza en el turno 13.":"No hay otra etapa después del enfrentamiento con el Juez.";
- document.getElementById("objective-judge-summary").textContent="El encuentro del Juez todavía no está implementado. El turno 13 permanece bloqueado y no se permite lanzar dados sin su entidad y combate.";
+ const judge=Enemies.getJudge(),judgeStats=enemyDefinitionForTrack({typeId:JudgeDefinition.id}),judgeStatus=activeTrack?.judgeDefeated?"Derrotado":activeTrack?.judgeSummoned?"Generado":"Pendiente";
+ document.getElementById("objective-judge-summary").textContent="Met Atron · Estado: "+judgeStatus+" · HP "+(judge?.hp??JudgeDefinition.hp)+"/"+JudgeDefinition.hp+" · Defensa "+judgeStats.defense+" · Daño de activación "+judgeStats.activationDamage+" · Contraataque C "+judgeStats.counterattack.melee+" / D "+judgeStats.counterattack.ranged+" / M "+judgeStats.counterattack.magic+" · Penalizaciones por objetivos fallidos: "+Number(activeTrack?.judgePenaltyCount||0)+". Los fortalecimientos normales no afectan al Juez.";
  const history=[];
  [1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result)history.push("Objetivo "+(stage===1?"I":"II")+" · "+(result.completed?"Completado":"Fallado"))});
  document.getElementById("objective-history-summary").textContent=history.length?history.join(" · "):"Todavía no se ha resuelto ningún objetivo.";
@@ -1485,6 +1506,12 @@ function finishTurnEndUI(extraNotice=""){
   const title=transition.error.code==="OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED"?"Objetivo pendiente":transition.error.code==="TRACK_COMPLETE"?"Track completado":"No se puede avanzar";
   showInfoNotification(title,(extraNotice?extraNotice+" ":"")+transition.error.message);return;
  }
+ if(transition.value.gameOver){
+  activeTurn.outcome=transition.value.outcome==="defeat-time"?"defeat":"victory";activeTurn.endReason=transition.value.outcome==="defeat-time"?"time":"victory";activeTurn.phase="ended";
+  if(transition.value.outcome==="defeat-time"){EventLog.append("partida","Derrota por tiempo: terminó el turno 18 y Met Atron sigue vivo.");renderPlayerDefeat("time")}
+  else{EventLog.append("partida","Victoria: Met Atron ya había sido derrotado.");renderPlayerVictory()}
+  renderObjectivesTab();renderDiceTurn();showInfoNotification("Partida terminada",transition.value.outcome==="defeat-time"?"El turno 18 terminó y el Juez sigue vivo. Has perdido.":"Has derrotado al Juez. ¡Victoria!");return;
+ }
  activeTurn=transition.value.nextTurn;selectedDiceForUI.clear();
  renderCharacterTab();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
  let message=extraNotice?extraNotice+" ":"";
@@ -1520,7 +1547,8 @@ function finishTurnEndUI(extraNotice=""){
  }
  if(preparation.value.defeat)return;
  if(preparation.value.steps.includes("generate-enemy"))message+=" El evento del track ha generado un enemigo en la Cámara del Juez.";
- if(preparation.value.steps.includes("activate-enemies"))message+=" Los enemigos han resuelto su activación.";
+ if(preparation.value.steps.includes("summon-judge"))message+=" Met Atron ha sido convocado. No se moverá ni atacará durante este turno.";
+ if(preparation.value.steps.includes("activate-enemies"))message+=" Las entidades hostiles activas han resuelto su activación.";
  if(preparation.value.steps.includes("apply-strengthening"))message+=" El fortalecimiento "+activeTurn.preparation.strengthening+" está activo.";
  document.getElementById("turn-notice").textContent=message;
  showInfoNotification("Turno "+activeTurn.turnNumber,message);
@@ -1670,6 +1698,18 @@ function generateTrackEnemy(){
  if(generated.ok){pendingEnemyRoomPositions.add(judgeRoom.position);EventLog.append("enemigo","El evento del track genera "+generated.value.name+" en la Cámara del Juez. No inicia combate ni causa daño.");}
  return generated;
 }
+function generateTrackJudge(){
+ if(!activeDungeon)return Result.fail("DUNGEON_NOT_READY","La mazmorra todavía no está generada.");
+ const judgeRoom=activeDungeon.cells.find(room=>room.card.kind==="judge");
+ if(!judgeRoom)return Result.fail("JUDGE_ROOM_NOT_FOUND","No se encontró la Cámara del Juez.");
+ const existed=Boolean(Enemies.getJudge());
+ const generated=Enemies.summonJudge(judgeRoom.position);
+ if(generated.ok){
+  pendingEnemyRoomPositions.add(judgeRoom.position);
+  if(!existed)EventLog.append("juez","Met Atron ha sido convocado en la Cámara del Juez. «Puedes correr, esconderte y gritar todo lo que quieras... No saldrás de aquí.»");
+ }
+ return generated;
+}
 const EnemyActivation=(()=>{
  function adjacency(){
   const graph=new Map();
@@ -1705,9 +1745,9 @@ const EnemyActivation=(()=>{
  function plan(enemy,playerPosition,graph){
   const definition=enemyDefinitionForTrack(enemy);
   if(!definition)return{enemyId:enemy.id,from:enemy.roomPosition,to:enemy.roomPosition,path:[enemy.roomPosition],attack:false,damage:0};
-  const current=enemy.roomPosition,mode=definition.activationType,baseDamage=definition.counterattack[mode];
+  const current=enemy.roomPosition,mode=definition.activationType,baseDamage=definition.activationDamage??definition.counterattack[mode];
   if(current===playerPosition){
-   if(mode==="ranged"){
+   if(mode==="ranged"&&enemy.typeId!==JudgeDefinition.id){
     const retreat=(graph.get(current)||[]).find(position=>canAttack(definition,position,playerPosition));
     if(retreat!==undefined)return{enemyId:enemy.id,from:current,to:retreat,path:[current,retreat],attack:true,damage:baseDamage,retreated:true};
     return{enemyId:enemy.id,from:current,to:current,path:[current],attack:true,damage:Math.max(0,baseDamage-1),sameRoomPenalty:1};
@@ -1726,11 +1766,14 @@ const EnemyActivation=(()=>{
   });
   return candidates.find(candidate=>candidate.attack)||candidates[0];
  }
- function activate(){
+ function activate(options={}){
   if(!activeDungeon||!activeTurn)return Result.fail("GAME_NOT_READY","No hay una partida activa.");
   const playerPosition=currentDungeonPosition()?.position;if(!playerPosition)return Result.fail("PLAYER_POSITION_MISSING","No se encontró la posición del jugador.");
-  const graph=adjacency(),active=Enemies.getActive(),plans=active.map(enemy=>plan(enemy,playerPosition,graph));
+  const includeNormal=options.includeNormal!==false,includeJudge=Boolean(options.includeJudge);
+  const active=Enemies.getActive().filter(enemy=>enemy.typeId===JudgeDefinition.id?includeJudge:includeNormal);
+  const graph=adjacency(),plans=active.map(enemy=>plan(enemy,playerPosition,graph));
   plans.forEach(move=>{if(move.to!==move.from)Enemies.move(move.enemyId,move.to)});
+  if(includeJudge&&active.some(enemy=>enemy.typeId===JudgeDefinition.id)&&activeTrack)activeTrack.judgeActivationStarted=true;
   const attacks=plans.filter(move=>move.attack);
   const totalDamage=attacks.reduce((sum,attack)=>sum+attack.damage,0);
   const derived=Equipment.getDerived(activeTurn.character),racialDefense=Number(activeTurn.racialEffects?.adaptability?.defense||0),temporaryReduction=Number(activeTurn.racialEffects?.damageReduction||0);
@@ -1749,7 +1792,7 @@ const EnemyActivation=(()=>{
  }
  return Object.freeze({activate,shortestPaths,canAttack});
 })();
-function activateDungeonEnemies(){return EnemyActivation.activate()}
+function activateDungeonEnemies(options={}){return EnemyActivation.activate(options)}
 const Combat=(()=>{
  function fail(code,message){return Result.fail(code,message)}
  function definition(enemy){return enemyDefinitionForTrack(enemy)}
@@ -1887,6 +1930,13 @@ const Combat=(()=>{
   const spent=state.usedDice.length?Dice.spend(activeTurn,state.usedDice):Result.ok([]);
   if(!spent.ok)return spent;
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
+  if(applied.value.status==="defeated"&&applied.value.typeId===JudgeDefinition.id){
+   const victory=Track.markJudgeDefeated(activeTrack);if(!victory.ok)return victory;
+   activeTurn.phase="ended";activeTurn.endReason="victory";activeTurn.outcome="victory";activeTurn.pendingEnd=null;
+   pendingEnemyCombat=null;pendingEnemyReward=null;dungeonMovementBlocked=true;
+   EventLog.append("partida","Victoria: has derrotado al avatar de Met Atron. La prueba ancestral ha terminado.");
+   return Result.ok({...state,enemy:applied.value,remainingEnemies:[],defeated:true,victory:true,turnMustEnd:false});
+  }
   if(applied.value.status==="defeated"){
    const roomPosition=applied.value.roomPosition,remaining=Enemies.getActiveAt(roomPosition);
    if(pendingEnemyCombat){
@@ -1942,7 +1992,7 @@ function renderCombatWindow(message=""){
  const windowBox=document.createElement("section");windowBox.className="combat-window";windowBox.setAttribute("role","dialog");windowBox.setAttribute("aria-modal","true");windowBox.setAttribute("aria-labelledby","combat-title");
  const header=document.createElement("header");header.className="combat-window-header";
  const heading=document.createElement("div"),title=document.createElement("h3");title.id="combat-title";title.textContent=enemy.name;heading.append(title);
- const def=EnemyCatalog.find(item=>item.id===enemy.typeId),enemyStats=document.createElement("p");enemyStats.textContent="❤️ "+enemy.hp+"/"+enemy.maxHp+" · Defensa "+def.defense+" · Contraataque C "+def.counterattack.melee+" / D "+def.counterattack.ranged+" / M "+def.counterattack.magic;heading.append(enemyStats);
+ const def=enemyDefinitionForTrack(enemy),enemyStats=document.createElement("p");enemyStats.textContent="❤️ "+enemy.hp+"/"+enemy.maxHp+" · Defensa "+def.defense+(def.activationDamage!==undefined?" · Daño de activación "+def.activationDamage:"")+" · Contraataque C "+def.counterattack.melee+" / D "+def.counterattack.ranged+" / M "+def.counterattack.magic;heading.append(enemyStats);
  const close=document.createElement("button");close.type="button";close.className="secondary combat-close";close.textContent="×";close.setAttribute("aria-label","Cerrar ventana de combate");close.addEventListener("click",closeCombatWindow);header.append(heading,close);windowBox.append(header);
  const slots=combatAssignmentSlots(character),state=combatAssignments[enemy.id]||{primary:[],secondary:[],armor:[],modes:{}};
  const allDice=activeTurn.dice.filter(die=>die.status==="available");
@@ -1984,7 +2034,9 @@ function renderCombatWindow(message=""){
  const fight=document.createElement("button");fight.type="button";fight.textContent="Combatir";fight.disabled=!preview.ok;fight.addEventListener("click",()=>{
   const result=Combat.resolve(enemy.id,state);
   if(!result.ok){renderCombatWindow(result.error.message);return}
-  if(result.value.defeated){
+  if(result.value.victory){
+   closeCombatWindow();renderPlayerVictory();
+  }else if(result.value.defeated){
    recordObjective2GameplayMilestone("enemyDefeated");
    pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
    combatAssignments[enemy.id]={primary:[],secondary:[],armor:[],modes:{}};
@@ -2007,13 +2059,22 @@ function renderForcedCombatEnd(result){
   overlay.remove();finishTurnEndUI();
  });box.append(confirm);overlay.append(box);
 }
-function renderPlayerDefeat(){
+function renderPlayerVictory(){
+ pendingEnemyCombat=null;pendingEnemyReward=null;pendingDungeonDestination=null;dungeonMovementBlocked=true;
+ document.getElementById("combat-overlay")?.remove();document.getElementById("combat-end-overlay")?.remove();document.getElementById("enemy-reward-overlay")?.remove();document.getElementById("combat-defeat-overlay")?.remove();
+ const overlay=document.createElement("div");overlay.id="combat-victory-overlay";overlay.className="combat-overlay";
+ const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
+ const title=document.createElement("h3");title.textContent="Has superado la prueba";box.append(title);
+ const note=document.createElement("p");note.textContent="Met Atron ha sido derrotado. Has demostrado que puedes tejer tu propio destino. La partida termina con una victoria.";box.append(note);
+ overlay.append(box);document.body.append(overlay);
+}
+function renderPlayerDefeat(reason="health"){
  pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=true;
  document.getElementById("combat-end-overlay")?.remove();
  const overlay=document.createElement("div");overlay.id="combat-defeat-overlay";overlay.className="combat-overlay";
  const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
  const title=document.createElement("h3");title.textContent="Has sido derrotado";box.append(title);
- const note=document.createElement("p");note.textContent="Tu salud ha llegado a 0. La partida termina inmediatamente.";box.append(note);
+ const note=document.createElement("p");note.textContent=reason==="time"?"El turno 18 ha terminado y Met Atron sigue en pie. El tiempo se ha agotado y la prueba ha terminado en derrota.":"Tu salud ha llegado a 0. La partida termina inmediatamente.";box.append(note);
  overlay.append(box);document.body.append(overlay);
 }
 function finishEnemyReward(){
@@ -3101,7 +3162,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,JudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
 })();
 
 (()=>{
