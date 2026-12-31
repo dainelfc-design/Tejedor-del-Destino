@@ -123,7 +123,7 @@ test("Previsión revela una habitación adyacente sin entrar y consume un dado a
   await page.getByRole("button", { name: "Previsión", exact: true }).click();
   await page.getByLabel("Dado azul (valor 4 o más)").selectOption({ index: 1 });
   await page.getByLabel("Habitación oculta").selectOption(String(target.position));
-  await page.getByLabel("Orientación").selectOption(String(target.rotation));
+  await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption(String(target.rotation));
   await page.getByRole("button", { name: "Revelar habitación" }).click();
   const result = await page.evaluate(position => ({
     revealed: window.FateweaverDev.getDungeon().getPublicMap().find(c => c.position === position).revealed,
@@ -147,7 +147,7 @@ test("Previsión Lejana consume dos dados azules y revela una habitación no ady
   await page.getByLabel("Primer dado azul").selectOption({ index: 1 });
   await page.getByLabel("Segundo dado azul").selectOption({ index: 2 });
   await page.getByLabel("Habitación oculta").selectOption(String(target.position));
-  await page.getByLabel("Orientación").selectOption("180");
+  await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption("180");
   await page.getByRole("button", { name: "Revelar habitación lejana" }).click();
   const result = await page.evaluate(position => ({
     revealed: window.FateweaverDev.getDungeon().getPublicMap().find(c => c.position === position).revealed,
@@ -165,6 +165,7 @@ test("Convertidor de destino puede relanzar un dado inactivo, pagando 2 HP y act
     turn.character.hp = 5;
     turn.dice[0].status = "inactive";
     turn.dice[0].value = 2;
+    window.FateweaverDev.renderDungeonView();
   });
   await page.getByRole("button", { name: "Convertidor de destino" }).click();
   await page.getByLabel("Dado que deseas relanzar").selectOption({ index: 1 });
