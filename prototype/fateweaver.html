@@ -1500,6 +1500,14 @@ function finishTurnEndUI(extraNotice=""){
     :resolved.experienceAwarded
      ?"No conseguiste fortalecer el sello. La reliquia se ha fundido contigo y te concede +1 XP; el Juez se fortalece por el objetivo incumplido."
      :"No conseguiste recuperar la reliquia a tiempo. El Juez se fortalece por el objetivo incumplido.")+" ";
+  }else if(resolved.objectiveId===3){
+   message+=(resolved.completed
+    ?"Has conseguido reunir los ecos de quienes te precedieron. Sus últimos hilos vuelven a entrelazarse con los tuyos, devolviéndote parte de la fuerza que creías perdida. Quizás todavía haya esperanza para tu destino."
+    :"Los ecos se han desvanecido antes de que pudieras reunirlos. Las últimas voluntades de quienes te precedieron quedarán perdidas para siempre. El Juez aprovechará tu fracaso para fortalecer su poder.")+" ";
+  }else if(resolved.objectiveId===4){
+   message+=(resolved.completed
+    ?"Has completado tu travesía por cinco salas diferentes. Tu nuevo camino te permitirá moverte con mayor libertad."
+    :"Has recorrido parte de la mazmorra, pero no has conseguido completar tu travesía. Los caminos que dejaste sin explorar permanecerán ocultos para ti. El Juez aprovechará tu fracaso para fortalecer su poder.")+" ";
   }else{
    message+="El objetivo de la etapa "+resolved.stage+" se ha resuelto. ";
   }
