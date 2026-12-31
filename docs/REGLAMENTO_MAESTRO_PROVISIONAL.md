@@ -456,7 +456,7 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - Cada tarjeta muestra el nombre del objetivo, su descripción completa, sus condiciones y pasos, el progreso de cada paso y los turnos restantes de su etapa.
 - Los pasos y sus indicadores de progreso se actualizan automáticamente a partir del estado real del objetivo. La pestaña no permite marcar pasos manualmente.
 - La tarjeta identifica el estado del objetivo, según corresponda: pendiente, activo, completado o fallido.
-- Al comenzar el turno 7, después de realizar la comprobación del Objetivo I que establece la sección 8.6, la tarjeta del Objetivo II pasa a la posición principal y recibe el énfasis visual. La tarjeta del Objetivo I deja de ser la principal y queda atenuada.
+- Al comenzar el turno 7, después de que al finalizar el turno 6 se haya evaluado y resuelto el Objetivo I y se haya activado el Objetivo II conforme a la sección 8.6, la tarjeta del Objetivo II pasa a la posición principal y recibe el énfasis visual. La tarjeta del Objetivo I deja de ser la principal y queda atenuada.
 - La información de estas tarjetas es de consulta. Las interacciones específicas de cada objetivo siguen realizándose en las salas e interfaces definidas para ese objetivo.
 
 **Tarjeta informativa del Juez**
@@ -470,7 +470,7 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - Incluye un resumen de los incrementos acumulados, mostrando por separado el total añadido a ataque, defensa y contraataque.
 - La vida actual se actualiza durante el combate. Las estadísticas y los incrementos se actualizan automáticamente cuando se aplica una penalización u otro efecto que modifique al Juez.
 - La tarjeta muestra el estado del Juez: **pendiente**, **generado** o **derrotado**.
-- Al comenzar el turno 13, una vez resuelta la comprobación del Objetivo II y generado el Juez conforme a la sección 8, su tarjeta pasa a ocupar la posición principal y recibe el mismo nivel de énfasis visual que tenía la tarjeta del objetivo activo.
+- Al comenzar el turno 13, después de que al finalizar el turno 12 se haya evaluado y resuelto y desactivado el Objetivo II, y una vez generado el Juez conforme a la sección 8, la tarjeta del Juez pasa a ocupar la posición principal y recibe el mismo nivel de énfasis visual que tenía la tarjeta del objetivo activo.
 - La tarjeta es informativa y no sustituye las interacciones de la Cámara del Juez. Tampoco debe revelar ubicaciones físicas de salas, objetivos o elementos ocultos de la mazmorra.
 
 **Fuente de información y coherencia**
@@ -1926,7 +1926,7 @@ Por tanto, adquirir un fragmento cuesta 5 XP en total: 2 XP por consultar y 3 XP
 
 ### 25.5. Otras interacciones de la Cámara
 
-La Cámara del Juez también es el lugar al que se devuelve la reliquia del primer objetivo. La entrega debe actualizar el estado del objetivo y de la reliquia. Cualquier coste o requisito adicional de esa interacción que no esté confirmado permanece pendiente de precisión.
+La Cámara del Juez también es el lugar al que se devuelve la reliquia cuando la entrada de catálogo «Recuperar la Reliquia Perdida» está asignada y activa. La entrega debe actualizar el estado de esa entrada y de la reliquia. Cualquier coste o requisito adicional de esa interacción que no esté confirmado permanece pendiente de precisión.
 
 La Cámara debe permitir volver al menú principal de sus interacciones después de cerrar una consulta. Cada interacción debe estar disponible únicamente cuando corresponda al estado real de la partida.
 
@@ -2077,11 +2077,11 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ## 31. Pendientes de precisión
 
-1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
+1. (Resuelto en la sección 24.1) Entrada de catálogo «Recuperar la Reliquia Perdida»: recuperar la reliquia en la sala asignada a su rol de etapa y devolverla a la Cámara del Juez.
 2. Diseñar los otros siete objetivos del catálogo inicial de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
 3. (Parcialmente resuelto en la sección 25.6) Primera ficha de Juez: Met Atron. Quedan por diseñar los otros cinco Jueces del catálogo, con sus estadísticas, habilidades, reglas particulares y textos narrativos.
 4. (Resuelto provisionalmente en la sección 25.4 y en el bloque de diseño del catálogo) Primera versión del catálogo de fragmentos: once fragmentos revisados individualmente, con efectos provisionales validados por el usuario. El catálogo puede ampliarse en futuras versiones. El sistema de consulta y adquisición, la selección aleatoria de hasta tres opciones, el descarte y la renovación de la pila están definidos en la sección 25.4. La implementación de estos efectos y del flujo de adquisición sigue pendiente; documentar una regla no implica que esté implementada. La arquitectura debe admitir efectos permanentes tipados y extensibles.
-5. (Resuelto) La Sala de Adivinación es la Sala de Objetivo vinculada al Objetivo 2 — El destino roto. El objetivo interactúa con esa sala para consultar y actualizar sus tres hitos.
+5. (Resuelto) La entrada de catálogo «El destino roto» interactúa con la sala que corresponda a su rol de etapa: Sala de Presagios si ocupa el rol Objetivo I o Sala de Adivinación si ocupa el rol Objetivo II. La interacción consulta y actualiza sus tres hitos.
 6. (Diferido) Guardianes, élites y enemigos especiales quedan fuera del contenido implementado por ahora. Se incorporarán cuando existan objetivos que los generen. La arquitectura de enemigos debe admitir futuras categorías, perfiles, habilidades y fuentes de generación sin incluir actualmente fichas ni reglas inventadas.
 7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
 8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
