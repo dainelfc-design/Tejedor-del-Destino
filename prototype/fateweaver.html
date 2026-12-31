@@ -2291,6 +2291,7 @@ function renderDungeonRoomInteractions(){
   return;
  }
  if(room.card.kind==="judge"){
+  if(objectiveId===1&&progress?.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);return}
   if(objectiveId===1&&progress?.relicFound&&!progress.relicDelivered){
    const note=document.createElement("p");note.textContent="Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.";panel.append(note);
    const button=addInteractionButton(panel,"Entregar la reliquia al sello",deliverRelic);return;
