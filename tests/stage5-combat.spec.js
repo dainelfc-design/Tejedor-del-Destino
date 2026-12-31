@@ -145,3 +145,31 @@ test("magic damage is pure and is not reduced by enemy defense", async ({ page }
   expect(result.ok).toBe(true);
   expect(result.magic).toBe(1);
 });
+
+test("a trap resolves before an enemy occupying the same room and then blocks movement for combat", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const room = dungeon.cells.find(cell => cell.position === player.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-01");
+    dev.Random.setProvider(() => 0);
+    const enemy = dev.Enemies.generate(player.position, "remote").value;
+    dev.enterDungeonRoom(room);
+    const trap = dev.getPendingTrapActivation();
+    trap.status = "result";
+    trap.resultMessage = "Trampa superada.";
+    dev.continueAfterTrap();
+    return {
+      pendingTrap: dev.getPendingTrapActivation(),
+      pendingCombat: dev.getPendingEnemyCombat(),
+      enemyId: enemy.id,
+      status: document.getElementById("dungeon-status").textContent
+    };
+  });
+  expect(result.pendingTrap).toBeNull();
+  expect(result.pendingCombat.enemyIds).toContain(result.enemyId);
+  expect(result.pendingCombat.trigger).toBe("after-trap");
+  expect(result.status).toContain("Movimiento detenido");
+});
