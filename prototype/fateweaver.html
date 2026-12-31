@@ -1584,6 +1584,7 @@ function openCombatWindow(enemyId){
  const enemy=Enemies.getById(enemyId),targets=Combat.getTargets();
  if(activeTurn?.phase!=="actions"||!enemy||enemy.status!=="active"||!targets.some(target=>target.id===enemyId))return Result.fail("INVALID_TARGET","Ese enemigo no puede ser atacado ahora con el equipo actual.");
  activeCombatEnemyId=enemyId;
+ if(!pendingEnemyCombat&&enemy.roomPosition===currentDungeonPosition()?.position){pendingEnemyCombat={roomPosition:enemy.roomPosition,enemyIds:Enemies.getActiveAt(enemy.roomPosition).map(item=>item.id),trigger:"player-choice"};dungeonMovementBlocked=true;renderDungeonView()}
  if(!combatAssignments[enemyId])combatAssignments[enemyId]={primary:[],secondary:[],armor:[],modes:{}};
  renderCombatWindow();return Result.ok(true);
 }
@@ -1748,17 +1749,15 @@ function renderEnemyCombatControls(panel,room,isCurrent){
  const candidates=Combat.getTargets();
  const roomCandidates=candidates.filter(enemy=>enemy.roomPosition===room.position);
  const forced=pendingEnemyCombat?.roomPosition===room.position;
- const list=forced?Enemies.getActiveAt(room.position):roomCandidates;
+ const list=forced?[...roomCandidates,...candidates.filter(enemy=>enemy.roomPosition!==room.position)]:roomCandidates;
  if(!list.length)return false;
  const heading=document.createElement("h4");heading.textContent=forced?"Encuentro obligatorio":"Enemigos al alcance";panel.append(heading);
- if(forced){const note=document.createElement("p");note.textContent="El movimiento está interrumpido. Derrota a los enemigos de esta habitación para continuar.";panel.append(note)}
+ if(forced){const note=document.createElement("p");note.textContent="El movimiento está interrumpido. Selecciona un enemigo que puedas alcanzar; derrota a los enemigos de esta habitación para reanudarlo.";panel.append(note)}
  list.forEach(enemy=>{
-  const button=addInteractionButton(panel,"Combatir: "+enemy.name,()=>openCombatWindow(enemy.id));
+  const remote=enemy.roomPosition!==room.position;
+  const button=addInteractionButton(panel,"Combatir: "+enemy.name+(remote?" · Habitación "+enemy.roomPosition:""),()=>openCombatWindow(enemy.id));
   button.disabled=activeTurn?.phase!=="actions"||!candidates.some(candidate=>candidate.id===enemy.id);
  });
- if(!forced&&candidates.some(enemy=>enemy.roomPosition!==room.position)){
-  const remote=document.createElement("p");remote.className="muted";remote.textContent="También hay objetivos remotos disponibles dentro del alcance de tus armas.";panel.append(remote);
- }
  return true;
 }
 function applyTrapDamage(amount){
