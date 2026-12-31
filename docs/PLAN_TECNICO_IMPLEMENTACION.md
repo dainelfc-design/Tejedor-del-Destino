@@ -226,6 +226,7 @@ Trabajo:
 - Clasificación visual de dados disponibles, agotados e inactivos fuera de combinaciones.
 - Distribución racial y dados adicionales de conjuntos.
 - Activación de habilidades raciales y resolución de sus elecciones/recompensas propias de esta fase.
+- [x] Añadir animación de lanzamiento inicial y relanzamiento selectivo en la interfaz: los dados seleccionados se agitan/giran durante aproximadamente 650 ms; los dados conservados permanecen quietos. El cálculo y la asignación de valores siguen siendo responsabilidad exclusiva del motor; la interfaz bloquea interacciones durante la animación y respeta `prefers-reduced-motion`.
 - Preparación del turno, transiciones y reglas de finalización, confirmaciones y excepciones documentadas.
 
 **Criterio de salida:** se pueden ejecutar turnos de prueba sin mapa, verificando que los dados y el flujo respetan el reglamento.
@@ -259,7 +260,7 @@ Trabajo:
 - [x] Conectar el movimiento a la selección de una habitación, selección/consumo del dado y confirmación; las habitaciones ocultas solicitan una orientación válida de 0° o 180° antes de revelarse y confirmar la entrada.
 - [x] Resaltar con un borde brillante las habitaciones ocultas adyacentes que pueden descubrirse desde la posición actual; la elegibilidad exige una salida en la habitación del jugador y una orientación compatible en la nueva sala.
 - [x] Bloquear nuevas selecciones mientras la orientación está pendiente y detener el movimiento al entrar en una sala de trampas o enemigos, hasta integrar su resolución.
-- [ ] Completar la navegación principal de cuatro pestañas, la barra superior modular completa, los accesos flotantes y la animación del peón descritos en la sección 2.5.
+- [ ] Completar la animación del peón y los detalles visuales pendientes de navegación; la animación de dados ya está incorporada en Etapa 2.
 - [x] Implementar una primera navegación global flotante entre Mazmorra, Personaje, Objetivos y Ayuda; añadir vistas informativas iniciales para la ficha, los cuatro espacios de fragmentos, los efectos activos, el track fijo de 18 turnos y una ayuda rápida. La navegación móvil se valida como superposición sin desplazar el contenido y con objetivos táctiles de al menos 44 px. La barra modular de estado, los submenús flotantes internos y la animación del peón permanecen pendientes.
 - [x] Implementar una primera barra superior modular exclusiva de Mazmorra con turno, salud y representación individual del estado de los dados; XP, ataque, defensa y daño mágico se muestran como no disponibles hasta que existan datos/cálculos de dominio fiables. Añadir el menú flotante interno de Mazmorra para navegar entre Cuadrícula, Visor de habitación y Enemigos; la sección de enemigos se identifica como pendiente y no inventa enemigos activos.
 - [x] Corregir la prueba de la barra de estado para derivar la cantidad esperada de dados del turno real del personaje, en lugar de asumir seis dados; el catálogo racial define cinco dados iniciales y el equipo puede añadir dados según sus bonificaciones.
