@@ -248,3 +248,65 @@ test("delivered relic succeeds at the deadline without converting into XP", asyn
   expect(result.delivered).toEqual({ applicable: true, completed: true, experienceAwarded: 0 });
   expect(result.xp).toBe(0);
 });
+
+
+test("relic pickup and delivery show player notifications and grant exactly 3 XP", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = index === 0 ? 4 : index === 1 ? 5 : 2;
+    });
+    dev.pickUpRelic();
+  });
+  await page.getByRole("combobox", { name: "Dado de valor 4 o superior" }).selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Recoger reliquia" }).click();
+  await expect(page.getByRole("heading", { name: "Reliquia encontrada" })).toBeVisible();
+  await expect(page.getByText("Has encontrado la reliquia! corre de vuelta a la cámara del juez y fortalece el sello antes de que se acabe el tiempo!")).toBeVisible();
+  const pickup = await page.evaluate(() => ({
+    progress: window.FateweaverDev.getTrackState().objectiveProgress.stage1,
+    xp: window.FateweaverDev.getTurn().character.xp,
+    firstDie: window.FateweaverDev.getTurn().dice[0].status
+  }));
+  expect(pickup.progress.relicFound).toBe(true);
+  expect(pickup.progress.relicDelivered).toBe(false);
+  expect(pickup.xp).toBe(0);
+  expect(pickup.firstDie).toBe("exhausted");
+  await page.locator("#fateweaver-info-notification button").click();
+
+  await page.evaluate(() => window.FateweaverDev.deliverRelic());
+  await page.getByRole("combobox", { name: "Dado de valor 4 o superior" }).selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Entregar reliquia" }).click();
+  await expect(page.getByRole("heading", { name: "Sello fortalecido" })).toBeVisible();
+  await expect(page.getByText("Lo has logrado! Has conseguido fortalecer el sello!, ahora recoge tu recompensa")).toBeVisible();
+  await page.getByRole("button", { name: "Recibir recompensa" }).click();
+  await expect(page.getByRole("heading", { name: "Recompensa obtenida" })).toBeVisible();
+  await expect(page.getByText("+3 XP · Has fortalecido el sello y completado el objetivo.")).toBeVisible();
+  const delivery = await page.evaluate(() => ({
+    progress: window.FateweaverDev.getTrackState().objectiveProgress.stage1,
+    xp: window.FateweaverDev.getTurn().character.xp,
+    secondDie: window.FateweaverDev.getTurn().dice[1].status
+  }));
+  expect(delivery.progress.relicDelivered).toBe(true);
+  expect(delivery.xp).toBe(3);
+  expect(delivery.secondDie).toBe("exhausted");
+});
+
+test("relic interaction explains when no die meets the 4+ requirement", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTrackState().objectiveAssignments = { stage1: 1, stage2: 2 };
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "exhausted"; die.value = 2; });
+    dev.pickUpRelic();
+  });
+  await expect(page.getByText("Ahora mismo no tiene dados que satisfagan este requisito.")).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar" }).click();
+});
