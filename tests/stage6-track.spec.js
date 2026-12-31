@@ -533,3 +533,48 @@ test("Broken Fate objective cannot record milestones when another objective is a
   });
   expect(result).toBe("OBJECTIVE_NOT_ASSIGNED");
 });
+
+
+test("objective room mapping follows the assigned stage role, not the catalog ID", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    return {
+      stageOneRoom: track.roomKindForStage(1),
+      stageTwoRoom: track.roomKindForStage(2),
+      presagesRole: track.stageForRoomKind("objective-1"),
+      divinationRole: track.stageForRoomKind("objective-2")
+    };
+  });
+  expect(result).toEqual({
+    stageOneRoom: "objective-1",
+    stageTwoRoom: "objective-2",
+    presagesRole: 1,
+    divinationRole: 2
+  });
+});
+
+test("relic objective assigned as stage two uses the Divination room", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 3, stage2: 1 };
+    track.currentTurn = 8;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = index === 0 ? 4 : 2;
+    });
+    const dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.card?.kind === "objective-2");
+    room.revealed = true;
+    dungeon.teleportTo(room.position);
+    dev.selectRevealedDungeonRoom(room);
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  await expect(page.getByRole("button", { name: "Recuperar la reliquia" })).toBeVisible();
+  await expect(page.getByText("La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.")).toBeVisible();
+});
