@@ -1077,8 +1077,8 @@ function confirmDungeonMove(){
    if(!rotations.length)throw new Error("La habitación ya no tiene una conexión válida desde tu posición.");
    pendingDungeonReveal={x:target.x,y:target.y,position:target.position,rotations,selected:null};
    renderDungeonOrientation();
-   renderDungeonMovementControls();
    renderDiceTurn();
+   renderDungeonView();
    return;
   }
   const result=activeDungeon.moveTo(target.x,target.y);
