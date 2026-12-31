@@ -1243,7 +1243,7 @@ function renderDiceTurn(){
  if(activeTurn.phase==="rerolling"){const reroll=add("Relanzar seleccionados ("+selectedDiceForUI.size+")",()=>{const ids=[...selectedDiceForUI];animateDiceAction(ids,()=>{const r=Dice.reroll(activeTurn,ids);selectedDiceForUI.clear();document.getElementById("turn-notice").textContent=r.ok?(activeTurn.phase==="combinations"?"Has utilizado todos los relances. Elige tus combinaciones.":"Relance realizado.") :r.error.message})});reroll.disabled=selectedDiceForUI.size===0;add("Terminar relances",()=>{Dice.finishRerolls(activeTurn);selectedDiceForUI.clear();document.getElementById("turn-notice").textContent="Elige y confirma tus combinaciones.";renderDiceTurn()},true)}
  if(activeTurn.phase==="combinations")add("Confirmar combinaciones",()=>{Dice.finishCombinations(activeTurn);const effects=activeTurn.racialEffects;let msg="Fase de acciones iniciada.";if(effects.trapOvercomeModifier)msg+=" Explorador: −1 al requisito para superar trampas.";if(effects.damageReduction)msg+=" Piel Gruesa: −2 al daño recibido.";if(effects.healed)msg+=" Regeneración: recuperas "+effects.healed+" HP.";if(activeTurn.pendingRacialChoice)msg+=" Adaptabilidad requiere elegir ataque o defensa.";if(activeTurn.pendingRacialReward)msg+=" Artesano: recompensa de equipo pendiente.";if(activeTurn.pendingGnomeDice.length)msg+=" Arcanista: debes modificar los valores de los cinco dados antes de actuar.";document.getElementById("turn-notice").textContent=msg;renderDiceTurn()});
  if(activeTurn.phase==="actions")add("Explorar mazmorra",()=>show("dungeon"),true);
- if(activeTurn.phase==="actions"){const endButton=add("Finalizar turno",()=>{const r=Turn.requestEnd(activeTurn,"voluntary");if(r.ok&&r.value.confirmationRequired){if(window.confirm("¿Finalizar el turno y perder "+r.value.lostDice+" dados disponibles y el movimiento acumulado?"))Turn.resolveEnd(activeTurn,true);else Turn.resolveEnd(activeTurn,false)}if(activeTurn.phase==="ended"){activeDungeon?.clearMovementPoints?.();pendingDungeonDestination=null;dungeonMovementBlocked=false;renderDungeonView()}document.getElementById("turn-notice").textContent=activeTurn.phase==="ended"?"Turno terminado.":"El turno continúa.";renderDiceTurn()});endButton.disabled=Boolean(pendingEnemyCombat||pendingTrapActivation||pendingEnemyReward||pendingRoomInteraction||pendingDungeonReveal)}
+ if(activeTurn.phase==="actions"){const endButton=add("Finalizar turno",()=>{const r=Turn.requestEnd(activeTurn,"voluntary");if(r.ok&&r.value.confirmationRequired){if(window.confirm("¿Finalizar el turno y perder "+r.value.lostDice+" dados disponibles y el movimiento acumulado?"))Turn.resolveEnd(activeTurn,true);else Turn.resolveEnd(activeTurn,false)}if(activeTurn.phase==="ended"){activeDungeon?.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=false;renderDungeonView()}document.getElementById("turn-notice").textContent=activeTurn.phase==="ended"?"Turno terminado.":"El turno continúa.";renderDiceTurn()});endButton.disabled=Boolean(pendingEnemyCombat&&!pendingEnemyCombat.defeatedThisTurn||pendingTrapActivation||pendingEnemyReward||pendingRoomInteraction||pendingDungeonReveal)}
  
  const box=document.getElementById("turn-racial");
  const hasRacial=activeTurn.phase==="actions"&&(activeTurn.pendingRacialChoice||activeTurn.pendingRacialReward||activeTurn.pendingGnomeDice.length>0);
@@ -1316,7 +1316,7 @@ function enterDungeonRoom(room,options={}){
    pendingEnemyCombat=null;dungeonMovementBlocked=false;
    EventLog.append("exploración","La Capa de Sombras permite atravesar esta habitación previamente revelada sin iniciar combate.");
   }else if(active.length){
-   pendingEnemyCombat={roomPosition:room.position,enemyIds:active.map(enemy=>enemy.id),trigger:options.newlyRevealed?"ambush":options.forceEncounter?"teleport":"entry"};
+   pendingEnemyCombat={roomPosition:room.position,enemyIds:active.map(enemy=>enemy.id),trigger:options.newlyRevealed?"ambush":options.forceEncounter?"teleport":"entry",defeatedThisTurn:false};
    dungeonMovementBlocked=true;
    if(!options.newlyRevealed)EventLog.append("combate","Has entrado en una habitación ocupada por enemigos. El movimiento se interrumpe.");
   }else{
@@ -1552,9 +1552,10 @@ const Combat=(()=>{
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
   if(applied.value.status==="defeated"){
    const roomPosition=applied.value.roomPosition,remaining=Enemies.getActiveAt(roomPosition);
-   if(pendingEnemyCombat?.roomPosition===roomPosition){
-    pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;
-    dungeonMovementBlocked=remaining.length>0;
+   if(pendingEnemyCombat){
+    const encounterEnemies=Enemies.getActiveAt(pendingEnemyCombat.roomPosition);
+    if(!encounterEnemies.length){pendingEnemyCombat=null;dungeonMovementBlocked=false}
+    else{pendingEnemyCombat={...pendingEnemyCombat,enemyIds:encounterEnemies.map(item=>item.id),defeatedThisTurn:true};dungeonMovementBlocked=true}
    }
    if(!remaining.length)pendingEnemyRoomPositions.delete(roomPosition);
    EventLog.append("combate","Has derrotado a "+applied.value.name+". No realiza contraataque.");
@@ -1586,7 +1587,7 @@ function openCombatWindow(enemyId){
  const enemy=Enemies.getById(enemyId),targets=Combat.getTargets();
  if(activeTurn?.phase!=="actions"||!enemy||enemy.status!=="active"||!targets.some(target=>target.id===enemyId))return Result.fail("INVALID_TARGET","Ese enemigo no puede ser atacado ahora con el equipo actual.");
  activeCombatEnemyId=enemyId;
- if(!pendingEnemyCombat&&enemy.roomPosition===currentDungeonPosition()?.position){pendingEnemyCombat={roomPosition:enemy.roomPosition,enemyIds:Enemies.getActiveAt(enemy.roomPosition).map(item=>item.id),trigger:"player-choice"};dungeonMovementBlocked=true;renderDungeonView()}
+ if(!pendingEnemyCombat&&enemy.roomPosition===currentDungeonPosition()?.position){pendingEnemyCombat={roomPosition:enemy.roomPosition,enemyIds:Enemies.getActiveAt(enemy.roomPosition).map(item=>item.id),trigger:"player-choice",defeatedThisTurn:false};dungeonMovementBlocked=true;renderDungeonView()}
  if(!combatAssignments[enemyId])combatAssignments[enemyId]={primary:[],secondary:[],armor:[],modes:{}};
  renderCombatWindow();return Result.ok(true);
 }
@@ -1664,7 +1665,7 @@ function renderForcedCombatEnd(result){
  const title=document.createElement("h3");title.textContent="El enemigo ha sobrevivido";box.append(title);
  const textNode=document.createElement("p");textNode.textContent=result?.counterattack?"El enemigo contraatacó mediante "+result.counterattack.mode+" y causó "+result.damageReceived+" de daño. Debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.":"El enemigo sobrevivió, pero no pudo devolver el ataque mágico por falta de línea de visión. Debes finalizar el turno y perderás los dados disponibles y el movimiento acumulado.";box.append(textNode);
  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar finalización del turno";confirm.addEventListener("click",()=>{
-  if(activeTurn.pendingEnd){Turn.resolveEnd(activeTurn,true);activeDungeon.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=true;EventLog.append("turno","El turno terminó obligatoriamente después del contraataque.");}
+  if(activeTurn.pendingEnd){Turn.resolveEnd(activeTurn,true);activeDungeon.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=false;EventLog.append("turno","El turno terminó obligatoriamente después del contraataque.");}
   overlay.remove();renderDiceTurn();renderDungeonView();
  });box.append(confirm);overlay.append(box);
 }
@@ -1931,7 +1932,7 @@ function continueAfterTrap(){
  const movement=activeDungeon.getMovementState(),room=activeDungeon.getPublicMap().find(cell=>cell.position===movement.position.position);
  const enemiesHere=Enemies.getActiveAt(movement.position.position);
  if(enemiesHere.length){
-  pendingEnemyCombat={roomPosition:movement.position.position,enemyIds:enemiesHere.map(enemy=>enemy.id),trigger:"after-trap"};
+  pendingEnemyCombat={roomPosition:movement.position.position,enemyIds:enemiesHere.map(enemy=>enemy.id),trigger:"after-trap",defeatedThisTurn:false};
   dungeonMovementBlocked=true;
   EventLog.append("combate","La trampa se ha resuelto. Ahora debes resolver el encuentro con "+enemiesHere.length+" enemigo(s).");
  }
@@ -2211,7 +2212,7 @@ function renderPendingRoomInteraction(panel){
    const spent=Dice.spend(activeTurn,ids);if(!spent.ok)return;
    const defeated=Enemies.damage(enemy.id,enemy.hp);if(!defeated.ok)return;
    const remaining=Enemies.getActiveAt(enemy.roomPosition);
-   if(pendingEnemyCombat?.roomPosition===enemy.roomPosition){pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;dungeonMovementBlocked=remaining.length>0}if(!remaining.length)pendingEnemyRoomPositions.delete(enemy.roomPosition);
+   if(pendingEnemyCombat){const encounterEnemies=Enemies.getActiveAt(pendingEnemyCombat.roomPosition);if(!encounterEnemies.length){pendingEnemyCombat=null;dungeonMovementBlocked=false}else{pendingEnemyCombat={...pendingEnemyCombat,enemyIds:encounterEnemies.map(item=>item.id),defeatedThisTurn:true};dungeonMovementBlocked=true}}if(!remaining.length)pendingEnemyRoomPositions.delete(enemy.roomPosition);
    pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
    EventLog.append("combate","Destino Mortal eliminó a "+enemy.name+" y agotó dos dados.");
    renderDiceTurn();renderDungeonView();renderEnemyRewardWindow();
