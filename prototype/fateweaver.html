@@ -1044,7 +1044,7 @@ function renderDungeonMovementControls(){
  const movement=activeDungeon.getMovementState(),available=(activeTurn?.dice||[]).filter(d=>d.status==="available");
  select.replaceChildren();available.forEach(d=>{const option=document.createElement("option");option.value=d.id;option.textContent=(d.color==="red"?"Fuerza":d.color==="green"?"Destreza":"Intelecto")+" · "+d.value;select.append(option)});
  const canAct=activeTurn?.phase==="actions"&&!dungeonMovementBlocked;
- select.disabled=!canAct||movement.movementPoints>0||available.length===0||!pendingDungeonDestination;
+ select.disabled=!canAct||available.length===0||Boolean(pendingDungeonDestination&&movement.movementPoints>0);
  button.disabled=!canAct||(!pendingDungeonDestination&&!(movement.movementPoints>0&&available.length>0))||(pendingDungeonDestination&&movement.movementPoints<1&&available.length===0);
  button.textContent=pendingDungeonDestination?(movement.movementPoints>0?"Confirmar movimiento":"Confirmar movimiento · gastar dado"):(movement.movementPoints>0?"Añadir dado al movimiento":"Selecciona una habitación");
  if(dungeonMovementBlocked)note.textContent="Movimiento detenido hasta resolver la interacción pendiente de esta habitación.";
