@@ -2032,7 +2032,7 @@ function renderDungeonRoomDetails(){
  const type=document.createElement("p");type.textContent="Tipo: "+({judge:"Cámara del Juez",enemy:"Sala de enemigos",trap:"Sala de trampas","objective-1":"Sala de objetivo","objective-2":"Sala de objetivo",interaction:"Sala de interacción"})[room.card.kind];box.append(type);
  const exits=document.createElement("p");exits.className="room-exits";exits.textContent="Salidas: "+(room.card.openings.length?room.card.openings.join(" · "):"Ninguna");box.append(exits);
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Modo de consulta. Las interacciones de esta habitación no están disponibles desde aquí.";box.append(note)}
- if(isCurrent&&room.card.kind==="enemy"){const note=document.createElement("p");note.className="bad";note.textContent="Encuentro pendiente: la integración de enemigos y combate corresponde a la siguiente etapa.";box.append(note)}
+ if(room.card.kind==="enemy"){const enemies=Enemies.getActiveAt(room.position);if(enemies.length){const note=document.createElement("p");note.className="bad";note.textContent=enemies.length+" enemigo(s) activo(s) en esta habitación.";box.append(note)}}
  if(isCurrent&&room.card.kind==="trap"){const disabled=disabledDungeonTraps.has(room.card.id),note=document.createElement("p");note.className=disabled?"good":"muted";note.textContent=disabled?"Trampa desactivada: no volverá a activarse ni ofrecerá otra recompensa.":pendingTrapActivation?.roomId===room.card.id?"Trampa activa: debes resolver su prueba de activación antes de continuar.":"Trampa activa: su prueba de entrada ya se resolvió. Puedes intentar desactivarla mediante Interactuar.";box.append(note)}
  renderDungeonRoomInteractions();
 }
@@ -2053,9 +2053,19 @@ function interactionField(root,labelText,options,selectedValue=null){
 }
 function renderDungeonRoomInteractions(){
  const panel=document.getElementById("dungeon-interaction-controls");if(!panel)return;panel.replaceChildren();
- const heading=document.createElement("h4");heading.textContent="Interactuar";panel.append(heading);
+ const heading=document.createElement("h4");heading.textContent="Interactuar y combatir";panel.append(heading);
  const room=selectedDungeonRoom(),player=currentDungeonPosition(),isCurrent=Boolean(room&&player&&room.position===player.position);
- if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada.";panel.append(note);return}
+ if(pendingEnemyReward){const note=document.createElement("p");note.textContent="Resuelve la recompensa del enemigo derrotado.";panel.append(note);return}
+ if(pendingEnemyCombat){
+  const encounterRoom=activeDungeon.getPublicMap().find(cell=>cell.position===pendingEnemyCombat.roomPosition&&cell.revealed);
+  if(encounterRoom)renderEnemyCombatControls(panel,encounterRoom,true);
+  return;
+ }
+ if(room&&room.card.kind==="enemy"){
+  const active=Enemies.getActiveAt(room.position);
+  if(active.length){renderEnemyCombatControls(panel,room,isCurrent);if(!isCurrent)return}
+ }
+ if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada. Los enemigos remotos se pueden seleccionar desde su habitación.";panel.append(note);return}
  if(!roomInteractionAvailable()){const note=document.createElement("p");note.className="muted";note.textContent="Resuelve primero el evento pendiente de la habitación.";panel.append(note);return}
  if(pendingRoomInteraction){renderPendingRoomInteraction(panel);return}
  const available=activeTurn.dice.filter(d=>d.status==="available");
@@ -2092,9 +2102,7 @@ function renderDungeonRoomInteractions(){
   panel.append(note);
  }else if(room.card.kind==="enemy"){
   const enemies=Enemies.getActiveAt(room.position);
-  if(enemies.length){
-   const note=document.createElement("p");note.className="muted";note.textContent="Encuentro pendiente: "+enemies.map(enemy=>enemy.name).join(", ")+". Resuelve primero el combate.";panel.append(note);
-  }else{
+  if(!enemies.length){
    const button=addInteractionButton(panel,"Buscar",()=>{pendingRoomInteraction={kind:"search"};renderDungeonRoomInteractions()});
    button.disabled=!activeTurn.character.discard.length||!available.length;
   }
