@@ -2195,6 +2195,73 @@ function interactionField(root,labelText,options,selectedValue=null){
  if(selectedValue!==null)select.value=String(selectedValue);
  wrap.append(label,select);root.append(wrap);return select;
 }
+
+function activeRelicObjectiveStage(){
+ const turn=activeTrack?.currentTurn||activeTurn?.turnNumber||1;
+ return turn>=1&&turn<=6?1:turn>=7&&turn<=12?2:null;
+}
+function showInfoNotification(titleText,message,buttonText="Continuar",onClose=null){
+ document.getElementById("fateweaver-info-notification")?.remove();
+ const overlay=document.createElement("div");overlay.id="fateweaver-info-notification";overlay.className="modal-backdrop";
+ const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","fateweaver-info-title");
+ const title=document.createElement("h2");title.id="fateweaver-info-title";title.textContent=titleText;
+ const body=document.createElement("p");body.textContent=message;
+ const actions=document.createElement("div");actions.className="actions";
+ const close=document.createElement("button");close.type="button";close.textContent=buttonText;
+ const dismiss=()=>{overlay.remove();if(typeof onClose==="function")onClose()};
+ close.addEventListener("click",dismiss);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss()});
+ actions.append(close);panel.append(title,body,actions);overlay.append(panel);document.body.append(overlay);close.focus();
+}
+function showRelicDieSelection(titleText,description,confirmText,onConfirm){
+ document.getElementById("fateweaver-relic-dialog")?.remove();
+ const overlay=document.createElement("div");overlay.id="fateweaver-relic-dialog";overlay.className="modal-backdrop";
+ const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","fateweaver-relic-title");
+ const title=document.createElement("h2");title.id="fateweaver-relic-title";title.textContent=titleText;
+ const message=document.createElement("p");message.textContent=description;
+ const valid=(activeTurn?.dice||[]).filter(die=>die.status==="available"&&die.value>=4);
+ const actions=document.createElement("div");actions.className="actions";
+ const close=()=>overlay.remove();
+ if(!valid.length){
+  const empty=document.createElement("p");empty.className="muted";empty.textContent="Ahora mismo no tiene dados que satisfagan este requisito.";
+  const done=document.createElement("button");done.type="button";done.textContent="Cerrar";done.addEventListener("click",close);
+  panel.append(title,message,empty,done);
+ }else{
+  const label=document.createElement("label");label.textContent="Selecciona un dado disponible (valor 4 o superior)";
+  const select=document.createElement("select");select.setAttribute("aria-label","Dado de valor 4 o superior");select.append(new Option("Selecciona un dado…",""));
+  valid.forEach(die=>select.append(new Option((die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value,String(die.id))));
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",close);
+  const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.disabled=true;select.addEventListener("change",()=>{confirm.disabled=!select.value});
+  confirm.addEventListener("click",()=>{const die=valid.find(item=>String(item.id)===select.value);if(!die)return;const result=onConfirm(die);if(result!==false)close()});
+  actions.append(cancel,confirm);panel.append(title,message,label,select,actions);
+ }
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);
+ if(valid.length)panel.querySelector("select")?.focus();else panel.querySelector("button")?.focus();
+}
+function pickUpRelic(){
+ const stage=activeRelicObjectiveStage(),progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
+ if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress||progress.relicFound||progress.relicDelivered)return;
+ showRelicDieSelection("Recuperar la reliquia","La reliquia está oculta en esta sala. Consume un dado disponible de valor 4 o superior para encontrarla y llevarla contigo.", "Recoger reliquia",die=>{
+  const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo recoger la reliquia",spent.error.message);return false}
+  const found=Track.recordRelicFound(activeTrack,stage);if(!found.ok){showInfoNotification("No se pudo recoger la reliquia",found.error.message);return false}
+  EventLog.append("objetivo","Reliquia encontrada y recogida. Se consumió un dado de valor "+die.value+".");
+  renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
+  showInfoNotification("Reliquia encontrada","Has encontrado la reliquia! corre de vuelta a la cámara del juez y fortalece el sello antes de que se acabe el tiempo!");
+ });
+}
+function deliverRelic(){
+ const stage=activeRelicObjectiveStage(),progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
+ if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress?.relicFound||progress.relicDelivered)return;
+ showRelicDieSelection("Fortalecer el sello","El Juez te pide entregar la reliquia. Consume un dado disponible de valor 4 o superior para colocarla en el sello.", "Entregar reliquia",die=>{
+  const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo entregar la reliquia",spent.error.message);return false}
+  const delivered=Track.recordRelicDelivered(activeTrack,stage);if(!delivered.ok){showInfoNotification("No se pudo entregar la reliquia",delivered.error.message);return false}
+  activeTurn.character.xp=Number(activeTurn.character.xp||0)+3;
+  EventLog.append("objetivo","Reliquia entregada al sello. Objetivo completado: +3 XP. Se consumió un dado de valor "+die.value+".");
+  renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
+  showInfoNotification("Sello fortalecido","Lo has logrado! Has conseguido fortalecer el sello!, ahora recoge tu recompensa", "Recibir recompensa",()=>{
+   showInfoNotification("Recompensa obtenida","+3 XP · Has fortalecido el sello y completado el objetivo.");
+  });
+ });
+}
 function renderDungeonRoomInteractions(){
  const panel=document.getElementById("dungeon-interaction-controls");if(!panel)return;panel.replaceChildren();
  const heading=document.createElement("h4");heading.textContent="Interactuar y combatir";panel.append(heading);
@@ -2213,6 +2280,26 @@ function renderDungeonRoomInteractions(){
  if(!roomInteractionAvailable()){const note=document.createElement("p");note.className="muted";note.textContent="Resuelve primero el evento pendiente de la habitación.";panel.append(note);return}
  if(pendingRoomInteraction){renderPendingRoomInteraction(panel);return}
  const available=activeTurn.dice.filter(d=>d.status==="available");
+ const stage=activeRelicObjectiveStage(),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
+ const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
+ if(room.card.kind==="objective-1"&&objectiveId===1&&progress){
+  if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
+  else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
+  else{const note=document.createElement("p");note.textContent="La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.";panel.append(note);const button=addInteractionButton(panel,"Recuperar la reliquia",pickUpRelic);button.disabled=!available.some(die=>die.value>=4)}
+  return;
+ }
+ if(room.card.kind==="judge"){
+  if(objectiveId===1&&progress?.relicFound&&!progress.relicDelivered){
+   const note=document.createElement("p");note.textContent="Llevas la reliquia. Entrégala al sello para fortalecerlo y completar el objetivo.";panel.append(note);
+   const button=addInteractionButton(panel,"Entregar la reliquia al sello",deliverRelic);button.disabled=!available.some(die=>die.value>=4);return;
+  }
+  if(objectiveId===1&&!progress?.relicDelivered){
+   const objectiveRoom=activeDungeon.getPublicMap().find(cell=>cell.card.kind==="objective-1");
+   const roomName=objectiveRoom?.card?.name||"sala vinculada al objetivo";
+   const button=addInteractionButton(panel,"Consultar al Juez",()=>showInfoNotification("El encargo del Juez","Debes encontrar la reliquia en la "+roomName+" y devolverla a esta Cámara antes de que termine la etapa. No se mostrará su ubicación: tendrás que descubrirla explorando."),true);
+   return;
+  }
+ }
  const actions={
   "room-02":{label:"Buscar",kind:"search"},
   "room-04":{label:"Teletransportación",kind:"teleport"},
