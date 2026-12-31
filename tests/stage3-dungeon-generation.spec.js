@@ -925,7 +925,7 @@ test("all five color themes preserve readable contrast and consistent typography
     await page.locator("#theme-toggle").click();
     await page.locator('[data-theme-choice="'+theme+'"]').click();
     results.push(await page.evaluate(()=>{
-      const css=getComputedStyle(document.body),parse=v=>{if(v.startsWith("#")){const h=v.slice(1);return h.length===3?[...h].map(x=>parseInt(x+x,16)):[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):null};
+      const css=getComputedStyle(document.body),parse=v=>{if(v.startsWith("#")){const h=v.slice(1);return h.length===3?[...h].map(x=>parseInt(x+x,16)):[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}if(v.startsWith("color(srgb")){const m=v.slice(v.indexOf("srgb")+4).match(/[\d.]+/g);return m?m.slice(0,3).map(Number).map(x=>x*255):null}const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):null};
       const lum=rgb=>{const c=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
       const ratio=(a,b)=>{const x=lum(parse(a)),y=lum(parse(b));return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
       const text=css.getPropertyValue("--text").trim(),muted=css.getPropertyValue("--muted").trim(),title=css.getPropertyValue("--gold2").trim(),panel=css.getPropertyValue("--panel").trim(),panel2=css.getPropertyValue("--panel2").trim(),room=document.querySelector("#dungeon-grid .dungeon-room--judge"),rs=getComputedStyle(room);
