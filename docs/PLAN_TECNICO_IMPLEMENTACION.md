@@ -513,3 +513,17 @@ No incorporar todavía combate completo ni inventar contenido de habitaciones, e
 - Se modeló la resolución del límite de etapa: si la reliquia fue encontrada pero no entregada, se consume y concede exactamente 1 XP; si no fue encontrada no concede XP; si fue entregada, el objetivo queda cumplido y no se convierte en XP.
 - Se añadieron pruebas de dominio para asignación, límites de etapa, orden de hitos, idempotencia y experiencia de la reliquia.
 - **Pendiente:** conectar estas operaciones a la habitación «Sala de los Presagios», a la interacción con la Cámara del Juez, al avance/preparación real de turnos y a las notificaciones. No se considera terminado el Objetivo 1 ni conectada su penalización al Juez hasta completar esos enlaces y pasar CI.
+
+
+### Etapa 6 — Interacción de la Reliquia Perdida (integración de interfaz)
+
+Se conectaron las interacciones visibles del Objetivo 1 en la Sala de los Presagios y la Cámara del Juez:
+
+- En la sala vinculada al objetivo, el jugador puede seleccionar y consumir un dado disponible de valor 4 o superior para recoger la reliquia.
+- La recogida abre una notificación breve con la instrucción de regresar a la Cámara del Juez.
+- En la Cámara, si el jugador transporta la reliquia, puede seleccionar y consumir otro dado disponible de valor 4 o superior para entregarla al sello.
+- La entrega actualiza el marcador de objetivo completado y concede 3 XP. Se muestra primero la notificación narrativa de sello fortalecido y, al confirmarla, una ventana de recompensa que resume los 3 XP.
+- Si no hay dados válidos, la interacción informa expresamente al jugador; no se oculta la acción mediante un botón desactivado.
+- El nombre de la sala vinculada se consulta desde la instancia de mazmorra, sin mostrar coordenadas ni ubicación física.
+
+**Validación pendiente:** ejecutar CI con las pruebas nuevas. La integración del vencimiento de etapa (turnos 7/13), sus ventanas de confirmación y la penalización del Juez siguen siendo un bloque separado; no se considera cerrado el Objetivo 1 hasta conectar ese flujo real.
