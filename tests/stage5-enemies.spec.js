@@ -234,23 +234,6 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
 });
 
 
-async function prepareOpenGrid(page) {
-  return page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const dungeon = dev.getDungeon();
-    dungeon.cells.forEach(cell => {
-      cell.revealed = true;
-      cell.rotation = 0;
-      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
-    });
-    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
-    dungeon.teleportTo(player.position);
-    dev.Enemies.reset();
-    dev.renderDungeonView();
-    return player.position;
-  });
-}
-
 test("melee enemies move only along revealed connections and respect their speed", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
