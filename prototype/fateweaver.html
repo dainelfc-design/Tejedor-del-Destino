@@ -1115,7 +1115,7 @@ const TurnFlow=(()=>{
   if(turn.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual antes de avanzar.");
   if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno activo no coinciden.");
   if(track.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
-  const nextTurn=Turn.beginNext(turn,turn.character);if(!nextTurn.ok)return nextTurn;
+  if(!turn.character||!Catalogs.races[turn.character.raceId])return Result.fail("INVALID_TURN_CHARACTER","No se puede preparar el turno siguiente sin un personaje válido.");
   let objectiveResolution=null;
   if(track.currentTurn===6||track.currentTurn===12){
    const stage=track.currentTurn===6?1:2;
@@ -1123,6 +1123,7 @@ const TurnFlow=(()=>{
    if(!resolved.ok)return resolved;
    objectiveResolution=resolved.value;
   }
+  const nextTurn=Turn.beginNext(turn,turn.character);if(!nextTurn.ok)return nextTurn;
   const advanced=Track.advance(track);if(!advanced.ok)return advanced;
   if(nextTurn.value.turnNumber!==track.currentTurn)return Result.fail("TURN_FLOW_DESYNCHRONIZED","El turno creado no coincide con la posición avanzada del track.");
   return Result.ok({nextTurn:nextTurn.value,objectiveResolution,trackTurn:track.currentTurn});
