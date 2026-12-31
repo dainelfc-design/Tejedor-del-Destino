@@ -2528,7 +2528,7 @@ function deliverObjective3Echoes(stage){
 }
 function confirmObjective4Visit(stage,room){
  const progress=activeTrack?.objectiveProgress?.["stage"+stage];
- if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==4||!room)return;
+ if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==4||!room||(progress.visitedRoomPositions||[]).includes(room.position))return;
  showAvailableDieSelection("Confirmar visita","Gasta un dado disponible de cualquier valor para registrar esta sala. Cada habitación diferente solo cuenta una vez.","Confirmar visita",die=>{
   const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo confirmar la visita",spent.error.message);return false}
   const recorded=Track.recordObjective4RoomVisit(activeTrack,stage,room.position,room.card.kind);
@@ -2614,7 +2614,7 @@ function renderDungeonRoomInteractions(){
  }
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada. Los enemigos remotos se pueden seleccionar desde su habitación.";panel.append(note);return}
  const objectiveStage=activeRelicObjectiveStage(),objectiveId=objectiveStage?Track.objectiveIdForStage(activeTrack,objectiveStage):null,objectiveProgress=objectiveStage?activeTrack.objectiveProgress?.["stage"+objectiveStage]:null;
- if(activeTurn?.phase==="actions"&&room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
+ if(activeTurn?.phase==="actions"&&!pendingRoomInteraction&&room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
   const note=document.createElement("p");note.textContent="Hay un eco entre los restos de esta trampa. Puedes recuperarlo sin activar, superar ni desactivar la trampa.";panel.append(note);
   addInteractionButton(panel,"Recuperar el Eco de la trampa",()=>recoverObjective3Echo(objectiveStage,"trap",room));
  }
