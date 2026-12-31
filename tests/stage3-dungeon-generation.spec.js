@@ -567,3 +567,40 @@ test("movement spends a die, asks for a valid room orientation and enters only a
   expect(result.spentDice).toBe(1);
   expect(result.hiddenLeak).toBe(false);
 });
+
+test("dungeon corridors render only reciprocal revealed connections and highlight those adjacent to the player", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.getDungeon(),turn=window.FateweaverDev.getTurn();
+    turn.phase="actions";turn.dice[0].status="available";
+    const source=dungeon.getMovementState().position;
+    const target=dungeon.cells.find(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+    const rotations=dungeon.validOrientations(target.x,target.y,source.x,source.y);
+    if(!rotations.length)throw new Error("No hay orientación válida para la habitación adyacente.");
+    dungeon.reveal(target.x,target.y,source.x,source.y,rotations[0]);
+    window.FateweaverDev.show("dungeon");
+    const connections=dungeon.getConnections().map(pair=>pair.slice().sort((a,b)=>a-b).join(":"));
+    const rendered=[...document.querySelectorAll("#dungeon-grid .dungeon-corridor")];
+    const valid=rendered.every(corridor=>{
+      const position=Number(corridor.closest(".dungeon-room").dataset.position);
+      const side=corridor.classList.contains("e")?"E":corridor.classList.contains("w")?"W":corridor.classList.contains("n")?"N":"S";
+      const cell=dungeon.getPublicMap().find(item=>item.position===position);
+      const delta={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[side];
+      const neighbor=dungeon.getPublicMap().find(item=>item.x===cell.x+delta[0]&&item.y===cell.y+delta[1]);
+      return neighbor&&connections.includes([position,neighbor.position].sort((a,b)=>a-b).join(":"));
+    });
+    return {connections,renderedCount:rendered.length,valid,activeCount:rendered.filter(node=>node.classList.contains("is-active")).length,hiddenCorridors:document.querySelectorAll("#dungeon-grid .hidden-room .dungeon-corridor").length};
+  });
+  expect(result.connections).toHaveLength(1);
+  expect(result.renderedCount).toBe(2);
+  expect(result.valid).toBe(true);
+  expect(result.activeCount).toBe(2);
+  expect(result.hiddenCorridors).toBe(0);
+});
