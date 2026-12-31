@@ -45,6 +45,28 @@ test("racial detail explains the exact combination that activates the ability", 
   );
 });
 
+test("race cards show colored die faces and HP with a heart", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  const human = page.locator('#race-list .race[data-race-id="human"]');
+  await expect(human.locator(".race-die.red")).toHaveText("2");
+  await expect(human.locator(".race-die.green")).toHaveText("1");
+  await expect(human.locator(".race-die.blue")).toHaveText("2");
+  await expect(human.locator(".race-hp")).toContainText("❤️ 10");
+});
+
+test("combination option labels have readable contrast", async ({ page }) => {
+  await page.goto(gameFile);
+  const color = await page.evaluate(() => {
+    const meta = document.createElement("span");
+    meta.className = "combo-card-meta";
+    meta.textContent = "Opción 1 de 2";
+    document.querySelector("#combo-candidates").append(meta);
+    return getComputedStyle(meta).color;
+  });
+  expect(color).toBe("rgb(215, 228, 244)");
+});
+
 test("the selected equipment preview places its icon beside the item name", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
