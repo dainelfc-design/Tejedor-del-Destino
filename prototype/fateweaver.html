@@ -1433,12 +1433,6 @@ function finishTurnEndUI(){
  }
  activeTurn=transition.value.nextTurn;selectedDiceForUI.clear();
  renderCharacterTab();renderObjectivesTab();renderDungeonView();
- const preparation=TurnFlow.prepare(activeTrack,activeTurn);
- renderDiceTurn();
- if(!preparation.ok){
-  showInfoNotification("Preparación del turno bloqueada",preparation.error.message);return;
- }
- if(preparation.value.defeat)return;
  let message="Comienza el turno "+activeTurn.turnNumber+".";
  const resolved=transition.value.objectiveResolution;
  if(resolved){
@@ -1457,6 +1451,12 @@ function finishTurnEndUI(){
   }
   message+=" Comienza el turno "+activeTurn.turnNumber+".";
  }
+ const preparation=TurnFlow.prepare(activeTrack,activeTurn);
+ renderDiceTurn();
+ if(!preparation.ok){
+  showInfoNotification("Preparación del turno bloqueada",message+" "+preparation.error.message);return;
+ }
+ if(preparation.value.defeat)return;
  if(preparation.value.steps.includes("generate-enemy"))message+=" El evento del track ha generado un enemigo en la Cámara del Juez.";
  if(preparation.value.steps.includes("activate-enemies"))message+=" Los enemigos han resuelto su activación.";
  if(preparation.value.steps.includes("apply-strengthening"))message+=" El fortalecimiento "+activeTurn.preparation.strengthening+" está activo.";
