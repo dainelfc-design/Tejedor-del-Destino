@@ -1039,7 +1039,7 @@ const Track=(()=>{
    if(progress.respectsPaid)return Result.ok({alreadyPaid:true,completed:true});
    progress.respectsPaid=true;return Result.ok({alreadyPaid:false,completed:true});
   }
-  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
+  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    if(state.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
