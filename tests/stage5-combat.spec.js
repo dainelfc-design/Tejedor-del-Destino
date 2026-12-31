@@ -324,9 +324,9 @@ test("remote ranged targets are selectable through revealed rooms within the wea
     const dev = window.FateweaverDev, dungeon = dev.getDungeon(), player = dungeon.getMovementState().position;
     const neighbor = dungeon.cells.find(cell => Math.abs(cell.x - player.x) + Math.abs(cell.y - player.y) === 1);
     const current = dungeon.getCell(player.x, player.y);
-    current.card = { ...current.card, openings: ["N", "E", "S", "W"] };
+    current.revealed = true; current.rotation = 0; current.card = { ...current.card, openings: ["N", "E", "S", "W"] };
     dungeon.revealRemote(neighbor.position, 0);
-    neighbor.card = { ...neighbor.card, openings: ["N", "E", "S", "W"] };
+    neighbor.revealed = true; neighbor.rotation = 0; neighbor.card = { ...neighbor.card, openings: ["N", "E", "S", "W"] };
     dev.getTurn().character.equipment.primary = "throwing-dagger";
     dev.getTurn().character.equipment.secondary = "light-shield";
     dev.Random.setProvider(() => 0);
@@ -492,9 +492,9 @@ test("player magic attacks can reach a remote enemy through a bent direct path w
     if (!middle || !target) return { setup: false };
     dungeon.revealRemote(middle.position, 0);
     dungeon.revealRemote(target.position, 0);
-    dungeon.getCell(player.x, player.y).card = { ...dungeon.getCell(player.x, player.y).card, openings: ["N", "E", "S", "W"] };
-    middle.card = { ...middle.card, openings: ["N", "E", "S", "W"] };
-    target.card = { ...target.card, openings: ["N", "E", "S", "W"] };
+    dungeon.getCell(player.x, player.y).revealed = true; dungeon.getCell(player.x, player.y).rotation = 0; dungeon.getCell(player.x, player.y).card = { ...dungeon.getCell(player.x, player.y).card, openings: ["N", "E", "S", "W"] };
+    middle.revealed = true; middle.rotation = 0; middle.card = { ...middle.card, openings: ["N", "E", "S", "W"] };
+    target.revealed = true; target.rotation = 0; target.card = { ...target.card, openings: ["N", "E", "S", "W"] };
     const character = dev.getTurn().character;
     character.equipment.primary = "magic-staff";
     character.equipment.secondary = null;
