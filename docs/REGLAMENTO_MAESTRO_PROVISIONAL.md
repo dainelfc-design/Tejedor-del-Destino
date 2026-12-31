@@ -112,11 +112,11 @@ Los colores son la representación visible de los hilos del destino y de los atr
 **CONFIRMADO — FLUJO DE PREPARACIÓN E INTERFAZ.** Esta sección desarrolla los pasos posteriores a la introducción de atributos y anteriores al comienzo del turno 1. El orden completo de pantallas se mantiene en la sección 2.1; esta sección especifica el comportamiento de las pantallas de selección y revisión.
 
 **Selección de raza**
-- Las seis razas se presentan en una lista vertical, una debajo de otra.
-- Al consultar una raza, se despliega una ficha descriptiva inmediatamente debajo de esa raza.
-- Solo una ficha puede estar desplegada a la vez. Al consultar otra raza, la ficha anterior se cierra y se abre la nueva.
-- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y la habilidad racial con su **nombre visible**, la combinación exacta que se necesita conseguir y el efecto que produce. La combinación debe describirse en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»). El nombre, el requisito y el efecto proceden de una única definición del catálogo de razas.
-- Consultar una raza y elegirla son acciones diferenciadas. El jugador puede revisar distintas razas sin que cada consulta cambie automáticamente su elección.
+- Las seis razas se presentan simultáneamente como tarjetas completas en una vista comparativa, de modo que el jugador pueda revisar sus diferencias sin abrir fichas desplegables.
+- Cada tarjeta muestra el icono y nombre de la raza, la distribución de los cinco dados iniciales, los HP iniciales y la habilidad racial con su **nombre visible**, la combinación exacta que se necesita conseguir y el efecto que produce. La combinación debe describirse en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»).
+- La distribución de dados se representa mediante pequeños iconos cuadrados de dado, conservando el color de cada atributo. Las etiquetas visibles son **Fuerza** para el dado rojo, **Destreza** para el verde e **Intelecto** para el azul; no se utilizan «Rojo», «Verde» o «Azul» como nombres de atributo.
+- La salud inicial se representa con un icono de corazón ❤️ junto al valor de HP, manteniendo la misma convención visual utilizada en las demás secciones de la interfaz.
+- La tarjeta completa es seleccionable y la opción elegida debe distinguirse visualmente. La presentación comparativa no debe alterar la elección ni los datos de ninguna raza.
 - Los datos, la condición de activación expresada en lenguaje visible y los efectos mostrados deben proceder de una única definición del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
 
 **Selección de equipo inicial**
@@ -176,6 +176,9 @@ Este anuncio comunica que la partida ha comenzado, identifica el turno actual y 
 - El mensaje aclara que los dados que no queden enlazados en combinaciones confirmadas no estarán disponibles para usar durante ese turno.
 - La salud se representa con un corazón rojo junto al valor actual y máximo de HP.
 - Las tarjetas de combinaciones deben ser compactas, con dados pequeños y una cuadrícula que aproveche el ancho disponible sin dejar grandes espacios vacíos.
+- Las opciones de combinación deben mostrar su texto identificativo (por ejemplo, «Opción 1 de 2») con contraste suficiente respecto al fondo y legibilidad clara tanto en estado normal como al seleccionar una opción. El estado seleccionado debe distinguirse sin hacer que el texto pierda legibilidad.
+- Los dados de la tirada se distribuyen en filas de un máximo de tres dados. Cada fila se centra de forma independiente: cuando la última fila contiene solo dos dados, estos quedan centrados debajo de la fila superior; si contiene uno, también queda centrado. Con seis dados se muestran dos filas de tres.
+- Los controles de relanzamiento y las demás acciones propias de esta pantalla se colocan inmediatamente debajo del conjunto de dados, evitando que el jugador tenga que desplazarse para alternar entre los dados y sus controles.
 - En la selección de equipo, el botón que conduce a la ficha de revisión se denomina **Confirmar selección** y se coloca a la derecha de **Volver a raza**.
 - El jugador realiza la tirada inicial de todos sus dados y, a continuación, puede seleccionar individualmente los dados que desea relanzar.
 - Dispone de hasta dos relances base. Puede relanzar los dados que quiera en cada ocasión y no está obligado a gastar los dos relances: puede finalizar esta fase antes. Los controles y la información visible se actualizan dentro de la misma pantalla según el estado de la tirada y los relances restantes.
