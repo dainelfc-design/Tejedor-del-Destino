@@ -1071,3 +1071,22 @@ test("objectives III and IV also resolve correctly when assigned to stage two", 
   expect(result.completed.movementBonusGranted).toBe(true);
   expect(result.routeResolution).toMatchObject({ stage: 2, objectiveId: 4, completed: true, penaltyApplied: false });
 });
+
+
+test("turn preparation snapshots the dice available after the initial roll for the Echoes reward", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const turn = dev.Turn.start(character, { turnNumber: 1 }).value;
+    turn.preparation.resolved = true;
+    const rolled = dev.Turn.completePreparation(turn);
+    return {
+      rolled: rolled.ok,
+      snapshot: turn.initialAvailableDiceIds,
+      available: turn.dice.filter(die => die.status === "available").map(die => die.id)
+    };
+  });
+  expect(result.rolled).toBe(true);
+  expect(result.snapshot).toEqual(result.available);
+});
