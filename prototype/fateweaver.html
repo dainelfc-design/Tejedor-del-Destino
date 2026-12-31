@@ -978,9 +978,39 @@ const Track=(()=>{
   }
   function createState(options={}){
    const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
-   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
+   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false},stage2:{relicFound:false,relicDelivered:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
   }
-  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
+  function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
+  function isStageActive(state,stage){return Boolean(state&&Number.isInteger(state.currentTurn)&&(stage===1?state.currentTurn>=1&&state.currentTurn<=6:stage===2?state.currentTurn>=7&&state.currentTurn<=12:false))}
+  function recordRelicFound(state,stage){
+   if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
+   if(objectiveIdForStage(state,stage)!==1)return Result.fail("RELIC_OBJECTIVE_NOT_ASSIGNED","La reliquia no pertenece al objetivo activo de esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if(progress.relicFound)return Result.ok({alreadyFound:true});
+   progress.relicFound=true;return Result.ok({alreadyFound:false,relicFound:true});
+  }
+  function recordRelicDelivered(state,stage){
+   if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
+   if(objectiveIdForStage(state,stage)!==1)return Result.fail("RELIC_OBJECTIVE_NOT_ASSIGNED","La reliquia no pertenece al objetivo activo de esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if(!progress.relicFound)return Result.fail("RELIC_NOT_FOUND","Primero debes encontrar la reliquia.");
+   if(progress.relicDelivered)return Result.ok({alreadyDelivered:true});
+   progress.relicDelivered=true;return Result.ok({alreadyDelivered:false,completed:true});
+  }
+  function resolveRelicDeadline(state,stage,character){
+   if(![1,2].includes(stage)||!character)return Result.fail("INVALID_RELIC_DEADLINE","No se puede resolver el límite de la reliquia.");
+   const expectedTurn=stage===1?7:13;if(state.currentTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","La reliquia solo se resuelve al llegar al límite de su etapa.");
+   if(objectiveIdForStage(state,stage)!==1)return Result.ok({applicable:false,experienceAwarded:0});
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if(progress.relicDelivered)return Result.ok({applicable:true,completed:true,experienceAwarded:0});
+   const experienceAwarded=progress.relicFound?1:0;
+   if(experienceAwarded)character.xp=Number(character.xp||0)+1;
+   progress.relicFound=false;progress.relicDelivered=false;
+   return Result.ok({applicable:true,completed:false,experienceAwarded,relicConsumed:experienceAwarded===1});
+  }
+  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    if(state.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
@@ -1005,7 +1035,7 @@ const Track=(()=>{
   }
   function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
-  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
+  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 const Turn={
  start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck};return Result.ok(state)},
