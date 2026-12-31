@@ -506,3 +506,10 @@ No incorporar todavía combate completo ni inventar contenido de habitaciones, e
 ---
 
 **Fin del plan técnico de implementación.**
+**Bloque en curso — Objetivo 1: modelo de la reliquia**
+- El estado persistente del track ahora conserva por etapa los hitos «reliquia encontrada» y «sello fortalecido».
+- Se añadieron operaciones de dominio para registrar el hallazgo y la entrega, validando que el Objetivo 1 esté asignado a esa etapa y que la etapa siga activa.
+- La entrega exige un hallazgo previo; repetir el hallazgo o la entrega no duplica el estado.
+- Se modeló la resolución del límite de etapa: si la reliquia fue encontrada pero no entregada, se consume y concede exactamente 1 XP; si no fue encontrada no concede XP; si fue entregada, el objetivo queda cumplido y no se convierte en XP.
+- Se añadieron pruebas de dominio para asignación, límites de etapa, orden de hitos, idempotencia y experiencia de la reliquia.
+- **Pendiente:** conectar estas operaciones a la habitación «Sala de los Presagios», a la interacción con la Cámara del Juez, al avance/preparación real de turnos y a las notificaciones. No se considera terminado el Objetivo 1 ni conectada su penalización al Juez hasta completar esos enlaces y pasar CI.
