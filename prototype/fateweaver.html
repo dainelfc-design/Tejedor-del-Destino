@@ -1475,7 +1475,6 @@ const Combat=(()=>{
     attack+=Number(effects.find(effect=>effect.kind==="red-attack-per-die")?.value||0)*selected.filter(die=>die.color==="red").length;
     attack+=Number(effects.find(effect=>effect.kind==="green-attack-per-die")?.value||0)*selected.filter(die=>die.color==="green").length;
     const derived=Equipment.getDerived(character);
-    if(mode==="melee")attack+=0;
     if(mode==="melee"&&character.equipment.accessories?.includes("strength-ring"))attack+=selected.filter(die=>die.color==="red").length;
     if(mode==="ranged"&&character.equipment.accessories?.includes("precision-ring"))attack+=selected.filter(die=>die.color==="green").length;
     const distance=activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition);
@@ -1506,7 +1505,7 @@ const Combat=(()=>{
   const attackTotal=physicalAttack+armorAttackBonus+meleeSetBonus+racialAttackBonus;
   const physical=hasPhysicalAttack?Math.max(0,attackTotal-definition(enemy).defense):0;
   const magic=weaponResults.filter(item=>item.mode==="magic").reduce((sum,item)=>sum+item.pure,0);
-  const totalDamage=physical+magic,remainingHp=Math.max(0,enemy.hp-totalDamage),derived=Equipment.getDerived(character);
+  const totalDamage=physical+magic,remainingHp=Math.max(0,enemy.hp-totalDamage);
   const defense=(derived.permanentDefense||0)+Number(activeTurn.racialEffects?.adaptability?.defense||0)+Number(activeTurn.racialEffects?.damageReduction||0)+defenseResults.reduce((sum,item)=>sum+item.defense,0);
   const modalities={};
   weaponResults.forEach(item=>modalities[item.mode]=(modalities[item.mode]||0)+(item.mode==="magic"?item.pure:item.attack));
