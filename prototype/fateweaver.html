@@ -2496,7 +2496,7 @@ function recoverObjective3Echo(stage,echo,room){
   const saved=record();if(!saved.ok){showInfoNotification("No se pudo registrar el eco",saved.error.message);return false}
   if(echo==="predecessor")activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
   EventLog.append("objetivo","Recuperaste el Eco de "+(echo==="trap"?"la trampa":"tu predecesor")+" y agotaste un dado de valor "+die.value+(echo==="predecessor"?" y pagaste 1 HP.":"."));
-  renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
+  renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
   if(activeTurn.character.hp===0){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
  });
 }
@@ -2602,7 +2602,7 @@ function renderDungeonRoomInteractions(){
  }
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada. Los enemigos remotos se pueden seleccionar desde su habitación.";panel.append(note);return}
  const objectiveStage=activeRelicObjectiveStage(),objectiveId=objectiveStage?Track.objectiveIdForStage(activeTrack,objectiveStage):null,objectiveProgress=objectiveStage?activeTrack.objectiveProgress?.["stage"+objectiveStage]:null;
- if(room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
+ if(activeTurn?.phase==="actions"&&room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
   const note=document.createElement("p");note.textContent="Hay un eco entre los restos de esta trampa. Puedes recuperarlo sin activar, superar ni desactivar la trampa.";panel.append(note);
   addInteractionButton(panel,"Recuperar el Eco de la trampa",()=>recoverObjective3Echo(objectiveStage,"trap",room));
  }
