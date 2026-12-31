@@ -1732,6 +1732,7 @@ function renderEnemyRewardWindow(){
   if(activeTurn.character.deck.length||activeTurn.character.discard.length){const gear=document.createElement("button");gear.type="button";gear.textContent="Obtener equipo";gear.addEventListener("click",()=>resolveEnemyReward("equipment"));actions.append(gear)}
  }else{
   const item=Catalogs.equipment[pendingEnemyReward.itemId],slots=item?getTrapEquipmentSlots(item,activeTurn.character):[];
+  const setCounts=Equipment.getDerived(activeTurn.character).setCounts,setProgress=document.createElement("p");setProgress.className="muted";setProgress.textContent="Conjuntos equipados · Guerrero "+setCounts.warrior+"/3 · Ladrón "+setCounts.thief+"/3 · Mago "+setCounts.mage+"/3. Los efectos de conjunto se activan al alcanzar sus umbrales.";box.append(setProgress);
   if(pendingEnemyReward.source==="discard"){
    const select=document.createElement("select");select.setAttribute("aria-label","Pieza de equipo de recompensa");
    activeTurn.character.discard.forEach(id=>select.append(new Option(Catalogs.equipment[id]?.name||id,id)));
