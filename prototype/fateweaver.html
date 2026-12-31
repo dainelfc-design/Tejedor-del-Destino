@@ -688,6 +688,47 @@ const Ids=(()=>{let sequence=0;return{next(prefix="id"){sequence++;return prefix
 const EventLog=(()=>{let entries=[];return{append(type,message,details=null){const entry=Object.freeze({id:Ids.next("event"),at:new Date().toISOString(),type,message,details});entries.push(entry);renderEventLog();return entry},list(){return entries.map(x=>({...x}))},clear(){entries=[]},restore(value){entries=value.map(x=>({...x}))}}})();
 const Random=(()=>{let provider=Math.random;return{value(){const n=provider();if(!(n>=0&&n<1))throw Error("El proveedor de azar debe devolver un número entre 0 y 1.");return n},setProvider(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},snapshot(){return provider},restore(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},useDefault(){provider=Math.random}}})();
 const Dungeon=window.FateweaverDungeon.createEngine({random:()=>Random.value()});
+const EnemyCatalog=Object.freeze([
+ {id:"warrior-skeleton",name:"Esqueleto Guerrero",hp:1,defense:5,counterattack:{melee:2,ranged:1,magic:1},speed:2,activationType:"melee",range:0},
+ {id:"archer-skeleton",name:"Esqueleto Arquero",hp:1,defense:4,counterattack:{melee:1,ranged:2,magic:1},speed:3,activationType:"ranged",range:2},
+ {id:"mage-skeleton",name:"Esqueleto Hechicero",hp:1,defense:4,counterattack:{melee:1,ranged:1,magic:2},speed:2,activationType:"magic",range:3},
+ {id:"guardian-skeleton",name:"Esqueleto Guardián",hp:1,defense:6,counterattack:{melee:2,ranged:1,magic:1},speed:2,activationType:"melee",range:0},
+ {id:"ghoul",name:"Necrófago",hp:1,defense:5,counterattack:{melee:2,ranged:1,magic:2},speed:2,activationType:"melee",range:0},
+ {id:"specter",name:"Espectro",hp:1,defense:4,counterattack:{melee:2,ranged:2,magic:2},speed:4,activationType:"magic",range:2},
+ {id:"lancer-skeleton",name:"Esqueleto Lancero",hp:1,defense:4,counterattack:{melee:2,ranged:2,magic:1},speed:2,activationType:"ranged",range:1},
+ {id:"banshee",name:"Banshee",hp:1,defense:5,counterattack:{melee:1,ranged:2,magic:2},speed:4,activationType:"ranged",range:3},
+ {id:"corrupted-warlock",name:"Brujo Corrupto",hp:1,defense:4,counterattack:{melee:1,ranged:1,magic:3},speed:2,activationType:"magic",range:2}
+].map(enemy=>Object.freeze({...enemy,counterattack:Object.freeze({...enemy.counterattack})})));
+const Enemies=(()=>{
+ let instances=[],repeatCursor=0;
+ const copy=enemy=>enemy?{...enemy,counterattack:{...EnemyCatalog.find(def=>def.id===enemy.typeId)?.counterattack}}:null;
+ function generate(roomPosition,mode="remote"){
+  if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la habitación no es válida.");
+  if(!["ambush","remote","track"].includes(mode))return Result.fail("INVALID_ENEMY_MODE","El modo de generación no es válido.");
+  const activeTypes=new Set(instances.filter(enemy=>enemy.status==="active").map(enemy=>enemy.typeId));
+  const available=EnemyCatalog.filter(enemy=>!activeTypes.has(enemy.id));
+  let definition;
+  if(available.length)definition=available[Math.floor(Random.value()*available.length)];
+  else{definition=EnemyCatalog[repeatCursor%EnemyCatalog.length];repeatCursor++}
+  const instance={id:Ids.next("enemy"),typeId:definition.id,name:definition.name,roomPosition,hp:definition.hp,maxHp:definition.hp,status:"active",spawnMode:mode,appearanceOrder:instances.length+1};
+  instances.push(instance);
+  return Result.ok({...copy(instance),definition});
+ }
+ function damage(id,amount){
+  const enemy=instances.find(item=>item.id===id&&item.status==="active");
+  if(!enemy)return Result.fail("ENEMY_NOT_ACTIVE","El enemigo no está activo.");
+  if(!Number.isInteger(amount)||amount<0)return Result.fail("INVALID_DAMAGE","El daño debe ser un entero no negativo.");
+  enemy.hp=Math.max(0,enemy.hp-amount);if(enemy.hp===0)enemy.status="defeated";
+  return Result.ok(copy(enemy));
+ }
+ function move(id,roomPosition){
+  const enemy=instances.find(item=>item.id===id&&item.status==="active");
+  if(!enemy)return Result.fail("ENEMY_NOT_ACTIVE","El enemigo no está activo.");
+  if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la habitación no es válida.");
+  enemy.roomPosition=roomPosition;return Result.ok(copy(enemy));
+ }
+ return Object.freeze({catalog:EnemyCatalog,generate,damage,move,getAll:()=>instances.map(copy),getActive:()=>instances.filter(enemy=>enemy.status==="active").map(copy),getActiveAt:position=>instances.filter(enemy=>enemy.status==="active"&&enemy.roomPosition===position).map(copy),getById:id=>copy(instances.find(enemy=>enemy.id===id)||null),reset(){instances=[];repeatCursor=0}});
+})();
 const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
 /* ============================================================
  * 02. PERSONAJE, EQUIPAMIENTO Y ESTADO DERIVADO
@@ -1141,7 +1182,7 @@ document.querySelectorAll("[data-dungeon-section]").forEach(button=>button.addEv
  * 06. PARTIDA ACTIVA, MAZMORRA Y EXPLORACIÓN
  * ============================================================ */
 let activeDungeon=null;let lastRenderedPlayerPosition=null;
-document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;pendingTrapActivation=null;disabledDungeonTraps=new Set();pendingRoomInteraction=null;pendingEnemyRoomPositions=new Set();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
+document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;pendingTrapActivation=null;disabledDungeonTraps=new Set();pendingRoomInteraction=null;pendingEnemyRoomPositions=new Set();pendingEnemyCombat=null;Enemies.reset();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 
 let activeTurn=null;const selectedDiceForUI=new Set();let diceAnimationRunning=false;
@@ -1210,6 +1251,7 @@ let pendingTrapActivation=null;
 let disabledDungeonTraps=new Set();
 let pendingRoomInteraction=null;
 let pendingEnemyRoomPositions=new Set();
+let pendingEnemyCombat=null;
 let dungeonMovementBlocked=false;
 function currentDungeonPosition(){return activeDungeon?.getMovementState().position||activeDungeon?.start||null}
 function selectedDungeonRoom(){
@@ -1217,7 +1259,7 @@ function selectedDungeonRoom(){
  const position=selectedDungeonPosition??currentDungeonPosition()?.position;
  return map.find(cell=>cell.position===position&&cell.revealed)||map.find(cell=>cell.revealed)||null;
 }
-function enterDungeonRoom(room){
+function enterDungeonRoom(room,options={}){
  if(!room)return;
  if(room.card.kind==="trap"&&!disabledDungeonTraps.has(room.card.id)){
   pendingTrapActivation={roomId:room.card.id,status:"activation",selectedDice:[]};
@@ -1225,8 +1267,38 @@ function enterDungeonRoom(room){
   EventLog.append("trampa","Has entrado en "+TrapRules.get(room.card.id).name+". Debes resolver su prueba de activación.");
   renderDungeonTrapResolution();
  }else if(room.card.kind==="enemy"){
-  dungeonMovementBlocked=true;
+  if(options.newlyRevealed){
+   const generated=Enemies.generate(room.position,"ambush");
+   if(!generated.ok)return generated;
+   pendingEnemyRoomPositions.add(room.position);
+   activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+   EventLog.append("daño","La emboscada al descubrir "+room.card.name+" causa 1 HP de daño.");
+   if(activeTurn.character.hp===0){
+    activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
+    pendingEnemyCombat=null;dungeonMovementBlocked=true;
+    EventLog.append("partida","Derrota: la emboscada redujo la salud del personaje a 0.");
+    return generated;
+   }
+   EventLog.append("enemigo","Ha aparecido "+generated.value.name+" en "+room.card.name+". La emboscada inicia un encuentro.");
+  }
+  const active=Enemies.getActiveAt(room.position);
+  if(active.length){
+   pendingEnemyCombat={roomPosition:room.position,enemyIds:active.map(enemy=>enemy.id),trigger:options.newlyRevealed?"ambush":"entry"};
+   dungeonMovementBlocked=true;
+   if(!options.newlyRevealed)EventLog.append("combate","Has entrado en una habitación ocupada por enemigos. El movimiento se interrumpe.");
+  }else{
+   pendingEnemyCombat=null;dungeonMovementBlocked=false;pendingEnemyRoomPositions.delete(room.position);
+  }
  }
+ return null;
+}
+function generateTrackEnemy(){
+ if(!activeDungeon)return Result.fail("DUNGEON_NOT_READY","La mazmorra todavía no está generada.");
+ const judgeRoom=activeDungeon.getPublicMap().find(room=>room.revealed&&room.card.kind==="judge");
+ if(!judgeRoom)return Result.fail("JUDGE_ROOM_NOT_FOUND","No se encontró la Cámara del Juez.");
+ const generated=Enemies.generate(judgeRoom.position,"track");
+ if(generated.ok){pendingEnemyRoomPositions.add(judgeRoom.position);EventLog.append("enemigo","El evento del track genera "+generated.value.name+" en la Cámara del Juez. No inicia combate ni causa daño.");}
+ return generated;
 }
 function applyTrapDamage(amount){
  const damage=TrapRules.damageAfterReduction(amount,activeTurn);
@@ -1587,7 +1659,13 @@ function renderDungeonRoomInteractions(){
   note.textContent=room.card.id==="room-16"?"Destino Mortal estará disponible al integrar enemigos y combate en la Etapa 5.":"Revertir el destino requiere el estado persistente del track, pendiente de integración.";
   panel.append(note);
  }else if(room.card.kind==="enemy"){
-  const note=document.createElement("p");note.className="muted";note.textContent="Buscar estará disponible cuando se resuelva el encuentro obligatorio de esta habitación.";panel.append(note);
+  const enemies=Enemies.getActiveAt(room.position);
+  if(enemies.length){
+   const note=document.createElement("p");note.className="muted";note.textContent="Encuentro pendiente: "+enemies.map(enemy=>enemy.name).join(", ")+". Resuelve primero el combate.";panel.append(note);
+  }else{
+   const button=addInteractionButton(panel,"Buscar",()=>{pendingRoomInteraction={kind:"search"};renderDungeonRoomInteractions()});
+   button.disabled=!activeTurn.character.discard.length||!available.length;
+  }
  }else if(room.card.kind==="trap"){
   const note=document.createElement("p");note.className="muted";note.textContent="La activación y desactivación de la trampa se resuelven en su panel específico.";panel.append(note);
  }else{
@@ -1655,8 +1733,8 @@ function renderPendingRoomInteraction(panel){
 }
 function recordRemoteRoomReveal(room,source){
  if(room?.card?.kind==="enemy"){
-  pendingEnemyRoomPositions.add(room.position);
-  EventLog.append("exploración","Se reveló una sala de enemigos mediante "+source+". Su generación quedará registrada para la integración de enemigos de la Etapa 5.");
+  const generated=Enemies.generate(room.position,"remote");
+  if(generated.ok){pendingEnemyRoomPositions.add(room.position);EventLog.append("enemigo","Se reveló "+room.card.name+" mediante "+source+". Ha aparecido "+generated.value.name+"; no hay emboscada ni combate hasta entrar.");}
  }else if(room?.card?.kind==="trap"){
   EventLog.append("exploración","Se reveló una habitación con trampa mediante "+source+". La prueba se resolverá únicamente al entrar.");
  }else EventLog.append("exploración","Se reveló a distancia "+room.card.name+" mediante "+source+".");
@@ -1692,7 +1770,7 @@ function resolveRoomTeleport(dieId,positionValue){
  const result=activeDungeon.teleportTo(position),room=activeDungeon.getPublicMap().find(c=>c.position===position);
  selectedDungeonPosition=position;pendingDungeonDestination=null;pendingRoomInteraction=null;
  EventLog.append("interacción","Te teletransportaste a "+room.card.name+". Los puntos de movimiento se conservaron.");
- if(room.card.kind==="trap")enterDungeonRoom(room);else if(room.card.kind==="enemy")dungeonMovementBlocked=true;
+ if(room.card.kind==="trap"||room.card.kind==="enemy")enterDungeonRoom(room);
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
 function resolveRoomHealing(dieId){
@@ -1812,7 +1890,7 @@ function confirmDungeonMove(){
   }
   const result=activeDungeon.moveTo(target.x,target.y);
   selectedDungeonPosition=target.position;pendingDungeonDestination=null;
-  if(mapCell.card.kind==="trap")enterDungeonRoom(mapCell);else if(mapCell.card.kind==="enemy")dungeonMovementBlocked=true;
+  if(mapCell.card.kind==="trap"||mapCell.card.kind==="enemy")enterDungeonRoom(mapCell);
   document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":"Movimiento completado. Te quedan "+result.movementPoints+" punto(s).";
   EventLog.append("movimiento","El jugador se desplazó a la habitación "+mapCell.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message}
@@ -1839,7 +1917,7 @@ function confirmDungeonOrientation(){
   const moved=activeDungeon.moveTo(pending.x,pending.y);
   const room=activeDungeon.getPublicMap().find(cell=>cell.x===pending.x&&cell.y===pending.y);
   selectedDungeonPosition=room.position;pendingDungeonDestination=null;pendingDungeonReveal=null;
-  if(room.card.kind==="trap")enterDungeonRoom(room);else if(room.card.kind==="enemy")dungeonMovementBlocked=true;
+  if(room.card.kind==="trap"||room.card.kind==="enemy")enterDungeonRoom(room,{newlyRevealed:room.card.kind==="enemy"});
   document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?(room.card.kind==="enemy"?"Has entrado en una sala con enemigos. El movimiento queda detenido hasta integrar y resolver el encuentro.":"Has entrado en una sala con trampa. Resuelve la prueba de activación."):"Habitación revelada y entrada confirmada. Te quedan "+moved.movementPoints+" punto(s) de movimiento.";
   EventLog.append("exploración","Habitación revelada y entrada confirmada: "+room.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message;pendingDungeonReveal=null;pendingDungeonDestination=null}
@@ -1864,7 +1942,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,renderCharacterTab,renderObjectivesTab,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,getPendingEnemyCombat:()=>pendingEnemyCombat,renderCharacterTab,renderObjectivesTab,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
 })();
 
 (()=>{
