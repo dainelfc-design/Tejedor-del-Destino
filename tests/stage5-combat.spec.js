@@ -359,3 +359,43 @@ test("Buscar becomes available after the final enemy in an enemy room is defeate
   await page.getByRole("button", { name: "+2 XP" }).click();
   await expect(page.getByRole("button", { name: "Buscar" })).toBeEnabled();
 });
+
+test("equipment reward uses contextual slot management and discards the replaced piece", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  await page.evaluate(() => { window.FateweaverDev.getTurn().character.deck = ["combat-mace"]; });
+  await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
+  await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.getByRole("button", { name: "Obtener equipo" }).click();
+  await page.getByLabel("Ranura de equipo").selectOption("primary");
+  await page.getByRole("button", { name: "Equipar" }).click();
+  const result = await page.evaluate(() => ({ primary: window.FateweaverDev.getTurn().character.equipment.primary, discard: window.FateweaverDev.getTurn().character.discard }));
+  expect(result.primary).toBe("combat-mace");
+  expect(result.discard).toContain("light-sword");
+});
+
+test("a counterattack that reduces HP to zero causes immediate defeat without end-turn confirmation", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  await page.evaluate(() => { window.FateweaverDev.getTurn().character.hp = 1; });
+  await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("Has sido derrotado");
+  await expect(page.getByRole("button", { name: "Confirmar finalización del turno" })).toHaveCount(0);
+});
+
+test("Arcane Staff melee mode requires two dice and uses the special six-point individual limit", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev, turn = dev.getTurn();
+    turn.character.equipment.primary = "arcane-staff";
+    turn.character.equipment.secondary = null;
+    const dice = turn.dice.filter(die => die.color === "blue").slice(0, 2);
+    dice.forEach(die => { die.value = 6; die.status = "available"; });
+    return dev.Combat.preview(id, { primary: dice.map(die => die.id), modes: { primary: "melee" } });
+  }, enemy.id);
+  expect(result.ok).toBe(true);
+  expect(result.value.weaponResults[0].mode).toBe("melee");
+});
