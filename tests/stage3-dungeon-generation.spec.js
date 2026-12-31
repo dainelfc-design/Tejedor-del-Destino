@@ -554,7 +554,7 @@ test("movement spends a die, asks for a valid room orientation and enters only a
       revealed:map.filter(cell=>cell.revealed).length,
       playerOnRevealed:map.some(cell=>cell.position===position.position&&cell.revealed),
       remainingMovement:dungeon.getMovementState().movementPoints,
-      spentDice:turn.dice.filter(d=>d.status==="spent").length,
+      spentDice:turn.dice.filter(d=>d.status==="exhausted").length,
       hiddenLeak:map.filter(cell=>!cell.revealed).some(cell=>Object.hasOwn(cell,"card"))
     };
   });
