@@ -611,3 +611,9 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - **Pendiente:** conectar los hitos con los callbacks reales de combate y desactivación de trampas; implementar interacción/recompensa de la Sala de Adivinación; resolver deadline y recompensa de equipo; después integrar el ciclo de turnos.
 
 **Corrección de CI:** el workflow #488 falló por una prueba antigua que aún esperaba que la Cámara del Juez no fuera visible. El workflow #490 pasó correctamente tras corregir la prueba y la documentación. Las nuevas pruebas del modelo de Objetivo 2 deben validarse en el siguiente workflow.
+
+
+- [x] Conectar el registro de «enemigo derrotado» al flujo de resolución de combate cuando el enemigo queda derrotado.
+- [x] Conectar el registro de «trampa desactivada» al flujo de desactivación exitosa de trampas.
+- **Límite:** la ofrenda de respeto y su gasto de dado 4+ aún no tienen interfaz; el objetivo no puede completarse todavía desde una partida normal. La recompensa de equipo y el check de deadline siguen pendientes.
+- **Integración general:** el registro de hitos se ejecuta únicamente si el Objetivo 2 está asignado a la etapa activa. No se cuentan acciones anteriores al inicio de la etapa ni acciones realizadas cuando otro objetivo está asignado.
