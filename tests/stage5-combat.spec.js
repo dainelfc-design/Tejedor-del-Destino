@@ -526,3 +526,31 @@ test("selecting an enemy room opens a choice and only the chosen enemy becomes t
   const target = await page.evaluate(() => document.getElementById("combat-title").textContent);
   expect(target).toBe(enemies.second.name);
 });
+
+test("voluntary turn end clears accumulated movement", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getDungeon().beginMovement("green");
+    dev.renderDiceTurn();
+  });
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Finalizar turno" }).click();
+  const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
+  expect(result.phase).toBe("ended");
+  expect(result.movement).toBe(0);
+});
+
+test("a pending enemy encounter cannot be bypassed with voluntary turn end", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    dev.Random.setProvider(() => 0);
+    dev.Enemies.generate(room.position, "remote");
+    dev.enterDungeonRoom(room);
+    dev.renderDiceTurn();
+  });
+  await expect(page.getByRole("button", { name: "Finalizar turno" })).toBeDisabled();
+});
