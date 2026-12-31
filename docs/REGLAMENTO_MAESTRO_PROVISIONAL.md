@@ -892,6 +892,7 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 
 **Fragmento del Devorador (definición provisional validada):** cada vez que el jugador derrota a un enemigo obtiene 1 XP adicional, independientemente de la recompensa que seleccione. Se aplica a todos los enemigos, incluidos los futuros enemigos de élite y guardianes si se incorporan al juego. La ganancia es independiente de la recompensa elegida y se suma a cualquier XP que esta conceda. Cada derrota concede el XP, incluso si el mismo enemigo reaparece y vuelve a ser derrotado. El juego debe notificar expresamente al jugador la ganancia adicional de XP.
 - **Fragmento del Herrero (definición provisional validada):** cuando el jugador recibe una recompensa de objeto, toma un objeto adicional de la pila de objetos nuevos para examinarlo. Este efecto se acumula con la habilidad racial Artesano del Enano: si posee ambos, toma tres objetos en total. En cualquier caso, puede elegir como máximo uno; descarta los objetos restantes, o todos si no elige ninguno.
+- **Fragmento del Vampiro (definición provisional validada):** cada vez que el jugador derrota a un enemigo, recupera 1 HP sin superar su salud máxima. Si ya tiene la salud máxima, el efecto se omite y no produce recuperación ni requiere notificación. Si posteriormente pierde HP, el efecto vuelve a aplicarse con la siguiente derrota. Se activa por cada derrota, incluso cuando el enemigo ya había sido derrotado anteriormente y reaparece.
 
 ### 6.5. Acción básica: Moverse
 
