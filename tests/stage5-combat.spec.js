@@ -333,7 +333,8 @@ test("remote ranged targets are selectable through revealed rooms within the wea
     const enemy = dev.Enemies.generate(neighbor.position, "remote").value;
     return { enemy, connected: dungeon.isConnected(current, neighbor), distance: dungeon.distanceBetween(player.position, neighbor.position), lineOfSight: dungeon.hasLineOfSight(player.position, neighbor.position, 1), targets: dev.Combat.getTargets().map(item => ({ id: item.id, modes: item.modes })) };
   });
-  expect(result.connected).toBe(true);\n  expect(result.distance).toBe(1);
+  expect(result.connected).toBe(true);
+  expect(result.distance).toBe(1);
   expect(result.lineOfSight).toBe(true);
   expect(result.targets.some(item => item.id === result.enemy.id && item.modes.includes("ranged"))).toBe(true);
 });
