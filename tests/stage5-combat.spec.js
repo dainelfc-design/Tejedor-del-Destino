@@ -322,9 +322,9 @@ test("remote ranged targets are selectable through revealed rooms within the wea
     dev.getTurn().character.equipment.secondary = "light-shield";
     dev.Random.setProvider(() => 0);
     const enemy = dev.Enemies.generate(neighbor.position, "remote").value;
-    return { enemy, targets: dev.Combat.getTargets().map(item => ({ id: item.id, modes: item.modes })) };
+    return { enemy, distance: dungeon.distanceBetween(player.position, neighbor.position), lineOfSight: dungeon.hasLineOfSight(player.position, neighbor.position, 1), targets: dev.Combat.getTargets().map(item => ({ id: item.id, modes: item.modes })) };
   });
-  expect(result.targets.some(item => item.id === result.enemy.id && item.modes.includes("ranged"))).toBe(true);
+  expect(result.distance).toBe(1);\n  expect(result.lineOfSight).toBe(true);\n  expect(result.targets.some(item => item.id === result.enemy.id && item.modes.includes("ranged"))).toBe(true);
 });
 
 test("physical ranged attacks suffer minus one attack at range zero", async ({ page }) => {
@@ -350,6 +350,7 @@ test("Buscar becomes available after the final enemy in an enemy room is defeate
     dev.Random.setProvider(() => 0);
     const created = dev.Enemies.generate(room.position, "remote").value;
     dev.enterDungeonRoom(room);
+    dev.selectRevealedDungeonRoom(room);
     return created;
   });
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
