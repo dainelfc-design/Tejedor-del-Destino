@@ -212,3 +212,69 @@ test("Shadow Cloak does not bypass an enemy encounter caused by teleportation", 
   expect(result.pending.enemyIds).toContain(result.enemyId);
   expect(result.pending.trigger).toBe("teleport");
 });
+
+test("combat window keeps uncommitted die assignments when closed and reopened", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
+  const die = page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']");
+  await die.selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("button", { name: "Cerrar ventana de combate" }).click();
+  await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
+  await expect(page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']")).toHaveValue(/.+/);
+  await expect(page.getByRole("button", { name: "Combatir" })).toBeEnabled();
+});
+
+test("defeating an enemy opens its reward and awards two XP when selected", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
+  await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Enemigo derrotado");
+  await page.getByRole("button", { name: "+2 XP" }).click();
+  const result = await page.evaluate(() => ({ xp: window.FateweaverDev.getTurn().character.xp, reward: window.FateweaverDev.getPendingEnemyReward() }));
+  expect(result.xp).toBe(2);
+  expect(result.reward).toBeNull();
+});
+
+test("a surviving enemy forces confirmation and clears all remaining dice and movement", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const room = dev.getDungeon().getPublicMap().find(cell => cell.position === dev.getDungeon().getMovementState().position.position);
+    dev.enterDungeonRoom(room);
+    dev.getDungeon().beginMovement("green");
+    dev.openCombatWindow(id);
+  }, enemy.id);
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("El enemigo ha sobrevivido");
+  await page.getByRole("button", { name: "Confirmar finalización del turno" }).click();
+  const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, available: window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").length, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
+  expect(result.phase).toBe("ended");
+  expect(result.available).toBe(0);
+  expect(result.movement).toBe(0);
+});
+
+test("multiple enemies in one room remain independent and the encounter stays blocked until all are defeated", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const room = dev.getDungeon().getPublicMap().find(cell => cell.position === dev.getDungeon().getMovementState().position.position);
+    dev.Random.setProvider(() => 0);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    const first = dev.Enemies.generate(room.position, "remote").value;
+    const second = dev.Enemies.generate(room.position, "remote").value;
+    dev.enterDungeonRoom(room);
+    const turn = dev.getTurn();
+    const redDice = turn.dice.filter(die => die.color === "red");
+    redDice.forEach(die => { die.value = 6; die.status = "available"; });
+    const firstResult = dev.Combat.resolve(first.id, { primary: [redDice[0].id] });
+    return { first: firstResult.value, pending: dev.getPendingEnemyCombat(), firstEnemy: dev.Enemies.getById(first.id), secondEnemy: dev.Enemies.getById(second.id), secondId: second.id };
+  });
+  expect(result.first.defeated).toBe(true);
+  expect(result.firstEnemy.status).toBe("defeated");
+  expect(result.secondEnemy.status).toBe("active");
+  expect(result.pending.enemyIds).toContain(result.secondId);
+});
