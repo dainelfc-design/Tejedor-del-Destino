@@ -343,3 +343,9 @@ test("a trap cannot be disabled or rewarded a second time", async ({ page }) => 
   }));
   expect(result).toEqual({ xp: 2, disabled: ["room-01"], pending: null });
 });
+
+test("the character tab displays the current XP total", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => window.FateweaverDev.show("character"));
+  await expect(page.locator("#character-tab-sheet")).toContainText("0 ⭐");
+});
