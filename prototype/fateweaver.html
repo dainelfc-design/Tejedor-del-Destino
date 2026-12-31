@@ -2411,6 +2411,9 @@ function renderDungeonRoomInteractions(){
   return;
  }
  if(room.card.kind==="judge"){
+  const activeStage=activeTrack?.currentTurn>=1&&activeTrack.currentTurn<=6?1:activeTrack?.currentTurn>=7&&activeTrack.currentTurn<=12?2:null;
+  const activeObjectiveId=activeStage?Track.objectiveIdForStage(activeTrack,activeStage):null;
+  const activeProgress=activeStage?activeTrack.objectiveProgress?.["stage"+activeStage]:null;
   const objectiveNames={1:"Recuperar la Reliquia Perdida",2:"El destino roto",3:"Los ecos del destino",4:"El camino de los hilos"};
   const objectiveDescriptions={
    1:"Recuperar la reliquia oculta en la sala vinculada al rol de este objetivo y devolverla a la Cámara del Juez antes de que termine su etapa.",
@@ -2419,13 +2422,13 @@ function renderDungeonRoomInteractions(){
    4:"Confirmar la visita a cinco salas diferentes y regresar a la Sala de Objetivo vinculada antes de que termine el acto."
   };
   addInteractionButton(panel,"Consulta del Objetivo",()=>{
-   if(!stage||!objectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
-   const deadline=stage===1?7:13,remaining=Math.max(0,deadline-activeTrack.currentTurn);
-   let details=objectiveDescriptions[objectiveId]||"Consulta los pasos del objetivo activo.";
+   if(!activeStage||!activeObjectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
+   const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-activeTrack.currentTurn);
+   let details=objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
    const steps=[];
-   if(objectiveId===1&&progress)steps.push((progress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(progress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez");
-   if(objectiveId===2&&progress)steps.push((progress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(progress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(progress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
-   const body=objectiveNames[objectiveId]+".\\n\\n"+details+"\\n\\nTurnos restantes: "+remaining+(steps.length?"\\n\\n"+steps.join("\\n"):"");
+   if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez");
+   if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
+   const body=objectiveNames[activeObjectiveId]+".\\n\\n"+details+"\\n\\nTurnos restantes: "+remaining+(steps.length?"\\n\\n"+steps.join("\\n"):"");
    showInfoNotification("Consulta del Objetivo",body);
   });
   addInteractionButton(panel,"Mirar al destino",()=>{
