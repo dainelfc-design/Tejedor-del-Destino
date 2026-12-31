@@ -149,7 +149,8 @@ La interfaz se organizará por vistas y componentes:
 - Ventana de combate.
 - Ventanas contextuales de equipo, interacción y recompensa.
 - Notificaciones y confirmaciones.
-- Registro.
+- Registro cronológico de acontecimientos de la partida, accesible desde el espacio de juego.
+- Panel flotante de configuración global, limitado a preferencias de aplicación (tema y futuras opciones visuales, de accesibilidad o audio); no incluye historial de partida, guardado/carga, datos de sesión ni acciones del juego.
 - Ayuda.
 - Modo de prueba.
 
@@ -159,11 +160,15 @@ Las ventanas contextuales deberán poder cerrarse o confirmarse conforme al esta
 
 ### 3.6. Registro y diagnóstico
 
-Se mantendrá un registro cronológico de eventos relevantes: inicio de turno, activaciones, movimientos, tiradas, asignaciones, ataques, daños, recompensas, objetivos y finales de partida.
+El registro cronológico de acontecimientos pertenece al espacio de juego y no al panel de configuración global. Se mantendrá un registro cronológico de eventos relevantes: inicio de turno, activaciones, movimientos, tiradas, asignaciones, ataques, daños, recompensas, objetivos y finales de partida.
 
 El registro será alimentado por los acontecimientos reales del motor, no por textos escritos de forma independiente en la interfaz. Debe poder copiarse desde la aplicación, conforme al reglamento.
 
-Durante desarrollo se podrá habilitar un modo de diagnóstico no visible en la partida normal, para inspeccionar el estado y reproducir escenarios.
+Durante desarrollo se podrá habilitar un modo de diagnóstico no visible en la partida normal, para inspeccionar el estado y reproducir escenarios. Este diagnóstico técnico se mantendrá diferenciado del registro de acontecimientos de la partida.
+
+### 3.7. Configuración global
+
+El acceso a preferencias globales se concentrará en un botón flotante de configuración, independiente de la navegación principal y de los controles de partida. Incluirá el cambio de tema y podrá incorporar preferencias de presentación, accesibilidad y audio cuando estén implementadas. No gestionará el estado de una partida: quedan expresamente fuera el guardado/carga, el tiempo de ejecución o duración de sesión, las estadísticas del jugador y cualquier acción o información de personaje, mazmorra, turno, combate u objetivos. El historial de acontecimientos de la partida seguirá disponible desde el espacio de juego.
 
 ## 4. Reglas de integridad y transiciones
 
@@ -262,7 +267,7 @@ Trabajo:
 - [x] Bloquear nuevas selecciones mientras la orientación está pendiente y detener el movimiento al entrar en una sala de trampas o enemigos, hasta integrar su resolución.
 - [x] Añadir desplazamiento breve del peón entre habitaciones mediante una transición de posición, sin partículas ni efectos persistentes; no se reproduce al seleccionar/consultar habitaciones ni cuando el sistema operativo solicita movimiento reducido.
 - [x] Reforzar el sistema de temas con variables para las superficies y textos de mazmorra, conservar una tipografía común en todos los temas y adaptar los colores de habitaciones, navegación y controles. Los colores propios de los dados permanecen constantes por identidad de atributo.
-- [ ] Ejecutar y revisar las nuevas pruebas de contraste, tirada/relance y movimiento del peón en Chromium; no declarar validación hasta disponer del resultado CI.
+- [x] Ejecutar y revisar en Chromium las pruebas de contraste de los cinco temas, tirada/relance y movimiento del peón. GitHub Actions, ejecución `52895450406`: **79 pruebas aprobadas, 0 fallos**. La suite incluye contraste y tipografía de los cinco temas, animación de tirada/relance, bloqueo de controles durante la animación, movimiento confirmado del peón y respeto de `prefers-reduced-motion`.
 - [x] Implementar una primera navegación global flotante entre Mazmorra, Personaje, Objetivos y Ayuda; añadir vistas informativas iniciales para la ficha, los cuatro espacios de fragmentos, los efectos activos, el track fijo de 18 turnos y una ayuda rápida. La navegación móvil se valida como superposición sin desplazar el contenido y con objetivos táctiles de al menos 44 px. La barra modular de estado, los submenús flotantes internos y la animación del peón permanecen pendientes.
 - [x] Implementar una primera barra superior modular exclusiva de Mazmorra con turno, salud y representación individual del estado de los dados; XP, ataque, defensa y daño mágico se muestran como no disponibles hasta que existan datos/cálculos de dominio fiables. Añadir el menú flotante interno de Mazmorra para navegar entre Cuadrícula, Visor de habitación y Enemigos; la sección de enemigos se identifica como pendiente y no inventa enemigos activos.
 - [x] Corregir la prueba de la barra de estado para derivar la cantidad esperada de dados del turno real del personaje, en lugar de asumir seis dados; el catálogo racial define cinco dados iniciales y el equipo puede añadir dados según sus bonificaciones.
@@ -273,7 +278,7 @@ Trabajo:
 
 **Discrepancia normativa resuelta:** la sección 5.4 es la fuente definitiva de las 20 habitaciones individuales. Se corrigieron en la sección 5.1 tanto la distribución de entradas (2/3/6/3/6) como la distribución de interacciones por configuración. El catálogo del código y las pruebas de Etapa 3 conservan y verifican esos datos. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— tienen cuatro entradas (Norte, Este, Sur y Oeste).
 
-**Validación de la primera interfaz:** la pantalla de mapa y el flujo de selección → gasto de dado → orientación → revelación/entrada están cubiertos por pruebas Chromium. La ejecución `52888256740` terminó con 70 pruebas aprobadas. Este resultado valida los bloques actuales de generación, movimiento, pasillos, destinos resaltados y navegación inicial, no la Etapa 3 completa: la barra de estado modular, los submenús internos, la animación y las interrupciones de trampas/enemigos siguen pendientes.
+**Validación de la interfaz y animaciones actuales:** la pantalla de mapa, el flujo de selección → gasto de dado → orientación → revelación/entrada, la navegación, la barra de estado, las animaciones de dados y del peón, y los cinco temas cuentan con pruebas Chromium. La ejecución `52895450406` terminó con **79 pruebas aprobadas, 0 fallos**. Esto valida los comportamientos cubiertos por la suite en esta revisión, pero no equivale a completar la Etapa 3: la resolución integrada de trampas y encuentros sigue pendiente.
 
 **Criterio de salida:** la exploración, colocación y movimiento funcionan en escenarios reproducibles, sin revelar información oculta.
 
@@ -333,6 +338,7 @@ Trabajo:
 - Notificaciones y confirmaciones.
 - Modo de prueba con los escenarios que estén definidos.
 - Ajustes de presentación, accesibilidad y adaptación a pantalla.
+- Unificar el acceso al tema y a las futuras preferencias globales en un botón flotante de configuración, separado de la navegación y de los controles de partida. Mantener el registro cronológico de acontecimientos dentro del espacio de juego; excluir del panel de configuración el guardado/carga, los datos de sesión y las acciones o estados de juego.
 
 **Criterio de salida:** todos los sistemas implementados se pueden utilizar desde el flujo normal de la interfaz, sin controles que permitan saltarse reglas.
 
