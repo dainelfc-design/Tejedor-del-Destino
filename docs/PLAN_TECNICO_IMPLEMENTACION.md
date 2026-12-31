@@ -557,3 +557,9 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - El catálogo base permanece inmutable; las bonificaciones se calculan al consultar la definición efectiva, por lo que retroceder el track también revierte correctamente el fortalecimiento visible.
 - Se añadieron pruebas para los turnos 5, 6, 12 y 15, y para el retroceso al turno 5.
 - **Pendiente:** conectar el ciclo real de finalización/avance/preparación; ejecutar generación y activación automáticamente en su orden; resolver los objetivos 2–4; implementar la generación y activación de Met Atron y aplicar a sus estadísticas las penalizaciones persistentes de los objetivos fallidos.
+
+### Corrección de generación de enemigos del track
+
+- La generación de enemigos normales del track ahora localiza la Cámara del Juez en el estado interno de la mazmorra (`activeDungeon.cells`) y no en el mapa público revelado.
+- Esto permite generar en la ubicación reglamentaria aunque la Cámara siga oculta, sin revelar su posición al jugador.
+- Se añadió una prueba que comprueba la generación en esa habitación y que el mapa público no expone la ubicación.
