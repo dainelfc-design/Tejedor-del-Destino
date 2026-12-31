@@ -159,8 +159,8 @@ test("track generation creates an independent enemy in the Judge room without da
     mode: "track",
     position: result.judgePosition,
     judgePosition: result.judgePosition,
-    hpBefore: 8,
-    hpAfter: 8,
+    hpBefore: 10,
+    hpAfter: 10,
     pendingCombat: null
   });
 });
