@@ -1,0 +1,234 @@
+import { test, expect } from "@playwright/test";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
+
+async function startGame(page) {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = [4, 2, 2, 5, 3][index % 5];
+      if (die.color === "blue") die.value = 4;
+    });
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+}
+
+async function placeCurrentRoom(page, roomId) {
+  return page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const current = dungeon.getMovementState().position;
+    const cell = dungeon.cells.find(candidate => candidate.position !== current.position);
+    cell.card = window.FateweaverDungeon.rooms.find(room => room.id === id);
+    if (!cell.revealed) dungeon.revealRemote(cell.position, 0);
+    dungeon.teleportTo(cell.position);
+    dev.renderDungeonView();
+    return cell.position;
+  }, roomId);
+}
+
+test("enemy catalog matches the nine basic enemy profiles in the master rules", async ({ page }) => {
+  await page.goto(gameFile);
+  const catalog = await page.evaluate(() => window.FateweaverDev.EnemyCatalog.map(enemy => ({
+    name: enemy.name,
+    hp: enemy.hp,
+    defense: enemy.defense,
+    counterattack: enemy.counterattack,
+    speed: enemy.speed,
+    activationType: enemy.activationType,
+    range: enemy.range
+  })));
+  expect(catalog).toEqual([
+    { name: "Esqueleto Guerrero", hp: 1, defense: 5, counterattack: { melee: 2, ranged: 1, magic: 1 }, speed: 2, activationType: "melee", range: 0 },
+    { name: "Esqueleto Arquero", hp: 1, defense: 4, counterattack: { melee: 1, ranged: 2, magic: 1 }, speed: 3, activationType: "ranged", range: 2 },
+    { name: "Esqueleto Hechicero", hp: 1, defense: 4, counterattack: { melee: 1, ranged: 1, magic: 2 }, speed: 2, activationType: "magic", range: 3 },
+    { name: "Esqueleto Guardián", hp: 1, defense: 6, counterattack: { melee: 2, ranged: 1, magic: 1 }, speed: 2, activationType: "melee", range: 0 },
+    { name: "Necrófago", hp: 1, defense: 5, counterattack: { melee: 2, ranged: 1, magic: 2 }, speed: 2, activationType: "melee", range: 0 },
+    { name: "Espectro", hp: 1, defense: 4, counterattack: { melee: 2, ranged: 2, magic: 2 }, speed: 4, activationType: "magic", range: 2 },
+    { name: "Esqueleto Lancero", hp: 1, defense: 4, counterattack: { melee: 2, ranged: 2, magic: 1 }, speed: 2, activationType: "ranged", range: 1 },
+    { name: "Banshee", hp: 1, defense: 5, counterattack: { melee: 1, ranged: 2, magic: 2 }, speed: 4, activationType: "ranged", range: 3 },
+    { name: "Brujo Corrupto", hp: 1, defense: 4, counterattack: { melee: 1, ranged: 1, magic: 3 }, speed: 2, activationType: "magic", range: 2 }
+  ]);
+});
+
+test("generation selects unused enemy types before repeating the original catalog order", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.Random.setProvider(() => 0);
+    dev.Enemies.reset();
+    const firstNine = Array.from({ length: 9 }, (_, index) => dev.Enemies.generate(index + 1, "remote").value);
+    const tenth = dev.Enemies.generate(10, "track").value;
+    return {
+      uniqueTypes: new Set(firstNine.map(enemy => enemy.typeId)).size,
+      firstType: firstNine[0].typeId,
+      repeatedType: tenth.typeId,
+      uniqueIds: new Set([...firstNine, tenth].map(enemy => enemy.id)).size,
+      modes: [firstNine[0].spawnMode, tenth.spawnMode]
+    };
+  });
+  expect(result).toEqual({
+    uniqueTypes: 9,
+    firstType: "warrior-skeleton",
+    repeatedType: "warrior-skeleton",
+    uniqueIds: 10,
+    modes: ["remote", "track"]
+  });
+});
+
+test("defeated enemy types become eligible again for future generation", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.Random.setProvider(() => 0);
+    dev.Enemies.reset();
+    const first = Array.from({ length: 9 }, (_, index) => dev.Enemies.generate(index + 1, "remote").value);
+    dev.Enemies.damage(first[0].id, 1);
+    const next = dev.Enemies.generate(10, "remote").value;
+    return {
+      defeated: dev.Enemies.getById(first[0].id).status,
+      nextType: next.typeId,
+      nextId: next.id,
+      originalId: first[0].id,
+      activeCount: dev.Enemies.getActive().length
+    };
+  });
+  expect(result.defeated).toBe("defeated");
+  expect(result.nextType).toBe("warrior-skeleton");
+  expect(result.nextId).not.toBe(result.originalId);
+  expect(result.activeCount).toBe(9);
+});
+
+test("repeated instances of one enemy type keep independent health and positions", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.Random.setProvider(() => 0);
+    dev.Enemies.reset();
+    const first = Array.from({ length: 9 }, (_, index) => dev.Enemies.generate(index + 1, "remote").value);
+    const repeated = dev.Enemies.generate(10, "remote").value;
+    dev.Enemies.damage(first[0].id, 1);
+    dev.Enemies.move(repeated.id, 12);
+    return {
+      first: dev.Enemies.getById(first[0].id),
+      repeated: dev.Enemies.getById(repeated.id),
+      activeAt12: dev.Enemies.getActiveAt(12).map(enemy => enemy.id)
+    };
+  });
+  expect(result.first.status).toBe("defeated");
+  expect(result.first.hp).toBe(0);
+  expect(result.repeated.status).toBe("active");
+  expect(result.repeated.hp).toBe(1);
+  expect(result.repeated.roomPosition).toBe(12);
+  expect(result.activeAt12).toEqual([result.repeated.id]);
+});
+
+test("track generation creates an independent enemy in the Judge room without damage or combat", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const hp = dev.getTurn().character.hp;
+    const judge = dev.getDungeon().getPublicMap().find(room => room.card?.kind === "judge");
+    const generated = dev.generateTrackEnemy();
+    return {
+      ok: generated.ok,
+      mode: generated.value.spawnMode,
+      position: generated.value.roomPosition,
+      judgePosition: judge.position,
+      hpBefore: hp,
+      hpAfter: dev.getTurn().character.hp,
+      pendingCombat: dev.getPendingEnemyCombat()
+    };
+  });
+  expect(result).toEqual({
+    ok: true,
+    mode: "track",
+    position: result.judgePosition,
+    judgePosition: result.judgePosition,
+    hpBefore: 8,
+    hpAfter: 8,
+    pendingCombat: null
+  });
+});
+
+test("revealing an enemy room with Previsión spawns an enemy without ambush damage or immediate combat", async ({ page }) => {
+  await startGame(page);
+  const targetPosition = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const target = dungeon.cells.find(cell => !cell.revealed &&
+      dungeon.validOrientations(cell.x, cell.y, player.x, player.y).length > 0);
+    if (!target) throw new Error("No hay una habitación oculta adyacente válida.");
+    target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
+    dev.getTurn().dice.filter(die => die.color === "blue").forEach(die => { die.value = 4; });
+    dev.renderDungeonView();
+    return target.position;
+  });
+  const hpBefore = await page.evaluate(() => window.FateweaverDev.getTurn().character.hp);
+  await page.getByRole("button", { name: "Previsión" }).click();
+  await page.getByLabel("Dado azul (valor 4 o más)").selectOption({ index: 1 });
+  await page.getByLabel("Habitación oculta").selectOption(String(targetPosition));
+  await page.getByLabel("Orientación").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Revelar habitación" }).click();
+  const result = await page.evaluate(position => ({
+    enemies: window.FateweaverDev.Enemies.getActiveAt(position),
+    hp: window.FateweaverDev.getTurn().character.hp,
+    playerPosition: window.FateweaverDev.getDungeon().getMovementState().position.position,
+    pendingCombat: window.FateweaverDev.getPendingEnemyCombat()
+  }), targetPosition);
+  expect(result.enemies).toHaveLength(1);
+  expect(result.enemies[0].spawnMode).toBe("remote");
+  expect(result.hp).toBe(hpBefore);
+  expect(result.playerPosition).not.toBe(targetPosition);
+  expect(result.pendingCombat).toBeNull();
+});
+
+test("entering a newly revealed enemy room causes one HP ambush damage and interrupts movement", async ({ page }) => {
+  await startGame(page);
+  const targetPosition = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const target = dungeon.cells.find(cell => !cell.revealed &&
+      dungeon.validOrientations(cell.x, cell.y, player.x, player.y).length > 0);
+    if (!target) throw new Error("No hay una habitación oculta adyacente válida.");
+    target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
+    dev.selectDungeonDestination({ x: target.x, y: target.y, position: target.position });
+    return target.position;
+  });
+  const hpBefore = await page.evaluate(() => window.FateweaverDev.getTurn().character.hp);
+  await page.locator("#dungeon-movement-die").selectOption({ index: 1 });
+  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
+  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  const result = await page.evaluate(position => ({
+    hp: window.FateweaverDev.getTurn().character.hp,
+    enemies: window.FateweaverDev.Enemies.getActiveAt(position),
+    pendingCombat: window.FateweaverDev.getPendingEnemyCombat(),
+    blocked: document.getElementById("dungeon-status").textContent
+  }), targetPosition);
+  expect(result.hp).toBe(hpBefore - 1);
+  expect(result.enemies).toHaveLength(1);
+  expect(result.enemies[0].spawnMode).toBe("ambush");
+  expect(result.pendingCombat).toEqual({
+    roomPosition: targetPosition,
+    enemyIds: [result.enemies[0].id],
+    trigger: "ambush"
+  });
+  expect(result.blocked).toContain("Movimiento detenido");
+});
