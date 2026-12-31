@@ -631,3 +631,36 @@ test("only unrevealed rooms reachable through a reciprocal connection from the p
   expect(candidates.every(node=>node.enabled&&node.border==="rgb(169, 220, 255)"&&node.shadow!=="none")).toBe(true);
   expect(blocked.every(node=>!node.enabled)).toBe(true);
 });
+
+test("main floating navigation switches between dungeon, character, objectives and help", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  expect(await page.locator("#global-navigation").isHidden()).toBe(true);
+  await page.evaluate(() => {
+    window.FateweaverDev.getTurn().phase = "actions";
+    window.FateweaverDev.show("dungeon");
+  });
+  expect(await page.locator("#global-navigation").isVisible()).toBe(true);
+  await page.getByRole("button", { name: "Abrir navegación principal" }).click();
+  await page.getByRole("button", { name: /Personaje/ }).click();
+  await expect(page.locator("#view-character")).toBeVisible();
+  await expect(page.locator("#character-tab-sheet .character-sheet")).toBeVisible();
+  await expect(page.locator("#character-fragments .fragment-slot")).toHaveCount(4);
+  await page.getByRole("button", { name: /Objetivos/ }).click();
+  await expect(page.locator("#view-objectives")).toBeVisible();
+  await expect(page.locator("#objective-turn")).toHaveCount(0);
+  await expect(page.locator("#objective-track .objective-turn")).toHaveCount(18);
+  await expect(page.locator('#objective-track [data-turn="1"]')).toHaveAttribute("aria-current", "step");
+  await page.getByRole("button", { name: /Ayuda/ }).click();
+  await expect(page.locator("#view-help")).toBeVisible();
+  await expect(page.locator("#view-help .help-card")).toHaveCount(6);
+  await page.getByRole("button", { name: /Mazmorra/ }).click();
+  await expect(page.locator("#view-dungeon")).toBeVisible();
+  await expect(page.locator('[data-main-tab="dungeon"]')).toHaveAttribute("aria-current", "page");
+});
