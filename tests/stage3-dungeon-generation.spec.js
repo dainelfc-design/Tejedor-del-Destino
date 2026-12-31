@@ -378,3 +378,72 @@ test("final character confirmation generates the hidden dungeon before entering 
   expect(result).toEqual({ generated: true, cells: 16, revealed: 1, hiddenLeak: false, judgeAtStart: true });
   await expect(page.locator("#view-dice")).toBeVisible();
 });
+
+
+test("line of sight requires a straight chain of revealed reciprocal connections and respects range", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    const start=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+    const directions=[[1,0],[-1,0],[0,1],[0,-1]];
+    let route=null;
+    for(const [dx,dy] of directions){
+      const first=dungeon.getCell(start.x+dx,start.y+dy);
+      const second=dungeon.getCell(start.x+2*dx,start.y+2*dy);
+      if(first&&second){route=[first,second];break;}
+    }
+    if(!route) throw new Error("No se encontró una línea de dos habitaciones desde el inicio.");
+    let source=start;
+    for(const target of route){
+      const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
+      dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
+      source=target;
+    }
+    return {
+      path:dungeon.lineOfSightPath(start.position,source.position),
+      inRange:dungeon.hasLineOfSight(start.position,source.position,2),
+      outOfRange:dungeon.hasLineOfSight(start.position,source.position,1),
+      direct:dungeon.hasDirectPath(start.position,source.position,2)
+    };
+  });
+  expect(result.path).toHaveLength(3);
+  expect(result.inRange).toBe(true);
+  expect(result.outOfRange).toBe(false);
+  expect(result.direct).toBe(true);
+});
+
+test("direct paths may bend around corners while line of sight may not", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.Dungeon.create();
+    const start=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+    const directions=[[1,0],[-1,0],[0,1],[0,-1]];
+    let route=null;
+    for(const [dx,dy] of directions){
+      for(const [px,py] of directions){
+        if(dx===px&&dy===py || dx===-px&&dy===-py) continue;
+        const first=dungeon.getCell(start.x+dx,start.y+dy);
+        const second=first&&dungeon.getCell(first.x+px,first.y+py);
+        if(first&&second){route=[first,second];break;}
+      }
+      if(route)break;
+    }
+    if(!route) throw new Error("No se encontró una ruta en L desde el inicio.");
+    let source=start;
+    for(const target of route){
+      const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
+      dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
+      source=target;
+    }
+    return {
+      directPath:dungeon.directPath(start.position,source.position,2),
+      direct:dungeon.hasDirectPath(start.position,source.position,2),
+      lineOfSight:dungeon.hasLineOfSight(start.position,source.position,2),
+      tooShort:dungeon.hasDirectPath(start.position,source.position,1)
+    };
+  });
+  expect(result.directPath).toHaveLength(3);
+  expect(result.direct).toBe(true);
+  expect(result.lineOfSight).toBe(false);
+  expect(result.tooShort).toBe(false);
+});
