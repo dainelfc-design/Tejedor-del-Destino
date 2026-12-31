@@ -437,3 +437,36 @@ test("Human Adaptability adds one attack to the final physical attack total", as
   expect(result.attackTotal).toBe(7);
   expect(result.physical).toBe(2);
 });
+
+test("Warrior set and a red die assigned to the Warrior Shield add their attack bonuses", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev, turn = dev.getTurn(), character = turn.character;
+    character.equipment.primary = "light-sword";
+    character.equipment.secondary = "warrior-shield";
+    character.equipment.armor = "warrior-chest";
+    const red = turn.dice.filter(die => die.color === "red");
+    red[0].value = 5; red[1].value = 4;
+    return dev.Combat.preview(id, { primary: [red[0].id], secondary: [red[1].id] }).value;
+  }, enemy.id);
+  expect(result.attackTotal).toBe(7);
+  expect(result.physical).toBe(2);
+  expect(result.defense).toBe(5);
+});
+
+test("Energy Staff and Magic Orb bonuses add to pure magic damage", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev, turn = dev.getTurn(), character = turn.character;
+    character.equipment.primary = "energy-staff";
+    character.equipment.secondary = null;
+    character.equipment.accessories = ["magic-orb"];
+    const blue = turn.dice.filter(die => die.color === "blue").slice(0, 2);
+    blue[0].value = 5; blue[1].value = 6;
+    return dev.Combat.preview(id, { primary: blue.map(die => die.id) }).value;
+  }, enemy.id);
+  expect(result.magic).toBe(5);
+  expect(result.totalDamage).toBe(5);
+});
