@@ -1664,7 +1664,7 @@ function renderForcedCombatEnd(result){
  const title=document.createElement("h3");title.textContent="El enemigo ha sobrevivido";box.append(title);
  const textNode=document.createElement("p");textNode.textContent=result?.counterattack?"El enemigo contraatacó mediante "+result.counterattack.mode+" y causó "+result.damageReceived+" de daño. Debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.":"El enemigo sobrevivió, pero no pudo devolver el ataque mágico por falta de línea de visión. Debes finalizar el turno y perderás los dados disponibles y el movimiento acumulado.";box.append(textNode);
  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar finalización del turno";confirm.addEventListener("click",()=>{
-  if(activeTurn.pendingEnd){Turn.resolveEnd(activeTurn,true);activeDungeon.clearMovementPoints?.();pendingEnemyCombat=null;dungeonMovementBlocked=true;EventLog.append("turno","El turno terminó obligatoriamente después del contraataque.");}
+  if(activeTurn.pendingEnd){Turn.resolveEnd(activeTurn,true);activeDungeon.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=true;EventLog.append("turno","El turno terminó obligatoriamente después del contraataque.");}
   overlay.remove();renderDiceTurn();renderDungeonView();
  });box.append(confirm);overlay.append(box);
 }
