@@ -890,6 +890,8 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 
 **Fragmento del Caminante (definición provisional validada):** al comienzo de cada turno, el jugador recibe 1 punto de movimiento adicional. Este punto se incorpora al total de puntos de movimiento acumulados, igual que el punto adicional que concede normalmente un dado verde. Puede gastarse en cualquier momento del turno para pagar una transición a una habitación, siguiendo las reglas normales de movimiento. Se acumula con los puntos de movimiento procedentes de dados y otros efectos; cualquier punto de movimiento que no se utilice se pierde al terminar el turno.
 
+**Fragmento del Devorador (definición provisional validada):** cada vez que el jugador derrota a un enemigo obtiene 1 XP adicional, independientemente de la recompensa que seleccione. Se aplica a todos los enemigos, incluidos los futuros enemigos de élite y guardianes si se incorporan al juego. La ganancia es independiente de la recompensa elegida y se suma a cualquier XP que esta conceda. Cada derrota concede el XP, incluso si el mismo enemigo reaparece y vuelve a ser derrotado. El juego debe notificar expresamente al jugador la ganancia adicional de XP.
+
 ### 6.5. Acción básica: Moverse
 
 **CONFIRMADO.** Para iniciar un movimiento, el jugador debe gastar un dado disponible. El color determina los puntos de movimiento:
