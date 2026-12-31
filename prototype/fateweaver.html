@@ -92,6 +92,40 @@ body[data-theme="green"]{--bg:#101a17;--panel:#1b2b26;--panel2:#263b33;--line:#4
 body[data-theme="gray"]{--bg:#11151c;--panel:#202833;--panel2:#2b3542;--line:#566373;--gold:#aebdce;--gold2:#e7edf5;--text:#f1f4f8;--muted:#b4bfcc;--green:#aebdce;background:radial-gradient(ellipse at 50% -15%,#3c4858 0,#202833 34%,#11151c 70%)}body[data-theme="gold"]{--bg:#1a160f;--panel:#2b2418;--panel2:#3b3020;--line:#74603d;--gold:#d6b16b;--gold2:#f7e7bd;--text:#fff8e9;--muted:#d0c1a4;--green:#d6b16b;background:radial-gradient(ellipse at 50% -15%,#66502c 0,#2b2418 34%,#1a160f 70%)}
 body[data-theme="blue"]{--bg:#0d1420;--panel:#172235;--panel2:#202e43;--line:#344b68;--gold:#8eb8e8;--gold2:#d9eaff;--text:#edf4ff;--muted:#a6b6ca;--green:#91b7e3;background:radial-gradient(ellipse at 50% -15%,#263f61 0,#17263b 34%,#0d1420 70%)}
 @media(max-width:760px){#setup-views>.panel .race-list{grid-template-columns:repeat(2,minmax(0,1fr))}#setup-views .equipment-grid{grid-template-columns:1fr}}@media(max-width:460px){body{padding:15px 8px 30px}header.brand{padding:40px 8px 0}.theme-control{top:-38px;right:0}.brand p{font-size:.78rem}.topbar{padding:14px 18px}.content{padding:19px 13px}#setup-views>.panel .race-list{gap:8px}#setup-views>.panel .race{padding:11px;min-height:174px}#setup-views .sheet-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#setup-views .sheet-equipment{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){#setup-views>.panel.active{animation:none}}
+
+/* Temas completos: ventana, superficies, tipografía y contraste */
+:root{--font-display:"Palatino Linotype",Georgia,serif;--font-body:"Trebuchet MS",Arial,sans-serif;--window-start:#1d2b40;--window-end:#121c2b;--surface-start:#24364c;--surface-end:#17263a;--topbar-bg:#111d2d;--button-start:#d9eaff;--button-end:#8eb8e8;--button-text:#172235}
+body[data-theme="blue"]{--font-display:"Palatino Linotype",Georgia,serif;--font-body:"Trebuchet MS",Arial,sans-serif;--window-start:#1d2b40;--window-end:#101b2b;--surface-start:#263c56;--surface-end:#17263a;--topbar-bg:#101d2e;--button-start:#d9eaff;--button-end:#8eb8e8;--button-text:#172235}
+body[data-theme="green"]{--font-display:"Palatino Linotype",Georgia,serif;--font-body:"Verdana",Arial,sans-serif;--window-start:#263d34;--window-end:#14231e;--surface-start:#2b493d;--surface-end:#1a3027;--topbar-bg:#14241e;--button-start:#d9f3e5;--button-end:#83c5a4;--button-text:#172b22}
+body[data-theme="red"]{--font-display:"Georgia",serif;--font-body:"Trebuchet MS",Arial,sans-serif;--window-start:#462630;--window-end:#24151c;--surface-start:#55303a;--surface-end:#321e27;--topbar-bg:#29171e;--button-start:#ffe0e2;--button-end:#d98a91;--button-text:#351b21}
+body[data-theme="gray"]{--font-display:"Trebuchet MS",Arial,sans-serif;--font-body:"Arial",sans-serif;--window-start:#303c4b;--window-end:#1b232d;--surface-start:#3a4858;--surface-end:#242e3a;--topbar-bg:#1c2632;--button-start:#e7edf5;--button-end:#aebdce;--button-text:#202a36}
+body[data-theme="gold"]{--font-display:"Garamond",Georgia,serif;--font-body:"Palatino Linotype",Georgia,serif;--window-start:#40321e;--window-end:#211a10;--surface-start:#514027;--surface-end:#302515;--topbar-bg:#241c11;--button-start:#f7e7bd;--button-end:#d6b16b;--button-text:#302311}
+body{font-family:var(--font-body);color:var(--text)}
+.brand h1,#setup-views h2,#setup-views h3,.chapter,#setup-views .race-heading{font-family:var(--font-display)}
+#setup-window{background:linear-gradient(145deg,var(--window-start),var(--window-end));border-color:var(--line)}
+#setup-window .topbar{background:var(--topbar-bg);border-color:var(--line)}
+#setup-views>.panel{color:var(--text)}
+#setup-views h2,#setup-views h3,.brand h1,.chapter{color:var(--gold2)}
+#setup-views .race,#setup-views .equipment-card,#setup-views .sheet-identity,#setup-views .sheet-stat,#setup-views .sheet-section,#setup-views .sheet-slot,#setup-views .combo-card,#setup-views .combo-guidance{background:linear-gradient(145deg,var(--surface-start),var(--surface-end));border-color:var(--line);color:var(--text)}
+#setup-views .race-detail,#setup-views .sheet-ability,#setup-views .equipment-card p{color:var(--text)}
+#setup-views .sheet-section h3,#setup-views .race-ability-name{color:var(--gold2)}
+#setup-views button:not(.secondary){background:linear-gradient(var(--button-start),var(--button-end));border-color:var(--gold);color:var(--button-text)}
+#setup-views button.secondary,#setup-views select{background:var(--surface-end);border-color:var(--line);color:var(--text)}
+.theme-toggle,.theme-menu,.theme-option{background:var(--panel);color:var(--text);border-color:var(--line)}
+.theme-option:hover,.theme-option[aria-pressed="true"]{background:var(--panel2);color:var(--gold2)}
+.modal-card{background:linear-gradient(145deg,var(--window-start),var(--window-end));color:var(--text);border-color:var(--gold)}
+/* Registro de interacciones desplegable */
+.log-control{position:absolute;left:0;top:8px;z-index:31}
+.log-control>summary{list-style:none;cursor:pointer;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--gold2);font-size:.8rem;font-weight:700}
+.log-control>summary::-webkit-details-marker{display:none}
+.log-menu{position:absolute;left:0;top:calc(100% + 8px);width:min(360px,calc(100vw - 36px));max-height:340px;overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:0 18px 42px #000b;color:var(--text)}
+.log-menu-title{font:600 .85rem var(--font-display);color:var(--gold2);padding:2px 4px 9px;border-bottom:1px solid var(--line)}
+#event-log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#event-log li{padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:.78rem;overflow-wrap:anywhere}
+#event-log li time{display:block;color:var(--muted);font-size:.68rem;margin-bottom:2px}
+.log-empty{color:var(--muted);font-size:.78rem;padding:8px}
+@media(max-width:700px){.log-control{top:-38px;left:0}.log-menu{max-height:300px}}
+
 </style>
 <script src="dungeon.js"></script>
 </head>
@@ -110,6 +144,7 @@ body[data-theme="blue"]{--bg:#0d1420;--panel:#172235;--panel2:#202e43;--line:#34
     <button type="button" class="theme-option" data-theme-choice="gold"><i class="theme-swatch swatch-gold"></i>Dorado</button>
    </div>
   </div>
+  <details class="log-control" id="event-log-panel"><summary>☷ Registro</summary><div class="log-menu"><div class="log-menu-title">Registro de interacciones</div><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details>
  </div>
 </header>
 <div class="window" id="setup-window"><div class="topbar"><div class="chapter" id="setup-chapter">LA PRUEBA · PREPARACIÓN</div><div class="progress" aria-label="Progreso de preparación"><span class="step active" data-progress-step="0" title="Introducción"></span><span class="step" data-progress-step="1" title="Raza"></span><span class="step" data-progress-step="2" title="Equipo"></span><span class="step" data-progress-step="3" title="Revisión"></span></div></div><div class="content" id="setup-views"><section id="view-intro" class="panel active" aria-hidden="false"><h2>La prueba del destino</h2><p>Todos los Fateweaver afrontan una prueba al alcanzar la mayoría de edad. Para desligarse de su destino y aspirar a una existencia superior, adoptan un cuerpo mortal y recorren una mazmorra donde otros vástagos se enfrentaron antes a su destino. Algunos superaron la prueba; otros quedaron atrapados en ella. Ahora ha llegado tu turno de tejer tu propia obra.</p><div class="actions"><button id="continue-intro">Continuar</button></div></section>
@@ -497,7 +532,7 @@ test("race_cards_do_not_repeat_ability_name",()=>Object.values(Catalogs.races).f
  return{passed,failed,tests};
 }
 let selectedRaceForUI=null;
-function show(view){const views=document.querySelectorAll("#setup-views > section[id^=\"view-\"]");views.forEach(el=>{el.classList.add("hidden");el.classList.remove("active");el.setAttribute("aria-hidden","true")});const target=document.getElementById("view-"+view);if(!target){console.error("Pantalla no encontrada:",view);return}target.classList.remove("hidden");target.classList.add("active");target.setAttribute("aria-hidden","false");const stepMap={intro:0,race:1,equipment:2,review:3,dice:3};const step=stepMap[view]??0;document.querySelectorAll("[data-progress-step]").forEach(el=>{const n=Number(el.dataset.progressStep);el.classList.toggle("active",n===step);el.classList.toggle("done",n<step)});const chapter=document.getElementById("setup-chapter");if(chapter)chapter.textContent=({intro:"LA PRUEBA · PREPARACIÓN",race:"LA PRUEBA · TU LINAJE",equipment:"LA PRUEBA · TU EQUIPO",review:"LA PRUEBA · CONFIRMACIÓN",dice:"LA MAZMORRA · TURNO 1"})[view]||"LA PRUEBA"}
+function show(view){const views=document.querySelectorAll("#setup-views > section[id^=\"view-\"]");views.forEach(el=>{el.classList.add("hidden");el.classList.remove("active");el.setAttribute("aria-hidden","true")});const target=document.getElementById("view-"+view);if(!target){console.error("Pantalla no encontrada:",view);return}target.classList.remove("hidden");target.classList.add("active");target.setAttribute("aria-hidden","false");const stepMap={intro:0,race:1,equipment:2,review:3,dice:3};const step=stepMap[view]??0;document.querySelectorAll("[data-progress-step]").forEach(el=>{const n=Number(el.dataset.progressStep);el.classList.toggle("active",n===step);el.classList.toggle("done",n<step)});const chapter=document.getElementById("setup-chapter");if(chapter)chapter.textContent=({intro:"LA PRUEBA · PREPARACIÓN",race:"LA PRUEBA · TU LINAJE",equipment:"LA PRUEBA · TU EQUIPO",review:"LA PRUEBA · CONFIRMACIÓN",dice:"LA MAZMORRA · TURNO 1"})[view]||"LA PRUEBA";if(typeof EventLog!=="undefined")EventLog.append("navegación","Accediste a: "+({intro:"Introducción",race:"Selección de raza",equipment:"Selección de equipo",review:"Revisión del personaje",dice:"Turno 1"})[view])}
 function raceCardHTML(r){
  return '<div class="race-heading">'+renderIcon("race."+r.id,r.name)+'<span>'+r.name+'</span></div>'+
   '<p class="stats"><span class="chip dice red">Rojo: '+r.dice.red+'</span><span class="chip dice green">Verde: '+r.dice.green+'</span><span class="chip dice blue">Azul: '+r.dice.blue+'</span><span class="chip">HP: '+r.maxHp+'</span></p>'+
@@ -551,7 +586,7 @@ function renderEquipmentPickers(){
  }
 }
 function selectedLoadoutFromUI(){const mode=document.getElementById("loadout-mode").value;return{primary:document.getElementById("pick-primary")?.value||"",secondary:mode==="two-hand"?null:(document.getElementById("pick-secondary")?.value||""),armor:"light-armor",accessories:[]}}
-function renderEventLog(){const list=document.getElementById("event-log");if(!list)return;list.replaceChildren();EventLog.list().slice().reverse().forEach(entry=>{const li=document.createElement("li");li.textContent=entry.type+" · "+entry.message;list.append(li)})}
+function renderEventLog(){const list=document.getElementById("event-log");if(!list)return;list.replaceChildren();const entries=EventLog.list().slice().reverse();if(!entries.length){const empty=document.createElement("li");empty.className="log-empty";empty.textContent="Todavía no hay interacciones.";list.append(empty);return}entries.forEach(entry=>{const li=document.createElement("li"),time=document.createElement("time");time.dateTime=entry.at;time.textContent=new Date(entry.at).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"});const message=document.createElement("span");message.textContent=entry.type+" · "+entry.message;li.append(time,message);list.append(li)})}
 function summaryHTML(c){
  const race=Catalogs.races[c.raceId],eq=c.equipment;
  const slot=(label,id)=>{const item=id?Catalogs.equipment[id]:null;const iconKey=item?.iconKey;return '<div class="sheet-slot"><span class="sheet-slot-icon">'+(iconKey?IconRenderer.render(iconKey,{label:item.name,size:42}):'<span class="game-icon" role="img" aria-label="Sin equipo">—</span>')+'</span><div class="sheet-slot-copy"><div class="sheet-slot-label">'+label+'</div><div class="sheet-slot-name">'+(item?item.name:"Vacío")+'</div></div></div>'};
@@ -563,6 +598,9 @@ function summaryHTML(c){
  '<div class="sheet-deck">Mazo inicial: <strong>'+c.deck.length+' piezas</strong></div></div>';
 }
 EventLog.append("system","Base técnica de Etapa 1 inicializada.");
+document.addEventListener("click",event=>{const race=event.target.closest(".race"),button=event.target.closest("button");if(race){EventLog.append("raza","Seleccionaste "+(race.querySelector(".race-heading")?.innerText||race.dataset.raceId))}else if(button&&!button.closest(".log-control")){const label=(button.innerText||button.getAttribute("aria-label")||button.id||"Control").trim();EventLog.append("interacción",label)}});
+document.addEventListener("change",event=>{const control=event.target;if(control instanceof HTMLSelectElement){const label=control.labels?.[0]?.innerText||control.getAttribute("aria-label")||control.id||"Selector";const value=control.selectedOptions?.[0]?.textContent||control.value;EventLog.append("selección",label+": "+value)}});
+
 const modeControl=document.getElementById("loadout-mode");INITIAL_LOADOUT_CONFIGS.forEach(config=>{const option=document.createElement("option");option.value=config.id;option.textContent=config.label;modeControl.append(option)}); 
 document.getElementById("continue-intro").addEventListener("click",()=>{selectedRaceForUI=null;show("race");try{renderRaces()}catch(error){console.error("No se pudo mostrar la selección de razas:",error);const root=document.getElementById("race-list");if(root)root.textContent="No se pudo cargar la selección de razas. Recarga la página e inténtalo de nuevo."}});
 document.getElementById("confirm-race").addEventListener("click",()=>{const r=Setup.selectRace(selectedRaceForUI);if(!r.ok)return;Setup.createDraft();show("equipment");renderEquipmentPickers()});
