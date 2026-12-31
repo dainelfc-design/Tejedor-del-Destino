@@ -384,7 +384,7 @@ Trabajo, en este orden de dependencia:
 - Estado actual: primer bloque de dominio implementado y validado por CI Chromium `52990114375` sobre el commit `64caafd`: **158 pruebas aprobadas, 0 fallos**. El estado persistente se inicializa al comenzar una partida y el track de Objetivos destaca el turno actual. Aún no se ha conectado el avance real de turnos ni la resolución de eventos a la interfaz.
 - Criterio de preparación: las reglas anteriores están identificadas y las operaciones ya existentes de generación/activación pueden ser llamadas por la fase de preparación sin duplicar su lógica.
 
-**Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas. Los contenidos pendientes siguen claramente deshabilitados o sin definir.
+**Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas; el sistema completo de fragmentos —adquisición, suministro, once efectos, excepciones, integraciones e interfaz— está implementado y validado mediante pruebas automatizadas e integrales. No basta con que el catálogo aparezca en pantalla o que sus reglas estén documentadas. Los contenidos pendientes fuera del alcance de esta primera versión siguen claramente deshabilitados o sin definir.
 
 **Bloque añadido — selección de objetivos y diálogos internos:**
 - Catálogo habilitado de objetivos 1–4, con selección aleatoria de dos objetivos distintos para las etapas I y II, sin repetir dentro de una partida y con proveedor de azar inyectable.
