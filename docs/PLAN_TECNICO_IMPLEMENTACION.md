@@ -47,7 +47,7 @@ Contendrá definiciones estáticas, sin estado de partida:
 
 Los datos mecánicos de cada elemento se definirán una sola vez. Por ejemplo, el alcance de un arma debe proceder de su ficha de catálogo tanto para validar objetivos como para resolver el ataque.
 
-Los fragmentos de destino se modelarán mediante definiciones de efecto permanente tipado y extensible (por ejemplo, modificadores de HP, ataque, daño, movimiento, defensa, regeneración o robo de vida). La arquitectura y los puntos de aplicación pueden prepararse, pero el catálogo, magnitudes y reglas de acumulación permanecerán sin definir hasta aprobación del usuario.
+Los fragmentos de destino se modelarán mediante definiciones de efecto permanente tipado y extensible. La primera versión del catálogo contiene once fragmentos cuyos efectos y reglas de acumulación han sido revisados y validados provisionalmente por el usuario; la implementación debe respetar sus definiciones canónicas en el reglamento. No se deben inventar efectos, alterar magnitudes ni generalizar excepciones. El sistema debe admitir futuras ampliaciones sin duplicar lógica.
 
 Los enemigos se organizarán mediante perfiles/categorías y fuentes de generación extensibles. La arquitectura debe poder incorporar en el futuro guardianes y élites generados por objetivos; por ahora no se crearán fichas, habilidades ni reglas para ellos y no se activarán en generación.
 
@@ -362,7 +362,15 @@ Trabajo, en este orden de dependencia:
 6. **Objetivos y cambios de etapa:** al comenzar el turno 7 comprobar Objetivo I; al comenzar el 13 comprobar Objetivo II antes de anunciar/resolver la generación del Juez. Cada objetivo fallido aplica una sola vez al Juez +1 daño de activación, +1 defensa y +1 a cada modalidad de contraataque. Las comprobaciones ya realizadas permanecen persistentes.
 7. **Revertir el destino:** gastar dos dados cualesquiera de valor ≥4 y retroceder un espacio el marcador visible sin reiniciar ni deshacer el turno. Los eventos de generación, activación y fortalecimiento del espacio de destino se vuelven a resolver; las comprobaciones de objetivos y la convocatoria del Juez no se repiten. Retroceder desde 18 lleva a 17.
 8. **Juez y Cámara:** convocar al Juez en turno 13; no se mueve ni ataca ese turno. Su primera activación es en turno 14 y luego en cada turno posterior. Integrar la interacción confirmada de consulta del objetivo y las reglas de Met Atron. Derrotar al Juez declara victoria inmediatamente; terminar turno 18 con el Juez vivo declara derrota.
-9. **Contenido limitado:** implementar solo los objetivos y el Juez con reglas confirmadas. No inventar objetivos 5–10, Jueces adicionales, élites, fragmentos ni guardianes no definidos.
+9. **Contenido limitado:** implementar solo los objetivos y el Juez con reglas confirmadas. No inventar objetivos 5–10, Jueces adicionales, élites ni guardianes no definidos.
+10. **Sistema completo de fragmentos de destino:** integrar el flujo «Mirar al destino», la economía de XP, la oferta aleatoria, la pila principal y el descarte, la adquisición irreversible y los cuatro espacios; implementar los once efectos del catálogo vigente y sus excepciones; conectar sus modificadores a los sistemas correspondientes (turnos, dados, movimiento, combate, enemigos, recompensas y salud). El catálogo puede ampliarse en futuras versiones, pero los fragmentos nuevos requieren aprobación antes de implementarse.
+
+   - **Adquisición y suministro:** inicializar y barajar el catálogo; validar los requisitos de 5 XP y espacio libre; cobrar 2 XP al confirmar la consulta; mostrar hasta tres opciones distintas y mantenerlas fijas durante la consulta; permitir adquirir como máximo una pagando 3 XP adicionales; equiparla en el espacio libre más a la izquierda; descartar las no adquiridas; reciclar el descarte cuando se agote la pila; nunca devolver fragmentos adquiridos al suministro. Cubrir también los casos de menos de tres opciones disponibles y de rechazo.
+   - **Persistencia e irreversibilidad:** conservar fragmentos equipados, orden de espacios, estado activo/desactivado del Inmortal, opciones de consulta pendientes y estado de las pilas/descarte en el estado central. Impedir desequipar, sustituir, mover o adquirir por encima de cuatro espacios.
+   - **Efectos individuales:** implementar Explorador, Berserker, Tejedor, Maestro de armas, Caminante, Devorador, Herrero, Vampiro, Inmortal, Tiempo y Vida conforme a sus definiciones provisionales validadas en el reglamento. No considerar suficiente mostrar sus nombres o descripciones: cada efecto debe modificar el dominio real.
+   - **Integraciones cruzadas:** verificar acumulaciones y límites con habilidades raciales, equipo, conjuntos, recompensas, generación/activación de enemigos, preparación y cierre de turno, track, derrota/victoria e interrupciones. Aplicar especialmente las excepciones del Inmortal, el movimiento acumulado del Caminante, la pila agotada del Herrero y la ampliación del track del Tiempo.
+   - **Interfaz y mensajes:** conectar la interacción de la Cámara del Juez, los avisos y confirmaciones, la inspección de opciones, la selección/deselección, adquisición y rechazo. La interfaz debe reflejar el estado real y no aplicar reglas por su cuenta.
+   - **Pruebas:** añadir pruebas unitarias para cada fragmento, pruebas de interacción y economía de XP, persistencia/irreversibilidad, aleatoriedad reproducible, agotamiento/reciclaje de pilas y pruebas de integración de cada efecto con los sistemas que modifica. Añadir escenarios combinados para efectos que puedan coexistir.
 
 **Preparación de Etapa 6 — dependencias y orden de pruebas**
 - [x] Modelar el estado persistente del track: marcador visible, comprobaciones únicas de objetivos, convocatoria/derrota del Juez y contador de penalizaciones. Separar el marcador visible de los estados persistentes para permitir retrocesos sin repetir objetivos ni convocar dos veces al Juez.
@@ -468,7 +476,7 @@ Estos elementos no impiden construir la arquitectura ni los sistemas generales, 
 
 - Objetivos 5 al 10.
 - Cinco Jueces adicionales.
-- Catálogo, valores y efectos concretos de fragmentos de destino (la infraestructura extensible no está bloqueada).
+- La ampliación futura del catálogo de fragmentos más allá de los once definidos provisionalmente; no bloquea la implementación completa de la primera versión vigente.
 - Contenido y reglas de guardianes y élites, diferidos hasta que existan objetivos que los generen; la arquitectura extensible no está bloqueada.
 - Escenarios/layouts definitivos del modo de prueba.
 - Textos literales pendientes de redacción y revisión. ChatGPT está autorizado a preparar borradores creativos, que deberán consultarse y aprobarse con el usuario antes de incorporarlos como textos definitivos.
