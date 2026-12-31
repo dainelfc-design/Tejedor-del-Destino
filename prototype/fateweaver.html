@@ -2988,7 +2988,7 @@ function renderDungeonMovementControls(){
  if(dungeonMovementBlocked)note.textContent="Movimiento detenido hasta resolver la interacción pendiente de esta habitación.";
  else if(pendingDungeonDestination){const target=activeDungeon.getPublicMap().find(cell=>cell.position===pendingDungeonDestination.position);note.textContent="Destino seleccionado: "+(target?.revealed?target.card.name:"habitación sin revelar")+". Confirma el movimiento para continuar."}
  else if(movement.movementPoints>0)note.textContent="Tienes "+movement.movementPoints+" punto(s) de movimiento. Selecciona una habitación conectada o añade otro dado.";
- else note.textContent="Selecciona una habitación conectada. Después elige un dado y confirma. Rojo/azul: 1 punto; verde: 2, salvo armaduras que reducen ese movimiento.";
+ else note.textContent=activeTurn?.character?.journeyMovementBonus?"Selecciona una habitación conectada. Rojo/azul: 2 puntos; verde: 2, salvo armaduras que reducen el movimiento verde.":"Selecciona una habitación conectada. Después elige un dado y confirma. Rojo/azul: 1 punto; verde: 2, salvo armaduras que reducen ese movimiento.";
  document.getElementById("dungeon-orientation").classList.toggle("hidden",!pendingDungeonReveal);
 }
 function spendMovementDie(){
