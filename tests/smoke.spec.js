@@ -68,6 +68,8 @@ test("the selected palette adapts window, cards, typography, and text color", as
     const cardStyle = getComputedStyle(document.querySelector("#race-list .race"));
     return { font: body.fontFamily, color: body.color, window: windowStyle.backgroundImage, card: cardStyle.backgroundImage };
   });
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("#theme-menu")).toBeVisible();
   await page.locator('[data-theme-choice="green"]').click();
   const after = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
