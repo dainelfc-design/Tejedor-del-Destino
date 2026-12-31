@@ -344,7 +344,7 @@ test("physical ranged attacks suffer minus one attack at range zero", async ({ p
 test("Buscar becomes available after the final enemy in an enemy room is defeated and rewarded", async ({ page }) => {
   await startGame(page);
   const enemy = await page.evaluate(() => {
-    const dev = window.FateweaverDev, room = dev.getDungeon().getPublicMap().find(cell => cell.position === dev.getDungeon().getMovementState().position.position);
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
     room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
     dev.getTurn().character.discard.push("combat-mace");
     dev.Random.setProvider(() => 0);
