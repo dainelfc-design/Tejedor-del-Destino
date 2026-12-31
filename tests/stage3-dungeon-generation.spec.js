@@ -537,10 +537,10 @@ test("movement spends a die, asks for a valid room orientation and enters only a
     turn.dice[0].status="available";
     window.FateweaverDev.show("dungeon");
   });
-  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
-  await page.getByRole("button", { name: /Iniciar movimiento/ }).click();
-  await expect(page.locator("#dungeon-movement-points")).not.toContainText("0");
   await page.locator("#dungeon-grid .discoverable").first().click();
+  await expect(page.locator("#dungeon-movement-note")).toContainText("Destino seleccionado");
+  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-orientation")).toBeVisible();
   const options=page.locator("#dungeon-orientation-options button");
   await expect(options).toHaveCount(/180/.test(await options.allTextContents().then(x=>x.join(" ")))?2:1);
