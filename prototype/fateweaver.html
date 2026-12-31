@@ -294,6 +294,44 @@ body{font-family:var(--font-body);color:var(--text)}
         const path=shortestPath(fromPosition,toPosition);
         return path.length ? path.length-1 : Infinity;
       }
+      function validRange(maxDistance) {
+        if (maxDistance===undefined || maxDistance===Infinity) return Infinity;
+        if (typeof maxDistance!=="number" || !Number.isFinite(maxDistance) || maxDistance<0) {
+          throw new RangeError("El rango debe ser un número no negativo.");
+        }
+        return maxDistance;
+      }
+      function directPath(fromPosition,toPosition,maxDistance=Infinity) {
+        const range=validRange(maxDistance);
+        const path=shortestPath(fromPosition,toPosition);
+        return path.length && path.length-1<=range ? path : [];
+      }
+      function lineOfSightPath(fromPosition,toPosition,maxDistance=Infinity) {
+        const range=validRange(maxDistance);
+        const from=cells.find(cell=>cell.position===fromPosition && cell.revealed);
+        const to=cells.find(cell=>cell.position===toPosition && cell.revealed);
+        if (!from || !to) return [];
+        if (from.position===to.position) return [from.position];
+        if (from.x!==to.x && from.y!==to.y) return [];
+        const distance=Math.abs(to.x-from.x)+Math.abs(to.y-from.y);
+        if (distance>range) return [];
+        const stepX=Math.sign(to.x-from.x), stepY=Math.sign(to.y-from.y);
+        const path=[from.position];
+        let current=from;
+        for (let step=0;step<distance;step++) {
+          const next=getCell(current.x+stepX,current.y+stepY);
+          if (!next || !isConnected(current,next)) return [];
+          path.push(next.position);
+          current=next;
+        }
+        return path;
+      }
+      function hasDirectPath(fromPosition,toPosition,maxDistance=Infinity) {
+        return directPath(fromPosition,toPosition,maxDistance).length>0;
+      }
+      function hasLineOfSight(fromPosition,toPosition,maxDistance=Infinity) {
+        return lineOfSightPath(fromPosition,toPosition,maxDistance).length>0;
+      }
       return {
         width:4,
         height:4,
@@ -305,6 +343,10 @@ body{font-family:var(--font-body);color:var(--text)}
         getMovementState,
         shortestPath,
         distanceBetween,
+        directPath,
+        lineOfSightPath,
+        hasDirectPath,
+        hasLineOfSight,
         getCell,
         openingsAt,
         isConnected,
