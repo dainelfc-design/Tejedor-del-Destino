@@ -542,6 +542,8 @@ test("movement spends a die, asks for a valid room orientation and enters only a
   await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-orientation")).toBeVisible();
+  await expect(page.locator("#dungeon-grid button:not(:disabled)")).toHaveCount(0);
+  await expect(page.locator("#dungeon-start-movement")).toBeDisabled();
   const options=page.locator("#dungeon-orientation-options button");
   await expect(options).toHaveCount(/180/.test(await options.allTextContents().then(x=>x.join(" ")))?2:1);
   await options.first().click();
