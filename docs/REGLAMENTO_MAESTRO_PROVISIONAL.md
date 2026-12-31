@@ -693,10 +693,10 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Configuración | Cantidad |
 |---|---:|
 | Sur + Este | 2 |
-| Sur + Oeste | 2 |
-| Norte + Este + Oeste | 4 |
-| Sur + Norte + Este | 4 |
-| Norte + Sur + Este + Oeste | 8 |
+| Sur + Oeste | 3 |
+| Norte + Este + Oeste | 6 |
+| Sur + Norte + Este | 3 |
+| Norte + Sur + Este + Oeste | 6 |
 | **Total** | **20** |
 
 **Distribución de interacciones por configuración:**
@@ -704,10 +704,10 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Configuración de entradas | Trampas | Enemigos | Solo interacción | Total |
 |---|---:|---:|---:|---:|
 | Sur + Este | 1 | 0 | 1 | 2 |
-| Sur + Oeste | 0 | 1 | 1 | 2 |
-| Norte + Este + Oeste | 1 | 1 | 2 | 4 |
-| Sur + Norte + Este | 1 | 2 | 1 | 4 |
-| Norte + Sur + Este + Oeste | 3 | 2 | 3 | 8 |
+| Sur + Oeste | 0 | 1 | 2 | 3 |
+| Norte + Este + Oeste | 2 | 1 | 3 | 6 |
+| Sur + Norte + Este | 1 | 2 | 0 | 3 |
+| Norte + Sur + Este + Oeste | 2 | 2 | 2 | 6 |
 | **Total** | **6** | **6** | **8** | **20** |
 
 **Regla de orientación y conexión:**
