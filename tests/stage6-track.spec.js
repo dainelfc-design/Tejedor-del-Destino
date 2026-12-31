@@ -633,13 +633,20 @@ test("track cannot cross either stage boundary before its assigned objective is 
     const blockedSecond = track.advance(second);
     const resolvedSecond = track.resolveStageObjective(second, 2, { xp: 0 });
     const advancedSecond = track.advance(second);
+
+    const unsupported = track.createState({ objectiveIds: [3, 4], random: () => 0.9 });
+    unsupported.currentTurn = 6;
+    const unsupportedResolution = track.resolveStageObjective(unsupported, 1, { xp: 0 });
+    const blockedUnsupported = track.advance(unsupported);
     return {
       blockedFirst: blockedFirst.error?.code,
       firstResolution: resolvedFirst.value?.completed,
       firstTurn: advancedFirst.value?.turn,
       blockedSecond: blockedSecond.error?.code,
       secondResolution: resolvedSecond.value?.completed,
-      secondTurn: advancedSecond.value?.turn
+      secondTurn: advancedSecond.value?.turn,
+      unsupportedResolution: unsupportedResolution.error?.code,
+      blockedUnsupported: blockedUnsupported.error?.code
     };
   });
   expect(result).toEqual({
@@ -648,7 +655,9 @@ test("track cannot cross either stage boundary before its assigned objective is 
     firstTurn: 7,
     blockedSecond: "OBJECTIVE_STAGE_UNRESOLVED",
     secondResolution: true,
-    secondTurn: 13
+    secondTurn: 13,
+    unsupportedResolution: "OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED",
+    blockedUnsupported: "OBJECTIVE_STAGE_UNRESOLVED"
   });
 });
 
