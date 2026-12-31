@@ -525,5 +525,6 @@ Se conectaron las interacciones visibles del Objetivo 1 en la Sala de los Presag
 - La entrega actualiza el marcador de objetivo completado y concede 3 XP. Se muestra primero la notificación narrativa de sello fortalecido y, al confirmarla, una ventana de recompensa que resume los 3 XP.
 - Si no hay dados válidos, la interacción informa expresamente al jugador; no se oculta la acción mediante un botón desactivado.
 - El nombre de la sala vinculada se consulta desde la instancia de mazmorra, sin mostrar coordenadas ni ubicación física.
+- La pestaña Objetivos muestra el marcador «Reliquia encontrada · en tu poder» tras recogerla y «Sello fortalecido» tras entregarla.
 
 **Validación pendiente:** ejecutar CI con las pruebas nuevas. La integración del vencimiento de etapa (turnos 7/13), sus ventanas de confirmación y la penalización del Juez siguen siendo un bloque separado; no se considera cerrado el Objetivo 1 hasta conectar ese flujo real.
