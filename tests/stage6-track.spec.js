@@ -143,3 +143,22 @@ test("turn preparation uses the shared track event model and blocks the initial 
   expect(result.turnOne.externalPending).toBe(false);
   expect(result.blocked).toBe("PREPARATION_EVENT_PENDING");
 });
+
+test("a new game starts with a clean persistent track at turn one", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const state = dev.getTrackState();
+    dev.show("objectives");
+    return {
+      currentTurn: state.currentTurn,
+      judgeSummoned: state.judgeSummoned,
+      objectiveChecks: state.objectiveChecks,
+      currentCell: document.querySelector('#objective-track [data-turn="1"]')?.getAttribute("aria-current")
+    };
+  });
+  expect(result.currentTurn).toBe(1);
+  expect(result.judgeSummoned).toBe(false);
+  expect(result.objectiveChecks).toEqual({ 1: null, 2: null });
+  expect(result.currentCell).toBe("step");
+});
