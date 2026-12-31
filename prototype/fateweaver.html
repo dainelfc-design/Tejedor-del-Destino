@@ -1366,7 +1366,12 @@ function renderObjectivesTab(){
  [1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result)history.push("Objetivo "+(stage===1?"I":"II")+" · "+(result.completed?"Completado":"Fallado"))});
  document.getElementById("objective-history-summary").textContent=history.length?history.join(" · "):"Todavía no se ha resuelto ningún objetivo.";
  const activeStage=current<=6?1:current<=12?2:null;
- if(activeStage&&assigned["stage"+activeStage]===1){const progress=activeTrack?.objectiveProgress?.["stage"+activeStage];const status=progress?.relicDelivered?"Sello fortalecido":progress?.relicFound?"Reliquia encontrada · en tu poder":"Reliquia no recuperada";document.getElementById("objective-current-summary").textContent+=" · Estado: "+status;}
+ if(activeStage){
+  const progress=activeTrack?.objectiveProgress?.["stage"+activeStage],id=assigned["stage"+activeStage];
+  if(id===1){const status=progress?.relicDelivered?"Sello fortalecido":progress?.relicFound?"Reliquia encontrada · en tu poder":"Reliquia no recuperada";document.getElementById("objective-current-summary").textContent+=" · Estado: "+status;}
+  if(id===3&&progress)document.getElementById("objective-current-summary").textContent+=" · Ecos recuperados: "+[progress.echoTrapRecovered,progress.echoEnemyRecovered,progress.echoPredecessorRecovered].filter(Boolean).length+"/3";
+  if(id===4&&progress)document.getElementById("objective-current-summary").textContent+=" · Salas confirmadas: "+(progress.visitedRoomPositions||[]).length+"/5";
+ }
 }
 
 function show(view){currentView=view;const views=document.querySelectorAll("#setup-views > section[id^=\"view-\"]");views.forEach(el=>{el.classList.add("hidden");el.classList.remove("active");el.setAttribute("aria-hidden","true")});const target=document.getElementById("view-"+view);if(!target){console.error("Pantalla no encontrada:",view);return}target.classList.remove("hidden");target.classList.add("active");target.setAttribute("aria-hidden","false");const stepMap={intro:0,race:1,equipment:2,review:3,dice:3,dungeon:3};const step=stepMap[view]??0;document.querySelectorAll("[data-progress-step]").forEach(el=>{const n=Number(el.dataset.progressStep);el.classList.toggle("active",n===step);el.classList.toggle("done",n<step);el.closest(".progress")?.classList.toggle("hidden",view==="dungeon")});const chapter=document.getElementById("setup-chapter");if(chapter)chapter.textContent=({intro:"LA PRUEBA · PREPARACIÓN",race:"LA PRUEBA · TU LINAJE",equipment:"LA PRUEBA · TU EQUIPO",review:"LA PRUEBA · CONFIRMACIÓN",dice:"LA MAZMORRA · TURNO 1",dungeon:"LA MAZMORRA · EXPLORACIÓN"})[view]||"LA PRUEBA";if(typeof EventLog!=="undefined")EventLog.append("navegación","Accediste a: "+({intro:"Introducción",race:"Selección de raza",equipment:"Selección de equipo",review:"Revisión del personaje",dice:"Turno 1 · Dados",dungeon:"Mazmorra"})[view]);if(view==="dungeon"&&typeof renderDungeonView==="function")renderDungeonView();if(view==="character")renderCharacterTab();if(view==="objectives")renderObjectivesTab();updateGlobalNavigation();updateDungeonSectionNavigation()}
@@ -2444,6 +2449,92 @@ function showInfoNotification(titleText,message,buttonText="Continuar",onClose=n
  close.addEventListener("click",dismiss);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss()});
  actions.append(close);panel.append(title,body,actions);overlay.append(panel);document.body.append(overlay);close.focus();
 }
+function showAvailableDieSelection(titleText,description,confirmText,onConfirm){
+ document.getElementById("fateweaver-objective-die-dialog")?.remove();
+ const overlay=document.createElement("div");overlay.id="fateweaver-objective-die-dialog";overlay.className="modal-backdrop";
+ const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ const title=document.createElement("h2");title.textContent=titleText;
+ const message=document.createElement("p");message.textContent=description;
+ const valid=(activeTurn?.dice||[]).filter(die=>die.status==="available");
+ const actions=document.createElement("div");actions.className="actions";
+ const close=()=>overlay.remove();
+ if(!valid.length){
+  const empty=document.createElement("p");empty.className="muted";empty.textContent="No tienes dados disponibles para esta interacción.";
+  const done=document.createElement("button");done.type="button";done.textContent="Cerrar";done.addEventListener("click",close);
+  panel.append(title,message,empty,done);
+ }else{
+  const label=document.createElement("label");label.textContent="Selecciona un dado disponible";
+  const select=document.createElement("select");select.setAttribute("aria-label","Dado disponible");select.append(new Option("Selecciona un dado…",""));
+  valid.forEach(die=>select.append(new Option((die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value,String(die.id))));
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",close);
+  const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.disabled=true;select.addEventListener("change",()=>{confirm.disabled=!select.value});
+  confirm.addEventListener("click",()=>{const die=valid.find(item=>String(item.id)===select.value);if(!die)return;const result=onConfirm(die);if(result!==false)close()});
+  actions.append(cancel,confirm);panel.append(title,message,label,select,actions);
+ }
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);
+ if(valid.length)panel.querySelector("select")?.focus();else panel.querySelector("button")?.focus();
+}
+function recoverObjective3Echo(stage,echo,room){
+ const progress=activeTrack?.objectiveProgress?.["stage"+stage];
+ if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==3||!Track.isStageActive(activeTrack,stage)||!room)return;
+ const key=({trap:"echoTrapRecovered",enemy:"echoEnemyRecovered",predecessor:"echoPredecessorRecovered"})[echo];
+ if(!key||progress[key])return;
+ const record=()=>Track.recordObjective3Echo(activeTrack,stage,key);
+ if(echo==="enemy"){
+  if(room.card.kind!=="enemy"||Enemies.getActiveAt(room.position).length||activeTurn.character.hp<=0)return;
+  const saved=record();if(!saved.ok||saved.value.alreadyRecorded)return;
+  activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+  EventLog.append("objetivo","Recuperaste el Eco de los enemigos y pagaste 1 HP.");
+  renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
+  if(activeTurn.character.hp===0){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
+  return;
+ }
+ const title=echo==="trap"?"Recuperar el Eco de la trampa":"Recuperar el Eco del predecesor";
+ const description=echo==="trap"?"Gasta un dado disponible de cualquier valor para recuperar el eco. No necesitas activar, superar ni desactivar la trampa.":"Gasta un dado disponible de cualquier valor y 1 HP para recuperar el eco.";
+ showAvailableDieSelection(title,description,"Recuperar eco",die=>{
+  const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo recuperar el eco",spent.error.message);return false}
+  const saved=record();if(!saved.ok){showInfoNotification("No se pudo registrar el eco",saved.error.message);return false}
+  if(echo==="predecessor")activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+  EventLog.append("objetivo","Recuperaste el Eco de "+(echo==="trap"?"la trampa":"tu predecesor")+" y agotaste un dado de valor "+die.value+(echo==="predecessor"?" y pagaste 1 HP.":"."));
+  renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
+  if(activeTurn.character.hp===0){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
+ });
+}
+function deliverObjective3Echoes(stage){
+ const progress=activeTrack?.objectiveProgress?.["stage"+stage];
+ if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==3)return;
+ const delivered=Track.deliverObjective3Echoes(activeTrack,stage);
+ if(!delivered.ok){showInfoNotification("No se pueden entregar los ecos",delivered.error.message);return}
+ if(delivered.value.alreadyDelivered)return;
+ const before=activeTurn.character.hp;activeTurn.character.hp=activeTurn.character.maxHp;
+ const eligible=new Set(activeTurn.initialAvailableDiceIds||[]);
+ const restored=[];
+ activeTurn.dice.forEach(die=>{if(eligible.has(die.id)&&die.status==="exhausted"){die.status="available";restored.push(die.id)}});
+ EventLog.append("objetivo","Entregaste los tres ecos: recuperaste "+(activeTurn.character.hp-before)+" HP y reactivaste "+restored.length+" dado(s) agotado(s) después de la tirada inicial.");
+ renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
+ showInfoNotification("Ecos entregados","Has reunido los tres ecos. Recuperas toda tu salud y se reactivan los dados agotados durante este turno después de la tirada inicial.");
+}
+function confirmObjective4Visit(stage,room){
+ const progress=activeTrack?.objectiveProgress?.["stage"+stage];
+ if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==4||!room)return;
+ showAvailableDieSelection("Confirmar visita","Gasta un dado disponible de cualquier valor para registrar esta sala. Cada habitación diferente solo cuenta una vez.","Confirmar visita",die=>{
+  const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo confirmar la visita",spent.error.message);return false}
+  const recorded=Track.recordObjective4RoomVisit(activeTrack,stage,room.position,room.card.kind);
+  if(!recorded.ok){showInfoNotification("No se pudo registrar la visita",recorded.error.message);return false}
+  EventLog.append("objetivo","Confirmaste la visita a "+room.card.name+"; progreso "+recorded.value.count+"/5.");
+  renderDiceTurn();renderObjectivesTab();renderDungeonView();
+ });
+}
+function completeObjective4Journey(stage){
+ const progress=activeTrack?.objectiveProgress?.["stage"+stage];
+ if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==4)return;
+ const completed=Track.completeObjective4Journey(activeTrack,stage,activeTurn.character);
+ if(!completed.ok){showInfoNotification("No se pudo completar el recorrido",completed.error.message);return}
+ if(completed.value.alreadyCompleted)return;
+ EventLog.append("objetivo","Completaste el recorrido de cinco salas. Los dados rojos y azules conceden ahora 1 punto de movimiento adicional.");
+ renderObjectivesTab();renderCharacterTab();renderDungeonStatusBar();renderDungeonView();
+ showInfoNotification("Recorrido completado","Has confirmado cinco salas diferentes. A partir de ahora, cada dado rojo o azul utilizado para moverte concede 1 punto de movimiento adicional.");
+}
 function showRelicDieSelection(titleText,description,confirmText,onConfirm){
  document.getElementById("fateweaver-relic-dialog")?.remove();
  const overlay=document.createElement("div");overlay.id="fateweaver-relic-dialog";overlay.className="modal-backdrop";
@@ -2510,6 +2601,11 @@ function renderDungeonRoomInteractions(){
   if(active.length){renderEnemyCombatControls(panel,room,isCurrent);if(!isCurrent)return}
  }
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada. Los enemigos remotos se pueden seleccionar desde su habitación.";panel.append(note);return}
+ const objectiveStage=activeRelicObjectiveStage(),objectiveId=objectiveStage?Track.objectiveIdForStage(activeTrack,objectiveStage):null,objectiveProgress=objectiveStage?activeTrack.objectiveProgress?.["stage"+objectiveStage]:null;
+ if(room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
+  const note=document.createElement("p");note.textContent="Hay un eco entre los restos de esta trampa. Puedes recuperarlo sin activar, superar ni desactivar la trampa.";panel.append(note);
+  addInteractionButton(panel,"Recuperar el Eco de la trampa",()=>recoverObjective3Echo(objectiveStage,"trap",room));
+ }
  if(!roomInteractionAvailable()){const note=document.createElement("p");note.className="muted";note.textContent="Resuelve primero el evento pendiente de la habitación.";panel.append(note);return}
  if(pendingRoomInteraction){renderPendingRoomInteraction(panel);return}
  const roomRole=Track.stageForRoomKind(room.card.kind);
@@ -2522,6 +2618,35 @@ function renderDungeonRoomInteractions(){
  const available=activeTurn.dice.filter(d=>d.status==="available");
  const stage=activeRelicObjectiveStage(room.card.kind),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
+ if(objectiveId===3&&progress){
+  if(room.card.kind==="enemy"){
+   const enemies=Enemies.getActiveAt(room.position);
+   if(progress.echoEnemyRecovered){const note=document.createElement("p");note.className="good";note.textContent="El Eco de los enemigos ya fue recuperado.";panel.append(note)}
+   else if(enemies.length){const note=document.createElement("p");note.textContent="Derrota primero a todos los enemigos de esta sala para recuperar el eco.";panel.append(note)}
+   else{const note=document.createElement("p");note.textContent="La sala está despejada. Puedes recuperar el eco pagando 1 HP.";panel.append(note);addInteractionButton(panel,"Recuperar el Eco de los enemigos",()=>recoverObjective3Echo(stage,"enemy",room))}
+   return;
+  }
+  if(room.card.kind===Track.roomKindForStage(stage)){
+   const note=document.createElement("p");note.textContent=progress.echoPredecessorRecovered?"El Eco del predecesor ya fue recuperado.":"Gasta un dado disponible de cualquier valor y 1 HP para recuperar el Eco del predecesor.";panel.append(note);
+   if(!progress.echoPredecessorRecovered)addInteractionButton(panel,"Recuperar el Eco del predecesor",()=>recoverObjective3Echo(stage,"predecessor",room));
+   return;
+  }
+ }
+ if(objectiveId===4&&progress&&room.card.kind!=="judge"){
+  const visited=progress.visitedRoomPositions||[],linkedRoom=room.card.kind===Track.roomKindForStage(stage);
+  if(linkedRoom){
+   const note=document.createElement("p");note.textContent="Salas diferentes confirmadas: "+visited.length+"/5.";panel.append(note);
+   if(visited.length<5){const reminder=document.createElement("p");reminder.textContent="Aún te quedan salas por visitar. Continúa explorando la mazmorra y confirma tu paso por cinco estancias diferentes antes de regresar.";panel.append(reminder)}
+   else if(progress.journeyCompleted){const done=document.createElement("p");done.className="good";done.textContent="Has completado tu recorrido. Los dados rojos y azules conceden 1 punto de movimiento adicional.";panel.append(done)}
+   else{const reminder=document.createElement("p");reminder.textContent="Has recorrido un largo y peligroso camino, pero por fin has llegado al final de tu travesía. Es hora de descansar y recibir tus recompensas.";panel.append(reminder);addInteractionButton(panel,"Completar recorrido y recibir recompensa",()=>completeObjective4Journey(stage))}
+  }else if(visited.includes(room.position)){
+   const note=document.createElement("p");note.className="good";note.textContent="Ya confirmaste la visita a esta sala. Progreso: "+visited.length+"/5.";panel.append(note)
+  }else if(visited.length<5){
+   const note=document.createElement("p");note.textContent="Puedes confirmar tu visita a esta sala gastando un dado disponible. Progreso: "+visited.length+"/5.";panel.append(note);
+   addInteractionButton(panel,"Confirmar visita a esta sala",()=>confirmObjective4Visit(stage,room));
+  }
+  return;
+ }
  if(Track.roomKindForStage(stage)===room.card.kind&&objectiveId===1&&progress){
   if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
   else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
@@ -2571,6 +2696,8 @@ function renderDungeonRoomInteractions(){
    const steps=[];
    if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez");
    if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
+   if(activeObjectiveId===3&&activeProgress)steps.push((activeProgress.echoTrapRecovered?"✓ ":"○ ")+"Eco de la trampa",(activeProgress.echoEnemyRecovered?"✓ ":"○ ")+"Eco de los enemigos",(activeProgress.echoPredecessorRecovered?"✓ ":"○ ")+"Eco del predecesor",(activeProgress.echoesDelivered?"✓ ":"○ ")+"Entregar los tres ecos");
+   if(activeObjectiveId===4&&activeProgress)steps.push(...Array.from({length:5},(_,index)=>(index<(activeProgress.visitedRoomPositions||[]).length?"✓ ":"○ ")+(index+1)+"ª sala visitada"),(activeProgress.journeyCompleted?"✓ ":"○ ")+"Recorrido completado");
    const body=objectiveNames[activeObjectiveId]+".\\n\\n"+details+"\\n\\nTurnos restantes: "+remaining+(steps.length?"\\n\\n"+steps.join("\\n"):"");
    showInfoNotification("Consulta del Objetivo",body);
   });
@@ -2580,6 +2707,13 @@ function renderDungeonRoomInteractions(){
    if(fragments.length>=4){showInfoNotification("Mirar al destino","Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.");return}
    showInfoNotification("Mirar al destino","La consulta y sus costes están definidos, pero el catálogo de fragmentos y sus efectos todavía no se ha diseñado. Esta interacción aún no puede ofrecer opciones reales.");
   });
+  if(activeObjectiveId===3&&activeProgress){
+   const echoes=[activeProgress.echoTrapRecovered,activeProgress.echoEnemyRecovered,activeProgress.echoPredecessorRecovered];
+   const note=document.createElement("p");note.textContent="Ecos recuperados: "+echoes.filter(Boolean).length+"/3 · Trampa "+(echoes[0]?"✓":"○")+" · Enemigos "+(echoes[1]?"✓":"○")+" · Predecesor "+(echoes[2]?"✓":"○");panel.append(note);
+   if(activeProgress.echoesDelivered){const done=document.createElement("p");done.className="good";done.textContent="Los tres ecos ya fueron entregados.";panel.append(done)}
+   else if(echoes.every(Boolean))addInteractionButton(panel,"Entregar los tres ecos",()=>deliverObjective3Echoes(activeStage));
+   else{const reminder=document.createElement("p");reminder.textContent="Recupera los tres ecos en sus habitaciones y regresa aquí para entregarlos.";panel.append(reminder)}
+  }
   if(activeObjectiveId===1&&activeProgress?.relicFound&&!activeProgress.relicDelivered){
    const note=document.createElement("p");note.textContent="Has encontrado la reliquia. Gasta un dado disponible de valor 4 o superior para colocarla en el sello.";panel.append(note);
    addInteractionButton(panel,"Entregar la reliquia al sello",()=>deliverRelic(activeStage));
