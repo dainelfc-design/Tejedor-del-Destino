@@ -1565,7 +1565,17 @@ function renderDungeonRoomInteractions(){
  };
  const primary=actions[room.card.id];
  if(primary){
-  const button=addInteractionButton(panel,primary.label,()=>{pendingRoomInteraction={kind:primary.kind};renderDungeonRoomInteractions()});
+  const button=addInteractionButton(panel,primary.label,()=>{
+   if(primary.kind==="force"){
+    const offeredIds=activeTurn.character.deck.slice(0,2);
+    if(activeTurn.character.xp<4||offeredIds.length!==2)return;
+    activeTurn.character.xp-=4;
+    pendingRoomInteraction={kind:"force",offeredIds};
+    EventLog.append("interacción","Forzar destino: pagaste 4 XP y revelaste "+offeredIds.map(id=>Catalogs.equipment[id]?.name||id).join(" y ")+".");
+    renderCharacterTab();renderDungeonStatusBar();
+   }else pendingRoomInteraction={kind:primary.kind};
+   renderDungeonRoomInteractions();
+  });
   if(primary.kind==="search")button.disabled=!activeTurn.character.discard.length||!available.length;
   if(primary.kind==="teleport")button.disabled=!available.some(d=>d.value<=3)||!activeDungeon.getPublicMap().some(c=>c.revealed&&c.position!==player.position);
   if(primary.kind==="heal"){button.disabled=!available.length;button.addEventListener("click",()=>{pendingRoomInteraction={kind:"heal"};renderDungeonRoomInteractions()})}
