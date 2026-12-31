@@ -1041,3 +1041,33 @@ test("objective III and IV completion APIs reject delivery or completion from th
     wrongCompletion: "OBJECTIVE_COMPLETION_ROOM_REQUIRED"
   });
 });
+
+
+test("objectives III and IV also resolve correctly when assigned to stage two", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const echoes = track.createState({ objectiveIds: [1, 3], random: () => 0.5 });
+    echoes.objectiveAssignments = { stage1: 1, stage2: 3 };
+    echoes.currentTurn = 8;
+    track.recordObjective3Echo(echoes, 2, "echoTrapRecovered", "trap");
+    track.recordObjective3Echo(echoes, 2, "echoEnemyRecovered", "enemy");
+    track.recordObjective3Echo(echoes, 2, "echoPredecessorRecovered", "objective-2");
+    const delivered = track.deliverObjective3Echoes(echoes, 2, "judge");
+    echoes.currentTurn = 12;
+    const echoResolution = track.resolveStageObjective(echoes, 2, { hp: 4, maxHp: 10 });
+
+    const route = track.createState({ objectiveIds: [1, 4], random: () => 0.5 });
+    route.objectiveAssignments = { stage1: 1, stage2: 4 };
+    route.currentTurn = 8;
+    [3, 4, 5, 6, 7].forEach(position => track.recordObjective4RoomVisit(route, 2, position, "enemy"));
+    const completed = track.completeObjective4Journey(route, 2, { journeyMovementBonus: false }, "objective-2");
+    route.currentTurn = 12;
+    const routeResolution = track.resolveStageObjective(route, 2, { journeyMovementBonus: true });
+    return { delivered: delivered.value, echoResolution: echoResolution.value, completed: completed.value, routeResolution: routeResolution.value };
+  });
+  expect(result.delivered.completed).toBe(true);
+  expect(result.echoResolution).toMatchObject({ stage: 2, objectiveId: 3, completed: true, penaltyApplied: false });
+  expect(result.completed.movementBonusGranted).toBe(true);
+  expect(result.routeResolution).toMatchObject({ stage: 2, objectiveId: 4, completed: true, penaltyApplied: false });
+});
