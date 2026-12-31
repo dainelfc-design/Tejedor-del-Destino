@@ -2251,7 +2251,7 @@ function pickUpRelic(){
 function deliverRelic(){
  const stage=activeRelicObjectiveStage(),progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
  if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress?.relicFound||progress.relicDelivered)return;
- showRelicDieSelection("Fortalecer el sello","El Juez te pide entregar la reliquia. Consume un dado disponible de valor 4 o superior para colocarla en el sello.", "Entregar reliquia",die=>{
+ showRelicDieSelection("Fortalecer el sello","Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.", "Entregar reliquia",die=>{
   const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo entregar la reliquia",spent.error.message);return false}
   const delivered=Track.recordRelicDelivered(activeTrack,stage);if(!delivered.ok){showInfoNotification("No se pudo entregar la reliquia",delivered.error.message);return false}
   activeTurn.character.xp=Number(activeTurn.character.xp||0)+3;
