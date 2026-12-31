@@ -1560,7 +1560,8 @@ function renderDungeonRoomInteractions(){
   "room-04":{label:"Teletransportación",kind:"teleport"},
   "room-08":{label:"Fuente de curación",kind:"heal"},
   "room-11":{label:"Previsión Lejana",kind:"far-foresight"},
-  "room-17":{label:"Convertidor de destino",kind:"convert"}
+  "room-17":{label:"Convertidor de destino",kind:"convert"},
+  "room-19":{label:"Forzar destino",kind:"force"}
  };
  const primary=actions[room.card.id];
  if(primary){
@@ -1570,9 +1571,10 @@ function renderDungeonRoomInteractions(){
   if(primary.kind==="heal"){button.disabled=!available.length;button.addEventListener("click",()=>{pendingRoomInteraction={kind:"heal"};renderDungeonRoomInteractions()})}
   if(primary.kind==="far-foresight")button.disabled=available.filter(d=>d.color==="blue").length<2||!activeDungeon.getPublicMap().some(c=>!c.revealed);
   if(primary.kind==="convert")button.disabled=activeTurn.character.hp<=2||!activeTurn.dice.some(d=>d.status==="exhausted"||d.status==="inactive");
- }else if(room.card.id==="room-16"||room.card.id==="room-19"||room.card.id==="room-20"){
+  if(primary.kind==="force")button.disabled=activeTurn.character.xp<4||activeTurn.character.deck.length<2;
+ }else if(room.card.id==="room-16"||room.card.id==="room-20"){
   const note=document.createElement("p");note.className="muted";
-  note.textContent=room.card.id==="room-16"?"Destino Mortal estará disponible al integrar enemigos y combate en la Etapa 5.":room.card.id==="room-19"?"Forzar destino requiere completar la gestión de ofertas de equipo; está pendiente de integración.":"Revertir el destino requiere el estado persistente del track, pendiente de integración.";
+  note.textContent=room.card.id==="room-16"?"Destino Mortal estará disponible al integrar enemigos y combate en la Etapa 5.":"Revertir el destino requiere el estado persistente del track, pendiente de integración.";
   panel.append(note);
  }else if(room.card.kind==="enemy"){
   const note=document.createElement("p");note.className="muted";note.textContent="Buscar estará disponible cuando se resuelva el encuentro obligatorio de esta habitación.";panel.append(note);
@@ -1623,8 +1625,23 @@ function renderPendingRoomInteraction(panel){
   const dice=activeTurn.dice.filter(d=>d.status==="exhausted"||d.status==="inactive").map(d=>({value:d.id,label:(d.color==="red"?"Fuerza":d.color==="green"?"Destreza":"Intelecto")+" · "+(d.value??"—")+(d.status==="inactive"?" · sin combinación":" · agotado")}));
   const die=interactionField(fields,"Dado que deseas relanzar",dice);
   addAction("Pagar 2 HP y relanzar",()=>resolveRoomConvert(die.value));
+ }else if(state.kind==="force"){
+  const offered=state.offeredIds.map(id=>({id,item:Catalogs.equipment[id]})).filter(entry=>entry.item);
+  const choice=interactionField(fields,"Pieza que deseas equipar",offered.map(({id,item})=>({value:id,label:item.name+" · "+item.set})));
+  const slot=interactionField(fields,"Ranura compatible",[]);
+  const refreshSlots=()=>{
+   slot.replaceChildren(new Option("Selecciona…",""));
+   const item=Catalogs.equipment[choice.value];
+   if(item)getTrapEquipmentSlots(item,character).forEach(value=>slot.append(new Option(({primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"})[value],value)));
+   equip.disabled=!choice.value||!slot.value;
+  };
+  choice.addEventListener("change",()=>{refreshSlots();equip.disabled=!choice.value||!slot.value});
+  slot.addEventListener("change",()=>{equip.disabled=!choice.value||!slot.value});
+  const equip=addAction("Equipar pieza elegida",()=>resolveRoomForce("equip",choice.value,slot.value));
+  equip.disabled=true;
+  addAction("Descartar ambas cartas",()=>resolveRoomForce("discard"),true);
  }
- addAction("Cancelar",cancel,true);
+ if(state.kind!=="force")addAction("Cancelar",cancel,true);
 }
 function recordRemoteRoomReveal(room,source){
  if(room?.card?.kind==="enemy"){
@@ -1702,6 +1719,44 @@ function resolveRoomConvert(dieId){
  activeTurn.character.hp-=2;const previous=die.value;die.value=Math.floor(Random.value()*6)+1;die.status="available";
  EventLog.append("interacción","Convertidor de destino: pagaste 2 HP y relanzaste un dado "+(die.color==="red"?"de Fuerza":die.color==="green"?"de Destreza":"de Intelecto")+" ("+previous+" → "+die.value+"). El dado vuelve a estar disponible.");
  pendingRoomInteraction=null;renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonView();
+}
+function resolveRoomForce(action,chosenId=null,slot=null){
+ const state=pendingRoomInteraction,character=activeTurn?.character;
+ if(!state||state.kind!=="force"||!roomInteractionAvailable()||state.offeredIds?.length!==2)return;
+ const offeredIds=state.offeredIds.slice();
+ if(character.deck[0]!==offeredIds[0]||character.deck[1]!==offeredIds[1])return;
+ if(action==="discard"){
+  character.deck=character.deck.filter(id=>!offeredIds.includes(id));
+  offeredIds.forEach(id=>{if(!character.discard.includes(id))character.discard.push(id)});
+  EventLog.append("interacción","Forzaste el destino: descartaste las dos piezas reveladas y conservaste tu equipo.");
+  pendingRoomInteraction=null;renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonView();return;
+ }
+ if(action!=="equip"||!offeredIds.includes(chosenId))return;
+ const item=Catalogs.equipment[chosenId];if(!item)return;
+ let patch;
+ if(item.type==="weapon")patch=item.hands===2?slot==="primary"?{primary:chosenId,secondary:null}:null:slot==="primary"?{primary:chosenId}:slot==="secondary"?{secondary:chosenId}:null;
+ else if(item.type==="shield"&&slot==="secondary")patch={secondary:chosenId};
+ else if(item.type==="armor"&&slot==="armor")patch={armor:chosenId};
+ else if(item.type==="accessory"&&slot==="accessories")patch={accessories:[...(character.equipment.accessories||[]),chosenId]};
+ if(!patch)return;
+ const prepared=Equipment.prepareEquipmentChange(character,patch);
+ if(!prepared.ok&&!prepared.decision_required)return;
+ const commit=next=>{
+  const updated=structuredClone(next),rejectedId=offeredIds.find(id=>id!==chosenId);
+  updated.deck=updated.deck.filter(id=>!offeredIds.includes(id));
+  if(rejectedId&&!updated.discard.includes(rejectedId))updated.discard.push(rejectedId);
+  activeTurn.character=updated;pendingRoomInteraction=null;
+  EventLog.append("interacción","Forzaste el destino y equipaste "+item.name+". La otra pieza revelada fue descartada.");
+  renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonView();
+ };
+ if(prepared.decision_required){
+  EquipmentUI.openAccessoryOverflow(prepared,result=>{
+   if(result.ok)commit(result.value);
+   else renderDungeonRoomInteractions();
+  });
+  return;
+ }
+ commit(prepared.value);
 }
 function renderDungeonMovementControls(){
  const select=document.getElementById("dungeon-movement-die"),button=document.getElementById("dungeon-start-movement"),note=document.getElementById("dungeon-movement-note");
