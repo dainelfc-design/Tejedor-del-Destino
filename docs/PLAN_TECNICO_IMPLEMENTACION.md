@@ -245,16 +245,16 @@ Trabajo:
 - [x] Asignar las 16 cartas a las posiciones fijas de la espiral 4 × 4.
 - [x] Situar la Sala del Juez boca arriba y conservar ocultas las otras 15 cartas.
 - [x] Añadir proveedor de azar inyectable para escenarios reproducibles.
-- [ ] Completar y validar las pruebas automatizadas del primer bloque (una aserción de proyección quedó desactualizada y se corrigió; CI pendiente).
-- [ ] Integrar la generación en el flujo de comienzo de partida.
+- [x] Completar y validar las pruebas automatizadas del primer bloque (CI Chromium: 64 pruebas aprobadas en la ejecución `52881313734`).
+- [x] Integrar la generación en el flujo de comienzo de partida; se genera tras confirmar la ficha y antes de entrar al primer turno de dados.
 
 **Trabajo pendiente**
 - [x] Modelar habitaciones, orientaciones 0°/180°, entradas, salidas y conexiones recíprocas.
 - [x] Revelar habitaciones y confirmar colocación mediante una conexión válida.
 - [x] Implementar posición del jugador, puntos de movimiento por dado y coste por transición; las interrupciones de trampa/enemigo y reanudación quedan pendientes de integración.
 - [x] Calcular adyacencia, rutas y distancia de camino usando solo habitaciones reveladas y conexiones recíprocas.
-- [ ] Calcular rango, línea de visión y camino directo (pendiente de completar las reglas espaciales específicas).
-- Integrar la pantalla de mazmorra y los controles de orientación.
+- [x] Calcular distancia/rango por conexiones reveladas, línea de visión recta y camino directo que permite doblar esquinas; se añadieron pruebas para rango máximo, rutas ocultas y recorridos en L.
+- [ ] Integrar la pantalla de mazmorra y los controles de orientación.
 
 **Discrepancia normativa pendiente de resolver:** la distribución agregada de configuraciones de entradas de la sección 5.1 (2/2/4/4/8) no coincide con las entradas individuales de las 20 habitaciones normales de la sección 5.4 (2/3/6/3/6, ordenadas como Sur+Este, Sur+Oeste, Norte+Este+Oeste, Sur+Norte+Este y cuatro lados). El código conserva las entradas individuales de la sección 5.4. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— quedan definidas con cuatro entradas (Norte, Este, Sur y Oeste), según la aclaración del usuario.
 
