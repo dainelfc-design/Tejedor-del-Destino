@@ -309,3 +309,53 @@ test("Destiny Mortal consumes two dice of value four or more and grants the defe
   expect(result.xp).toBe(2);
   expect(result.available).toBe(3);
 });
+
+test("remote ranged targets are selectable through revealed rooms within the weapon range", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), player = dungeon.getMovementState().position;
+    const neighbor = dungeon.cells.find(cell => Math.abs(cell.x - player.x) + Math.abs(cell.y - player.y) === 1);
+    const current = dungeon.getCell(player.x, player.y);
+    current.card.openings = ["N", "E", "S", "W"];
+    neighbor.card.openings = ["N", "E", "S", "W"];
+    dungeon.revealRemote(neighbor.position, 0);
+    dev.getTurn().character.equipment.primary = "throwing-dagger";
+    dev.getTurn().character.equipment.secondary = "light-shield";
+    dev.Random.setProvider(() => 0);
+    const enemy = dev.Enemies.generate(neighbor.position, "remote").value;
+    return { enemy, targets: dev.Combat.getTargets().map(item => ({ id: item.id, modes: item.modes })) };
+  });
+  expect(result.targets.some(item => item.id === result.enemy.id && item.modes.includes("ranged"))).toBe(true);
+});
+
+test("physical ranged attacks suffer minus one attack at range zero", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev, character = dev.getTurn().character;
+    character.equipment.primary = "throwing-dagger";
+    character.equipment.secondary = "light-shield";
+    const die = dev.getTurn().dice.find(item => item.color === "red" && item.value === 6);
+    return dev.Combat.preview(id, { primary: [die.id] }).value;
+  }, enemy.id);
+  expect(result.weaponResults[0].attack).toBe(5);
+  expect(result.physical).toBe(0);
+});
+
+test("Buscar becomes available after the final enemy in an enemy room is defeated and rewarded", async ({ page }) => {
+  await startGame(page);
+  const enemy = await page.evaluate(() => {
+    const dev = window.FateweaverDev, room = dev.getDungeon().getPublicMap().find(cell => cell.position === dev.getDungeon().getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    dev.getTurn().character.discard.push("combat-mace");
+    dev.Random.setProvider(() => 0);
+    const created = dev.Enemies.generate(room.position, "remote").value;
+    dev.enterDungeonRoom(room);
+    return created;
+  });
+  await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
+  await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.getByRole("button", { name: "+2 XP" }).click();
+  await expect(page.getByRole("button", { name: "Buscar" })).toBeEnabled();
+});
