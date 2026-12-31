@@ -992,6 +992,8 @@ const Track=(()=>{
    return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
   }
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
+  function roomKindForStage(stage){return stage===1?"objective-1":stage===2?"objective-2":null}
+  function stageForRoomKind(kind){return kind==="objective-1"?1:kind==="objective-2"?2:null}
   function isStageActive(state,stage){return Boolean(state&&Number.isInteger(state.currentTurn)&&(stage===1?state.currentTurn>=1&&state.currentTurn<=6:stage===2?state.currentTurn>=7&&state.currentTurn<=12:false))}
   function recordRelicFound(state,stage){
    if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
@@ -1062,7 +1064,7 @@ const Track=(()=>{
   }
   function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
-  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
+  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,roomKindForStage,stageForRoomKind,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 function recordObjective2GameplayMilestone(milestone){
  if(!activeTrack)return false;
@@ -2245,9 +2247,9 @@ function interactionField(root,labelText,options,selectedValue=null){
  wrap.append(label,select);root.append(wrap);return select;
 }
 
-function activeRelicObjectiveStage(){
- const turn=activeTrack?.currentTurn||activeTurn?.turnNumber||1;
- return turn>=1&&turn<=6?1:turn>=7&&turn<=12?2:null;
+function activeRelicObjectiveStage(roomKind=null){
+ const stage=roomKind?Track.stageForRoomKind(roomKind):((activeTrack?.currentTurn||activeTurn?.turnNumber||1)<=6?1:(activeTrack?.currentTurn||activeTurn?.turnNumber||1)<=12?2:null);
+ return stage&&Track.isStageActive(activeTrack,stage)?stage:null;
 }
 function showInfoNotification(titleText,message,buttonText="Continuar",onClose=null){
  document.getElementById("fateweaver-info-notification")?.remove();
@@ -2323,8 +2325,8 @@ function resolveRelicStageDeadline(stage){
  }
  return true;
 }
-function pickUpRelic(){
- const stage=activeRelicObjectiveStage(),progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
+function pickUpRelic(stage=activeRelicObjectiveStage()){ 
+ const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
  if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress||progress.relicFound||progress.relicDelivered)return;
  showRelicDieSelection("Recuperar la reliquia","La reliquia está oculta en esta sala. Consume un dado disponible de valor 4 o superior para encontrarla y llevarla contigo.", "Recoger reliquia",die=>{
   const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo recoger la reliquia",spent.error.message);return false}
@@ -2334,8 +2336,8 @@ function pickUpRelic(){
   showInfoNotification("Reliquia encontrada","Has encontrado la reliquia! corre de vuelta a la cámara del juez y fortalece el sello antes de que se acabe el tiempo!");
  });
 }
-function deliverRelic(){
- const stage=activeRelicObjectiveStage(),progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
+function deliverRelic(stage=activeRelicObjectiveStage()){ 
+ const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
  if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress?.relicFound||progress.relicDelivered)return;
  showRelicDieSelection("Fortalecer el sello","Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.", "Entregar reliquia",die=>{
   const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo entregar la reliquia",spent.error.message);return false}
@@ -2366,18 +2368,18 @@ function renderDungeonRoomInteractions(){
  if(!roomInteractionAvailable()){const note=document.createElement("p");note.className="muted";note.textContent="Resuelve primero el evento pendiente de la habitación.";panel.append(note);return}
  if(pendingRoomInteraction){renderPendingRoomInteraction(panel);return}
  const available=activeTurn.dice.filter(d=>d.status==="available");
- const stage=activeRelicObjectiveStage(),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
+ const stage=activeRelicObjectiveStage(room.card.kind),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
- if(room.card.kind==="objective-1"&&objectiveId===1&&progress){
+ if(Track.roomKindForStage(stage)===room.card.kind&&objectiveId===1&&progress){
   if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
   else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
-  else{const note=document.createElement("p");note.textContent="La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.";panel.append(note);const button=addInteractionButton(panel,"Recuperar la reliquia",pickUpRelic)}
+  else{const note=document.createElement("p");note.textContent="La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.";panel.append(note);const button=addInteractionButton(panel,"Recuperar la reliquia",()=>pickUpRelic(stage))}
   return;
  }
  if(room.card.kind==="judge"){
   const objectiveNames={1:"Recuperar la Reliquia Perdida",2:"El destino roto",3:"Los ecos del destino",4:"El camino de los hilos"};
   const objectiveDescriptions={
-   1:"Recuperar la reliquia oculta en la Sala de los Presagios y devolverla a la Cámara del Juez antes de que termine el acto asignado.",
+   1:"Recuperar la reliquia oculta en la sala vinculada al rol de este objetivo y devolverla a la Cámara del Juez antes de que termine su etapa.",
    2:"Derrotar a un enemigo, desactivar una trampa y visitar la sala del predecesor para rendirle respetos antes de que termine el acto.",
    3:"Recuperar tres ecos dispersos por la mazmorra y reunirlos en la Cámara del Juez antes de que termine el acto.",
    4:"Confirmar la visita a cinco salas diferentes y regresar a la Sala de Objetivo vinculada antes de que termine el acto."
@@ -2400,7 +2402,7 @@ function renderDungeonRoomInteractions(){
   });
   if(objectiveId===1&&progress?.relicFound&&!progress.relicDelivered){
    const note=document.createElement("p");note.textContent="Has encontrado la reliquia. Gasta un dado disponible de valor 4 o superior para colocarla en el sello.";panel.append(note);
-   addInteractionButton(panel,"Entregar la reliquia al sello",deliverRelic);
+   addInteractionButton(panel,"Entregar la reliquia al sello",()=>deliverRelic(stage));
   }else if(objectiveId===1&&progress?.relicDelivered){
    const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);
   }
