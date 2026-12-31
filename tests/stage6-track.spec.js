@@ -310,3 +310,33 @@ test("relic interaction explains when no die meets the 4+ requirement", async ({
   await expect(page.getByText("Ahora mismo no tiene dados que satisfagan este requisito.")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar" }).click();
 });
+
+
+test("Judge chamber explains the relic delivery requirement and uses the linked room name", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = index === 0 ? 4 : 2;
+    });
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  await page.getByRole("button", { name: "Consultar al Juez" }).click();
+  await expect(page.getByRole("heading", { name: "El encargo del Juez" })).toBeVisible();
+  await expect(page.getByText(/Sala de los Presagios/)).toBeVisible();
+  await page.locator("#fateweaver-info-notification button").click();
+
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTrackState().objectiveProgress.stage1.relicFound = true;
+    dev.renderDungeonView();
+  });
+  await expect(page.getByText("Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Entregar la reliquia al sello" })).toBeVisible();
+});
