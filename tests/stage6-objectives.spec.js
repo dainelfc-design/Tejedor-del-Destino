@@ -139,3 +139,32 @@ test("turns 7 and 13 remain blocked until their objective checks and track event
     prematureRollCode: "PREPARATION_EVENT_PENDING", phaseAfterAttempt: "preparation"
   });
 });
+
+test("normal enemy defense and counterattacks follow the active strengthening on the track", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    const read = turn => {
+      track.currentTurn = turn;
+      const enemy = dev.enemyDefinitionForTrack("warrior-skeleton");
+      return { defense: enemy.defense, counterattack: enemy.counterattack };
+    };
+    return {
+      before: read(5),
+      first: read(6),
+      second: read(12),
+      third: read(15),
+      afterRewind: read(5),
+      catalog: dev.EnemyCatalog.find(enemy => enemy.id === "warrior-skeleton")
+    };
+  });
+
+  expect(result.before).toEqual({ defense: 5, counterattack: { melee: 2, ranged: 1, magic: 1 } });
+  expect(result.first).toEqual({ defense: 6, counterattack: { melee: 3, ranged: 2, magic: 2 } });
+  expect(result.second).toEqual(result.first);
+  expect(result.third).toEqual(result.first);
+  expect(result.afterRewind).toEqual(result.before);
+  expect(result.catalog.defense).toBe(5);
+  expect(result.catalog.counterattack).toEqual({ melee: 2, ranged: 1, magic: 1 });
+});
