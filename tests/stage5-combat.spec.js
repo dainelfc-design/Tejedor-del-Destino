@@ -251,8 +251,9 @@ test("a surviving enemy forces confirmation and clears all remaining dice and mo
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("El enemigo ha sobrevivido");
   await page.getByRole("button", { name: "Confirmar finalización del turno" }).click();
-  const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, available: window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").length, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
-  expect(result.phase).toBe("ended");
+  const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, turnNumber: window.FateweaverDev.getTurn().turnNumber, available: window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").length, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
+  expect(result.phase).toBe("preparation");
+  expect(result.turnNumber).toBe(2);
   expect(result.available).toBe(0);
   expect(result.movement).toBe(0);
 });
@@ -285,9 +286,10 @@ test("multiple enemies remain independent and the player may end the turn after 
   await expect(page.getByRole("button", { name: "Finalizar turno" })).toBeEnabled();
   await page.getByRole("button", { name: "Finalizar turno" }).click();
   await page.getByRole("dialog", { name: "Finalizar turno" }).getByRole("button", { name: "Finalizar turno" }).click();
-  const afterEnd = await page.evaluate(() => ({ pending: window.FateweaverDev.getPendingEnemyCombat(), phase: window.FateweaverDev.getTurn().phase, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
+  const afterEnd = await page.evaluate(() => ({ pending: window.FateweaverDev.getPendingEnemyCombat(), phase: window.FateweaverDev.getTurn().phase, turnNumber: window.FateweaverDev.getTurn().turnNumber, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
   expect(afterEnd.pending).toBeNull();
-  expect(afterEnd.phase).toBe("ended");
+  expect(afterEnd.phase).toBe("preparation");
+  expect(afterEnd.turnNumber).toBe(2);
   expect(afterEnd.movement).toBe(0);
 });
 
@@ -551,8 +553,9 @@ test("voluntary turn end clears accumulated movement", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Finalizar turno" }).click();
   await page.getByRole("dialog", { name: "Finalizar turno" }).getByRole("button", { name: "Finalizar turno" }).click();
-  const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
-  expect(result.phase).toBe("ended");
+  const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, turnNumber: window.FateweaverDev.getTurn().turnNumber, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
+  expect(result.phase).toBe("preparation");
+  expect(result.turnNumber).toBe(2);
   expect(result.movement).toBe(0);
 });
 
