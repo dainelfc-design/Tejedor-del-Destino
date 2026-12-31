@@ -711,3 +711,66 @@ test("main floating navigation switches between dungeon, character, objectives a
   await expect(page.locator("#view-dungeon")).toBeVisible();
   await expect(page.locator('[data-main-tab="dungeon"]')).toHaveAttribute("aria-current", "page");
 });
+
+
+test("mobile global navigation overlays the active view and keeps every option comfortably tappable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    window.FateweaverDev.getTurn().phase = "actions";
+    window.FateweaverDev.show("dungeon");
+  });
+
+  const viewBefore = await page.locator("#setup-window").boundingBox();
+  await page.getByRole("button", { name: "Abrir navegación principal" }).click();
+  const menu = page.locator("#global-nav-menu");
+  await expect(menu).toBeVisible();
+  const measurements = await page.locator("#global-nav-menu [data-main-tab]").evaluateAll(nodes =>
+    nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    })
+  );
+  const viewAfter = await page.locator("#setup-window").boundingBox();
+
+  expect(measurements).toHaveLength(4);
+  for (const item of measurements) {
+    expect(item.x).toBeGreaterThanOrEqual(0);
+    expect(item.y).toBeGreaterThanOrEqual(0);
+    expect(item.x + item.width).toBeLessThanOrEqual(390);
+    expect(item.y + item.height).toBeLessThanOrEqual(844);
+    expect(item.height).toBeGreaterThanOrEqual(44);
+  }
+  expect(viewAfter.x).toBe(viewBefore.x);
+  expect(viewAfter.y).toBe(viewBefore.y);
+  expect(viewAfter.width).toBe(viewBefore.width);
+  expect(viewAfter.height).toBe(viewBefore.height);
+  await page.getByRole("button", { name: /Personaje/ }).click();
+  await expect(page.locator("#view-character")).toBeVisible();
+  await expect(menu).toBeHidden();
+});
+
+test("help tab does not advertise interactions or combat before those systems are implemented", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    window.FateweaverDev.getTurn().phase = "actions";
+    window.FateweaverDev.show("help");
+  });
+  const actionsHelp = await page.locator("#view-help .help-card").filter({ has: page.getByRole("heading", { name: "Acciones" }) }).innerText();
+  expect(actionsHelp).toContain("todavía no está integrada");
+  expect(actionsHelp).not.toMatch(/puedes .*combatir/i);
+});
