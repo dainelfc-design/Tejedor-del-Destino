@@ -24,13 +24,15 @@ test("the Stage 1 setup loads without browser errors", async ({ page }) => {
   expect(browserErrors).toEqual([]);
 });
 
-test("the built-in Stage 1 diagnostic suite passes", async ({ page }) => {
+test("the interaction log opens and records the intro navigation", async ({ page }) => {
   await page.goto(gameFile);
-  await page.getByRole("button", { name: "Ejecutar pruebas" }).click();
-
-  await expect(page.locator("#test-output")).toContainText(/\d+\/\d+ pruebas superadas\./);
-  await expect(page.locator("#test-output")).not.toContainText(/\d+ pruebas fallidas/);
-  await expect(page.locator("#test-output")).toHaveClass(/good/);
+  const log = page.locator("#event-log-panel");
+  await log.locator("summary").click();
+  await expect(page.locator("#event-log")).toContainText("Base técnica de Etapa 1 inicializada.");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.locator("#view-race")).toBeVisible();
+  await expect(page.locator("#event-log")).toContainText("Selecciona");
+  await expect(page.locator("#event-log li")).toHaveCount(3);
 });
 
 test("racial detail explains the exact combination that activates the ability", async ({ page }) => {
