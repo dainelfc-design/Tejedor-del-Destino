@@ -27,15 +27,15 @@ test("trap activation accepts the preferred attribute at any value", async ({ pa
       { id: "g2", color: "green", value: 6, status: "exhausted" }
     ];
     return {
-      darts: rules.getActivationOptions("room-01", dice, "human").map(d => d.id),
-      fire: rules.getActivationOptions("room-05", dice, "human").map(d => d.id),
-      rolling: rules.getActivationOptions("room-15", dice, "human").map(d => d.id)
+      darts: rules.getActivationOptions("room-01", dice, 0).map(d => d.id),
+      fire: rules.getActivationOptions("room-05", dice, 0).map(d => d.id),
+      rolling: rules.getActivationOptions("room-15", dice, 0).map(d => d.id)
     };
   });
   expect(result).toEqual({ darts: ["g1", "b4"], fire: ["b4"], rolling: ["b4"] });
 });
 
-test("Elf lowers only the fallback activation threshold by one", async ({ page }) => {
+test("Elf lowers the activation threshold only when Explorador is active", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
     const rules = window.FateweaverDev.TrapRules;
@@ -45,8 +45,8 @@ test("Elf lowers only the fallback activation threshold by one", async ({ page }
       { id: "g1", color: "green", value: 1, status: "available" }
     ];
     return {
-      human: rules.getActivationOptions("room-01", dice, "human").map(d => d.id),
-      elf: rules.getActivationOptions("room-01", dice, "elf").map(d => d.id)
+      human: rules.getActivationOptions("room-01", dice, 0).map(d => d.id),
+      elf: rules.getActivationOptions("room-01", dice, -1).map(d => d.id)
     };
   });
   expect(result).toEqual({ human: ["g1"], elf: ["r3", "g1"] });
