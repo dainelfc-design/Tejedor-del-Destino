@@ -168,3 +168,10 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
   expect(new Set(result.colors).size).toBe(3);
   expect(result.controlsImmediatelyAfterDice).toBe(true);
 });
+
+test("Stage 1 domain regression suite passes after the race-card presentation update", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => window.FateweaverDev.runStage1Tests());
+  expect(result.failed, result.tests.filter(item => !item.passed).map(item => item.name + ": " + item.error).join("\n")).toBe(0);
+  expect(result.passed).toBe(result.tests.length);
+});
