@@ -888,6 +888,8 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 - Los efectos que conceden relances adicionales modifican el número de relances disponibles, no el número de dados.
 - Las habilidades raciales se comprueban a partir de las combinaciones confirmadas y no deben volver a activarse por cambios de valor que no constituyan una nueva combinación.
 
+**Fragmento del Caminante (definición provisional validada):** al comienzo de cada turno, el jugador recibe 1 punto de movimiento adicional. Este punto se incorpora al total de puntos de movimiento acumulados, igual que el punto adicional que concede normalmente un dado verde. Puede gastarse en cualquier momento del turno para pagar una transición a una habitación, siguiendo las reglas normales de movimiento. Se acumula con los puntos de movimiento procedentes de dados y otros efectos; cualquier punto de movimiento que no se utilice se pierde al terminar el turno.
+
 ### 6.5. Acción básica: Moverse
 
 **CONFIRMADO.** Para iniciar un movimiento, el jugador debe gastar un dado disponible. El color determina los puntos de movimiento:
@@ -927,6 +929,7 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 **Restricciones de equipo**
 - El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
 - Los efectos de equipo se consultan desde la ficha central del personaje. No se deben codificar excepciones independientes en la interfaz.
+- El punto de movimiento adicional del Fragmento del Caminante es independiente de los puntos concedidos por dados verdes. Las restricciones del Peto del Guerrero y la Armadura de Escamas sobre el punto adicional del dado verde no anulan el punto que concede este fragmento.
 
 ### 6.7. Enemigos en la habitación actual al comenzar el turno
 
