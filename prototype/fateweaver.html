@@ -2483,10 +2483,10 @@ function renderDungeonRoomInteractions(){
    if(fragments.length>=4){showInfoNotification("Mirar al destino","Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.");return}
    showInfoNotification("Mirar al destino","La consulta y sus costes están definidos, pero el catálogo de fragmentos y sus efectos todavía no se ha diseñado. Esta interacción aún no puede ofrecer opciones reales.");
   });
-  if(objectiveId===1&&progress?.relicFound&&!progress.relicDelivered){
+  if(activeObjectiveId===1&&activeProgress?.relicFound&&!activeProgress.relicDelivered){
    const note=document.createElement("p");note.textContent="Has encontrado la reliquia. Gasta un dado disponible de valor 4 o superior para colocarla en el sello.";panel.append(note);
-   addInteractionButton(panel,"Entregar la reliquia al sello",()=>deliverRelic(stage));
-  }else if(objectiveId===1&&progress?.relicDelivered){
+   addInteractionButton(panel,"Entregar la reliquia al sello",()=>deliverRelic(activeStage));
+  }else if(activeObjectiveId===1&&activeProgress?.relicDelivered){
    const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);
   }
   addInteractionButton(panel,"Previsión",()=>{pendingRoomInteraction={kind:"foresight"};renderDungeonRoomInteractions()},true);
