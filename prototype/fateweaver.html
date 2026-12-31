@@ -1268,6 +1268,105 @@ function resolveTrapActivation(dieId){
  }
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
+function trapDisableModifier(){
+ return Equipment.getDerived(activeTurn?.character||{}).bonuses.thiefTrapDisable||0;
+}
+function resolveTrapDisable(dieId){
+ if(!pendingTrapActivation||pendingTrapActivation.status!=="disable"||!activeTurn||activeTurn.phase!=="actions")return;
+ const id=pendingTrapActivation.roomId;
+ if(disabledDungeonTraps.has(id))return;
+ const options=TrapRules.getDisableOptions(id,activeTurn.dice,trapDisableModifier());
+ const die=options.find(item=>item.id===dieId);
+ if(!die){renderDungeonTrapResolution();return}
+ const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){document.getElementById("dungeon-trap-message").textContent=spent.error.message;return}
+ disabledDungeonTraps.add(id);
+ pendingTrapActivation.status="reward-choice";
+ pendingTrapActivation.rewardSource=null;
+ pendingTrapActivation.rewardItem=null;
+ pendingTrapActivation.pendingEquipmentChange=null;
+ EventLog.append("trampa","Has desactivado "+TrapRules.get(id).name+" y agotado un dado "+die.color+" de valor "+die.value+".");
+ renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
+}
+function chooseTrapReward(choice){
+ if(!pendingTrapActivation||pendingTrapActivation.status!=="reward-choice"||!activeTurn||activeTurn.phase!=="actions")return;
+ const character=activeTurn.character;
+ if(choice==="xp"){
+  character.xp=Number(character.xp||0)+2;
+  pendingTrapActivation.status="result";
+  pendingTrapActivation.resultMessage="Has recibido +2 XP. Experiencia actual: "+character.xp+".";
+  EventLog.append("recompensa","Has recibido +2 XP por desactivar "+TrapRules.get(pendingTrapActivation.roomId).name+".");
+  renderDungeonStatusBar();renderCharacterTab();renderDungeonTrapResolution();return;
+ }
+ if(choice!=="equipment"||(!character.deck.length&&!character.discard.length))return;
+ pendingTrapActivation.rewardSource=character.deck.length?"deck":"discard";
+ pendingTrapActivation.rewardItem=pendingTrapActivation.rewardSource==="deck"?character.deck[0]:character.discard[0];
+ pendingTrapActivation.status="reward-equipment";
+ renderDungeonTrapResolution();
+}
+function getTrapEquipmentSlots(item,character){
+ const primary=Catalogs.equipment[character.equipment.primary];
+ if(item.type==="weapon"){
+  if(item.hands===2)return["primary"];
+  return primary?.hands===2?["primary"]:["primary","secondary"];
+ }
+ if(item.type==="shield")return primary?.hands===2?[]:["secondary"];
+ if(item.type==="armor")return["armor"];
+ if(item.type==="accessory")return["accessories"];
+ return[];
+}
+function resolveTrapEquipmentReward(action,slot,itemId=null){
+ if(!pendingTrapActivation||pendingTrapActivation.status!=="reward-equipment"||!activeTurn||activeTurn.phase!=="actions")return;
+ const character=activeTurn.character,source=pendingTrapActivation.rewardSource;
+ const selectedId=itemId||pendingTrapActivation.rewardItem;
+ const item=Catalogs.equipment[selectedId];
+ if(!item)return;
+ if(source==="deck"&&character.deck[0]!==selectedId)return;
+ if(source==="discard"&&!character.discard.includes(selectedId))return;
+ if(action==="discard"){
+  if(source==="deck"){character.deck.shift();if(!character.discard.includes(selectedId))character.discard.push(selectedId)}
+  pendingTrapActivation.status="result";
+  pendingTrapActivation.resultMessage="Has descartado "+item.name+".";
+  EventLog.append("recompensa","Has descartado "+item.name+"; la pieza permanece en el descarte.");
+  renderDungeonStatusBar();renderDungeonTrapResolution();return;
+ }
+ if(action!=="equip")return;
+ let patch;
+ if(item.type==="weapon"){
+  if(item.hands===2){if(slot!=="primary")return;patch={primary:selectedId,secondary:null}}
+  else if(slot==="primary")patch={primary:selectedId};
+  else if(slot==="secondary")patch={secondary:selectedId};
+  else return;
+ }else if(item.type==="shield"){if(slot!=="secondary")return;patch={secondary:selectedId}}
+ else if(item.type==="armor"){if(slot!=="armor")return;patch={armor:selectedId}}
+ else if(item.type==="accessory"){if(slot!=="accessories")return;patch={accessories:[...(character.equipment.accessories||[]),selectedId]}}
+ else return;
+ const prepared=Equipment.prepareEquipmentChange(character,patch);
+ if(prepared.decision_required){
+  pendingTrapActivation.status="equipment-overflow";
+  pendingTrapActivation.pendingEquipmentChange=prepared;
+  EquipmentUI.openAccessoryOverflow(prepared,result=>{
+   if(result.ok){
+    activeTurn.character=result.value;
+    pendingTrapActivation.pendingEquipmentChange=null;
+    pendingTrapActivation.status="result";
+    pendingTrapActivation.resultMessage="Has equipado "+item.name+".";
+    EventLog.append("recompensa","Has equipado "+item.name+" como recompensa por desactivar una trampa.");
+    renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonTrapResolution();
+   }else{
+    pendingTrapActivation.pendingEquipmentChange=null;
+    pendingTrapActivation.status="reward-equipment";
+    renderDungeonTrapResolution();
+   }
+  });
+  return;
+ }
+ if(!prepared.ok){document.getElementById("dungeon-trap-message").textContent=prepared.error.message;return}
+ activeTurn.character=prepared.value;
+ pendingTrapActivation.status="result";
+ pendingTrapActivation.resultMessage="Has equipado "+item.name+".";
+ EventLog.append("recompensa","Has equipado "+item.name+" como recompensa por desactivar una trampa.");
+ renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonTrapResolution();
+}
 function continueAfterTrap(){
  if(!pendingTrapActivation||pendingTrapActivation.status!=="result"||activeTurn?.phase!=="actions")return;
  pendingTrapActivation=null;dungeonMovementBlocked=false;
