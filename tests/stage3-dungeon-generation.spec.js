@@ -604,3 +604,30 @@ test("dungeon corridors render only reciprocal revealed connections and highligh
   expect(result.activeCount).toBe(2);
   expect(result.hiddenCorridors).toBe(0);
 });
+
+test("only unrevealed rooms reachable through a reciprocal connection from the player receive a bright discoverable border", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const turn=window.FateweaverDev.getTurn();
+    turn.phase="actions";turn.dice[0].status="available";
+    window.FateweaverDev.show("dungeon");
+  });
+  const result=await page.locator("#dungeon-grid .hidden-room").evaluateAll(nodes=>nodes.map(node=>({
+    enabled:!node.disabled,
+    discoverable:node.classList.contains("discoverable"),
+    border:getComputedStyle(node).borderTopColor,
+    shadow:getComputedStyle(node).boxShadow
+  })));
+  const candidates=result.filter(node=>node.discoverable);
+  const blocked=result.filter(node=>!node.discoverable);
+  expect(candidates.length).toBeGreaterThan(0);
+  expect(candidates.every(node=>node.enabled&&node.border==="rgb(169, 220, 255)"&&node.shadow!=="none")).toBe(true);
+  expect(blocked.every(node=>!node.enabled)).toBe(true);
+});
