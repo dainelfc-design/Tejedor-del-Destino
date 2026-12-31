@@ -154,3 +154,40 @@ test("failing Derrumbe ends the turn immediately and loses remaining available d
   expect(result).toEqual({ phase: "ended", reason: "collapse", dice: ["lost"] });
   await expect(page.locator("#dungeon-trap-actions button")).toHaveCount(0);
 });
+
+test("moving into a newly revealed trap interrupts and resumes the same movement", async ({ page }) => {
+  await startGameInActions(page);
+  const targetPosition = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const current = dungeon.getMovementState().position;
+    const target = dungeon.cells.find(cell =>
+      !cell.revealed && Math.abs(cell.x - current.x) + Math.abs(cell.y - current.y) === 1
+    );
+    if (!target) throw new Error("No hay una habitación adyacente sin revelar.");
+    target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-01");
+    const turn = dev.getTurn();
+    turn.dice.find(die => die.color === "red").value = 4;
+    window.__trapMovementDie = turn.dice.find(die => die.color === "green").id;
+    dev.renderDungeonView();
+    return target.position;
+  });
+  await page.locator('#dungeon-grid .discoverable[data-position="' + targetPosition + '"]').click();
+  await page.locator("#dungeon-movement-die").selectOption({ value: await page.evaluate(() => window.__trapMovementDie) });
+  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
+  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
+  const interrupted = await page.evaluate(() => ({
+    room: window.FateweaverDev.getPendingTrapActivation().roomId,
+    movementPoints: window.FateweaverDev.getDungeon().getMovementState().movementPoints
+  }));
+  expect(interrupted).toEqual({ room: "room-01", movementPoints: 1 });
+  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("button", { name: "Continuar movimiento" }).click();
+  const resumed = await page.evaluate(() => ({
+    movementPoints: window.FateweaverDev.getDungeon().getMovementState().movementPoints,
+    pending: window.FateweaverDev.getPendingTrapActivation()
+  }));
+  expect(resumed).toEqual({ movementPoints: 1, pending: null });
+});
