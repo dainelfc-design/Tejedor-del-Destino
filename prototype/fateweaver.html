@@ -1148,8 +1148,7 @@ const TurnFlow=(()=>{
     }else if(step.type==="activate-enemies"){
      result=activateDungeonEnemies();
      if(!result?.ok)return result||Result.fail("TRACK_ACTIVATION_FAILED","No se pudo resolver la activación de enemigos.");
-     preparation.completedSteps.push(step.type);
-     if(result.value?.defeat){preparation.externalPending=false;preparation.resolved=true;return Result.ok({alreadyResolved:false,defeat:true,steps:preparation.completedSteps.slice()})}
+     if(result.value?.defeat){preparation.completedSteps.push(step.type);preparation.externalPending=false;preparation.resolved=true;return Result.ok({alreadyResolved:false,defeat:true,steps:preparation.completedSteps.slice()})}
     }else if(step.type==="apply-strengthening"){
      const bonus=Track.normalEnemyBonus(track);
      EventLog.append("track","Fortalecimiento "+step.level+" activo: +"+bonus.defense+" defensa y +"+bonus.counterattack+" contraataque para enemigos normales.");
