@@ -2103,9 +2103,13 @@ function renderDungeonRoomInteractions(){
   if(primary.kind==="far-foresight")button.disabled=available.filter(d=>d.color==="blue").length<2||!activeDungeon.getPublicMap().some(c=>!c.revealed);
   if(primary.kind==="convert")button.disabled=activeTurn.character.hp<=2||!activeTurn.dice.some(d=>d.status==="exhausted"||d.status==="inactive");
   if(primary.kind==="force")button.disabled=activeTurn.character.xp<4||activeTurn.character.deck.length<2;
- }else if(room.card.id==="room-16"||room.card.id==="room-20"){
-  const note=document.createElement("p");note.className="muted";
-  note.textContent=room.card.id==="room-16"?"Destino Mortal estará disponible al integrar enemigos y combate en la Etapa 5.":"Revertir el destino requiere el estado persistente del track, pendiente de integración.";
+ }else if(room.card.id==="room-16"){
+  const eligible=Enemies.getActive(),dice=available.filter(die=>die.value>=4);
+  const button=addInteractionButton(panel,"Destino Mortal · eliminar enemigo",()=>{pendingRoomInteraction={kind:"mortal"};renderDungeonRoomInteractions()});
+  button.disabled=dice.length<2||eligible.length===0;
+  const note=document.createElement("p");note.className="muted";note.textContent="Agota dos dados de valor 4 o más para eliminar un enemigo normal activo en cualquier habitación. Después recibes su recompensa.";panel.append(note);
+ }else if(room.card.id==="room-20"){
+  const note=document.createElement("p");note.className="muted";note.textContent="Revertir el destino requiere el estado persistente del track, pendiente de integración.";
   panel.append(note);
  }else if(room.card.kind==="enemy"){
   const enemies=Enemies.getActiveAt(room.position);
@@ -2160,6 +2164,25 @@ function renderPendingRoomInteraction(panel){
   const dice=activeTurn.dice.filter(d=>d.status==="exhausted"||d.status==="inactive").map(d=>({value:d.id,label:(d.color==="red"?"Fuerza":d.color==="green"?"Destreza":"Intelecto")+" · "+(d.value??"—")+(d.status==="inactive"?" · sin combinación":" · agotado")}));
   const die=interactionField(fields,"Dado que deseas relanzar",dice);
   addAction("Pagar 2 HP y relanzar",()=>resolveRoomConvert(die.value));
+ }else if(state.kind==="mortal"){
+  const eligible=Enemies.getActive(),dice=available.filter(die=>die.value>=4);
+  const dieSelect=interactionField(fields,"Primer dado (valor 4 o más)",dice.map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value})));
+  const secondSelect=interactionField(fields,"Segundo dado (valor 4 o más)",dice.map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value})));
+  const targetSelect=interactionField(fields,"Enemigo normal",eligible.map(enemy=>({value:enemy.id,label:enemy.name+" · Habitación "+enemy.roomPosition})));
+  addAction("Activar Destino Mortal",()=>{
+   const ids=[dieSelect.value,secondSelect.value],enemy=Enemies.getById(targetSelect.value);
+   if(!enemy||ids.some(id=>!id)||ids[0]===ids[1])return;
+   const selected=ids.map(id=>activeTurn.dice.find(die=>die.id===id&&die.status==="available"&&die.value>=4));
+   if(selected.some(die=>!die))return;
+   const spent=Dice.spend(activeTurn,ids);if(!spent.ok)return;
+   const defeated=Enemies.damage(enemy.id,enemy.hp);if(!defeated.ok)return;
+   const remaining=Enemies.getActiveAt(enemy.roomPosition);
+   if(pendingEnemyCombat?.roomPosition===enemy.roomPosition){pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;dungeonMovementBlocked=remaining.length>0}
+   pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
+   EventLog.append("combate","Destino Mortal eliminó a "+enemy.name+" y agotó dos dados.");
+   renderDiceTurn();renderDungeonView();renderEnemyRewardWindow();
+  });
+  addAction("Cancelar",cancel,true);
  }else if(state.kind==="force"){
   const offered=state.offeredIds.map(id=>({id,item:Catalogs.equipment[id]})).filter(entry=>entry.item);
   const choice=interactionField(fields,"Pieza que deseas equipar",offered.map(({id,item})=>({value:id,label:item.name+" · "+item.set})));
