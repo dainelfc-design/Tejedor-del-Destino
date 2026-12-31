@@ -359,7 +359,7 @@ body{font-family:var(--font-body);color:var(--text)}
 </style>
 <style id="dice-grid-three-columns">
 /* Cuadrícula de tres columnas con tamaño de caja controlado; las filas incompletas se centran. */
-#view-dice #dice-pool.dice-pool{display:grid;grid-template-columns:repeat(3,66px);justify-content:center;align-content:start;gap:9px;width:216px;max-width:100%;box-sizing:border-box;margin:10px auto 8px}
+#dice-pool.dice-pool{display:grid!important;grid-template-columns:repeat(3,66px)!important;justify-content:center;align-content:start;gap:9px;width:216px;max-width:100%;box-sizing:border-box;margin:10px auto 8px}
 #view-dice #dice-pool .die-card{box-sizing:border-box;width:66px;min-width:0;flex:none}
 #view-dice #dice-pool:has(.die-card:nth-child(5)):not(:has(.die-card:nth-child(6))) .die-card:nth-child(4),
 #view-dice #dice-pool:has(.die-card:nth-child(4)):not(:has(.die-card:nth-child(5))) .die-card:nth-child(4),
@@ -766,8 +766,7 @@ test("race_cards_do_not_repeat_ability_name",()=>Object.values(Catalogs.races).f
  test("setup_requires_race_and_loadout_before_review",()=>{Setup.reset();assert(!Setup.review().ok,"Se revisó una preparación incompleta.");Setup.selectRace("human");Setup.createDraft();Setup.applyLoadout({primary:"light-sword",secondary:"light-shield"});assert(Setup.review().ok,"No se pudo revisar el personaje preparado.");Setup.reset()});
  Setup.restore(savedSetup);Ids.restore(savedIds);Random.restore(savedRandom);
  const passed=tests.filter(t=>t.passed).length,failed=tests.length-passed;
- document.getElementById("test-output").textContent=tests.map(t=>(t.passed?"✓ ":"✗ ")+t.name+(t.error?" — "+t.error:"")).join("\n")+"\n\n"+passed+"/"+tests.length+" pruebas superadas.";
- document.getElementById("test-output").className=failed?"bad":"good";
+ const output=document.getElementById("test-output");if(output){output.textContent=tests.map(t=>(t.passed?"✓ ":"✗ ")+t.name+(t.error?" — "+t.error:"")).join("\n")+"\n\n"+passed+"/"+tests.length+" pruebas superadas.";output.className=failed?"bad":"good";}
  return{passed,failed,tests};
 }
 let selectedRaceForUI=null;
