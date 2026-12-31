@@ -576,12 +576,25 @@ test("dungeon corridors render only reciprocal revealed connections and highligh
   await page.locator("#pick-primary").selectOption({ index: 1 });
   await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.evaluate(() => {
+    let selectedSeed=null;
+    for(let seed=1;seed<=500&&!selectedSeed;seed++){
+      let state=seed;
+      window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+      const candidate=window.FateweaverDev.Dungeon.create(),source=candidate.getMovementState().position;
+      if(candidate.cells.some(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1&&candidate.validOrientations(cell.x,cell.y,source.x,source.y).length>0))selectedSeed=seed;
+    }
+    if(!selectedSeed)throw new Error("No se encontró una semilla con habitación adyacente conectable.");
+    let state=selectedSeed;
+    window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+  });
   await page.getByRole("button", { name: "Comenzar" }).click();
   const result = await page.evaluate(() => {
     const dungeon=window.FateweaverDev.getDungeon(),turn=window.FateweaverDev.getTurn();
     turn.phase="actions";turn.dice[0].status="available";
     const source=dungeon.getMovementState().position;
-    const target=dungeon.cells.find(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+    const target=dungeon.cells.find(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1&&dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
+    if(!target)throw new Error("No se encontró una habitación adyacente conectable.");
     const rotations=dungeon.validOrientations(target.x,target.y,source.x,source.y);
     if(!rotations.length)throw new Error("No hay orientación válida para la habitación adyacente.");
     dungeon.reveal(target.x,target.y,source.x,source.y,rotations[0]);
@@ -613,6 +626,18 @@ test("only unrevealed rooms reachable through a reciprocal connection from the p
   await page.locator("#pick-primary").selectOption({ index: 1 });
   await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.evaluate(() => {
+    let selectedSeed=null;
+    for(let seed=1;seed<=500&&!selectedSeed;seed++){
+      let state=seed;
+      window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+      const candidate=window.FateweaverDev.Dungeon.create(),source=candidate.getMovementState().position;
+      if(candidate.cells.some(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1&&candidate.validOrientations(cell.x,cell.y,source.x,source.y).length>0))selectedSeed=seed;
+    }
+    if(!selectedSeed)throw new Error("No se encontró una semilla con habitación adyacente conectable.");
+    let state=selectedSeed;
+    window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+  });
   await page.getByRole("button", { name: "Comenzar" }).click();
   await page.evaluate(() => {
     const turn=window.FateweaverDev.getTurn();
@@ -640,6 +665,18 @@ test("main floating navigation switches between dungeon, character, objectives a
   await page.locator("#pick-primary").selectOption({ index: 1 });
   await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.evaluate(() => {
+    let selectedSeed=null;
+    for(let seed=1;seed<=500&&!selectedSeed;seed++){
+      let state=seed;
+      window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+      const candidate=window.FateweaverDev.Dungeon.create(),source=candidate.getMovementState().position;
+      if(candidate.cells.some(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1&&candidate.validOrientations(cell.x,cell.y,source.x,source.y).length>0))selectedSeed=seed;
+    }
+    if(!selectedSeed)throw new Error("No se encontró una semilla con habitación adyacente conectable.");
+    let state=selectedSeed;
+    window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+  });
   await page.getByRole("button", { name: "Comenzar" }).click();
   expect(await page.locator("#global-navigation").isHidden()).toBe(true);
   await page.evaluate(() => {
