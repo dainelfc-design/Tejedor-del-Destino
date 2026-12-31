@@ -638,3 +638,10 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - La consulta no debe revelar la ubicación física de ninguna Sala de Objetivo.
 
 **Validación:** se añadieron pruebas, pero su resultado depende del workflow de CI del commit que incorpora estos cambios. No considerar cerrada la auditoría funcional hasta comprobar ese workflow y probar las interacciones con los distintos estados de objetivo.
+
+
+### Diseño del catálogo de fragmentos de destino — revisión individual
+
+- Los fragmentos son mejoras permanentes: una vez adquiridos, sus efectos permanecen durante el resto de la partida. El catálogo completo continúa pendiente; no implementar propuestas que no hayan sido revisadas y aprobadas por el usuario.
+- **Fragmento del Explorador (definición provisional validada):** evita exclusivamente la pérdida de 1 HP causada por una emboscada al entrar en una habitación sin revelar que contiene enemigos. No cancela otros efectos que pueda tener la emboscada, no evita el combate y no modifica su resolución.
+- El resto de los fragmentos candidatos debe analizarse individualmente en cuanto a potencia, interacciones, abusos y excepciones antes de incorporarlo al reglamento o al código.
