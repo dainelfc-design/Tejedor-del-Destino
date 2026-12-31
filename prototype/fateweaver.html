@@ -1483,8 +1483,6 @@ const Combat=(()=>{
     const derived=Equipment.getDerived(character);
     if(mode==="melee"&&character.equipment.accessories?.includes("strength-ring"))attack+=selected.filter(die=>die.color==="red").length;
     if(mode==="ranged"&&character.equipment.accessories?.includes("precision-ring"))attack+=selected.filter(die=>die.color==="green").length;
-    const distance=activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition);
-    if(mode==="ranged"&&distance===0)attack-=1;
     weaponResults.push({slot,itemId:id,mode,dieIds:ids.slice(),attack,pure:0,damage:attack});
    }
   }
@@ -1508,7 +1506,8 @@ const Combat=(()=>{
   const derived=Equipment.getDerived(character);
   const meleeSetBonus=weaponResults.some(item=>item.mode==="melee")?Number(derived.bonuses.warriorAttack||0):0;
   const racialAttackBonus=hasPhysicalAttack?Number(activeTurn.racialEffects?.adaptability?.attack||0):0;
-  const attackTotal=physicalAttack+armorAttackBonus+meleeSetBonus+racialAttackBonus;
+  const rangedPenalty=weaponResults.some(item=>item.mode==="ranged")&&activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition)===0?1:0;
+  const attackTotal=physicalAttack+armorAttackBonus+meleeSetBonus+racialAttackBonus-rangedPenalty;
   const physical=hasPhysicalAttack?Math.max(0,attackTotal-definition(enemy).defense):0;
   const magic=weaponResults.filter(item=>item.mode==="magic").reduce((sum,item)=>sum+item.pure,0);
   const totalDamage=physical+magic,remainingHp=Math.max(0,enemy.hp-totalDamage);
@@ -1516,6 +1515,7 @@ const Combat=(()=>{
   const modalities={};
   weaponResults.forEach(item=>modalities[item.mode]=(modalities[item.mode]||0)+(item.mode==="magic"?item.pure:item.attack));
   if(modalities.melee!==undefined)modalities.melee+=meleeSetBonus;
+  if(rangedPenalty&&modalities.ranged!==undefined)modalities.ranged=Math.max(0,modalities.ranged-rangedPenalty);
   if(armorAttackBonus+racialAttackBonus){
    const mode=Object.keys(modalities).filter(key=>key!=="magic").sort((a,b)=>modalities[b]-modalities[a])[0];
    if(mode)modalities[mode]+=armorAttackBonus+racialAttackBonus;
