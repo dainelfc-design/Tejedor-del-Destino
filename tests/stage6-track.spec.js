@@ -362,7 +362,7 @@ test("Broken Fate objective offers a 4+ predecessor tribute and equipment reward
   expect(paid).toEqual({ respectsPaid: true, pendingKind: "predecessor", exhausted: "exhausted" });
   await page.getByRole("button", { name: "Recibir pieza de equipo" }).click();
   await expect(page.getByText(/Equipo obtenido:/)).toBeVisible();
-  await page.getByRole("button", { name: "Descartar" }).click();
+  await page.locator("#enemy-reward-overlay").getByRole("button", { name: "Descartar" }).click();
   const completed = await page.evaluate(() => ({
     respectsPaid: window.FateweaverDev.getTrackState().objectiveProgress.stage1.respectsPaid,
     pending: window.FateweaverDev.getPendingEnemyReward()
