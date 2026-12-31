@@ -1505,7 +1505,7 @@ Todos tienen 1 HP.
 | Pieza | Ranura/tipo | Dados | Alcance | Efecto |
 |---|---|---|---:|---|
 | Maza de Combate | 1 mano, cuerpo a cuerpo | Dos dados ≤6; suma ≤8 | 0 | Cada dado rojo usado añade +1 ataque |
-| Hacha de Guerra | 2 manos, cuerpo a cuerpo | Dos dados ≤6; suma ≤12 | 0 | Cada dado rojo usado añade +1 ataque |
+| Hacha de Guerra | 2 manos, cuerpo a cuerpo | Dos dados ≤6; suma ≤10 | 0 | Cada dado rojo usado añade +1 ataque |
 | Shuriken | 1 mano, distancia | Dos dados ≤6; suma ≤6 | 1 | Cada dado verde usado añade +1 ataque |
 | Arco Largo | 2 manos, distancia | Dos dados ≤6; suma ≤10 | 3 | Cada dado verde usado añade +1 ataque |
 | Varita Reforzada | 1 mano, mágico | Dos dados azules cualesquiera | 2 | 1 daño puro; si al menos un dado usado es ≥5, +1 daño puro |
