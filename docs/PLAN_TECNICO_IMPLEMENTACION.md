@@ -578,3 +578,12 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - La activación de enemigos normales puede iniciar una resolución de combate; la preparación no debe lanzar dados del jugador ni quedar disponible hasta que esa resolución termine.
 - El retroceso del marcador mediante Revertir el destino tiene reglas de repetición de eventos y persistencia de comprobaciones. La futura orquestación debe contemplar ese camino, no solo el avance normal.
 - No se debe habilitar un botón genérico para saltar eventos. La tirada inicial debe permanecer bloqueada mientras exista cualquier preparación externa sin resolver.
+
+
+### Coordinación de preparación — contrato de ejecución
+
+- [x] Añadir `Track.preparationSteps(state)` como planificador puro del orden de preparación: comprobación de objetivo pendiente (turnos 7/13), anuncio del turno y operación del evento correspondiente.
+- [x] Omitir la comprobación si ya existe un resultado persistente y omitir una segunda convocatoria si Met Atron ya fue convocado. Los eventos normales de generación, activación y fortalecimiento se planifican de nuevo al volver a su espacio mediante Revertir el destino, conforme a 8.5.1.
+- [x] Añadir pruebas para el orden objetivo → anuncio → evento, los once espacios con eventos y la persistencia de comprobaciones/convocatoria tras retroceso.
+- **Alcance:** este bloque define y prueba el contrato de orden; todavía no ejecuta efectos ni conecta el cierre de turno de la interfaz con `Turn.beginNext`. No declarar integrado el ciclo de turnos.
+- **Corrección de diagnóstico:** Met Atron sí tiene ficha confirmada en la sección 25.6 del reglamento (16 HP, defensa 6, movimiento 2, activación a distancia 4/alcance 2 y contraataques +3/+4/+2). El pendiente no es de diseño de su ficha, sino de implementación como entidad funcional, instancia única, activación y conexión con el combate.
