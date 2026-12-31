@@ -1772,6 +1772,7 @@ function applyTrapDamage(amount){
   pendingTrapActivation.status="defeat";
   pendingTrapActivation.resultMessage="Tu salud ha llegado a 0. Has sido derrotado y la partida termina inmediatamente.";
   EventLog.append("partida","Derrota: la salud del personaje llegó a 0.");
+  renderPlayerDefeat();
   return;
  }
 }
