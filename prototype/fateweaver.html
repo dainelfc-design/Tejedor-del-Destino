@@ -2367,6 +2367,13 @@ function renderDungeonRoomInteractions(){
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada. Los enemigos remotos se pueden seleccionar desde su habitación.";panel.append(note);return}
  if(!roomInteractionAvailable()){const note=document.createElement("p");note.className="muted";note.textContent="Resuelve primero el evento pendiente de la habitación.";panel.append(note);return}
  if(pendingRoomInteraction){renderPendingRoomInteraction(panel);return}
+ const roomRole=Track.stageForRoomKind(room.card.kind);
+ if(roomRole===1&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)>6){
+  const note=document.createElement("p");note.className="muted";note.textContent="Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.";panel.append(note);return;
+ }
+ if(roomRole===2&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)<7){
+  const note=document.createElement("p");note.className="muted";note.textContent="Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.";panel.append(note);return;
+ }
  const available=activeTurn.dice.filter(d=>d.status==="available");
  const stage=activeRelicObjectiveStage(room.card.kind),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
