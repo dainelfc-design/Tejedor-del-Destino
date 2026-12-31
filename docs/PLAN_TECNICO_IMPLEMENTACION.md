@@ -359,7 +359,7 @@ Trabajo, en este orden de dependencia:
 3. **Eventos de Generación:** llamar una sola vez a la operación `generateTrackEnemy()` por evento, generando un enemigo normal en la Cámara del Juez sin daño ni combate inmediato.
 4. **Eventos de Activación:** llamar a la operación de activación para todos los enemigos normales activos; resolver rutas, movimientos, ataques, defensa y derrota inmediata antes de lanzar dados.
 5. **Fortalecimientos:** aplicar +1 defensa y +1 contraataque a enemigos normales según el fortalecimiento activo del track. No aplicarlo al Juez.
-6. **Objetivos y cambios de etapa:** al comenzar el turno 7 comprobar Objetivo I; al comenzar el 13 comprobar Objetivo II antes de anunciar/resolver la generación del Juez. Cada objetivo fallido aplica una sola vez al Juez +1 daño de activación, +1 defensa y +1 a cada modalidad de contraataque. Las comprobaciones ya realizadas permanecen persistentes.
+6. **Objetivos y cambios de etapa:** los dos objetivos se seleccionan aleatoriamente, sin repetición, al inicio de la partida y quedan asignados desde entonces a dos roles de etapa: Objetivo I (Sala de Presagios, turnos 1–6) y Objetivo II (Sala de Adivinación, turnos 7–12). Solo el objetivo de la etapa activa admite interacciones y registra progreso. Al finalizar el turno 6 se evalúa y resuelve Objetivo I, se desactiva y se activa Objetivo II antes del turno 7. Al finalizar el turno 12 se evalúa y resuelve Objetivo II y se desactiva antes de la invocación del Juez en el turno 13. Cada objetivo fallido aplica una sola vez al Juez +1 daño de activación, +1 defensa y +1 a cada modalidad de contraataque. Las comprobaciones ya realizadas permanecen persistentes.
 7. **Revertir el destino:** gastar dos dados cualesquiera de valor ≥4 y retroceder un espacio el marcador visible sin reiniciar ni deshacer el turno. Los eventos de generación, activación y fortalecimiento del espacio de destino se vuelven a resolver; las comprobaciones de objetivos y la convocatoria del Juez no se repiten. Retroceder desde 18 lleva a 17.
 8. **Juez y Cámara:** convocar al Juez en turno 13; no se mueve ni ataca ese turno. Su primera activación es en turno 14 y luego en cada turno posterior. Integrar la interacción confirmada de consulta del objetivo y las reglas de Met Atron. Derrotar al Juez declara victoria inmediatamente; terminar turno 18 con el Juez vivo declara derrota.
 9. **Contenido limitado:** implementar solo los objetivos y el Juez con reglas confirmadas. No inventar objetivos 5–10, Jueces adicionales, élites ni guardianes no definidos.
@@ -387,9 +387,18 @@ Trabajo, en este orden de dependencia:
 **Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas; el sistema completo de fragmentos —adquisición, suministro, once efectos, excepciones, integraciones e interfaz— está implementado y validado mediante pruebas automatizadas e integrales. No basta con que el catálogo aparezca en pantalla o que sus reglas estén documentadas. Los contenidos pendientes fuera del alcance de esta primera versión siguen claramente deshabilitados o sin definir.
 
 **Bloque añadido — selección de objetivos y diálogos internos:**
-- Catálogo habilitado de objetivos 1–4, con selección aleatoria de dos objetivos distintos para las etapas I y II, sin repetir dentro de una partida y con proveedor de azar inyectable.
-- Las asignaciones quedan en el estado persistente del track y la pestaña Objetivos muestra los nombres asignados sin revelar ubicaciones.
+- Catálogo habilitado de entradas de objetivos 1–4, con selección aleatoria de dos entradas distintas sin reemplazo para los roles de etapa I y II y con proveedor de azar inyectable. El primer resultado se asigna a Sala de Presagios y el segundo a Sala de Adivinación; los números del catálogo no determinan el rol de etapa.
+- Las dos asignaciones quedan en el estado persistente del track desde el inicio. La pestaña Objetivos muestra los nombres asignados sin revelar ubicaciones y distingue cuál está activo; el objetivo inactivo no admite interacciones ni registra hitos.
 - El diálogo nativo de confirmación de fin de turno se sustituyó por una ventana modal interna, con opciones explícitas para continuar jugando o finalizar; cancelar conserva el turno.
+
+
+
+**Contrato de selección y activación de objetivos (aclaración normativa):**
+- Al crear la partida se seleccionan dos entradas diferentes del catálogo completo de objetivos habilitados, aleatoriamente y sin reemplazo. La misma entrada nunca puede ocupar ambos roles en una partida.
+- La primera entrada seleccionada ocupa el rol **Objetivo I** y se vincula a la **Sala de Presagios**; la segunda ocupa el rol **Objetivo II** y se vincula a la **Sala de Adivinación**. Los números/identificadores del catálogo describen entradas, no fijan su rol de etapa ni su sala.
+- Ambos objetivos quedan asignados desde el inicio, pero solo uno está activo a la vez. Objetivo I está activo durante los turnos 1–6; al cerrar el turno 6 se evalúa y resuelve, se desactiva y se activa Objetivo II antes de comenzar el turno 7. Objetivo II está activo durante los turnos 7–12; al cerrar el turno 12 se evalúa y resuelve y se desactiva antes de invocar al Juez en el turno 13.
+- Un objetivo seleccionado pero inactivo conserva su asignación y estado, pero no admite interacciones de etapa ni registra progreso. Las acciones realizadas antes de su activación no cuentan retroactivamente.
+- La resolución de cada límite de etapa debe ser una transición explícita e idempotente: no repetir recompensas, penalizaciones ni cambios de activación si el flujo se reintenta. El turno 13 invoca al Juez solo después de resolver y desactivar Objetivo II.
 
 ### Etapa 7 — Integración de interfaz y sistemas complementarios
 
@@ -590,7 +599,7 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 
 ### Coordinación de preparación — contrato de ejecución
 
-- [x] Añadir `Track.preparationSteps(state)` como planificador puro del orden de preparación: comprobación de objetivo pendiente (turnos 7/13), anuncio del turno y operación del evento correspondiente.
+- [x] Añadir `Track.preparationSteps(state)` como planificador puro del orden de preparación: anuncio de turno y operación del evento correspondiente. La resolución de objetivos ocurre en los límites de etapa al cerrar los turnos 6 y 12, no como una comprobación genérica al preparar los turnos 7 y 13.
 - [x] Omitir la comprobación si ya existe un resultado persistente y omitir una segunda convocatoria si Met Atron ya fue convocado. Los eventos normales de generación, activación y fortalecimiento se planifican de nuevo al volver a su espacio mediante Revertir el destino, conforme a 8.5.1.
 - [x] Añadir pruebas para el orden objetivo → anuncio → evento, los once espacios con eventos y la persistencia de comprobaciones/convocatoria tras retroceso.
 - **Alcance:** este bloque define y prueba el contrato de orden; todavía no ejecuta efectos ni conecta el cierre de turno de la interfaz con `Turn.beginNext`. No declarar integrado el ciclo de turnos.
@@ -603,11 +612,11 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 ### Auditoría de integración general y primer bloque de Objetivo 2
 
 **Estado observado del ciclo:**
-- La partida inicia correctamente desde la confirmación del personaje: genera la mazmorra, crea el track y prepara el turno 1. El turno 1 entra directamente a la tirada inicial porque no tiene evento externo.
+- La partida inicia correctamente desde la confirmación del personaje: genera la mazmorra, selecciona dos objetivos distintos sin reemplazo, asigna el primero a la Sala de Presagios y el segundo a la Sala de Adivinación, crea el track y prepara el turno 1. El turno 1 entra directamente a la tirada inicial porque no tiene evento externo.
 - El cierre voluntario/forzado termina el turno actual, consume los dados disponibles cuando corresponde y limpia el movimiento, pero no llama a `Turn.beginNext`, no avanza `activeTrack` y no prepara el siguiente turno.
 - `Turn.beginNext` crea un turno en fase de preparación; `Turn.completePreparation` bloquea la tirada mientras `externalPending` sea verdadero. No hay aún consumidor de `Track.preparationSteps` que resuelva la secuencia completa.
 - Los eventos de generación y activación tienen funciones ejecutables, y el fortalecimiento de enemigos normales se calcula desde el track; todavía no están orquestados por el ciclo. La activación puede causar derrota inmediata, y no se debe permitir la tirada del jugador antes de resolverla.
-- El turno 7/13 requiere resolver el objetivo asignado antes de avanzar. Solo Objetivo 1 tiene actualmente UI/resolutor de deadline; los otros objetivos no deben quedar marcados como resueltos automáticamente.
+- Los límites de etapa requieren resolver el objetivo activo al finalizar los turnos 6 y 12. Solo la entrada de catálogo «Recuperar la Reliquia Perdida» tiene actualmente UI/resolutor de deadline; los demás objetivos no deben quedar marcados como resueltos automáticamente. La selección aleatoria implica que cualquiera de las entradas habilitadas puede ocupar el rol de Objetivo I o II.
 - Met Atron tiene ficha reglamentaria, pero no instancia de enemigo/IA/combate conectada. La convocatoria del turno 13 sigue pendiente.
 - Las pruebas de navegador cubren setup, dados, mazmorra, interacciones, trampas, combate, enemigos y partes de objetivos/track; no prueban una partida completa de 18 turnos porque el avance de turnos no está integrado.
 
@@ -616,7 +625,7 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - [x] Los dos primeros hitos solo se pueden registrar si Objetivo 2 está asignado y su etapa está activa.
 - [x] La ofrenda solo se registra cuando los dos hitos previos están cumplidos; el registro es idempotente.
 - [x] Pruebas de asignación, ventana activa, orden de requisitos e idempotencia.
-- **Pendiente:** conectar los hitos con los callbacks reales de combate y desactivación de trampas; implementar interacción/recompensa de la Sala de Adivinación; resolver deadline y recompensa de equipo; después integrar el ciclo de turnos.
+- **Pendiente:** implementar la interacción/ofrenda y recompensa de la sala que corresponda al rol de etapa asignado; resolver el deadline al finalizar el turno 12 y la recompensa de equipo; después integrar el ciclo de turnos. El nombre y la sala de la entrada de catálogo se resuelven por su asignación actual, no por su número en el catálogo.
 
 **Corrección de CI:** el workflow #488 falló por una prueba antigua que aún esperaba que la Cámara del Juez no fuera visible. El workflow #490 pasó correctamente tras corregir la prueba y la documentación. Las nuevas pruebas del modelo de Objetivo 2 deben validarse en el siguiente workflow.
 
