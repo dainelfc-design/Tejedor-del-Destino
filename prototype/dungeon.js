@@ -153,6 +153,10 @@
       function getMovementState() {
         return {position:{...playerPosition},movementPoints};
       }
+      function clearMovementPoints() {
+        movementPoints=0;
+        return {position:{...playerPosition},movementPoints};
+      }
       function teleportTo(position) {
         const target=cells.find(cell=>cell.position===position&&cell.revealed);
         if (!target) throw new Error("El destino debe ser una habitación revelada.");
@@ -227,6 +231,7 @@
         beginMovement,
         moveTo,
         getMovementState,
+        clearMovementPoints,
         teleportTo,
         shortestPath,
         distanceBetween,
