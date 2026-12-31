@@ -254,9 +254,15 @@ Trabajo:
 - [x] Implementar posición del jugador, puntos de movimiento por dado y coste por transición; las interrupciones de trampa/enemigo y reanudación quedan pendientes de integración.
 - [x] Calcular adyacencia, rutas y distancia de camino usando solo habitaciones reveladas y conexiones recíprocas.
 - [x] Calcular distancia/rango por conexiones reveladas, línea de visión recta y camino directo que permite doblar esquinas; se añadieron pruebas para rango máximo, rutas ocultas y recorridos en L.
-- [ ] Integrar la pantalla de mazmorra y los controles de orientación.
+- [x] Integrar una primera pantalla de Mazmorra: cuadrícula 4 × 4, habitaciones ocultas sin identificadores, tipos de habitación por color, peón del jugador, visor de sala y retorno a Tejido de dados.
+- [x] Conectar el movimiento a la selección de una habitación, selección/consumo del dado y confirmación; las habitaciones ocultas solicitan una orientación válida de 0° o 180° antes de revelarse y confirmar la entrada.
+- [x] Bloquear nuevas selecciones mientras la orientación está pendiente y detener el movimiento al entrar en una sala de trampas o enemigos, hasta integrar su resolución.
+- [ ] Completar la navegación principal de cuatro pestañas, la barra superior modular completa, los accesos flotantes y la animación del peón descritos en la sección 2.5.
+- [ ] Integrar la resolución de trampas y encuentros al entrar en habitaciones (Etapas 4 y 5).
 
 **Discrepancia normativa resuelta:** la sección 5.4 es la fuente definitiva de las 20 habitaciones individuales. Se corrigieron en la sección 5.1 tanto la distribución de entradas (2/3/6/3/6) como la distribución de interacciones por configuración. El catálogo del código y las pruebas de Etapa 3 conservan y verifican esos datos. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— tienen cuatro entradas (Norte, Este, Sur y Oeste).
+
+**Validación de la primera interfaz:** la pantalla de mapa y el flujo de selección → gasto de dado → orientación → revelación/entrada están cubiertos por pruebas Chromium. La ejecución `52884587976` terminó con 67 pruebas aprobadas. Este resultado valida el primer bloque de interfaz, no la Etapa 3 completa: la navegación global, la animación y las interrupciones de trampas/enemigos siguen pendientes.
 
 **Criterio de salida:** la exploración, colocación y movimiento funcionan en escenarios reproducibles, sin revelar información oculta.
 
