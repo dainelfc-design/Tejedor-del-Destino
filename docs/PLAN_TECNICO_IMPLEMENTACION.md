@@ -587,3 +587,6 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - [x] Añadir pruebas para el orden objetivo → anuncio → evento, los once espacios con eventos y la persistencia de comprobaciones/convocatoria tras retroceso.
 - **Alcance:** este bloque define y prueba el contrato de orden; todavía no ejecuta efectos ni conecta el cierre de turno de la interfaz con `Turn.beginNext`. No declarar integrado el ciclo de turnos.
 - **Corrección de diagnóstico:** Met Atron sí tiene ficha confirmada en la sección 25.6 del reglamento (16 HP, defensa 6, movimiento 2, activación a distancia 4/alcance 2 y contraataques +3/+4/+2). El pendiente no es de diseño de su ficha, sino de implementación como entidad funcional, instancia única, activación y conexión con el combate.
+
+
+- **Corrección de prueba y documentación:** la Cámara del Juez no es una habitación oculta: el reglamento (5.2–5.3) establece que se coloca boca arriba y es la posición inicial. La prueba de generación ahora verifica que el enemigo del track aparece en esa cámara pública; no debe afirmar que su ubicación permanece oculta. La consulta de `activeDungeon.cells` se conserva para operar sobre el estado completo del motor, no para ocultar la cámara.
