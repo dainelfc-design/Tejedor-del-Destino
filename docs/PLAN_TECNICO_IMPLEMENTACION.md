@@ -391,7 +391,7 @@ Trabajo, en este orden de dependencia:
 - [x] Añadir pruebas del orden de eventos, avance 1–18, límite final, fortalecimiento y retroceso, comprobaciones únicas y convocatoria única.
 - [x] Añadir un coordinador de transición que resuelve los objetivos 1/2 al cierre de los turnos 6/12, avanza el track y crea el siguiente estado de turno; bloquear sin mutaciones si la resolución no está implementada.
 - [x] Conectar los pasos de preparación de turnos con generación, activación y fortalecimiento; conservar una lista de pasos completados por turno para evitar duplicados.
-- [x] Conectar el cierre normal, la confirmación de fin y la finalización forzada tras combate con el mismo coordinador de turnos.
+- [x] Conectar el cierre normal, la confirmación de fin, la finalización forzada tras combate y el fallo de Derrumbe con el mismo coordinador de turnos.
 - [x] Implementar la ofrenda del Objetivo 2, el registro de sus tres hitos y la recompensa opcional de equipo del predecesor.
 - [ ] Implementar las interacciones y resoluciones de los objetivos 3 y 4 (recuperación/entrega de ecos y recorrido de cinco salas).
 - [ ] Integrar la entidad y el combate del Juez antes de habilitar el turno 13; conectar penalizaciones con sus estadísticas reales, activaciones desde el turno 14 y desenlace del turno 18.
