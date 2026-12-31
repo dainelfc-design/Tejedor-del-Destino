@@ -2199,7 +2199,7 @@ function renderPendingRoomInteraction(panel){
   equip.disabled=true;
   addAction("Descartar ambas cartas",()=>resolveRoomForce("discard"),true);
  }
- if(state.kind!=="force")addAction("Cancelar",cancel,true);
+ if(!["force","mortal"].includes(state.kind))addAction("Cancelar",cancel,true);
 }
 function recordRemoteRoomReveal(room,source){
  if(room?.card?.kind==="enemy"){
