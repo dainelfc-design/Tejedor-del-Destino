@@ -2627,12 +2627,10 @@ function renderDungeonRoomInteractions(){
    if(activeProgress.echoEnemyRecovered){const note=document.createElement("p");note.className="good";note.textContent="El Eco de los enemigos ya fue recuperado.";panel.append(note)}
    else if(enemies.length){const note=document.createElement("p");note.textContent="Derrota primero a todos los enemigos de esta sala para recuperar el eco.";panel.append(note)}
    else{const note=document.createElement("p");note.textContent="La sala está despejada. Puedes recuperar el eco pagando 1 HP.";panel.append(note);addInteractionButton(panel,"Recuperar el Eco de los enemigos",()=>recoverObjective3Echo(activeStage,"enemy",room))}
-   return;
   }
   if(room.card.kind===Track.roomKindForStage(activeStage)){
    const note=document.createElement("p");note.textContent=activeProgress.echoPredecessorRecovered?"El Eco del predecesor ya fue recuperado.":"Gasta un dado disponible de cualquier valor y 1 HP para recuperar el Eco del predecesor.";panel.append(note);
    if(!activeProgress.echoPredecessorRecovered)addInteractionButton(panel,"Recuperar el Eco del predecesor",()=>recoverObjective3Echo(activeStage,"predecessor",room));
-   return;
   }
  }
  if(activeObjectiveId===4&&activeProgress&&room.card.kind!=="judge"){
@@ -2648,13 +2646,12 @@ function renderDungeonRoomInteractions(){
    const note=document.createElement("p");note.textContent="Puedes confirmar tu visita a esta sala gastando un dado disponible. Progreso: "+visited.length+"/5.";panel.append(note);
    addInteractionButton(panel,"Confirmar visita a esta sala",()=>confirmObjective4Visit(activeStage,room));
   }
-  return;
  }
  const roomRole=Track.stageForRoomKind(room.card.kind);
- if(roomRole===1&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)>6){
+ if(roomRole===1&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)>6&&activeObjectiveId!==4){
   const note=document.createElement("p");note.className="muted";note.textContent="Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.";panel.append(note);return;
  }
- if(roomRole===2&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)<7){
+ if(roomRole===2&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)<7&&activeObjectiveId!==4){
   const note=document.createElement("p");note.className="muted";note.textContent="Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.";panel.append(note);return;
  }
  const available=activeTurn.dice.filter(d=>d.status==="available");
