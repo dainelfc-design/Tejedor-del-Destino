@@ -1034,6 +1034,7 @@ test("objective III and IV completion APIs reject delivery or completion from th
     ["echoTrapRecovered", "echoEnemyRecovered", "echoPredecessorRecovered"].forEach((echo, index) => {
       track.recordObjective3Echo(state, 1, echo, ["trap", "enemy", "objective-1"][index]);
     });
+    state.currentTurn = 8;
     [3, 4, 5, 6, 7].forEach(position => track.recordObjective4RoomVisit(state, 2, position, "enemy"));
     const wrongDelivery = track.deliverObjective3Echoes(state, 1, "interaction");
     const wrongCompletion = track.completeObjective4Journey(state, 2, { journeyMovementBonus: false }, "judge");
