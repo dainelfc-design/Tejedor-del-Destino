@@ -1988,12 +1988,17 @@ function renderEnemyRewardWindow(){
  if(!pendingEnemyReward)return;
  let overlay=document.getElementById("enemy-reward-overlay");if(!overlay){overlay=document.createElement("div");overlay.id="enemy-reward-overlay";overlay.className="combat-overlay";document.body.append(overlay)}
  overlay.replaceChildren();const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
- const title=document.createElement("h3");title.textContent="Enemigo derrotado: "+pendingEnemyReward.enemyName;box.append(title);
+ const title=document.createElement("h3");title.textContent=pendingEnemyReward.kind==="predecessor"?"Recompensa del predecesor":"Enemigo derrotado: "+pendingEnemyReward.enemyName;box.append(title);
  const actions=document.createElement("div");actions.className="combat-actions";
  if(pendingEnemyReward.status==="choice"){
-  const note=document.createElement("p");note.textContent="Elige tu recompensa.";box.append(note);
-  const xp=document.createElement("button");xp.type="button";xp.textContent="+2 XP";xp.addEventListener("click",()=>resolveEnemyReward("xp"));actions.append(xp);
-  if(activeTurn.character.deck.length||activeTurn.character.discard.length){const gear=document.createElement("button");gear.type="button";gear.textContent="Obtener equipo";gear.addEventListener("click",()=>resolveEnemyReward("equipment"));actions.append(gear)}
+  const note=document.createElement("p");note.textContent=pendingEnemyReward.noteText||"Elige tu recompensa.";box.append(note);
+  if(pendingEnemyReward.kind==="predecessor"){
+   if(activeTurn.character.deck.length||activeTurn.character.discard.length){const gear=document.createElement("button");gear.type="button";gear.textContent="Recibir pieza de equipo";gear.addEventListener("click",()=>resolveEnemyReward("equipment"));actions.append(gear)}
+   else{const done=document.createElement("button");done.type="button";done.textContent="Continuar";done.addEventListener("click",finishEnemyReward);actions.append(done)}
+  }else{
+   const xp=document.createElement("button");xp.type="button";xp.textContent="+2 XP";xp.addEventListener("click",()=>resolveEnemyReward("xp"));actions.append(xp);
+   if(activeTurn.character.deck.length||activeTurn.character.discard.length){const gear=document.createElement("button");gear.type="button";gear.textContent="Obtener equipo";gear.addEventListener("click",()=>resolveEnemyReward("equipment"));actions.append(gear)}
+  }
  }else{
   const item=Catalogs.equipment[pendingEnemyReward.itemId],slots=item?getTrapEquipmentSlots(item,activeTurn.character):[];
   const setCounts=Equipment.getDerived(activeTurn.character).setCounts,setProgress=document.createElement("p");setProgress.className="muted";setProgress.textContent="Conjuntos equipados · Guerrero "+setCounts.warrior+"/3 · Ladrón "+setCounts.thief+"/3 · Mago "+setCounts.mage+"/3. Los efectos de conjunto se activan al alcanzar sus umbrales.";box.append(setProgress);
@@ -2457,6 +2462,31 @@ function renderDungeonRoomInteractions(){
   if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
   else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
   else{const note=document.createElement("p");note.textContent="La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.";panel.append(note);const button=addInteractionButton(panel,"Recuperar la reliquia",()=>pickUpRelic(stage))}
+  return;
+ }
+ if(Track.roomKindForStage(stage)===room.card.kind&&objectiveId===2&&progress){
+  const markers=document.createElement("p");markers.textContent=(progress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo · "+(progress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa · "+(progress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor";panel.append(markers);
+  if(progress.respectsPaid){
+   const note=document.createElement("p");note.className="good";note.textContent="Tus respetos ya han sido entregados. Has completado este objetivo.";panel.append(note);
+  }else if(!progress.enemyDefeated||!progress.trapDisabled){
+   const note=document.createElement("p");note.textContent="Hasta que no completes las pruebas que debió superar el vástago no podrás rendir tus respetos.";panel.append(note);
+  }else{
+   const note=document.createElement("p");note.textContent="Has cumplido las tareas que tu predecesor no pudo, es hora de rendir tu tributo y entregarle parte de tu ser. Ofrece un dado con valor 4+ como ofrenda";panel.append(note);
+   const eligible=activeTurn.dice.some(die=>die.status==="available"&&die.value>=4);
+   if(!eligible){
+    const unavailable=document.createElement("p");unavailable.className="muted";unavailable.textContent="Pero por desgracia aún no tienes una ofrenda lo suficientemente digna, vuelve cuando la tengas.";panel.append(unavailable);
+   }else{
+    addInteractionButton(panel,"Rendir respetos al predecesor",()=>{
+     showRelicDieSelection("Rendir respetos","Ofrece un dado disponible de valor 4 o superior como tributo a tu predecesor.","Ofrecer dado",die=>{
+      const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo entregar la ofrenda",spent.error.message);return false}
+      const paid=Track.recordPredecessorRespects(activeTrack,stage);if(!paid.ok){showInfoNotification("No se pudo registrar el tributo",paid.error.message);return false}
+      EventLog.append("objetivo","Has rendido respetos al predecesor y agotado un dado de valor "+die.value+". Objetivo completado.");
+      pendingEnemyReward={kind:"predecessor",enemyName:"tu predecesor",status:"choice",noteText:"Tus respetos han sido entregados, y tu predecesor te otorga esta recompensa: uno de los ítems que tenía en vida."};
+      renderDiceTurn();renderObjectivesTab();renderDungeonView();renderEnemyRewardWindow();
+     });
+    });
+   }
+  }
   return;
  }
  if(room.card.kind==="judge"){
