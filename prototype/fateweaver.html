@@ -1597,7 +1597,7 @@ function renderPendingRoomInteraction(panel){
   if(!items.length){const p=document.createElement("p");p.textContent="No hay piezas en la pila de descarte.";panel.append(p);addAction("Cerrar",cancel,true);return}
   const dieSelect=interactionField(fields,"Dado para Buscar",available.map(d=>({value:d.id,label:(d.color==="red"?"Fuerza":d.color==="green"?"Destreza":"Intelecto")+" · "+d.value})));
   const itemSelect=interactionField(fields,"Pieza del descarte",items);
-  const slotWrap=document.createElement("div"),slotLabel=document.createElement("label"),slotSelect=document.createElement("select");slotLabel.textContent="Ranura compatible";slotWrap.append(slotLabel,slotSelect);fields.append(slotWrap);
+  const slotWrap=document.createElement("div"),slotLabel=document.createElement("label"),slotSelect=document.createElement("select");slotSelect.id="room-search-slot";slotLabel.htmlFor=slotSelect.id;slotLabel.textContent="Ranura compatible";slotWrap.append(slotLabel,slotSelect);fields.append(slotWrap);
   const refreshSlots=()=>{slotSelect.replaceChildren(new Option("Selecciona…",""));const item=Catalogs.equipment[itemSelect.value];if(item)getTrapEquipmentSlots(item,character).forEach(slot=>slotSelect.append(new Option(({primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"})[slot],slot)))};itemSelect.addEventListener("change",refreshSlots);
   addAction("Equipar pieza",()=>resolveRoomSearch("equip",dieSelect.value,itemSelect.value,slotSelect.value));
   addAction("Dejar en descarte",()=>resolveRoomSearch("discard",dieSelect.value,itemSelect.value),true);
