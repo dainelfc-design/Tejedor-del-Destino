@@ -181,3 +181,92 @@ test("Convertidor de destino puede relanzar un dado inactivo, pagando 2 HP y act
   expect(result.value).toBeLessThanOrEqual(6);
   expect(result.status).toBe("available");
 });
+
+
+test("Forzar destino paga 4 XP, equipa una de las dos ofertas y descarta la otra", async ({ page }) => {
+  await startGame(page);
+  await placeCurrentRoom(page, "room-19");
+  await page.evaluate(() => {
+    const character = window.FateweaverDev.getTurn().character;
+    character.xp = 4;
+    character.deck = ["rapier", "poison-dagger"];
+    character.discard = [];
+    window.FateweaverDev.renderDungeonView();
+  });
+  await page.getByRole("button", { name: "Forzar destino" }).click();
+  await page.getByLabel("Pieza que deseas equipar").selectOption("rapier");
+  await page.getByLabel("Ranura compatible").selectOption("primary");
+  await page.getByRole("button", { name: "Equipar pieza elegida" }).click();
+  const result = await page.evaluate(() => {
+    const character = window.FateweaverDev.getTurn().character;
+    return {
+      xp: character.xp,
+      primary: character.equipment.primary,
+      secondary: character.equipment.secondary,
+      deck: character.deck,
+      discard: character.discard
+    };
+  });
+  expect(result.xp).toBe(0);
+  expect(result.primary).toBe("rapier");
+  expect(result.secondary).toBe("light-shield");
+  expect(result.deck).not.toContain("rapier");
+  expect(result.deck).not.toContain("poison-dagger");
+  expect(result.discard).toContain("light-sword");
+  expect(result.discard).toContain("poison-dagger");
+});
+
+test("Forzar destino permite descartar las dos ofertas sin cambiar el equipo", async ({ page }) => {
+  await startGame(page);
+  await placeCurrentRoom(page, "room-19");
+  await page.evaluate(() => {
+    const character = window.FateweaverDev.getTurn().character;
+    character.xp = 4;
+    character.deck = ["rapier", "poison-dagger"];
+    character.discard = [];
+    window.FateweaverDev.renderDungeonView();
+  });
+  await page.getByRole("button", { name: "Forzar destino" }).click();
+  await page.getByRole("button", { name: "Descartar ambas cartas" }).click();
+  const result = await page.evaluate(() => {
+    const character = window.FateweaverDev.getTurn().character;
+    return {
+      xp: character.xp,
+      primary: character.equipment.primary,
+      secondary: character.equipment.secondary,
+      deck: character.deck,
+      discard: character.discard
+    };
+  });
+  expect(result).toEqual({
+    xp: 0,
+    primary: "light-sword",
+    secondary: "light-shield",
+    deck: [],
+    discard: ["rapier", "poison-dagger"]
+  });
+});
+
+test("Forzar destino is unavailable without 4 XP or at least two deck cards", async ({ page }) => {
+  await startGame(page);
+  await placeCurrentRoom(page, "room-19");
+  await page.evaluate(() => {
+    const character = window.FateweaverDev.getTurn().character;
+    character.xp = 3;
+    character.deck = ["rapier", "poison-dagger"];
+    window.FateweaverDev.renderDungeonView();
+  });
+  await expect(page.getByRole("button", { name: "Forzar destino" })).toBeDisabled();
+  await page.evaluate(() => {
+    const character = window.FateweaverDev.getTurn().character;
+    character.xp = 4;
+    character.deck = ["rapier"];
+    window.FateweaverDev.renderDungeonView();
+  });
+  await expect(page.getByRole("button", { name: "Forzar destino" })).toBeDisabled();
+  const result = await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    deck: window.FateweaverDev.getTurn().character.deck
+  }));
+  expect(result).toEqual({ xp: 4, deck: ["rapier"] });
+});
