@@ -968,6 +968,17 @@ const Track=(()=>{
   function objectiveStageFor(turn){return turn<=6?1:turn<=12?2:3}
   function strengtheningFor(turn){let active=0;strengtheningTurns.forEach((at,index)=>{if(turn>=at)active=index+1});return active}
   function turnInfo(turn){return{turn,event:eventFor(turn),objectiveCheck:turn===7?1:turn===13?2:null,objectiveStage:objectiveStageFor(turn),strengthening:strengtheningFor(turn)}}
+  function preparationSteps(state){
+   if(!state||!Number.isInteger(state.currentTurn)||state.currentTurn<1||state.currentTurn>18)return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
+   const info=turnInfo(state.currentTurn),steps=[];
+   if(info.objectiveCheck&&state.objectiveChecks?.[info.objectiveCheck]==null)steps.push({type:"objective-check",stage:info.objectiveCheck,turn:state.currentTurn});
+   steps.push({type:"announce-turn",turn:state.currentTurn,event:info.event});
+   if(info.event==="generation")steps.push({type:"generate-enemy",turn:state.currentTurn});
+   else if(info.event==="activation")steps.push({type:"activate-enemies",turn:state.currentTurn});
+   else if(info.event.startsWith("strengthening-"))steps.push({type:"apply-strengthening",turn:state.currentTurn,level:info.strengthening});
+   else if(info.event==="judge-generation"&&!state.judgeSummoned)steps.push({type:"summon-judge",turn:state.currentTurn});
+   return Result.ok(steps);
+  }
   function selectObjectives(options={}){
    const source=options.objectiveIds||objectiveCatalog.filter(item=>item.enabled).map(item=>item.id),random=options.random||(()=>Random.value());
    if(!Array.isArray(source)||new Set(source).size!==source.length||source.length<2||source.some(id=>!objectiveCatalog.some(item=>item.id===id&&item.enabled)))return Result.fail("INVALID_OBJECTIVE_POOL","Se necesitan al menos dos objetivos disponibles, distintos y habilitados.");
@@ -1035,7 +1046,7 @@ const Track=(()=>{
   }
   function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
-  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
+  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 function enemyDefinitionForTrack(enemyOrId){
  const typeId=typeof enemyOrId==="string"?enemyOrId:enemyOrId?.typeId;
