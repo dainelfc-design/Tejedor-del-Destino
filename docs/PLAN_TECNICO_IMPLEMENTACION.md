@@ -544,7 +544,7 @@ Se conectaron las interacciones visibles del Objetivo 1 en la Sala de los Presag
 - El nombre de la sala vinculada se consulta desde la instancia de mazmorra, sin mostrar coordenadas ni ubicación física.
 - La pestaña Objetivos muestra el marcador «Reliquia encontrada · en tu poder» tras recogerla y «Sello fortalecido» tras entregarla.
 
-**Validación pendiente:** ejecutar CI con las pruebas nuevas. La integración del vencimiento de etapa (turnos 7/13), sus ventanas de confirmación y la penalización del Juez siguen siendo un bloque separado; no se considera cerrado el Objetivo 1 hasta conectar ese flujo real.
+**Validación pendiente:** ejecutar CI con las pruebas nuevas. La integración de los vencimientos de etapa (cierre de los turnos 6 y 12), sus ventanas de confirmación y la penalización del Juez siguen siendo un bloque separado; no se considera cerrado el flujo de objetivos hasta conectar ese ciclo real.
 
 
 ### Etapa 6 — Resolución del límite del Objetivo 1
@@ -642,7 +642,7 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 
 - [x] Confirmado que el reglamento define cuatro interacciones de jugador en la Cámara: **Consulta del Objetivo**, **Mirar al destino**, **entrega de la Reliquia** y **entrega de los tres Ecos**.
 - [x] Confirmado que «Mirar al destino» tiene requisitos explícitos: mínimo 5 XP, máximo cuatro fragmentos equipados, 2 XP por consultar y 3 XP por adquirir uno. La primera versión del catálogo y el sistema de suministro aleatorio están definidos provisionalmente en el bloque de diseño de fragmentos; su implementación sigue pendiente.
-- [x] Se reemplazó el bloque condicional exclusivo del Objetivo 1 por un menú persistente en la Cámara. Ahora muestra «Consulta del Objetivo» y «Mirar al destino» de forma independiente del objetivo asignado; la entrega de la Reliquia aparece cuando el jugador la lleva y el Objetivo 1 está activo.
+- [x] Se reemplazó el bloque condicional exclusivo del objetivo de reliquia por un menú persistente en la Cámara. Ahora muestra «Consulta del Objetivo» y «Mirar al destino» de forma independiente del objetivo asignado; la entrega de la Reliquia aparece cuando el jugador la lleva y la entrada de catálogo «Recuperar la Reliquia Perdida» está activa en cualquiera de los dos roles de etapa.
 - [x] «Mirar al destino» no se oculta con menos de 5 XP: al seleccionarlo muestra el mensaje de requisito establecido en la sección 25.4. Si se cumplen los requisitos de XP/espacios, informa que el catálogo aún no está implementado, sin inventar fragmentos.
 - [x] «Consulta del Objetivo» presenta el objetivo asignado y el tiempo restante; incluye marcadores de progreso para los objetivos 1 y 2 cuando están disponibles.
 - [x] Se añadieron pruebas de navegador para la visibilidad de «Mirar al destino», el mensaje de XP insuficiente y la presencia de «Consulta del Objetivo».
