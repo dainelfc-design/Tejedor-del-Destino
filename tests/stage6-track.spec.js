@@ -661,6 +661,27 @@ test("finishing turn one advances the track and resolves turn two generation exa
   });
 });
 
+test("objective history keeps only the completed or failed result after progress is cleared", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.currentTurn = 7;
+    track.objectiveProgress.stage1 = null;
+    track.objectiveResults[1] = { stage: 1, objectiveId: 2, completed: true, penaltyApplied: false };
+    dev.renderObjectivesTab();
+    const completed = document.getElementById("objective-history-summary").textContent;
+    track.objectiveResults[1] = { stage: 1, objectiveId: 2, completed: false, penaltyApplied: true };
+    dev.renderObjectivesTab();
+    const failed = document.getElementById("objective-history-summary").textContent;
+    return { completed, failed };
+  });
+  expect(result).toEqual({
+    completed: "Objetivo I · Completado",
+    failed: "Objetivo I · Fallado"
+  });
+});
+
 test("TurnFlow advances the active turn only after resolving the stage objective", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
