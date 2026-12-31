@@ -617,3 +617,24 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - [x] Conectar el registro de «trampa desactivada» al flujo de desactivación exitosa de trampas.
 - **Límite:** la ofrenda de respeto y su gasto de dado 4+ aún no tienen interfaz; el objetivo no puede completarse todavía desde una partida normal. La recompensa de equipo y el check de deadline siguen pendientes.
 - **Integración general:** el registro de hitos se ejecuta únicamente si el Objetivo 2 está asignado a la etapa activa. No se cuentan acciones anteriores al inicio de la etapa ni acciones realizadas cuando otro objetivo está asignado.
+
+
+### Auditoría de interacciones de la Cámara del Juez y menú persistente
+
+**Alcance:** se revisó la Cámara como habitación, excluyendo el comportamiento de Met Atron/Juez como enemigo.
+
+- [x] Confirmado que el reglamento define cuatro interacciones de jugador en la Cámara: **Consulta del Objetivo**, **Mirar al destino**, **entrega de la Reliquia** y **entrega de los tres Ecos**.
+- [x] Confirmado que «Mirar al destino» tiene requisitos explícitos: mínimo 5 XP, máximo cuatro fragmentos equipados, 2 XP por consultar y 3 XP por adquirir uno. El catálogo de fragmentos y sus efectos sigue pendiente de diseño.
+- [x] Se reemplazó el bloque condicional exclusivo del Objetivo 1 por un menú persistente en la Cámara. Ahora muestra «Consulta del Objetivo» y «Mirar al destino» de forma independiente del objetivo asignado; la entrega de la Reliquia aparece cuando el jugador la lleva y el Objetivo 1 está activo.
+- [x] «Mirar al destino» no se oculta con menos de 5 XP: al seleccionarlo muestra el mensaje de requisito establecido en la sección 25.4. Si se cumplen los requisitos de XP/espacios, informa que el catálogo aún no está implementado, sin inventar fragmentos.
+- [x] «Consulta del Objetivo» presenta el objetivo asignado y el tiempo restante; incluye marcadores de progreso para los objetivos 1 y 2 cuando están disponibles.
+- [x] Se añadieron pruebas de navegador para la visibilidad de «Mirar al destino», el mensaje de XP insuficiente y la presencia de «Consulta del Objetivo».
+
+**Pendientes y límites detectados:**
+- La entrega de los tres Ecos está definida en el reglamento, pero el estado de sus tres hitos y su interacción de entrega aún no están implementados; por tanto, no se añadió una acción ficticia al menú.
+- Los objetivos 3 y 4 todavía no tienen un modelo completo de progreso que permita a «Consulta del Objetivo» mostrar todos sus pasos dinámicamente. La consulta actual ofrece nombre, descripción y tiempo restante; el seguimiento detallado de esos objetivos se completará al implementar sus modelos.
+- «Mirar al destino» no puede completar el flujo de compra hasta que se diseñe y apruebe el catálogo de fragmentos, sus efectos y la selección aleatoria.
+- La interacción de entrega de la Reliquia mantiene su implementación existente; su resolución de deadline continúa dependiendo de la integración real del ciclo de turnos.
+- La consulta no debe revelar la ubicación física de ninguna Sala de Objetivo.
+
+**Validación:** se añadieron pruebas, pero su resultado depende del workflow de CI del commit que incorpora estos cambios. No considerar cerrada la auditoría funcional hasta comprobar ese workflow y probar las interacciones con los distintos estados de objetivo.
