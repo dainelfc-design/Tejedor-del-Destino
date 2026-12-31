@@ -956,43 +956,56 @@ const Dice=(()=>{
  };
 })();
 const Track=(()=>{
- const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation"};
- const strengtheningTurns=[6,12,15];
- function eventFor(turn){return events[turn]||"none"}
- function objectiveStageFor(turn){return turn<=6?1:turn<=12?2:3}
- function strengtheningFor(turn){let active=0;strengtheningTurns.forEach((at,index)=>{if(turn>=at)active=index+1});return active}
- function turnInfo(turn){return{turn,event:eventFor(turn),objectiveCheck:turn===7?1:turn===13?2:null,objectiveStage:objectiveStageFor(turn),strengthening:strengtheningFor(turn)}}
- function createState(){return{currentTurn:1,objectiveChecks:{1:null,2:null},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}}
- function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveChecks:{...state.objectiveChecks},judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
- function advance(state){
-  if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
-  if(state.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
-  state.currentTurn++;
-  return Result.ok(turnInfo(state.currentTurn));
- }
- function rewind(state){
-  if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
-  if(state.currentTurn<=1)return Result.fail("TRACK_START_REACHED","El marcador no puede retroceder más allá del turno 1.");
-  state.currentTurn--;
-  return Result.ok({...turnInfo(state.currentTurn),objectiveChecks:{...state.objectiveChecks},judgeSummoned:state.judgeSummoned});
- }
- function resolveObjectiveCheck(state,stage,completed){
-  if(![1,2].includes(stage)||typeof completed!=="boolean")return Result.fail("INVALID_OBJECTIVE_CHECK","Comprobación de objetivo no válida.");
-  if(state.objectiveChecks[stage]!==null)return Result.ok({alreadyResolved:true,completed:state.objectiveChecks[stage],penaltyApplied:false});
-  const expectedTurn=stage===1?7:13;if(state.currentTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se comprueba al comenzar su turno de límite.");
-  state.objectiveChecks[stage]=completed;
-  if(!completed)state.judgePenaltyCount++;
-  return Result.ok({alreadyResolved:false,completed,penaltyApplied:!completed,judgePenaltyCount:state.judgePenaltyCount});
- }
- function summonJudge(state){
-  if(state.judgeSummoned)return Result.ok({alreadySummoned:true});
-  if(state.currentTurn!==13)return Result.fail("INVALID_JUDGE_SUMMON_TURN","El Juez solo puede convocarse en el turno 13.");
-  state.judgeSummoned=true;
-  return Result.ok({alreadySummoned:false});
- }
- function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
- function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
- return Object.freeze({createState,inspect,turnInfo,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
+  const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation"};
+  const objectiveCatalog=Object.freeze([
+   Object.freeze({id:1,name:"Recuperar la Reliquia Perdida",enabled:true}),
+   Object.freeze({id:2,name:"El destino roto",enabled:true}),
+   Object.freeze({id:3,name:"Los ecos del destino",enabled:true}),
+   Object.freeze({id:4,name:"El camino de los hilos",enabled:true})
+  ]);
+  const strengtheningTurns=[6,12,15];
+  function eventFor(turn){return events[turn]||"none"}
+  function objectiveStageFor(turn){return turn<=6?1:turn<=12?2:3}
+  function strengtheningFor(turn){let active=0;strengtheningTurns.forEach((at,index)=>{if(turn>=at)active=index+1});return active}
+  function turnInfo(turn){return{turn,event:eventFor(turn),objectiveCheck:turn===7?1:turn===13?2:null,objectiveStage:objectiveStageFor(turn),strengthening:strengtheningFor(turn)}}
+  function selectObjectives(options={}){
+   const source=options.objectiveIds||objectiveCatalog.filter(item=>item.enabled).map(item=>item.id),random=options.random||(()=>Random.value());
+   if(!Array.isArray(source)||new Set(source).size!==source.length||source.length<2||source.some(id=>!objectiveCatalog.some(item=>item.id===id&&item.enabled)))return Result.fail("INVALID_OBJECTIVE_POOL","Se necesitan al menos dos objetivos disponibles, distintos y habilitados.");
+   if(typeof random!=="function")return Result.fail("INVALID_RANDOM_PROVIDER","El proveedor de azar no es válido.");
+   const pool=source.slice();
+   for(let i=pool.length-1;i>0;i--){const value=random();if(!(value>=0&&value<1))return Result.fail("INVALID_RANDOM_VALUE","El proveedor de azar debe devolver un número entre 0 y 1.");const j=Math.floor(value*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+   return Result.ok({stage1:pool[0],stage2:pool[1]});
+  }
+  function createState(options={}){
+   const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
+   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
+  }
+  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
+  function advance(state){
+   if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
+   if(state.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
+   state.currentTurn++;return Result.ok(turnInfo(state.currentTurn));
+  }
+  function rewind(state){
+   if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
+   if(state.currentTurn<=1)return Result.fail("TRACK_START_REACHED","El marcador no puede retroceder más allá del turno 1.");
+   state.currentTurn--;return Result.ok({...turnInfo(state.currentTurn),objectiveChecks:{...state.objectiveChecks},judgeSummoned:state.judgeSummoned});
+  }
+  function resolveObjectiveCheck(state,stage,completed){
+   if(![1,2].includes(stage)||typeof completed!=="boolean")return Result.fail("INVALID_OBJECTIVE_CHECK","Comprobación de objetivo no válida.");
+   if(state.objectiveChecks[stage]!==null)return Result.ok({alreadyResolved:true,completed:state.objectiveChecks[stage],penaltyApplied:false});
+   const expectedTurn=stage===1?7:13;if(state.currentTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se comprueba al comenzar su turno de límite.");
+   state.objectiveChecks[stage]=completed;if(!completed)state.judgePenaltyCount++;
+   return Result.ok({alreadyResolved:false,completed,penaltyApplied:!completed,judgePenaltyCount:state.judgePenaltyCount});
+  }
+  function summonJudge(state){
+   if(state.judgeSummoned)return Result.ok({alreadySummoned:true});
+   if(state.currentTurn!==13)return Result.fail("INVALID_JUDGE_SUMMON_TURN","El Juez solo puede convocarse en el turno 13.");
+   state.judgeSummoned=true;return Result.ok({alreadySummoned:false});
+  }
+  function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
+  function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
+  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 const Turn={
  start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck};return Result.ok(state)},
@@ -1156,7 +1169,7 @@ function renderObjectivesTab(){
   for(let turn=stage.start;turn<=stage.end;turn++){const event=OBJECTIVE_TRACK_EVENTS[turn-1],cell=document.createElement("div");cell.className="objective-turn"+(turn===current?" current":turn<current?" completed":"");cell.dataset.turn=String(turn);if(turn===current)cell.setAttribute("aria-current","step");const number=document.createElement("strong");number.textContent=String(turn);const symbol=document.createElement("span");symbol.className="event-symbol";symbol.textContent=event;symbol.title=labels[event];const caption=document.createElement("span");caption.textContent=labels[event];cell.append(number,symbol,caption);turns.append(cell)}
   section.append(turns);root.append(section)
  });
- document.getElementById("objective-current-summary").textContent=current<=6?"Objetivo I · Etapa I · Turnos restantes: "+(7-current):current<=12?"Objetivo II · Etapa II · Turnos restantes: "+(13-current):"Etapa III · Enfrentamiento con el Juez.";
+ const assigned=activeTrack?.objectiveAssignments||{};const objectiveName=id=>Track.objectiveCatalog.find(item=>item.id===id)?.name||"Objetivo pendiente";document.getElementById("objective-current-summary").textContent=current<=6?"Objetivo I · "+objectiveName(assigned.stage1)+" · Turnos restantes: "+(7-current):current<=12?"Objetivo II · "+objectiveName(assigned.stage2)+" · Turnos restantes: "+(13-current):"Etapa III · Enfrentamiento con el Juez.";
  document.getElementById("objective-next-summary").textContent=current<=6?"Objetivo II · Se activa en la etapa II.":current<=12?"Etapa III · El enfrentamiento con el Juez comienza en el turno 13.":"No hay otra etapa después del enfrentamiento con el Juez.";
  document.getElementById("objective-judge-summary").textContent="El Juez se convoca al comienzo del turno 13. Su ficha dinámica, estadísticas y penalizaciones por objetivos incumplidos aún no están conectadas a la interfaz.";
 }
@@ -1259,6 +1272,25 @@ function animateDiceAction(diceIds,action){
  window.setTimeout(()=>{try{action()}finally{diceAnimationRunning=false;renderDiceTurn()}},reduced?1:650);
 }
 function dieLabel(type){return({pair:"Pareja",twoPairs:"Dos parejas",triple:"Trío",four:"Cuatro iguales",five:"Cinco iguales",full:"Full",straight3:"Escalera de 3",straight4:"Escalera de 4",straight5:"Escalera de 5"})[type]||type}
+function finishTurnEndUI(){
+ if(activeTurn?.phase==="ended"){activeDungeon?.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=false;renderDungeonView()}
+ document.getElementById("turn-notice").textContent=activeTurn?.phase==="ended"?"Turno terminado.":"El turno continúa.";renderDiceTurn();
+}
+function showTurnEndConfirmation(lostDice){
+ document.getElementById("turn-end-confirmation")?.remove();
+ const overlay=document.createElement("div");overlay.id="turn-end-confirmation";overlay.className="modal-backdrop";overlay.setAttribute("role","presentation");
+ const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","turn-end-title");
+ const title=document.createElement("h2");title.id="turn-end-title";title.textContent="Finalizar turno";
+ const message=document.createElement("p");message.textContent="¿Quieres finalizar el turno? Perderás "+lostDice+" dados disponibles y el movimiento acumulado.";
+ const actions=document.createElement("div");actions.className="actions";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Continuar jugando";
+ const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Finalizar turno";
+ const close=()=>overlay.remove();
+ cancel.addEventListener("click",()=>{Turn.resolveEnd(activeTurn,false);close();document.getElementById("turn-notice").textContent="El turno continúa.";renderDiceTurn()});
+ confirm.addEventListener("click",()=>{const result=Turn.resolveEnd(activeTurn,true);close();if(result.ok)finishTurnEndUI();else{document.getElementById("turn-notice").textContent=result.error.message;renderDiceTurn()}});
+ overlay.addEventListener("click",event=>{if(event.target===overlay)cancel.click()});
+ actions.append(cancel,confirm);panel.append(title,message,actions);overlay.append(panel);document.body.append(overlay);confirm.focus();
+}
 function renderDiceTurn(){
  if(!activeTurn)return;
  document.getElementById("turn-heading").textContent="Turno "+activeTurn.turnNumber+" · Dados";
@@ -1282,7 +1314,7 @@ function renderDiceTurn(){
  if(activeTurn.phase==="rerolling"){const reroll=add("Relanzar seleccionados ("+selectedDiceForUI.size+")",()=>{const ids=[...selectedDiceForUI];animateDiceAction(ids,()=>{const r=Dice.reroll(activeTurn,ids);selectedDiceForUI.clear();document.getElementById("turn-notice").textContent=r.ok?(activeTurn.phase==="combinations"?"Has utilizado todos los relances. Elige tus combinaciones.":"Relance realizado.") :r.error.message})});reroll.disabled=selectedDiceForUI.size===0;add("Terminar relances",()=>{Dice.finishRerolls(activeTurn);selectedDiceForUI.clear();document.getElementById("turn-notice").textContent="Elige y confirma tus combinaciones.";renderDiceTurn()},true)}
  if(activeTurn.phase==="combinations")add("Confirmar combinaciones",()=>{Dice.finishCombinations(activeTurn);const effects=activeTurn.racialEffects;let msg="Fase de acciones iniciada.";if(effects.trapOvercomeModifier)msg+=" Explorador: −1 al requisito para superar trampas.";if(effects.damageReduction)msg+=" Piel Gruesa: −2 al daño recibido.";if(effects.healed)msg+=" Regeneración: recuperas "+effects.healed+" HP.";if(activeTurn.pendingRacialChoice)msg+=" Adaptabilidad requiere elegir ataque o defensa.";if(activeTurn.pendingRacialReward)msg+=" Artesano: recompensa de equipo pendiente.";if(activeTurn.pendingGnomeDice.length)msg+=" Arcanista: debes modificar los valores de los cinco dados antes de actuar.";document.getElementById("turn-notice").textContent=msg;renderDiceTurn()});
  if(activeTurn.phase==="actions")add("Explorar mazmorra",()=>show("dungeon"),true);
- if(activeTurn.phase==="actions"){const endButton=add("Finalizar turno",()=>{const r=Turn.requestEnd(activeTurn,"voluntary");if(r.ok&&r.value.confirmationRequired){if(window.confirm("¿Finalizar el turno y perder "+r.value.lostDice+" dados disponibles y el movimiento acumulado?"))Turn.resolveEnd(activeTurn,true);else Turn.resolveEnd(activeTurn,false)}if(activeTurn.phase==="ended"){activeDungeon?.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=false;renderDungeonView()}document.getElementById("turn-notice").textContent=activeTurn.phase==="ended"?"Turno terminado.":"El turno continúa.";renderDiceTurn()});endButton.disabled=Boolean(pendingEnemyCombat&&!pendingEnemyCombat.defeatedThisTurn||pendingTrapActivation||pendingEnemyReward||pendingRoomInteraction||pendingDungeonReveal)}
+ if(activeTurn.phase==="actions"){const endButton=add("Finalizar turno",()=>{const r=Turn.requestEnd(activeTurn,"voluntary");if(r.ok&&r.value.confirmationRequired){showTurnEndConfirmation(r.value.lostDice);return}finishTurnEndUI()});endButton.disabled=Boolean(pendingEnemyCombat&&!pendingEnemyCombat.defeatedThisTurn||pendingTrapActivation||pendingEnemyReward||pendingRoomInteraction||pendingDungeonReveal)}
  
  const box=document.getElementById("turn-racial");
  const hasRacial=activeTurn.phase==="actions"&&(activeTurn.pendingRacialChoice||activeTurn.pendingRacialReward||activeTurn.pendingGnomeDice.length>0);
@@ -2515,7 +2547,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
 })();
 
 (()=>{
