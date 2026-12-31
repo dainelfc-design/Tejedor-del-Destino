@@ -470,3 +470,35 @@ test("Energy Staff and Magic Orb bonuses add to pure magic damage", async ({ pag
   expect(result.magic).toBe(5);
   expect(result.totalDamage).toBe(5);
 });
+
+test("player magic attacks can reach a remote enemy through a bent direct path without line of sight", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), player = dungeon.getMovementState().position;
+    const middle = dungeon.cells.find(cell => Math.abs(cell.x - player.x) + Math.abs(cell.y - player.y) === 1);
+    const target = dungeon.cells.find(cell => Math.abs(cell.x - player.x) === 1 && Math.abs(cell.y - player.y) === 1 && Math.abs(cell.x - middle.x) + Math.abs(cell.y - middle.y) === 1);
+    if (!middle || !target) return { setup: false };
+    dungeon.getCell(player.x, player.y).card.openings = ["N", "E", "S", "W"];
+    middle.card.openings = ["N", "E", "S", "W"];
+    target.card.openings = ["N", "E", "S", "W"];
+    dungeon.revealRemote(middle.position, 0);
+    dungeon.revealRemote(target.position, 0);
+    const character = dev.getTurn().character;
+    character.equipment.primary = "magic-staff";
+    character.equipment.secondary = null;
+    dev.Random.setProvider(() => 0);
+    const enemy = dev.Enemies.generate(target.position, "remote").value;
+    const blue = dev.getTurn().dice.filter(die => die.color === "blue").slice(0, 2);
+    return {
+      setup: true,
+      direct: dungeon.hasDirectPath(player.position, target.position, 2),
+      sight: dungeon.hasLineOfSight(player.position, target.position, 2),
+      preview: dev.Combat.preview(enemy.id, { primary: blue.map(die => die.id) })
+    };
+  });
+  expect(result.setup).toBe(true);
+  expect(result.direct).toBe(true);
+  expect(result.sight).toBe(false);
+  expect(result.preview.ok).toBe(true);
+  expect(result.preview.value.magic).toBe(2);
+});
