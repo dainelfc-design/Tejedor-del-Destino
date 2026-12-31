@@ -1441,7 +1441,8 @@ const Combat=(()=>{
    }else{
     if(item.mode==="dual"&&ids.length!==2)return fail("INVALID_WEAPON_DICE","El ataque cuerpo a cuerpo del Báculo Arcano requiere dos dados.");
     if(item.mode!=="dual"&&(ids.length<1||ids.length>2))return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
-    if(selected.some(die=>die.value>item.maxDie)||(item.maxSum>0&&selected.reduce((sum,die)=>sum+die.value,0)>item.maxSum))return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
+    const maxDie=item.mode==="dual"?6:item.maxDie,maxSum=item.mode==="dual"?null:item.maxSum;
+    if(selected.some(die=>die.value>maxDie)||(maxSum>0&&selected.reduce((sum,die)=>sum+die.value,0)>maxSum))return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
    }
   }else if(item.type==="armor"||item.type==="shield"){
    if(ids.length!==1||selected[0].value>item.maxDie)return fail("INVALID_DEFENSE_DIE","La pieza defensiva requiere un dado que respete su límite.");
@@ -1618,7 +1619,7 @@ function renderCombatWindow(message=""){
    const current=state[slot]?.[index]||"";
    allDice.filter(die=>!usedByOther(slot,index).includes(die.id)||die.id===current).forEach(die=>{
     if(kind==="weapon"&&(item.mode==="magic"||item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.color!=="blue")return;
-    if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.value>item.maxDie)return;
+    if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.value>(item.mode==="dual"?6:item.maxDie))return;
     if(kind==="defense"&&die.value>item.maxDie)return;
     select.append(new Option((die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value,die.id));
    });
