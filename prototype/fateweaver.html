@@ -989,7 +989,7 @@ const Track=(()=>{
   }
   function createState(options={}){
    const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
-   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false},stage2:{relicFound:false,relicDelivered:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
+   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
   }
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
   function isStageActive(state,stage){return Boolean(state&&Number.isInteger(state.currentTurn)&&(stage===1?state.currentTurn>=1&&state.currentTurn<=6:stage===2?state.currentTurn>=7&&state.currentTurn<=12:false))}
@@ -1021,6 +1021,22 @@ const Track=(()=>{
    progress.relicFound=false;progress.relicDelivered=false;
    return Result.ok({applicable:true,completed:false,experienceAwarded,relicConsumed:experienceAwarded===1});
   }
+  function recordObjective2Milestone(state,stage,milestone){
+   if(![1,2].includes(stage)||!["enemyDefeated","trapDisabled"].includes(milestone))return Result.fail("INVALID_OBJECTIVE_MILESTONE","Hito de objetivo no válido.");
+   if(objectiveIdForStage(state,stage)!==2)return Result.fail("OBJECTIVE_NOT_ASSIGNED","El Objetivo 2 no está asignado a esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   const already=Boolean(progress[milestone]);progress[milestone]=true;return Result.ok({alreadyRecorded:already,milestone,completed:Boolean(progress.enemyDefeated&&progress.trapDisabled&&progress.respectsPaid)});
+  }
+  function recordPredecessorRespects(state,stage){
+   if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
+   if(objectiveIdForStage(state,stage)!==2)return Result.fail("OBJECTIVE_NOT_ASSIGNED","El Objetivo 2 no está asignado a esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if(!progress.enemyDefeated||!progress.trapDisabled)return Result.fail("OBJECTIVE_MILESTONES_INCOMPLETE","Primero debes derrotar a un enemigo y desactivar una trampa.");
+   if(progress.respectsPaid)return Result.ok({alreadyPaid:true,completed:true});
+   progress.respectsPaid=true;return Result.ok({alreadyPaid:false,completed:true});
+  }
   function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
@@ -1046,7 +1062,7 @@ const Track=(()=>{
   }
   function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
-  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
+  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 function enemyDefinitionForTrack(enemyOrId){
  const typeId=typeof enemyOrId==="string"?enemyOrId:enemyOrId?.typeId;
