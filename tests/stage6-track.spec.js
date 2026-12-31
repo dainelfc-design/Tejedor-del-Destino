@@ -676,3 +676,23 @@ test("stage objective resolver refuses objectives without implemented resolution
   expect(result.code).toBe("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED");
   expect(result.after).toBe(result.before);
 });
+
+
+test("stage two objective resolution uses the assigned objective and preserves its historical result", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    state.currentTurn = 7;
+    track.recordObjective2Milestone(state, 1, "enemyDefeated");
+    track.recordObjective2Milestone(state, 1, "trapDisabled");
+    track.recordPredecessorRespects(state, 1);
+    state.currentTurn = 13;
+    const resolved = track.resolveStageObjective(state, 1, { xp: 0 });
+    const snapshot = track.inspect(state);
+    return { resolved: resolved.value, snapshot };
+  });
+  expect(result.resolved).toMatchObject({ objectiveId: 1, completed: true, penaltyApplied: false });
+  expect(result.snapshot.objectiveResults[1].completed).toBe(true);
+  expect(result.snapshot.objectiveProgress.stage1).toBeNull();
+});
