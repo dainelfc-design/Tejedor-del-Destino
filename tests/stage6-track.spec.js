@@ -145,7 +145,10 @@ test("turn preparation uses the shared track event model and blocks the initial 
       turnTwo: turnTwo.preparation,
       turnSeven: turnSeven.preparation,
       turnOne: turnOne.preparation,
-      blocked: dev.Turn.completePreparation(turnTwo).error?.code
+      blocked: dev.Turn.completePreparation(turnTwo).error?.code,
+      unpreparedTurnOne: dev.Turn.completePreparation(turnOne).error?.code,
+      preparedTurnOne: dev.TurnFlow.prepare(dev.getTrackState(), turnOne).ok,
+      allowedAfterPreparation: dev.Turn.completePreparation(turnOne).ok
     };
   });
   expect(result.turnTwo.event).toBe("generation");
@@ -156,6 +159,9 @@ test("turn preparation uses the shared track event model and blocks the initial 
   expect(result.turnOne.event).toBe("none");
   expect(result.turnOne.externalPending).toBe(false);
   expect(result.blocked).toBe("PREPARATION_EVENT_PENDING");
+  expect(result.unpreparedTurnOne).toBe("PREPARATION_EVENT_PENDING");
+  expect(result.preparedTurnOne).toBe(true);
+  expect(result.allowedAfterPreparation).toBe(true);
 });
 
 test("a new game starts with a clean persistent track at turn one", async ({ page }) => {
