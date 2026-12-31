@@ -105,38 +105,39 @@ test("confirming the internal turn-end modal ends the turn and consumes availabl
   await expect(page.locator("#turn-end-confirmation")).toHaveCount(0);
 });
 
-test("turns 7 and 13 remain blocked until their objective checks and track events are resolved", async ({ page }) => {
+test("objective checks resolve at the previous stage boundary and turn thirteen blocks for the Judge", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
-    const { Character, Turn } = window.FateweaverDev;
-    const character = Character.create("human").value;
-    const transitions = [6, 12].map(turnNumber => {
-      const current = Turn.start(character, { turnNumber }).value;
-      current.phase = "ended";
-      const next = Turn.beginNext(current);
-      if (!next.ok) return { ok: false, error: next.error };
-      const preparation = next.value.preparation;
-      const prematureRoll = Turn.completePreparation(next.value);
-      return {
-        ok: true,
-        turnNumber: next.value.turnNumber,
-        objectiveCheck: preparation.objectiveCheck,
-        externalPending: preparation.externalPending,
-        prematureRollCode: prematureRoll.ok ? null : prematureRoll.error.code,
-        phaseAfterAttempt: next.value.phase
-      };
-    });
-    return transitions;
-  });
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const track = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    track.currentTurn = 7;
+    const turn7 = dev.Turn.start(character, { turnNumber: 7 }).value;
+    const turn7Preparation = dev.TurnFlow.prepare(track, turn7);
+    const turn7Roll = dev.Turn.completePreparation(turn7);
 
-  expect(result).toHaveLength(2);
-  expect(result[0]).toMatchObject({
-    ok: true, turnNumber: 7, objectiveCheck: true, externalPending: true,
-    prematureRollCode: "PREPARATION_EVENT_PENDING", phaseAfterAttempt: "preparation"
+    track.currentTurn = 13;
+    const turn13 = dev.Turn.start(character, { turnNumber: 13 }).value;
+    const turn13Preparation = dev.TurnFlow.prepare(track, turn13);
+    const turn13Roll = dev.Turn.completePreparation(turn13);
+    return {
+      turn7ObjectiveCheck: turn7.preparation.objectiveCheck,
+      turn7Pending: turn7.preparation.externalPending,
+      turn7Prepared: turn7Preparation.ok,
+      turn7Rolled: turn7Roll.ok,
+      turn13PreparationCode: turn13Preparation.error?.code,
+      turn13RollCode: turn13Roll.error?.code,
+      turn13Phase: turn13.phase
+    };
   });
-  expect(result[1]).toMatchObject({
-    ok: true, turnNumber: 13, objectiveCheck: true, externalPending: true,
-    prematureRollCode: "PREPARATION_EVENT_PENDING", phaseAfterAttempt: "preparation"
+  expect(result).toEqual({
+    turn7ObjectiveCheck: false,
+    turn7Pending: false,
+    turn7Prepared: true,
+    turn7Rolled: true,
+    turn13PreparationCode: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
+    turn13RollCode: "PREPARATION_EVENT_PENDING",
+    turn13Phase: "preparation"
   });
 });
 
