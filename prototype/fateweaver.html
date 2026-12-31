@@ -674,7 +674,7 @@ const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:
  * 02. PERSONAJE, EQUIPAMIENTO Y ESTADO DERIVADO
  * ============================================================ */
 const Character={
- create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
+ create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,xp:0,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
 };
 const Equipment={
  validateLoadout(character,loadout){
@@ -889,12 +889,12 @@ const Turn={
 };
 const TrapRules=(()=>{
  const definitions={
-  "room-01":{id:"room-01",name:"Dardos",preferredColor:"green",minimumOther:4,failure:{kind:"damage",amount:3}},
-  "room-05":{id:"room-05",name:"Bola de fuego",preferredColor:"blue",minimumOther:4,failure:{kind:"damage",amount:3}},
-  "room-07":{id:"room-07",name:"Derrumbe",preferredColor:null,minimumOther:4,failure:{kind:"collapse"}},
-  "room-10":{id:"room-10",name:"Foso de púas",preferredColor:null,minimumOther:4,failure:{kind:"damage",amount:2}},
-  "room-13":{id:"room-13",name:"Inestabilidad del destino",preferredColor:null,minimumOther:4,failure:{kind:"instability-choice",damage:3,exhaust:2}},
-  "room-15":{id:"room-15",name:"Roca rodante",preferredColor:"red",minimumOther:4,failure:{kind:"damage",amount:3}}
+  "room-01":{id:"room-01",name:"Dardos",preferredColor:"green",minimumOther:4,disableColor:"green",disableMinimum:4,failure:{kind:"damage",amount:3}},
+  "room-05":{id:"room-05",name:"Bola de fuego",preferredColor:"blue",minimumOther:4,disableColor:"blue",disableMinimum:4,failure:{kind:"damage",amount:3}},
+  "room-07":{id:"room-07",name:"Derrumbe",preferredColor:null,minimumOther:4,disableColor:null,disableMinimum:4,failure:{kind:"collapse"}},
+  "room-10":{id:"room-10",name:"Foso de púas",preferredColor:null,minimumOther:4,disableColor:null,disableMinimum:5,failure:{kind:"damage",amount:2}},
+  "room-13":{id:"room-13",name:"Inestabilidad del destino",preferredColor:null,minimumOther:4,disableColor:null,disableMinimum:5,failure:{kind:"instability-choice",damage:3,exhaust:2}},
+  "room-15":{id:"room-15",name:"Roca rodante",preferredColor:"red",minimumOther:4,disableColor:"red",disableMinimum:4,failure:{kind:"damage",amount:3}}
  };
  Object.values(definitions).forEach(item=>{Object.freeze(item.failure);Object.freeze(item)});
  function get(id){return definitions[id]||null}
@@ -903,12 +903,14 @@ const TrapRules=(()=>{
   const threshold=Math.max(1,trap.minimumOther+Number(overcomeModifier||0));
   return(dice||[]).filter(d=>d.status==="available"&&(trap.preferredColor===d.color||(d.value>=threshold)));
  }
+ function getDisableThreshold(id,modifier=0){const trap=get(id);return trap?Math.max(1,trap.disableMinimum+Number(modifier||0)):null}
+ function getDisableOptions(id,dice,modifier=0){const trap=get(id);if(!trap)return[];const threshold=getDisableThreshold(id,modifier);return(dice||[]).filter(d=>d.status==="available"&&(!trap.disableColor||trap.disableColor===d.color)&&d.value>=threshold)}
  function getFailure(id){const trap=get(id);return trap?{...trap.failure}:null}
  function damageAfterReduction(amount,state){
   const reduction=Number(state?.racialEffects?.damageReduction||0);
   return Math.max(0,amount-reduction);
  }
- return Object.freeze({get,getActivationOptions,getFailure,damageAfterReduction,list:()=>Object.values(definitions).map(x=>({...x,failure:{...x.failure}}))});
+ return Object.freeze({get,getActivationOptions,getDisableThreshold,getDisableOptions,getFailure,damageAfterReduction,list:()=>Object.values(definitions).map(x=>({...x,failure:{...x.failure}}))});
 })();
 function assert(condition,message){if(!condition)throw Error(message)}
 function runStage1Tests(){
@@ -1120,7 +1122,7 @@ document.querySelectorAll("[data-dungeon-section]").forEach(button=>button.addEv
  * 06. PARTIDA ACTIVA, MAZMORRA Y EXPLORACIÓN
  * ============================================================ */
 let activeDungeon=null;let lastRenderedPlayerPosition=null;
-document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;pendingTrapActivation=null;dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
+document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;pendingTrapActivation=null;disabledDungeonTraps=new Set();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 
 let activeTurn=null;const selectedDiceForUI=new Set();let diceAnimationRunning=false;
@@ -1186,6 +1188,7 @@ let selectedDungeonPosition=null;
 let pendingDungeonDestination=null;
 let pendingDungeonReveal=null;
 let pendingTrapActivation=null;
+let disabledDungeonTraps=new Set();
 let dungeonMovementBlocked=false;
 function currentDungeonPosition(){return activeDungeon?.getMovementState().position||activeDungeon?.start||null}
 function selectedDungeonRoom(){
@@ -1195,7 +1198,7 @@ function selectedDungeonRoom(){
 }
 function enterDungeonRoom(room){
  if(!room)return;
- if(room.card.kind==="trap"){
+ if(room.card.kind==="trap"&&!disabledDungeonTraps.has(room.card.id)){
   pendingTrapActivation={roomId:room.card.id,status:"activation",selectedDice:[]};
   dungeonMovementBlocked=true;
   EventLog.append("trampa","Has entrado en "+TrapRules.get(room.card.id).name+". Debes resolver su prueba de activación.");
