@@ -665,3 +665,52 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - **Cierre provisional de la primera versión del catálogo:** los once fragmentos actuales han sido revisados individualmente y sus definiciones se consideran provisionalmente validadas. El catálogo podrá ampliarse en futuras versiones; no se deben inventar ni implementar nuevos efectos sin revisión y aprobación.
 - **Sistema de adquisición de fragmentos (definición provisional validada):** al inicio de la partida, los fragmentos disponibles se mezclan en una pila principal, sin duplicados. Tras pagar 2 XP por una consulta, se muestran hasta tres opciones distintas, que permanecen fijas durante esa consulta. El jugador puede adquirir como máximo una pagando 3 XP adicionales. Los fragmentos mostrados que no se adquieren pasan al descarte, tanto si compra uno como si rechaza todos. Al agotarse la pila principal, se baraja el descarte para formar una nueva pila; los fragmentos adquiridos quedan fuera del suministro. Si hay menos de tres fragmentos disponibles, se muestran todos los restantes sin duplicados artificiales. El flujo de interfaz debe conservar la selección de opciones, la consulta de detalles, la compra de una sola opción y el rechazo de todas, con el coste de XP correspondiente.
 - **Estado de implementación:** estas reglas quedan documentadas, pero el catálogo, la lógica de suministro/azar, la compra y la aplicación de los efectos todavía requieren implementación e integración. No marcar «Mirar al destino» como funcional por el mero hecho de haber cerrado el diseño.
+
+---
+
+## 7. Compatibilidad arquitectónica con las etapas posteriores
+
+**Principio obligatorio:** completar una etapa no significa cerrar ni congelar la arquitectura del juego. La Etapa 6 debe dejar integrados sus sistemas actuales, pero estos deben seguir admitiendo las mecánicas, subsistemas, contenidos y flujos que se implementen en las etapas posteriores. No se autoriza una solución que haga pasar las pruebas actuales a costa de bloquear futuras integraciones.
+
+### 7.1. Contratos estables entre subsistemas
+
+- Los subsistemas se comunicarán mediante operaciones de dominio y acontecimientos/resultados explícitos; no dependerán de invocar directamente funciones internas de otro subsistema ni de manipular sus estructuras privadas.
+- El coordinador de flujo será responsable de ordenar fases, resolver interrupciones y reanudar procesos. No absorberá reglas particulares de combate, objetivos, equipo, fragmentos o mazmorra.
+- Las reglas de un subsistema consultarán el estado central y los catálogos canónicos. La interfaz presentará resultados y solicitará acciones, sin convertirse en intermediaria obligatoria para que una regla de dominio se ejecute.
+- Los resultados de las acciones distinguirán éxito, rechazo, elección pendiente, resolución pendiente, interrupción y final de partida. No se representarán todos esos estados mediante un booleano genérico.
+- Los acontecimientos emitidos por los subsistemas tendrán identidad y contexto suficientes para evitar duplicar recompensas, penalizaciones, activaciones o registros al reanudar una resolución.
+
+### 7.2. Extensión sin reescritura
+
+- Los catálogos admitirán nuevos tipos de contenido mediante datos y capacidades explícitas, sin exigir ramas especiales dispersas por la interfaz o por el coordinador.
+- Los efectos de equipo, raza, fragmentos, enemigos, objetivos y futuras mecánicas se aplicarán mediante puntos de extensión definidos y tipados. No se introducirán condicionales globales por nombre de objeto para conectar cada nueva incorporación.
+- Las reglas temporales indicarán su ámbito y duración: acción, combate, turno, etapa, track o partida. La expiración y la persistencia no se inferirán desde la pantalla que esté abierta.
+- Las interrupciones críticas —derrota, victoria y efectos que cancelen una secuencia— deberán poder detener y dejar en estado coherente cualquier proceso que esté pendiente, incluso si ese proceso procede de un subsistema incorporado en una etapa posterior.
+- El sistema de estado deberá poder representar nuevas entidades, elecciones y resoluciones pendientes sin reutilizar campos que tengan otro significado ni perder información al guardar/restaurar una partida.
+
+### 7.3. Preparación del ciclo para futuras mecánicas
+
+- El ciclo de turno no se codificará como una cadena cerrada de llamadas específicas a los subsistemas actualmente implementados. Debe procesar pasos de preparación y acontecimientos ordenados, con condiciones explícitas de ejecución, resolución y bloqueo.
+- Cada paso deberá poder declarar si requiere decisión del jugador, si puede interrumpir el flujo, si se repite al volver a una posición del track y qué parte de su resultado persiste.
+- Las futuras etapas podrán registrar nuevas operaciones de preparación, acciones, efectos o resoluciones en los puntos de extensión correspondientes, sin sustituir el coordinador ni duplicar el ciclo de turno.
+- Revertir el destino, los eventos repetibles, los objetivos ya comprobados y la convocatoria única del Juez son casos de prueba obligatorios para verificar que el mecanismo de extensión no confunde repetición de eventos con repetición de consecuencias persistentes.
+- No se asumirá que todos los turnos futuros tienen exactamente las mismas fases o que toda acción futura consume dados. Los contratos deben permitir variaciones reglamentarias sin debilitar las validaciones actuales.
+
+### 7.4. Pruebas de compatibilidad y regresión
+
+Antes de considerar terminada la Etapa 6, además de las pruebas funcionales propias de sus sistemas, se comprobará que:
+- Un subsistema puede emitir un resultado pendiente y el coordinador espera su resolución antes de continuar.
+- Una interrupción crítica detiene los pasos restantes y no deja costes, recompensas ni acciones parcialmente aplicados.
+- Un acontecimiento repetible puede ejecutarse otra vez sin repetir consecuencias que el reglamento define como persistentes o únicas.
+- Añadir una definición de catálogo compatible no requiere modificar la interfaz ni el coordinador para reconocer su nombre.
+- Los efectos simultáneos de distintas fuentes se acumulan o excluyen conforme a sus reglas, sin que el orden de renderizado cambie el resultado.
+- El estado y el historial permiten explicar qué subsistema produjo cada cambio y reanudar una resolución pendiente sin repetirla.
+- Las pruebas existentes de Etapas 0–5 siguen pasando después de integrar el ciclo completo y los fragmentos.
+
+Las etapas posteriores deberán añadir sus propios criterios de integración y regresión al incorporar nuevos sistemas. La aprobación de la Etapa 6 no sustituye esas validaciones ni declara finalizado el producto.
+
+### 7.5. Regla de salida de Etapa 6 y transición a Etapa 7
+
+La Etapa 7 no comenzará hasta que todos los pendientes funcionales y de integración de la Etapa 6 estén resueltos, las pruebas automatizadas pertinentes pasen y se haya validado el ciclo de juego de extremo a extremo. A la vez, el cierre de Etapa 6 deberá incluir una revisión arquitectónica que confirme que los contratos anteriores permiten incorporar los subsistemas previstos para las etapas siguientes.
+
+Si una futura etapa descubre que una decisión tomada en Etapa 6 impide una integración necesaria, se deberá corregir la arquitectura responsable antes de continuar; no se considerará aceptable rodear el problema con parches aislados.
