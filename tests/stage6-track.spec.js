@@ -163,3 +163,86 @@ test("a new game starts with a clean persistent track at turn one", async ({ pag
   expect(result.objectiveChecks).toEqual({ 1: null, 2: null });
   expect(result.currentCell).toBe("step");
 });
+
+
+test("relic objective only records progress in its assigned active stage", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState();
+    state.objectiveAssignments = { stage1: 2, stage2: 1 };
+    const wrongStage = track.recordRelicFound(state, 1);
+    const found = track.recordRelicFound(state, 2);
+    const duplicate = track.recordRelicFound(state, 2);
+    state.currentTurn = 13;
+    const afterDeadline = track.recordRelicFound(state, 2);
+    return { wrongStage: wrongStage.error?.code, found: found.value, duplicate: duplicate.value, afterDeadline: afterDeadline.error?.code, progress: state.objectiveProgress };
+  });
+  expect(result.wrongStage).toBe("RELIC_OBJECTIVE_NOT_ASSIGNED");
+  expect(result.found).toEqual({ alreadyFound: false, relicFound: true });
+  expect(result.duplicate.alreadyFound).toBe(true);
+  expect(result.afterDeadline).toBe("OBJECTIVE_STAGE_INACTIVE");
+  expect(result.progress.stage2.relicFound).toBe(true);
+});
+
+test("relic delivery requires prior discovery and can complete only once", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState();
+    state.objectiveAssignments = { stage1: 1, stage2: 2 };
+    const premature = track.recordRelicDelivered(state, 1);
+    const found = track.recordRelicFound(state, 1);
+    const delivered = track.recordRelicDelivered(state, 1);
+    const repeated = track.recordRelicDelivered(state, 1);
+    return { premature: premature.error?.code, found: found.ok, delivered: delivered.value, repeated: repeated.value, progress: state.objectiveProgress.stage1 };
+  });
+  expect(result.premature).toBe("RELIC_NOT_FOUND");
+  expect(result.found).toBe(true);
+  expect(result.delivered).toEqual({ alreadyDelivered: false, completed: true });
+  expect(result.repeated.alreadyDelivered).toBe(true);
+  expect(result.progress).toEqual({ relicFound: true, relicDelivered: true });
+});
+
+test("relic deadline awards one XP only when carried but not delivered", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState();
+    const character = { xp: 0 };
+    state.objectiveAssignments = { stage1: 1, stage2: 2 };
+    track.recordRelicFound(state, 1);
+    state.currentTurn = 7;
+    const first = track.resolveRelicDeadline(state, 1, character);
+    const repeated = track.resolveRelicDeadline(state, 1, character);
+    return { first: first.value, repeated: repeated.value, xp: character.xp, progress: state.objectiveProgress.stage1 };
+  });
+  expect(result.first).toEqual({ applicable: true, completed: false, experienceAwarded: 1, relicConsumed: true });
+  expect(result.repeated.experienceAwarded).toBe(0);
+  expect(result.xp).toBe(1);
+  expect(result.progress).toEqual({ relicFound: false, relicDelivered: false });
+});
+
+test("delivered relic succeeds at the deadline without converting into XP", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState();
+    const character = { xp: 0 };
+    state.objectiveAssignments = { stage1: 2, stage2: 1 };
+    state.currentTurn = 7;
+    const notApplicable = track.resolveRelicDeadline(state, 1, character);
+    state.currentTurn = 8;
+    const premature = track.resolveRelicDeadline(state, 2, character);
+    state.currentTurn = 7;
+    state.objectiveAssignments.stage1 = 1;
+    track.recordRelicFound(state, 1);
+    track.recordRelicDelivered(state, 1);
+    const delivered = track.resolveRelicDeadline(state, 1, character);
+    return { notApplicable: notApplicable.value, premature: premature.error?.code, delivered: delivered.value, xp: character.xp };
+  });
+  expect(result.notApplicable.applicable).toBe(false);
+  expect(result.premature).toBe("INVALID_OBJECTIVE_TURN");
+  expect(result.delivered).toEqual({ applicable: true, completed: true, experienceAwarded: 0 });
+  expect(result.xp).toBe(0);
+});
