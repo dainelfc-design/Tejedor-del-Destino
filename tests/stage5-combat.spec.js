@@ -176,3 +176,39 @@ test("a trap resolves before an enemy occupying the same room and then blocks mo
   expect(result.pendingCombat.trigger).toBe("after-trap");
   expect(result.status).toContain("Movimiento detenido");
 });
+
+test("Shadow Cloak allows normal passage through a previously revealed enemy room", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const room = dungeon.cells.find(cell => cell.position !== player.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    room.revealed = true;
+    dev.getTurn().character.equipment.accessories.push("shadow-cloak");
+    dev.Enemies.generate(room.position, "remote");
+    dev.enterDungeonRoom(room);
+    return { pending: dev.getPendingEnemyCombat(), status: document.getElementById("dungeon-status").textContent };
+  });
+  expect(result.pending).toBeNull();
+  expect(result.status).not.toContain("Movimiento detenido");
+});
+
+test("Shadow Cloak does not bypass an enemy encounter caused by teleportation", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const room = dungeon.cells.find(cell => cell.position !== player.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    room.revealed = true;
+    dev.getTurn().character.equipment.accessories.push("shadow-cloak");
+    const enemy = dev.Enemies.generate(room.position, "remote").value;
+    dev.enterDungeonRoom(room, { forceEncounter: true });
+    return { pending: dev.getPendingEnemyCombat(), enemyId: enemy.id };
+  });
+  expect(result.pending.enemyIds).toContain(result.enemyId);
+  expect(result.pending.trigger).toBe("teleport");
+});
