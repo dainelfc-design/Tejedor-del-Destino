@@ -578,3 +578,37 @@ test("relic objective assigned as stage two uses the Divination room", async ({ 
   await expect(page.getByRole("button", { name: "Recuperar la reliquia" })).toBeVisible();
   await expect(page.getByText("La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.")).toBeVisible();
 });
+
+
+test("objective rooms show dormant and expired messages outside their active stages", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    const dungeon = dev.getDungeon();
+    const presages = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
+    const divination = dungeon.cells.find(cell => cell.card?.kind === "objective-2");
+    presages.revealed = true;
+    divination.revealed = true;
+    track.currentTurn = 6;
+    turn.turnNumber = 6;
+    dungeon.teleportTo(divination.position);
+    dev.selectRevealedDungeonRoom(divination);
+    dev.show("dungeon");
+    dev.renderDungeonView();
+    const beforeActivation = document.querySelector("#dungeon-interaction-controls").textContent;
+    track.currentTurn = 7;
+    turn.turnNumber = 7;
+    dungeon.teleportTo(presages.position);
+    dev.selectRevealedDungeonRoom(presages);
+    dev.renderDungeonView();
+    const afterExpiry = document.querySelector("#dungeon-interaction-controls").textContent;
+    return { beforeActivation, afterExpiry };
+  });
+  expect(result.beforeActivation).toContain("Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.");
+  expect(result.beforeActivation).not.toContain("Recuperar la reliquia");
+  expect(result.afterExpiry).toContain("Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.");
+  expect(result.afterExpiry).not.toContain("Recuperar la reliquia");
+});
