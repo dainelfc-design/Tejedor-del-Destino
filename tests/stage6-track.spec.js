@@ -91,8 +91,9 @@ test("rewinding repeats track events but preserves objective checks and the uniq
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState();
-    state.currentTurn = 13;
+    state.currentTurn = 7;
     const failed = track.resolveObjectiveCheck(state, 1, false);
+    state.currentTurn = 13;
     const succeeded = track.resolveObjectiveCheck(state, 2, true);
     const summoned = track.summonJudge(state);
     const rewind = track.rewind(state);
