@@ -24,8 +24,7 @@ test("room catalog preserves the room-level opening configurations", async ({ pa
     }
     return counts;
   });
-  // These counts follow the individual room entries in section 5.4.
-  // Section 5.1 currently publishes a conflicting aggregate distribution.
+  // These counts are the canonical room-level data from section 5.4 and match the corrected summary in section 5.1.
   expect(distribution).toEqual({
     "E+S": 2,
     "E+N+W": 6,
@@ -43,6 +42,27 @@ test("room catalog preserves the exact interaction distribution", async ({ page 
     return counts;
   });
   expect(result).toEqual({ trap: 6, enemy: 6, interaction: 8 });
+});
+
+
+test("room catalog preserves interaction counts for each opening configuration", async ({ page }) => {
+  await page.goto(gameFile);
+  const distribution = await page.evaluate(() => {
+    const counts = {};
+    for (const room of window.FateweaverDungeon.rooms) {
+      const key = room.openings.slice().sort().join("+");
+      counts[key] ||= { trap: 0, enemy: 0, interaction: 0 };
+      counts[key][room.kind]++;
+    }
+    return counts;
+  });
+  expect(distribution).toEqual({
+    "E+S": { trap: 1, enemy: 0, interaction: 1 },
+    "S+W": { trap: 0, enemy: 1, interaction: 2 },
+    "E+N+W": { trap: 2, enemy: 1, interaction: 3 },
+    "E+N+S": { trap: 1, enemy: 2, interaction: 0 },
+    "E+N+S+W": { trap: 2, enemy: 2, interaction: 2 }
+  });
 });
 
 test("generation creates exactly sixteen cards with thirteen unique normal rooms", async ({ page }) => {
