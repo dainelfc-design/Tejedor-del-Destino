@@ -445,3 +445,49 @@ test("relic deadline with no relic applies the Judge penalty once and awards no 
   expect(repeated).toBe(false);
   expect(await page.evaluate(() => window.FateweaverDev.getTrackState().judgePenaltyCount)).toBe(1);
 });
+
+
+test("track preparation steps preserve objective-before-announcement and event order", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ random: () => 0 });
+    state.currentTurn = 7;
+    const turn7 = track.preparationSteps(state);
+    state.currentTurn = 13;
+    const turn13 = track.preparationSteps(state);
+    track.resolveObjectiveCheck(state, 2, true);
+    const afterObjective = track.preparationSteps(state);
+    track.summonJudge(state);
+    const afterSummon = track.preparationSteps(state);
+    state.currentTurn = 17;
+    const beforeRewind = track.preparationSteps(state);
+    track.rewind(state);
+    const afterRewind = track.preparationSteps(state);
+    return { turn7: turn7.value, turn13: turn13.value, afterObjective: afterObjective.value,
+      afterSummon: afterSummon.value, beforeRewind: beforeRewind.value, afterRewind: afterRewind.value };
+  });
+  expect(result.turn7.map(step => step.type)).toEqual(["objective-check", "announce-turn"]);
+  expect(result.turn13.map(step => step.type)).toEqual(["objective-check", "announce-turn", "summon-judge"]);
+  expect(result.afterObjective.map(step => step.type)).toEqual(["announce-turn", "summon-judge"]);
+  expect(result.afterSummon.map(step => step.type)).toEqual(["announce-turn"]);
+  expect(result.beforeRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy"]);
+  expect(result.afterRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy"]);
+});
+
+test("track preparation steps map normal events to one explicit operation", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ random: () => 0 });
+    return [2, 4, 6, 8, 10, 12, 14, 15, 16, 17, 18].map(turn => {
+      state.currentTurn = turn;
+      return { turn, steps: track.preparationSteps(state).value.map(step => step.type) };
+    });
+  });
+  expect(result.map(item => item.steps[1])).toEqual([
+    "generate-enemy", "activate-enemies", "apply-strengthening", "generate-enemy",
+    "activate-enemies", "apply-strengthening", "generate-enemy", "apply-strengthening",
+    "activate-enemies", "generate-enemy", "activate-enemies"
+  ]);
+});
