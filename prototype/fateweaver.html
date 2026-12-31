@@ -1452,7 +1452,7 @@ function finishTurnEndUI(){
   message+=" Comienza el turno "+activeTurn.turnNumber+".";
  }
  const preparation=TurnFlow.prepare(activeTrack,activeTurn);
- renderDiceTurn();
+ renderDungeonView();renderDiceTurn();
  if(!preparation.ok){
   showInfoNotification("Preparación del turno bloqueada",message+" "+preparation.error.message);return;
  }
@@ -1501,6 +1501,7 @@ function renderDiceTurn(){
   const preparation=TurnFlow.prepare(activeTrack,activeTurn);
   if(!preparation.ok){document.getElementById("turn-notice").textContent=preparation.error.message;renderDiceTurn();return}
   if(preparation.value.defeat)return;
+  renderDungeonView();
   animateDiceAction(activeTurn.dice.map(d=>d.id),()=>{
    const r=Turn.completePreparation(activeTurn);
    document.getElementById("turn-notice").textContent=r.ok?"La suerte está echada. Selecciona los dados que quieras relanzar.":r.error.message;
