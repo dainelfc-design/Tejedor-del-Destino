@@ -127,7 +127,7 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
       sixRows: [...new Set(six.map(d => Math.round(d.y)))].length,
       sixTop: six.slice(0, 3).every(d => Math.abs(d.y - six[0].y) < 1),
       sixBottom: six.slice(3).every(d => Math.abs(d.y - six[3].y) < 1),
-      colors: ["red", "green", "blue"].map(color => getComputedStyle(Object.assign(document.createElement("button"), { className: "die-card " + color })).backgroundImage),
+      colors: six.slice(0, 3).map(d => d.background),
       controlsImmediatelyAfterDice: pool.nextElementSibling === controls
     };
   });
