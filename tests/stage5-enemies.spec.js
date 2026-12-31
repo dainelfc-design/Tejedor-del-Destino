@@ -232,3 +232,255 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
   });
   expect(result.blocked).toContain("Movimiento detenido");
 });
+
+
+async function prepareOpenGrid(page) {
+  return page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    dungeon.cells.forEach(cell => {
+      cell.revealed = true;
+      cell.rotation = 0;
+      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
+    });
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.renderDungeonView();
+    return player.position;
+  });
+}
+
+test("melee enemies move only along revealed connections and respect their speed", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    dungeon.cells.forEach(cell => {
+      cell.revealed = true;
+      cell.rotation = 0;
+      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
+    });
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    const enemyRoom = dungeon.cells.find(cell => cell.x === 3 && cell.y === 0);
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0);
+    const enemy = dev.Enemies.generate(enemyRoom.position, "remote").value;
+    const initialDistance = dungeon.distanceBetween(enemyRoom.position, player.position);
+    const activation = dev.activateDungeonEnemies().value;
+    const moved = dev.Enemies.getById(enemy.id);
+    return {
+      type: enemy.typeId,
+      initialDistance,
+      finalDistance: dungeon.distanceBetween(moved.roomPosition, player.position),
+      path: activation.movements[0].path,
+      attacked: activation.movements[0].attack,
+      hp: dev.getTurn().character.hp
+    };
+  });
+  expect(result.type).toBe("warrior-skeleton");
+  expect(result.initialDistance).toBe(3);
+  expect(result.finalDistance).toBe(1);
+  expect(result.path).toHaveLength(3);
+  expect(result.attacked).toBe(false);
+  expect(result.hp).toBe(10);
+});
+
+test("ranged enemies stop at the first valid line-of-sight position within range", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    dungeon.cells.forEach(cell => {
+      cell.revealed = true;
+      cell.rotation = 0;
+      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
+    });
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    const enemyRoom = dungeon.cells.find(cell => cell.x === 3 && cell.y === 0);
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0.12);
+    const enemy = dev.Enemies.generate(enemyRoom.position, "remote").value;
+    const activation = dev.activateDungeonEnemies().value;
+    const moved = dev.Enemies.getById(enemy.id);
+    return {
+      type: enemy.typeId,
+      position: moved.roomPosition,
+      distance: dungeon.distanceBetween(moved.roomPosition, player.position),
+      attack: activation.attacks[0],
+      damageReceived: activation.damageReceived,
+      hp: dev.getTurn().character.hp
+    };
+  });
+  expect(result.type).toBe("archer-skeleton");
+  expect(result.distance).toBe(2);
+  expect(result.position).not.toBe(10);
+  expect(result.attack.damage).toBe(2);
+  expect(result.damageReceived).toBe(2);
+  expect(result.hp).toBe(8);
+});
+
+test("magic enemies can attack through a bent direct path without line of sight", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    dungeon.cells.forEach(cell => {
+      cell.revealed = true;
+      cell.rotation = 0;
+      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
+    });
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    const enemyRoom = dungeon.cells.find(cell => cell.x === 1 && cell.y === 1);
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0.23);
+    const enemy = dev.Enemies.generate(enemyRoom.position, "remote").value;
+    const lineOfSight = dungeon.hasLineOfSight(enemyRoom.position, player.position, 3);
+    const directPath = dungeon.hasDirectPath(enemyRoom.position, player.position, 3);
+    const activation = dev.activateDungeonEnemies().value;
+    return {
+      type: enemy.typeId,
+      lineOfSight,
+      directPath,
+      moved: activation.movements[0].to !== enemyRoom.position,
+      damage: activation.attacks[0]?.damage,
+      hp: dev.getTurn().character.hp
+    };
+  });
+  expect(result.type).toBe("mage-skeleton");
+  expect(result.lineOfSight).toBe(false);
+  expect(result.directPath).toBe(true);
+  expect(result.moved).toBe(false);
+  expect(result.damage).toBe(2);
+  expect(result.hp).toBe(8);
+});
+
+test("a ranged enemy in the player's room retreats one connected room before attacking", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    dungeon.cells.forEach(cell => {
+      cell.revealed = true;
+      cell.rotation = 0;
+      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
+    });
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0.12);
+    const enemy = dev.Enemies.generate(player.position, "remote").value;
+    const activation = dev.activateDungeonEnemies().value;
+    const moved = dev.Enemies.getById(enemy.id);
+    return {
+      type: enemy.typeId,
+      from: enemy.roomPosition,
+      to: moved.roomPosition,
+      distance: dungeon.distanceBetween(moved.roomPosition, player.position),
+      retreated: activation.movements[0].retreated,
+      damage: activation.attacks[0]?.damage,
+      hp: dev.getTurn().character.hp
+    };
+  });
+  expect(result.type).toBe("archer-skeleton");
+  expect(result.to).not.toBe(result.from);
+  expect(result.distance).toBe(1);
+  expect(result.retreated).toBe(true);
+  expect(result.damage).toBe(2);
+  expect(result.hp).toBe(8);
+});
+
+test("a ranged enemy with no connected room to retreat to attacks from the same room with minus one damage", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dungeon.cells.forEach(cell => { cell.revealed = cell.position === player.position; });
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0.12);
+    const enemy = dev.Enemies.generate(player.position, "remote").value;
+    const activation = dev.activateDungeonEnemies().value;
+    return {
+      type: enemy.typeId,
+      position: dev.Enemies.getById(enemy.id).roomPosition,
+      damage: activation.attacks[0]?.damage,
+      hp: dev.getTurn().character.hp
+    };
+  });
+  expect(result.type).toBe("archer-skeleton");
+  expect(result.position).toBe(await page.evaluate(() => window.FateweaverDev.getDungeon().getMovementState().position.position));
+  expect(result.damage).toBe(1);
+  expect(result.hp).toBe(9);
+});
+
+test("simultaneous enemy activation damage is combined before applying defense", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    dungeon.cells.forEach(cell => {
+      cell.revealed = true;
+      cell.rotation = 0;
+      cell.card = { ...cell.card, openings: ["N", "E", "S", "W"] };
+    });
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0);
+    const generated = Array.from({ length: 9 }, (_, index) => dev.Enemies.generate(index + 1, "remote").value);
+    const repeated = dev.Enemies.generate(10, "remote").value;
+    generated.slice(1).forEach(enemy => dev.Enemies.damage(enemy.id, 1));
+    dev.Enemies.move(generated[0].id, player.position);
+    dev.Enemies.move(repeated.id, player.position);
+    const turn = dev.getTurn();
+    turn.character.equipment.armor = "warrior-chest";
+    turn.racialEffects.adaptability = { defense: 1 };
+    const activation = dev.activateDungeonEnemies().value;
+    return {
+      attacks: activation.attacks.length,
+      totalDamage: activation.totalDamage,
+      defense: activation.defense,
+      damageReceived: activation.damageReceived,
+      hp: turn.character.hp
+    };
+  });
+  expect(result).toEqual({
+    attacks: 2,
+    totalDamage: 4,
+    defense: 2,
+    damageReceived: 2,
+    hp: 8
+  });
+});
+
+test("enemies cannot path through unrevealed rooms", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.cells.find(cell => cell.x === 0 && cell.y === 0);
+    const enemyRoom = dungeon.cells.find(cell => cell.x === 3 && cell.y === 0);
+    dungeon.cells.forEach(cell => { cell.revealed = cell.position === player.position || cell.position === enemyRoom.position; });
+    dungeon.teleportTo(player.position);
+    dev.Enemies.reset();
+    dev.Random.setProvider(() => 0);
+    const enemy = dev.Enemies.generate(enemyRoom.position, "remote").value;
+    const activation = dev.activateDungeonEnemies().value;
+    return {
+      from: enemyRoom.position,
+      to: dev.Enemies.getById(enemy.id).roomPosition,
+      attacks: activation.attacks.length,
+      hp: dev.getTurn().character.hp
+    };
+  });
+  expect(result).toEqual({
+    from: result.from,
+    to: result.from,
+    attacks: 0,
+    hp: 10
+  });
+});
