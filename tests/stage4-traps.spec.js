@@ -228,6 +228,68 @@ test("all six trap deactivation requirements match the master rules", async ({ p
   });
 });
 
+test("the Thief bonus lowers all six deactivation thresholds without changing required colors", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const rules = window.FateweaverDev.TrapRules;
+    const dice = [
+      { id: "r3", color: "red", value: 3, status: "available" },
+      { id: "r4", color: "red", value: 4, status: "available" },
+      { id: "g3", color: "green", value: 3, status: "available" },
+      { id: "g4", color: "green", value: 4, status: "available" },
+      { id: "b3", color: "blue", value: 3, status: "available" },
+      { id: "b4", color: "blue", value: 4, status: "available" }
+    ];
+    return Object.fromEntries(rules.list().map(trap => [
+      trap.id,
+      rules.getDisableOptions(trap.id, dice, -1).map(die => die.id)
+    ]));
+  });
+  expect(result).toEqual({
+    "room-01": ["g3", "g4"],
+    "room-05": ["b3", "b4"],
+    "room-07": ["r3", "r4", "g3", "g4", "b3", "b4"],
+    "room-10": ["r4", "g4", "b4"],
+    "room-13": ["r4", "g4", "b4"],
+    "room-15": ["r3", "r4"]
+  });
+});
+
+test("Instability requires confirmation before damage when fewer than two dice remain", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.dice.forEach((die, index) => { if (index > 0) die.status = "exhausted"; });
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-13", kind: "trap" } });
+  });
+  await expect(page.locator("#dungeon-trap-message")).toContainText("Confirma que recibes 3 de daño");
+  await page.getByRole("button", { name: "Confirmar y recibir daño" }).click();
+  const result = await page.evaluate(() => ({
+    hp: window.FateweaverDev.getTurn().character.hp,
+    available: window.FateweaverDev.getTurn().dice.filter(d => d.status === "available").length,
+    pending: window.FateweaverDev.getPendingTrapActivation().status
+  }));
+  expect(result).toEqual({ hp: 7, available: 1, pending: "result" });
+});
+
+test("an active trap triggers again on re-entry if it was not disabled", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.dice.find(die => die.color === "green").status = "exhausted";
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  expect(await page.evaluate(() => window.FateweaverDev.getPendingTrapActivation().status)).toBe("result");
+  await page.getByRole("button", { name: "Continuar movimiento" }).click();
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.dice.find(die => die.color === "green").status = "available";
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
+  expect(await page.evaluate(() => window.FateweaverDev.getPendingTrapActivation().status)).toBe("activation");
+});
+
 test("successful trap deactivation consumes a valid die and grants exactly two XP", async ({ page }) => {
   await startGameInActions(page);
   await page.evaluate(() => {
