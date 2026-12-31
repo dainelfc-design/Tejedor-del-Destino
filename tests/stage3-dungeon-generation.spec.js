@@ -494,3 +494,73 @@ test("direct paths may bend around corners while line of sight may not", async (
   expect(result.lineOfSight).toBe(false);
   expect(result.tooShort).toBe(false);
 });
+
+test("dungeon screen renders a 4x4 map without exposing hidden room identities", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const turn=window.FateweaverDev.getTurn();
+    turn.phase="actions";
+    turn.dice[0].status="available";
+    window.FateweaverDev.show("dungeon");
+  });
+  await expect(page.locator("#view-dungeon")).toBeVisible();
+  await expect(page.locator("#dungeon-grid .dungeon-room")).toHaveCount(16);
+  await expect(page.locator("#dungeon-grid .current-room")).toHaveCount(1);
+  const result=await page.locator("#dungeon-grid .hidden-room").evaluateAll(nodes=>({
+    count:nodes.length,
+    empty:nodes.every(node=>node.textContent.trim()===""&&!node.hasAttribute("data-room-id"))
+  }));
+  expect(result.count).toBe(15);
+  expect(result.empty).toBe(true);
+  await expect(page.locator("#dungeon-room-details")).toContainText("Sala del Juez");
+});
+
+test("movement spends a die, asks for a valid room orientation and enters only after confirmation", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const turn=window.FateweaverDev.getTurn();
+    turn.phase="actions";
+    turn.dice[0].status="available";
+    window.FateweaverDev.show("dungeon");
+  });
+  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.getByRole("button", { name: /Iniciar movimiento/ }).click();
+  await expect(page.locator("#dungeon-movement-points")).not.toContainText("0");
+  await page.locator("#dungeon-grid .discoverable").first().click();
+  await expect(page.locator("#dungeon-orientation")).toBeVisible();
+  const options=page.locator("#dungeon-orientation-options button");
+  await expect(options).toHaveCount(/180/.test(await options.allTextContents().then(x=>x.join(" ")))?2:1);
+  await options.first().click();
+  await expect(page.locator("#dungeon-confirm-orientation")).toBeEnabled();
+  await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  const result=await page.evaluate(() => {
+    const dungeon=window.FateweaverDev.getDungeon(),turn=window.FateweaverDev.getTurn();
+    const map=dungeon.getPublicMap(),position=dungeon.getMovementState().position;
+    return {
+      revealed:map.filter(cell=>cell.revealed).length,
+      playerOnRevealed:map.some(cell=>cell.position===position.position&&cell.revealed),
+      remainingMovement:dungeon.getMovementState().movementPoints,
+      spentDice:turn.dice.filter(d=>d.status==="spent").length,
+      hiddenLeak:map.filter(cell=>!cell.revealed).some(cell=>Object.hasOwn(cell,"card"))
+    };
+  });
+  expect(result.revealed).toBe(2);
+  expect(result.playerOnRevealed).toBe(true);
+  expect(result.remainingMovement).toBeGreaterThanOrEqual(0);
+  expect(result.spentDice).toBe(1);
+  expect(result.hiddenLeak).toBe(false);
+});
