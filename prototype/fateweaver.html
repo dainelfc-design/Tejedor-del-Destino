@@ -1306,6 +1306,7 @@ function enterDungeonRoom(room,options={}){
     activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
     pendingEnemyCombat=null;dungeonMovementBlocked=true;
     EventLog.append("partida","Derrota: la emboscada redujo la salud del personaje a 0.");
+    renderPlayerDefeat();
     return generated;
    }
    EventLog.append("enemigo","Ha aparecido "+generated.value.name+" en "+room.card.name+". La emboscada inicia un encuentro.");
@@ -1405,6 +1406,7 @@ const EnemyActivation=(()=>{
   if(activeTurn.character.hp===0){
    activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
    pendingEnemyCombat=null;EventLog.append("partida","Derrota: la activación de enemigos redujo la salud del personaje a 0.");
+   renderPlayerDefeat();
   }
   return Result.ok({movements:plans.map(move=>({...move})),attacks:attacks.map(attack=>({...attack})),totalDamage,defense,damageReceived,hpBefore,hpAfter:activeTurn.character.hp,defeat:activeTurn.outcome==="defeat"});
  }
