@@ -59,6 +59,29 @@ test("the selected equipment preview places its icon beside the item name", asyn
   await expect(preview.locator(".equipment-preview-name")).not.toBeEmpty();
 });
 
+test("the selected palette adapts window, cards, typography, and text color", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  const before = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const windowStyle = getComputedStyle(document.querySelector("#setup-window"));
+    const cardStyle = getComputedStyle(document.querySelector("#race-list .race"));
+    return { font: body.fontFamily, color: body.color, window: windowStyle.backgroundImage, card: cardStyle.backgroundImage };
+  });
+  await page.locator('[data-theme-choice="green"]').click();
+  const after = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const windowStyle = getComputedStyle(document.querySelector("#setup-window"));
+    const cardStyle = getComputedStyle(document.querySelector("#race-list .race"));
+    return { font: body.fontFamily, color: body.color, window: windowStyle.backgroundImage, card: cardStyle.backgroundImage };
+  });
+  expect(after.font).toContain("Verdana");
+  expect(after.font).not.toBe(before.font);
+  expect(after.color).not.toBe(before.color);
+  expect(after.window).not.toBe(before.window);
+  expect(after.card).not.toBe(before.card);
+});
+
 test("the Stage 1 setup remains usable at a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(gameFile);
