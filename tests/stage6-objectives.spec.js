@@ -238,7 +238,7 @@ test("Echoes objective exposes the three distinct recoveries and delivers its ex
     track.currentTurn = 1;
     turn.phase = "actions";
     turn.dice.forEach(die => { die.status = "available"; });
-    turn.initialAvailableDiceIds = turn.dice.map(die => die.id);
+    turn.initialAvailableDiceIds = [turn.dice[0].id, turn.dice[2].id, turn.dice[4].id];
     const chooseDie = () => {
       const dialog = document.getElementById("fateweaver-objective-die-dialog");
       const select = dialog.querySelector("select");
@@ -277,6 +277,7 @@ test("Echoes objective exposes the three distinct recoveries and delivers its ex
 
     turn.dice[0].status = "exhausted";
     turn.dice[1].status = "lost";
+    turn.dice[3].status = "exhausted";
     turn.character.hp = 3;
     const judgeRoom = dungeon.cells.find(cell => cell.card?.kind === "judge");
     judgeRoom.revealed = true;
@@ -296,18 +297,20 @@ test("Echoes objective exposes the three distinct recoveries and delivers its ex
       finalHp: turn.character.hp,
       maxHp: turn.character.maxHp,
       restoredDie: turn.dice[0].status,
-      lostDie: turn.dice[1].status
+      lostDie: turn.dice[1].status,
+      preRollExhaustedDie: turn.dice[3].status
     };
   });
   expect(result.trapRecovered).toBe(true);
   expect(result.enemyRecovered).toBe(true);
   expect(result.predecessorRecovered).toBe(true);
-  expect(result.hpAfterEnemyEcho).toBeLessThan(12);
+  expect(result.hpAfterEnemyEcho).toBe(11);
   expect(result.hpAfterPredecessorEcho).toBe(result.hpAfterEnemyEcho - 1);
   expect(result.delivered).toBe(true);
   expect(result.finalHp).toBe(result.maxHp);
   expect(result.restoredDie).toBe("available");
   expect(result.lostDie).toBe("lost");
+  expect(result.preRollExhaustedDie).toBe("exhausted");
 });
 
 test("Path of Threads allows confirming five different rooms and completing the route at its linked objective room", async ({ page }) => {
