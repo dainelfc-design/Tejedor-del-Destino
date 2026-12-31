@@ -1095,7 +1095,7 @@ function enemyDefinitionForTrack(enemyOrId){
 }
 const Turn={
  start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
- completePreparation(state,options={}){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(state.preparation?.externalPending&&!options.externalResolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver el evento del track y las comprobaciones de etapa antes de lanzar los dados.");state.phase="rolling";return Dice.rollInitial(state)},
+ completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(!state.preparation?.resolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver la preparación completa del turno antes de lanzar los dados.");state.phase="rolling";return Dice.rollInitial(state)},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
   if(reason==="collapse"){state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=reason;return Result.ok({ended:true,confirmationRequired:false})}
@@ -1488,7 +1488,7 @@ function renderDiceTurn(){
   if(!preparation.ok){document.getElementById("turn-notice").textContent=preparation.error.message;renderDiceTurn();return}
   if(preparation.value.defeat)return;
   animateDiceAction(activeTurn.dice.map(d=>d.id),()=>{
-   const r=Turn.completePreparation(activeTurn,{externalResolved:true});
+   const r=Turn.completePreparation(activeTurn);
    document.getElementById("turn-notice").textContent=r.ok?"La suerte está echada. Selecciona los dados que quieras relanzar.":r.error.message;
    if(r.ok)EventLog.append("turn","Tirada inicial realizada.");
   });
