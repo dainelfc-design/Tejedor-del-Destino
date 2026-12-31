@@ -372,3 +372,76 @@ test("the objective room offers the relic pickup interaction when objective one 
   await expect(page.getByRole("heading", { name: "Recuperar la reliquia" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Dado de valor 4 o superior" })).toBeVisible();
 });
+
+
+test("relic deadline success confirms completion without XP or Judge penalty", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
+    dev.Track.recordRelicFound(track, 1);
+    dev.Track.recordRelicDelivered(track, 1);
+    track.currentTurn = 7;
+    dev.resolveRelicStageDeadline(1);
+  });
+  await expect(page.getByRole("heading", { name: "Objetivo completado" })).toBeVisible();
+  await expect(page.getByText("Conseguiste cumplir con el objetivo de esta etapa. Ahora deberás cumplir con el siguiente encargo.")).toBeVisible();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  const result = await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    check: window.FateweaverDev.getTrackState().objectiveChecks[1],
+    penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
+  }));
+  expect(result).toEqual({ xp: 0, check: true, penalty: 0 });
+});
+
+test("relic deadline consumes a carried relic for exactly 1 XP, then informs the player of the Judge penalty", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
+    dev.Track.recordRelicFound(track, 1);
+    track.currentTurn = 7;
+    dev.resolveRelicStageDeadline(1);
+  });
+  await expect(page.getByRole("heading", { name: "La reliquia se funde contigo" })).toBeVisible();
+  await expect(page.getByText(/te otorga 1 punto de experiencia/)).toBeVisible();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByRole("heading", { name: "El Juez se fortalece" })).toBeVisible();
+  const first = await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    progress: window.FateweaverDev.getTrackState().objectiveProgress.stage1,
+    check: window.FateweaverDev.getTrackState().objectiveChecks[1],
+    penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
+  }));
+  expect(first.xp).toBe(1);
+  expect(first.progress).toEqual({ relicFound: false, relicDelivered: false });
+  expect(first.check).toBe(false);
+  expect(first.penalty).toBe(1);
+  const repeated = await page.evaluate(() => window.FateweaverDev.resolveRelicStageDeadline(1));
+  expect(repeated).toBe(false);
+  expect(await page.evaluate(() => window.FateweaverDev.getTurn().character.xp)).toBe(1);
+});
+
+test("relic deadline with no relic applies the Judge penalty once and awards no XP", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
+    track.currentTurn = 7;
+    dev.resolveRelicStageDeadline(1);
+  });
+  await expect(page.getByRole("heading", { name: "El Juez se fortalece" })).toBeVisible();
+  const first = await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    check: window.FateweaverDev.getTrackState().objectiveChecks[1],
+    penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
+  }));
+  expect(first).toEqual({ xp: 0, check: false, penalty: 1 });
+  const repeated = await page.evaluate(() => window.FateweaverDev.resolveRelicStageDeadline(1));
+  expect(repeated).toBe(false);
+  expect(await page.evaluate(() => window.FateweaverDev.getTrackState().judgePenaltyCount)).toBe(1);
+});
