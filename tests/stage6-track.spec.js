@@ -886,3 +886,121 @@ test("stage two objective resolution uses its assigned catalog entry and preserv
   expect(result.snapshot.objectiveResults[2].completed).toBe(true);
   expect(result.snapshot.objectiveProgress.stage2).toBeNull();
 });
+
+
+test("all four objective entries can occupy either stage and selection never repeats one", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const pairs = new Set();
+    const samples = [0.01, 0.34, 0.67, 0.99];
+    for (const a of samples) for (const b of samples) for (const c of samples) {
+      const values = [a, b, c];
+      let index = 0;
+      const selected = track.selectObjectives({ random: () => values[index++] });
+      if (selected.ok) {
+        if (selected.value.stage1 === selected.value.stage2) throw new Error("Se repitió un objetivo");
+        pairs.add([selected.value.stage1, selected.value.stage2].sort().join("-"));
+      }
+    }
+    return { ids: track.objectiveCatalog.map(item => item.id), enabled: track.objectiveCatalog.filter(item => item.enabled).map(item => item.id), pairs: [...pairs].sort() };
+  });
+  expect(result.ids).toEqual([1, 2, 3, 4]);
+  expect(result.enabled).toEqual([1, 2, 3, 4]);
+  expect(result.pairs).toEqual(["1-2", "1-3", "1-4", "2-3", "2-4", "3-4"]);
+});
+
+test("Echoes of Fate records three distinct echoes, delivers them once, and resolves its reward state", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [3, 4], random: () => 0.5 });
+    state.objectiveAssignments = { stage1: 3, stage2: 4 };
+    state.currentTurn = 3;
+    const inactive = track.recordObjective3Echo(state, 2, "echoTrapRecovered");
+    const first = track.recordObjective3Echo(state, 1, "echoTrapRecovered");
+    const duplicate = track.recordObjective3Echo(state, 1, "echoTrapRecovered");
+    const second = track.recordObjective3Echo(state, 1, "echoEnemyRecovered");
+    const earlyDelivery = track.deliverObjective3Echoes(state, 1);
+    const third = track.recordObjective3Echo(state, 1, "echoPredecessorRecovered");
+    const delivery = track.deliverObjective3Echoes(state, 1);
+    const repeatedDelivery = track.deliverObjective3Echoes(state, 1);
+    state.currentTurn = 6;
+    const resolution = track.resolveStageObjective(state, 1, { hp: 5, maxHp: 10 });
+    return { inactive: inactive.error?.code, first: first.value, duplicate: duplicate.value, second: second.value, earlyDelivery: earlyDelivery.error?.code, third: third.value, delivery: delivery.value, repeatedDelivery: repeatedDelivery.value, resolution: resolution.value, cleared: state.objectiveProgress.stage1, penalty: state.judgePenaltyCount };
+  });
+  expect(result.inactive).toBe("OBJECTIVE_STAGE_INACTIVE");
+  expect(result.first.alreadyRecorded).toBe(false);
+  expect(result.duplicate.alreadyRecorded).toBe(true);
+  expect(result.second.allRecovered).toBe(false);
+  expect(result.earlyDelivery).toBe("OBJECTIVE_ECHOES_INCOMPLETE");
+  expect(result.third.allRecovered).toBe(true);
+  expect(result.delivery.completed).toBe(true);
+  expect(result.repeatedDelivery.alreadyDelivered).toBe(true);
+  expect(result.resolution).toMatchObject({ objectiveId: 3, completed: true, penaltyApplied: false });
+  expect(result.cleared).toBeNull();
+  expect(result.penalty).toBe(0);
+});
+
+test("Echoes of Fate fails at the deadline when the three echoes were not delivered", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [3, 4], random: () => 0.5 });
+    state.objectiveAssignments = { stage1: 3, stage2: 4 };
+    state.currentTurn = 6;
+    const resolved = track.resolveStageObjective(state, 1, { hp: 8, maxHp: 8 });
+    return { result: resolved.value, penalty: state.judgePenaltyCount, progress: state.objectiveProgress.stage1 };
+  });
+  expect(result.result).toMatchObject({ objectiveId: 3, completed: false, penaltyApplied: true });
+  expect(result.penalty).toBe(1);
+  expect(result.progress).toBeNull();
+});
+
+test("Path of Threads counts five unique eligible rooms and grants its permanent movement effect", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [4, 3], random: () => 0.5 });
+    state.objectiveAssignments = { stage1: 4, stage2: 3 };
+    state.currentTurn = 4;
+    const judge = track.recordObjective4RoomVisit(state, 1, 1, "judge");
+    const linked = track.recordObjective4RoomVisit(state, 1, 2, "objective-1");
+    const first = track.recordObjective4RoomVisit(state, 1, 3, "enemy");
+    const duplicate = track.recordObjective4RoomVisit(state, 1, 3, "enemy");
+    const second = track.recordObjective4RoomVisit(state, 1, 4, "trap");
+    const third = track.recordObjective4RoomVisit(state, 1, 5, "interaction");
+    const fourth = track.recordObjective4RoomVisit(state, 1, 6, "enemy");
+    const fifth = track.recordObjective4RoomVisit(state, 1, 7, "interaction");
+    const character = { journeyMovementBonus: false };
+    const completion = track.completeObjective4Journey(state, 1, character);
+    state.currentTurn = 6;
+    const resolution = track.resolveStageObjective(state, 1, character);
+    return { judge: judge.error?.code, linked: linked.error?.code, first: first.value, duplicate: duplicate.value, count: state.objectiveProgress.stage1.visitedRoomPositions.length, fourth: fourth.value, fifth: fifth.value, completion: completion.value, character, resolution: resolution.value };
+  });
+  expect(result.judge).toBe("OBJECTIVE_ROOM_EXCLUDED");
+  expect(result.linked).toBe("OBJECTIVE_ROOM_EXCLUDED");
+  expect(result.first.count).toBe(1);
+  expect(result.duplicate.alreadyVisited).toBe(true);
+  expect(result.count).toBe(5);
+  expect(result.fifth.count).toBe(5);
+  expect(result.completion.movementBonusGranted).toBe(true);
+  expect(result.character.journeyMovementBonus).toBe(true);
+  expect(result.resolution).toMatchObject({ objectiveId: 4, completed: true, penaltyApplied: false });
+});
+
+test("Path of Threads fails if the route is not completed at its deadline", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [4, 3], random: () => 0.5 });
+    state.objectiveAssignments = { stage1: 4, stage2: 3 };
+    [3, 4, 5, 6, 7].forEach(position => track.recordObjective4RoomVisit(state, 1, position, "enemy"));
+    state.currentTurn = 6;
+    const resolution = track.resolveStageObjective(state, 1, { journeyMovementBonus: false });
+    return { resolution: resolution.value, penalty: state.judgePenaltyCount, cleared: state.objectiveProgress.stage1 };
+  });
+  expect(result.resolution).toMatchObject({ objectiveId: 4, completed: false, penaltyApplied: true });
+  expect(result.penalty).toBe(1);
+  expect(result.cleared).toBeNull();
+});
