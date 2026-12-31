@@ -1646,6 +1646,7 @@ function renderForcedCombatEnd(){
  });box.append(confirm);overlay.append(box);
 }
 function finishEnemyReward(){
+ document.getElementById("enemy-reward-overlay")?.remove();
  const room=pendingEnemyReward?.roomPosition;
  pendingEnemyReward=null;
  if(room!==undefined&&pendingEnemyCombat?.roomPosition===room&&!Enemies.getActiveAt(room).length)pendingEnemyCombat=null;
