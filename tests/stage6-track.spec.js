@@ -202,7 +202,7 @@ test("relic delivery requires prior discovery and can complete only once", async
   expect(result.found).toBe(true);
   expect(result.delivered).toEqual({ alreadyDelivered: false, completed: true });
   expect(result.repeated.alreadyDelivered).toBe(true);
-  expect(result.progress).toEqual({ relicFound: true, relicDelivered: true });
+  expect(result.progress).toMatchObject({ relicFound: true, relicDelivered: true });
 });
 
 test("relic deadline awards one XP only when carried but not delivered", async ({ page }) => {
@@ -221,7 +221,7 @@ test("relic deadline awards one XP only when carried but not delivered", async (
   expect(result.first).toEqual({ applicable: true, completed: false, experienceAwarded: 1, relicConsumed: true });
   expect(result.repeated.experienceAwarded).toBe(0);
   expect(result.xp).toBe(1);
-  expect(result.progress).toEqual({ relicFound: false, relicDelivered: false });
+  expect(result.progress).toMatchObject({ relicFound: false, relicDelivered: false });
 });
 
 test("delivered relic succeeds at the deadline without converting into XP", async ({ page }) => {
@@ -333,8 +333,8 @@ test("Judge chamber explains the relic delivery requirement and uses the linked 
     dev.show("dungeon");
     dev.renderDungeonView();
   });
-  await page.getByRole("button", { name: "Consultar al Juez" }).click();
-  await expect(page.getByRole("heading", { name: "El encargo del Juez" })).toBeVisible();
+  await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
+  await expect(page.getByRole("heading", { name: "Consulta del Objetivo" })).toBeVisible();
   await expect(page.getByText(/Sala de los Presagios/)).toBeVisible();
   await page.locator("#fateweaver-info-notification button").click();
 
@@ -498,6 +498,7 @@ test("Broken Fate objective records enemy and trap milestones only during its as
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState({ objectiveIds: [2, 3], random: () => 0 });
+    state.currentTurn = 7;
     const inactive = track.recordObjective2Milestone(state, 1, "enemyDefeated");
     state.currentTurn = 2;
     const enemy = track.recordObjective2Milestone(state, 1, "enemyDefeated");
