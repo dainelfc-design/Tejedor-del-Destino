@@ -26,6 +26,9 @@ test("the standalone prototype keeps one ordered stylesheet and six JavaScript s
 
   expect([...html.matchAll(/<style\b/gi)]).toHaveLength(1);
   expect(scripts).toHaveLength(1);
+  const scriptStart = html.indexOf(scripts[0][0]);
+  expect(scriptStart).toBeGreaterThan(html.indexOf("</head>"));
+  expect(html.indexOf("</body>")).toBeGreaterThan(scriptStart);
 
   let previousIndex = -1;
   for (const section of expectedSections) {
