@@ -565,6 +565,98 @@ test("track cannot cross either stage boundary before its assigned objective is 
   });
 });
 
+test("TurnFlow advances the active turn only after resolving the stage objective", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.Track.createState({ objectiveIds: [2, 1], random: () => 0.999999 });
+    track.objectiveAssignments = { stage1: 2, stage2: 1 };
+    track.currentTurn = 6;
+    dev.Track.recordObjective2Milestone(track, 1, "enemyDefeated");
+    dev.Track.recordObjective2Milestone(track, 1, "trapDisabled");
+    dev.Track.recordPredecessorRespects(track, 1);
+    const turn = dev.Turn.start(dev.getTurn().character, { turnNumber: 6 }).value;
+    turn.phase = "ended";
+    const advanced = dev.TurnFlow.advance(track, turn);
+    return {
+      ok: advanced.ok,
+      trackTurn: track.currentTurn,
+      nextTurn: advanced.value?.nextTurn?.turnNumber,
+      objective: advanced.value?.objectiveResolution,
+      cleared: track.objectiveProgress.stage1
+    };
+  });
+  expect(result.ok).toBe(true);
+  expect(result.trackTurn).toBe(7);
+  expect(result.nextTurn).toBe(7);
+  expect(result.objective).toMatchObject({ stage: 1, objectiveId: 2, completed: true, penaltyApplied: false });
+  expect(result.cleared).toBeNull();
+});
+
+test("TurnFlow leaves the turn and track unchanged when an objective resolver is not implemented", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.Track.createState({ objectiveIds: [3, 4], random: () => 0.999999 });
+    track.objectiveAssignments = { stage1: 3, stage2: 4 };
+    track.currentTurn = 6;
+    const turn = dev.Turn.start(dev.getTurn().character, { turnNumber: 6 }).value;
+    turn.phase = "ended";
+    const beforeXP = turn.character.xp;
+    const advanced = dev.TurnFlow.advance(track, turn);
+    return {
+      code: advanced.error?.code,
+      trackTurn: track.currentTurn,
+      turnNumber: turn.turnNumber,
+      objectiveResult: track.objectiveResults[1],
+      penalty: track.judgePenaltyCount,
+      xp: turn.character.xp,
+      beforeXP
+    };
+  });
+  expect(result).toEqual({
+    code: "OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED",
+    trackTurn: 6,
+    turnNumber: 6,
+    objectiveResult: null,
+    penalty: 0,
+    xp: result.beforeXP,
+    beforeXP: result.beforeXP
+  });
+});
+
+test("turn 13 preparation stays blocked until the Judge encounter exists", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.Track.createState({ objectiveIds: [2, 2], random: () => 0.999999 });
+    track.objectiveAssignments = { stage1: 2, stage2: 2 };
+    track.currentTurn = 12;
+    dev.Track.recordObjective2Milestone(track, 2, "enemyDefeated");
+    dev.Track.recordObjective2Milestone(track, 2, "trapDisabled");
+    dev.Track.resolveStageObjective(track, 2, { xp: 0 });
+    track.currentTurn = 13;
+    const turn = dev.Turn.start(dev.getTurn().character, { turnNumber: 13 }).value;
+    const prepared = dev.TurnFlow.prepare(track, turn);
+    return {
+      code: prepared.error?.code,
+      judgeSummoned: track.judgeSummoned,
+      turn: track.currentTurn,
+      phase: turn.phase,
+      preparationResolved: turn.preparation.resolved,
+      externalPending: turn.preparation.externalPending
+    };
+  });
+  expect(result).toEqual({
+    code: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
+    judgeSummoned: false,
+    turn: 13,
+    phase: "preparation",
+    preparationResolved: false,
+    externalPending: true
+  });
+});
+
 test("stage objective resolution records a single result, applies the relic carry reward once, and clears operational progress", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
