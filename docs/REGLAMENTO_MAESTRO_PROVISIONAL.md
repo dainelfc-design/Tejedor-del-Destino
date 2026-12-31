@@ -1588,6 +1588,12 @@ La estructura es común, pero el contenido y las mecánicas son particulares de 
 
 **Regla de información oculta:** los nombres narrativos de las salas pueden aparecer en los textos visibles para el jugador, pero ningún texto, mensaje, consulta o elemento de interfaz debe revelar su ubicación física, coordenadas, posición concreta o lugar dentro de la distribución de la mazmorra. El jugador debe descubrirlas mediante la exploración. Esta restricción también se aplica a la ubicación de objetivos, reliquias y otras habitaciones especiales.
 
+**Resolución y caducidad de cada objetivo — CONFIRMADO.** Un objetivo solo se considera completado cuando se cumplen **todos** sus objetivos específicos. Si se cumplen todos, se concede la recompensa propia de la entrada del catálogo asignada a esa etapa. Si falta al menos uno, el objetivo se considera fallido y se aplican las consecuencias propias de esa entrada. Cada entrada define sus propias recompensas y consecuencias; no se sustituye ese contenido por una recompensa o penalización genérica.
+
+Al finalizar la actividad de una etapa, se elimina todo el progreso operativo de ese objetivo y desaparecen sus elementos e interacciones. El objetivo permanece en la pestaña **Objetivos** únicamente como **Completado** o **Fallado**. No se puede recuperar ni continuar un objetivo fallido durante la etapa siguiente. La sala física permanece en la mazmorra; lo que caduca es el contenido interactivo del objetivo.
+
+**Comportamiento de las salas al cambiar de etapa — CONFIRMADO.** Al finalizar el turno 6, la Sala de Presagios deja de permitir la interacción del Objetivo I y, al consultarla, muestra exactamente: «Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.» Si la Sala de Adivinación se descubre antes de activarse el Objetivo II, muestra exactamente: «Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.» Al activarse el Objetivo II al comienzo de su ventana (turno 7), la Sala de Adivinación ofrece la interacción normal definida por la entrada del catálogo asignada a Objetivo II. Cuando ese objetivo finaliza al terminar el turno 12, sus elementos e interacciones también desaparecen. No se define un mensaje posterior específico para la Sala de Adivinación; no debe inventarse uno.
+
 ### 24.1. Entrada de catálogo 1 — Recuperar la Reliquia Perdida
 
 **Nombre:** Recuperar la Reliquia Perdida.
