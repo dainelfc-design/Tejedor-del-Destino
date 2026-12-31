@@ -1053,7 +1053,8 @@ const Track=(()=>{
     completed=Boolean(progress.relicDelivered);
     if(!completed&&progress.relicFound){experienceAwarded=1;character.xp=Number(character.xp||0)+1;relicConsumed=true;}
    }else if(objectiveId===2){
-    completed=Boolean(progress.respectsPaid);
+    if(!progress.respectsPaid)return Result.fail("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED","La interacción de ofrenda al predecesor todavía no está conectada al juego; no se ha aplicado una penalización ni eliminado el progreso.");
+    completed=true;
    }else{
     return Result.fail("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED","La resolución automática de este objetivo aún no está implementada; no se ha modificado su progreso ni aplicado una penalización.");
    }
