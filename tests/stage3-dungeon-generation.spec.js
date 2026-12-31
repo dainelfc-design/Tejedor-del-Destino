@@ -774,3 +774,40 @@ test("help tab does not advertise interactions or combat before those systems ar
   expect(actionsHelp).toContain("todavía no está integrada");
   expect(actionsHelp).not.toMatch(/puedes .*combatir/i);
 });
+
+
+test("dungeon status bar reflects live turn, health and individual die states", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn(); turn.phase = "actions"; turn.character.hp = 7;
+    turn.dice[0].status = "available"; turn.dice[1].status = "exhausted"; turn.dice[2].status = "unassigned";
+    window.FateweaverDev.show("dungeon");
+  });
+  await expect(page.locator("#status-turn")).toHaveText("1");
+  await expect(page.locator("#status-hp")).toHaveText("7/10 ❤️");
+  await expect(page.locator("#status-dice .status-die")).toHaveCount(6);
+  await expect(page.locator("#status-dice .status-die").nth(0)).toHaveClass(/available/);
+  await expect(page.locator("#status-dice .status-die").nth(1)).toHaveClass(/exhausted/);
+  await expect(page.locator("#status-dice .status-die").nth(2)).toHaveClass(/unassigned/);
+});
+test("dungeon internal floating navigation scrolls to its three sections and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click(); await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click(); await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield"); await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => { window.FateweaverDev.getTurn().phase = "actions"; window.FateweaverDev.show("dungeon"); });
+  const nav=page.locator("#dungeon-section-navigation"); await expect(nav).toBeVisible();
+  await page.getByRole("button", { name: "Abrir navegación de mazmorra" }).click();
+  const menu=page.locator("#dungeon-section-menu"); await expect(menu).toBeVisible(); await expect(menu.locator("button")).toHaveCount(3);
+  const box=await menu.locator("button").first().boundingBox(); expect(box.height).toBeGreaterThanOrEqual(44);
+  await menu.getByRole("button", { name: "Visor de habitación" }).click(); await expect(menu).toBeHidden();
+  await expect(page.locator("#dungeon-viewer-section")).toBeInViewport();
+});
