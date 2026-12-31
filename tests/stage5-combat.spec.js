@@ -348,10 +348,10 @@ test("Buscar becomes available after the final enemy in an enemy room is defeate
   const enemy = await page.evaluate(() => {
     const dev = window.FateweaverDev, dungeon = dev.getDungeon(), room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
     room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    dev.selectRevealedDungeonRoom(room);
     dev.getTurn().character.discard.push("combat-mace");
     dev.Random.setProvider(() => 0);
     const created = dev.Enemies.generate(room.position, "remote").value;
-    dev.selectRevealedDungeonRoom(room);
     dev.enterDungeonRoom(room);
     return created;
   });
