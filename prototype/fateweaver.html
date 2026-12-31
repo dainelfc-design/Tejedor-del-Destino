@@ -1300,6 +1300,85 @@ function generateTrackEnemy(){
  if(generated.ok){pendingEnemyRoomPositions.add(judgeRoom.position);EventLog.append("enemigo","El evento del track genera "+generated.value.name+" en la Cámara del Juez. No inicia combate ni causa daño.");}
  return generated;
 }
+const EnemyActivation=(()=>{
+ function adjacency(){
+  const graph=new Map();
+  activeDungeon.getConnections().forEach(([a,b])=>{
+   if(!graph.has(a))graph.set(a,[]);if(!graph.has(b))graph.set(b,[]);
+   graph.get(a).push(b);graph.get(b).push(a);
+  });
+  return graph;
+ }
+ function shortestPaths(from,to,graph){
+  if(from===to)return[[from]];
+  const distance=new Map([[from,0]]),queue=[from];
+  while(queue.length){
+   const current=queue.shift();
+   for(const next of graph.get(current)||[])if(!distance.has(next)){
+    distance.set(next,distance.get(current)+1);queue.push(next);
+   }
+  }
+  const targetDistance=distance.get(to);if(targetDistance===undefined)return[];
+  const paths=[];
+  function build(current,path){
+   if(current===to){paths.push(path);return}
+   for(const next of graph.get(current)||[])if(distance.get(next)===distance.get(current)+1&&distance.get(next)<=targetDistance)build(next,[...path,next]);
+  }
+  build(from,[from]);return paths;
+ }
+ function canAttack(definition,from,to){
+  if(definition.activationType==="melee")return from===to;
+  if(definition.activationType==="ranged")return activeDungeon.hasLineOfSight(from,to,definition.range);
+  if(definition.activationType==="magic")return activeDungeon.hasDirectPath(from,to,definition.range);
+  return false;
+ }
+ function plan(enemy,playerPosition,graph){
+  const definition=EnemyCatalog.find(item=>item.id===enemy.typeId);
+  if(!definition)return{enemyId:enemy.id,from:enemy.roomPosition,to:enemy.roomPosition,path:[enemy.roomPosition],attack:false,damage:0};
+  const current=enemy.roomPosition,mode=definition.activationType,baseDamage=definition.counterattack[mode];
+  if(current===playerPosition){
+   if(mode==="ranged"){
+    const retreat=(graph.get(current)||[]).find(position=>canAttack(definition,position,playerPosition));
+    if(retreat!==undefined)return{enemyId:enemy.id,from:current,to:retreat,path:[current,retreat],attack:true,damage:baseDamage,retreated:true};
+    return{enemyId:enemy.id,from:current,to:current,path:[current],attack:true,damage:Math.max(0,baseDamage-1),sameRoomPenalty:1};
+   }
+   return{enemyId:enemy.id,from:current,to:current,path:[current],attack:true,damage:baseDamage};
+  }
+  if(canAttack(definition,current,playerPosition))return{enemyId:enemy.id,from:current,to:current,path:[current],attack:true,damage:baseDamage};
+  const paths=shortestPaths(current,playerPosition,graph);if(!paths.length)return{enemyId:enemy.id,from:current,to:current,path:[current],attack:false,damage:0};
+  const candidates=paths.map(path=>{
+   let to=current,attack=false,steps=0;
+   for(let index=1;index<path.length&&index<=definition.speed;index++){
+    to=path[index];steps=index;
+    if(canAttack(definition,to,playerPosition)){attack=true;break}
+   }
+   return{enemyId:enemy.id,from:current,to,path:path.slice(0,steps+1),attack,damage:attack?baseDamage:0};
+  });
+  return candidates.find(candidate=>candidate.attack)||candidates[0];
+ }
+ function activate(){
+  if(!activeDungeon||!activeTurn)return Result.fail("GAME_NOT_READY","No hay una partida activa.");
+  const playerPosition=currentDungeonPosition()?.position;if(!playerPosition)return Result.fail("PLAYER_POSITION_MISSING","No se encontró la posición del jugador.");
+  const graph=adjacency(),active=Enemies.getActive(),plans=active.map(enemy=>plan(enemy,playerPosition,graph));
+  plans.forEach(move=>{if(move.to!==move.from)Enemies.move(move.enemyId,move.to)});
+  const attacks=plans.filter(move=>move.attack);
+  const totalDamage=attacks.reduce((sum,attack)=>sum+attack.damage,0);
+  const derived=Equipment.getDerived(activeTurn.character),racialDefense=Number(activeTurn.racialEffects?.adaptability?.defense||0),temporaryReduction=Number(activeTurn.racialEffects?.damageReduction||0);
+  const defense=(derived.permanentDefense||0)+racialDefense+temporaryReduction;
+  const damageReceived=Math.max(0,totalDamage-defense),hpBefore=activeTurn.character.hp;
+  activeTurn.character.hp=Math.max(0,hpBefore-damageReceived);
+  plans.filter(move=>move.to!==move.from).forEach(move=>EventLog.append("enemigo","El enemigo "+(Enemies.getById(move.enemyId)?.name||move.enemyId)+" se mueve de la habitación "+move.from+" a la "+move.to+"."));
+  attacks.forEach(attack=>EventLog.append("activación","El enemigo "+(Enemies.getById(attack.enemyId)?.name||attack.enemyId)+" ataca mediante "+(attack.sameRoomPenalty?"un ataque a distancia desde la misma habitación con −1 al daño.":attack.retreated?"una posición adyacente válida.":"su tipo de activación.")+" Daño: "+attack.damage+"."));
+  if(damageReceived)EventLog.append("daño","La activación conjunta causa "+totalDamage+" de daño; "+defense+" de defensa reduce el daño recibido a "+damageReceived+".");
+  if(activeTurn.character.hp===0){
+   activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
+   pendingEnemyCombat=null;EventLog.append("partida","Derrota: la activación de enemigos redujo la salud del personaje a 0.");
+  }
+  return Result.ok({movements:plans.map(move=>({...move})),attacks:attacks.map(attack=>({...attack})),totalDamage,defense,damageReceived,hpBefore,hpAfter:activeTurn.character.hp,defeat:activeTurn.outcome==="defeat"});
+ }
+ return Object.freeze({activate,shortestPaths,canAttack});
+})();
+function activateDungeonEnemies(){return EnemyActivation.activate()}
 function applyTrapDamage(amount){
  const damage=TrapRules.damageAfterReduction(amount,activeTurn);
  activeTurn.character.hp=Math.max(0,activeTurn.character.hp-damage);
@@ -1942,7 +2021,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,getPendingEnemyCombat:()=>pendingEnemyCombat,renderCharacterTab,renderObjectivesTab,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,renderCharacterTab,renderObjectivesTab,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions]});
 })();
 
 (()=>{
