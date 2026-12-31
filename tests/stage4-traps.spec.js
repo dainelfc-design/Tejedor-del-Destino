@@ -4,6 +4,23 @@ import { pathToFileURL } from "node:url";
 
 const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
 
+async function startGameInActions(page, race = "human") {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="' + race + '"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "available"; die.value = 1; });
+    window.FateweaverDev.show("dungeon");
+  });
+}
+
 test("Stage 4 exposes the six trap definitions from the master rules", async ({ page }) => {
   await page.goto(gameFile);
   const traps = await page.evaluate(() => window.FateweaverDev.TrapRules.list());
@@ -79,4 +96,61 @@ test("Half-orc damage reduction applies to trap damage and never below zero", as
     };
   });
   expect(result).toEqual({ normal: 3, halfOrc: 1, floor: 0 });
+});
+
+test("entering a trap requires and consumes one valid die before movement resumes", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } }));
+  await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
+  await page.getByRole("button", { name: "Destreza · 1" }).click();
+  const state = await page.evaluate(() => ({
+    green: window.FateweaverDev.getTurn().dice.find(d => d.color === "green").status,
+    pending: window.FateweaverDev.getPendingTrapActivation().status
+  }));
+  expect(state).toEqual({ green: "exhausted", pending: "result" });
+  await page.getByRole("button", { name: "Continuar movimiento" }).click();
+  await expect(page.locator("#dungeon-trap-resolution")).toBeHidden();
+});
+
+test("failing Darts activation applies damage automatically without spending an invalid die", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.dice.find(d => d.color === "green").status = "exhausted";
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  const result = await page.evaluate(() => ({
+    hp: window.FateweaverDev.getTurn().character.hp,
+    pending: window.FateweaverDev.getPendingTrapActivation().status,
+    available: window.FateweaverDev.getTurn().dice.filter(d => d.status === "available").length
+  }));
+  expect(result).toEqual({ hp: 7, pending: "result", available: 4 });
+  await page.getByRole("button", { name: "Continuar movimiento" }).click();
+});
+
+test("Instability lets the player exhaust any two available dice instead of taking damage", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-13", kind: "trap" } }));
+  await expect(page.locator("#dungeon-trap-message")).toContainText("Elige recibir 3 de daño o agotar 2 dados");
+  await page.locator("#dungeon-trap-dice .trap-die-choice").nth(0).click();
+  await page.locator("#dungeon-trap-dice .trap-die-choice").nth(1).click();
+  await page.getByRole("button", { name: "Agotar 2 dados" }).click();
+  const result = await page.evaluate(() => ({
+    hp: window.FateweaverDev.getTurn().character.hp,
+    exhausted: window.FateweaverDev.getTurn().dice.filter(d => d.status === "exhausted").length,
+    pending: window.FateweaverDev.getPendingTrapActivation().status
+  }));
+  expect(result).toEqual({ hp: 10, exhausted: 2, pending: "result" });
+});
+
+test("failing Derrumbe ends the turn immediately and loses remaining available dice", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-07", kind: "trap" } }));
+  const result = await page.evaluate(() => ({
+    phase: window.FateweaverDev.getTurn().phase,
+    reason: window.FateweaverDev.getTurn().endReason,
+    dice: [...new Set(window.FateweaverDev.getTurn().dice.map(d => d.status))]
+  }));
+  expect(result).toEqual({ phase: "ended", reason: "collapse", dice: ["lost"] });
+  await expect(page.locator("#dungeon-trap-actions button")).toHaveCount(0);
 });
