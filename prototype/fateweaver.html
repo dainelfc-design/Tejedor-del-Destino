@@ -1064,6 +1064,17 @@ const Track=(()=>{
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
   return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,resolveRelicDeadline,resolveObjectiveCheck,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
+function recordObjective2GameplayMilestone(milestone){
+ if(!activeTrack)return false;
+ const stage=activeTrack.currentTurn>=1&&activeTrack.currentTurn<=6?1:activeTrack.currentTurn>=7&&activeTrack.currentTurn<=12?2:null;
+ if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==2)return false;
+ const result=Track.recordObjective2Milestone(activeTrack,stage,milestone);
+ if(result.ok&&!result.value.alreadyRecorded){
+  EventLog.append("objetivo","Objetivo 2 — "+(milestone==="enemyDefeated"?"enemigo derrotado":"trampa desactivada")+" durante la etapa activa.");
+  renderObjectivesTab();
+ }
+ return result.ok;
+}
 function enemyDefinitionForTrack(enemyOrId){
  const typeId=typeof enemyOrId==="string"?enemyOrId:enemyOrId?.typeId;
  const base=EnemyCatalog.find(item=>item.id===typeId);
@@ -1786,6 +1797,7 @@ function renderCombatWindow(message=""){
   const result=Combat.resolve(enemy.id,state);
   if(!result.ok){renderCombatWindow(result.error.message);return}
   if(result.value.defeated){
+   recordObjective2GameplayMilestone("enemyDefeated");
    pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
    combatAssignments[enemy.id]={primary:[],secondary:[],armor:[],modes:{}};
    closeCombatWindow();renderEnemyRewardWindow();
@@ -1977,6 +1989,7 @@ function resolveTrapDisable(dieId){
  if(!die){renderDungeonTrapResolution();return}
  const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){document.getElementById("dungeon-trap-message").textContent=spent.error.message;return}
  disabledDungeonTraps.add(id);
+ recordObjective2GameplayMilestone("trapDisabled");
  pendingTrapActivation.status="reward-choice";
  pendingTrapActivation.rewardSource=null;
  pendingTrapActivation.rewardItem=null;
