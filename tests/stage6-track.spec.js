@@ -460,7 +460,7 @@ test("track preparation steps preserve objective-before-announcement and event o
     const afterObjective = track.preparationSteps(state);
     track.summonJudge(state);
     const afterSummon = track.preparationSteps(state);
-    state.currentTurn = 17;
+    state.currentTurn = 18;
     const beforeRewind = track.preparationSteps(state);
     track.rewind(state);
     const afterRewind = track.preparationSteps(state);
@@ -471,7 +471,7 @@ test("track preparation steps preserve objective-before-announcement and event o
   expect(result.turn13.map(step => step.type)).toEqual(["objective-check", "announce-turn", "summon-judge"]);
   expect(result.afterObjective.map(step => step.type)).toEqual(["announce-turn", "summon-judge"]);
   expect(result.afterSummon.map(step => step.type)).toEqual(["announce-turn"]);
-  expect(result.beforeRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy"]);
+  expect(result.beforeRewind.map(step => step.type)).toEqual(["announce-turn", "activate-enemies"]);
   expect(result.afterRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy"]);
 });
 
