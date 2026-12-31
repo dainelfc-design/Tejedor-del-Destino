@@ -428,31 +428,45 @@ test("line of sight requires a straight chain of revealed reciprocal connections
 test("direct paths may bend around corners while line of sight may not", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
-    const dungeon=window.FateweaverDev.Dungeon.create();
-    const start=dungeon.getCell(dungeon.start.x,dungeon.start.y);
-    const directions=[[1,0],[-1,0],[0,1],[0,-1]];
-    let route=null;
-    for(const [dx,dy] of directions){
-      for(const [px,py] of directions){
-        if(dx===px&&dy===py || dx===-px&&dy===-py) continue;
+    const directions=[[1,0,"E","W"],[-1,0,"W","E"],[0,1,"S","N"],[0,-1,"N","S"]];
+    let found=null;
+    for(let seed=1;seed<=100&&!found;seed++){
+      let state=seed;
+      window.FateweaverDev.Random.setProvider(()=>{
+        state=(state*48271)%2147483647;
+        return state/2147483647;
+      });
+      const dungeon=window.FateweaverDev.Dungeon.create();
+      const start=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+      for(const [dx,dy,firstSide] of directions){
         const first=dungeon.getCell(start.x+dx,start.y+dy);
-        const second=first&&dungeon.getCell(first.x+px,first.y+py);
-        if(first&&second){route=[first,second];break;}
+        if(!first)continue;
+        for(const [px,py,secondSide,opposite] of directions){
+          if(dx===px&&dy===py || dx===-px&&dy===-py)continue;
+          const second=dungeon.getCell(first.x+px,first.y+py);
+          if(!second)continue;
+          for(const firstRotation of dungeon.validOrientations(first.x,first.y,start.x,start.y)){
+            if(!dungeon.openingsAt(first.card,firstRotation).includes(secondSide))continue;
+            const secondCanConnect=[0,180].some(rotation=>
+              dungeon.openingsAt(second.card,rotation).includes(opposite));
+            if(secondCanConnect){found={dungeon,start,first,second,firstRotation};break;}
+          }
+          if(found)break;
+        }
+        if(found)break;
       }
-      if(route)break;
     }
-    if(!route) throw new Error("No se encontró una ruta en L desde el inicio.");
-    let source=start;
-    for(const target of route){
-      const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
-      dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
-      source=target;
-    }
+    window.FateweaverDev.Random.useDefault();
+    if(!found)throw new Error("No se encontró una ruta en L con conexiones recíprocas válidas.");
+    const {dungeon,start,first,second,firstRotation}=found;
+    dungeon.reveal(first.x,first.y,start.x,start.y,firstRotation);
+    const secondRotation=dungeon.validOrientations(second.x,second.y,first.x,first.y)[0];
+    dungeon.reveal(second.x,second.y,first.x,first.y,secondRotation);
     return {
-      directPath:dungeon.directPath(start.position,source.position,2),
-      direct:dungeon.hasDirectPath(start.position,source.position,2),
-      lineOfSight:dungeon.hasLineOfSight(start.position,source.position,2),
-      tooShort:dungeon.hasDirectPath(start.position,source.position,1)
+      directPath:dungeon.directPath(start.position,second.position,2),
+      direct:dungeon.hasDirectPath(start.position,second.position,2),
+      lineOfSight:dungeon.hasLineOfSight(start.position,second.position,2),
+      tooShort:dungeon.hasDirectPath(start.position,second.position,1)
     };
   });
   expect(result.directPath).toHaveLength(3);
