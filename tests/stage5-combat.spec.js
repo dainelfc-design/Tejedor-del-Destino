@@ -505,3 +505,24 @@ test("player magic attacks can reach a remote enemy through a bent direct path w
   expect(result.preview.ok).toBe(true);
   expect(result.preview.value.magic).toBe(2);
 });
+
+test("selecting an enemy room opens a choice and only the chosen enemy becomes the combat target", async ({ page }) => {
+  await startGame(page);
+  const enemies = await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    dev.Random.setProvider(() => 0);
+    const first = dev.Enemies.generate(room.position, "remote").value;
+    const second = dev.Enemies.generate(room.position, "remote").value;
+    dev.selectRevealedDungeonRoom(room);
+    return { first, second };
+  });
+  const selection = page.getByRole("dialog", { name: "Seleccionar enemigo" });
+  await expect(selection.getByRole("button", { name: "Combatir: " + enemies.first.name })).toBeEnabled();
+  await expect(selection.getByRole("button", { name: "Combatir: " + enemies.second.name })).toBeEnabled();
+  await selection.getByRole("button", { name: "Combatir: " + enemies.second.name }).click();
+  await expect(page.getByRole("dialog", { name: enemies.second.name })).toBeVisible();
+  const target = await page.evaluate(() => document.getElementById("combat-title").textContent);
+  expect(target).toBe(enemies.second.name);
+});
