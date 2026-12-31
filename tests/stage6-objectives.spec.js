@@ -225,3 +225,136 @@ test("judge chamber exposes the objective consultation in its interaction menu",
   });
   expect(result.visible).toBe(true);
 });
+
+
+test("Echoes objective exposes the three distinct recoveries and delivers its exact turn reward", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    const turn = dev.getTurn();
+    const dungeon = dev.getDungeon();
+    track.objectiveAssignments = { stage1: 3, stage2: 4 };
+    track.currentTurn = 1;
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "available"; });
+    turn.initialAvailableDiceIds = turn.dice.map(die => die.id);
+    const chooseDie = () => {
+      const dialog = document.getElementById("fateweaver-objective-die-dialog");
+      const select = dialog.querySelector("select");
+      select.value = select.options[1].value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      dialog.querySelector("button:not(.secondary)").click();
+    };
+
+    const trap = dungeon.cells.find(cell => cell.card?.kind === "trap");
+    trap.revealed = true;
+    dungeon.teleportTo(trap.position);
+    dev.selectRevealedDungeonRoom(trap);
+    dev.renderDungeonView();
+    document.querySelector("#dungeon-interaction-controls button").click();
+    chooseDie();
+    const trapRecovered = track.objectiveProgress.stage1.echoTrapRecovered;
+
+    const enemyRoom = dungeon.cells.find(cell => cell.card?.kind === "enemy");
+    enemyRoom.revealed = true;
+    dungeon.teleportTo(enemyRoom.position);
+    dev.selectRevealedDungeonRoom(enemyRoom);
+    dev.renderDungeonView();
+    const enemyButton = [...document.querySelectorAll("#dungeon-interaction-controls button")].find(button => button.textContent === "Recuperar el Eco de los enemigos");
+    enemyButton.click();
+    const hpAfterEnemyEcho = turn.character.hp;
+
+    const predecessorRoom = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
+    predecessorRoom.revealed = true;
+    dungeon.teleportTo(predecessorRoom.position);
+    dev.selectRevealedDungeonRoom(predecessorRoom);
+    dev.renderDungeonView();
+    const predecessorButton = [...document.querySelectorAll("#dungeon-interaction-controls button")].find(button => button.textContent === "Recuperar el Eco del predecesor");
+    predecessorButton.click();
+    chooseDie();
+    const hpAfterPredecessorEcho = turn.character.hp;
+
+    turn.dice[0].status = "exhausted";
+    turn.dice[1].status = "lost";
+    turn.character.hp = 3;
+    const judgeRoom = dungeon.cells.find(cell => cell.card?.kind === "judge");
+    judgeRoom.revealed = true;
+    dungeon.teleportTo(judgeRoom.position);
+    dev.selectRevealedDungeonRoom(judgeRoom);
+    dev.renderDungeonView();
+    const deliver = [...document.querySelectorAll("#dungeon-interaction-controls button")].find(button => button.textContent === "Entregar los tres ecos");
+    deliver.click();
+
+    return {
+      trapRecovered,
+      enemyRecovered: track.objectiveProgress.stage1.echoEnemyRecovered,
+      predecessorRecovered: track.objectiveProgress.stage1.echoPredecessorRecovered,
+      hpAfterEnemyEcho,
+      hpAfterPredecessorEcho,
+      delivered: track.objectiveProgress.stage1.echoesDelivered,
+      finalHp: turn.character.hp,
+      maxHp: turn.character.maxHp,
+      restoredDie: turn.dice[0].status,
+      lostDie: turn.dice[1].status
+    };
+  });
+  expect(result.trapRecovered).toBe(true);
+  expect(result.enemyRecovered).toBe(true);
+  expect(result.predecessorRecovered).toBe(true);
+  expect(result.hpAfterEnemyEcho).toBeLessThan(12);
+  expect(result.hpAfterPredecessorEcho).toBe(result.hpAfterEnemyEcho - 1);
+  expect(result.delivered).toBe(true);
+  expect(result.finalHp).toBe(result.maxHp);
+  expect(result.restoredDie).toBe("available");
+  expect(result.lostDie).toBe("lost");
+});
+
+test("Path of Threads allows confirming five different rooms and completing the route at its linked objective room", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    const turn = dev.getTurn();
+    const dungeon = dev.getDungeon();
+    track.objectiveAssignments = { stage1: 4, stage2: 3 };
+    track.currentTurn = 2;
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "available"; });
+    const candidates = dungeon.cells.filter(cell => cell.card && cell.card.kind !== "judge" && cell.card.kind !== "objective-1").slice(0, 5);
+    const labels = [];
+    for (const room of candidates) {
+      room.revealed = true;
+      dungeon.teleportTo(room.position);
+      dev.selectRevealedDungeonRoom(room);
+      dev.renderDungeonView();
+      const button = [...document.querySelectorAll("#dungeon-interaction-controls button")].find(item => item.textContent === "Confirmar visita a esta sala");
+      if (!button) throw new Error("Falta interacción de visita para "+room.card.kind);
+      button.click();
+      const dialog = document.getElementById("fateweaver-objective-die-dialog");
+      const select = dialog.querySelector("select");
+      select.value = select.options[1].value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      dialog.querySelector("button:not(.secondary)").click();
+      labels.push(room.position);
+    }
+    const objectiveRoom = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
+    objectiveRoom.revealed = true;
+    dungeon.teleportTo(objectiveRoom.position);
+    dev.selectRevealedDungeonRoom(objectiveRoom);
+    dev.renderDungeonView();
+    const complete = [...document.querySelectorAll("#dungeon-interaction-controls button")].find(item => item.textContent === "Completar recorrido y recibir recompensa");
+    complete.click();
+    return {
+      visited: track.objectiveProgress.stage1.visitedRoomPositions,
+      positions: labels,
+      completed: track.objectiveProgress.stage1.journeyCompleted,
+      movementBonus: turn.character.journeyMovementBonus
+    };
+  });
+  expect(result.visited).toHaveLength(5);
+  expect(new Set(result.visited).size).toBe(5);
+  expect(result.visited).toEqual(result.positions);
+  expect(result.completed).toBe(true);
+  expect(result.movementBonus).toBe(true);
+});
