@@ -631,7 +631,7 @@ test("finishing turn one advances the track and resolves turn two generation exa
   });
   await page.getByRole("button", { name: "Finalizar turno" }).click();
   await expect(page.getByRole("heading", { name: "Turno 2 · Dados" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Turno 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Turno 2", exact: true })).toBeVisible();
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
