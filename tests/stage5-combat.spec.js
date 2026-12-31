@@ -257,7 +257,7 @@ test("a surviving enemy forces confirmation and clears all remaining dice and mo
   expect(result.movement).toBe(0);
 });
 
-test("multiple enemies in one room remain independent and the encounter stays blocked until all are defeated", async ({ page }) => {
+test("multiple enemies remain independent and the player may end the turn after defeating one", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -271,12 +271,21 @@ test("multiple enemies in one room remain independent and the encounter stays bl
     const redDice = turn.dice.filter(die => die.color === "red");
     redDice.forEach(die => { die.value = 6; die.status = "available"; });
     const firstResult = dev.Combat.resolve(first.id, { primary: [redDice[0].id] });
+    dev.renderDiceTurn();
     return { first: firstResult.value, pending: dev.getPendingEnemyCombat(), firstEnemy: dev.Enemies.getById(first.id), secondEnemy: dev.Enemies.getById(second.id), secondId: second.id };
   });
   expect(result.first.defeated).toBe(true);
   expect(result.firstEnemy.status).toBe("defeated");
   expect(result.secondEnemy.status).toBe("active");
   expect(result.pending.enemyIds).toContain(result.secondId);
+  expect(result.pending.defeatedThisTurn).toBe(true);
+  await expect(page.getByRole("button", { name: "Finalizar turno" })).toBeEnabled();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Finalizar turno" }).click();
+  const afterEnd = await page.evaluate(() => ({ pending: window.FateweaverDev.getPendingEnemyCombat(), phase: window.FateweaverDev.getTurn().phase, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
+  expect(afterEnd.pending).toBeNull();
+  expect(afterEnd.phase).toBe("ended");
+  expect(afterEnd.movement).toBe(0);
 });
 
 test("Destiny Mortal consumes two dice of value four or more and grants the defeated enemy reward", async ({ page }) => {
