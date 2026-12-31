@@ -1129,6 +1129,7 @@ const TurnFlow=(()=>{
  }
  function prepare(track,turn){
   if(!track||!turn||turn.phase!=="preparation")return Result.fail("INVALID_PREPARATION_STATE","Solo se puede resolver la preparación de un turno nuevo.");
+  if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno en preparación no coinciden.");
   const preparation=turn.preparation;
   if(!preparation)return Result.fail("MISSING_PREPARATION_STATE","El turno no contiene un estado de preparación.");
   if(preparation.resolved)return Result.ok({alreadyResolved:true,defeat:false,steps:preparation.completedSteps||[]});
