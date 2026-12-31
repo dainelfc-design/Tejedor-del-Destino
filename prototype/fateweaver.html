@@ -1383,49 +1383,45 @@ const EnemyActivation=(()=>{
 })();
 function activateDungeonEnemies(){return EnemyActivation.activate()}
 const Combat=(()=>{
- const clone=value=>JSON.parse(JSON.stringify(value));
+ function fail(code,message){return Result.fail(code,message)}
  function definition(enemy){return EnemyCatalog.find(item=>item.id===enemy.typeId)}
- function equippedWeapons(character){return ["primary","secondary"].map(slot=>({slot,id:character.equipment?.[slot],item:Catalogs.equipment[character.equipment?.[slot]]})).filter(x=>x.item?.type==="weapon")}
+ function equippedWeapons(character){return ["primary","secondary"].map(slot=>({slot,id:character.equipment?.[slot],item:Catalogs.equipment[character.equipment?.[slot]]})).filter(entry=>entry.item?.type==="weapon")}
  function rangeBonus(character){return (character.equipment?.accessories||[]).includes("aim-helm")?1:0}
  function targetModes(character,enemy){
-  const position=currentDungeonPosition()?.position;if(!position||!activeDungeon)return[];
+  if(!activeDungeon||!currentDungeonPosition())return[];
   const def=definition(enemy);if(!def)return[];
-  const distance=activeDungeon.distanceBetween(position,enemy.roomPosition);
-  const modes=[];
+  const from=currentDungeonPosition().position,to=enemy.roomPosition;
+  const distance=activeDungeon.distanceBetween(from,to),modes=[];
   for(const {item} of equippedWeapons(character)){
-   const range=item.range+rangeBonus(character);
+   const range=Number(item.range||0)+rangeBonus(character);
    if(item.mode==="melee"&&distance===0)modes.push("melee");
-   if(item.mode==="ranged"&&distance<=range&&activeDungeon.hasLineOfSight(position,enemy.roomPosition,range))modes.push("ranged");
-   if(item.mode==="magic"&&distance<=range&&activeDungeon.hasDirectPath(position,enemy.roomPosition,range))modes.push("magic");
+   if(item.mode==="ranged"&&distance<=range&&activeDungeon.hasLineOfSight(from,to,range))modes.push("ranged");
+   if(item.mode==="magic"&&distance<=range&&activeDungeon.hasDirectPath(from,to,range))modes.push("magic");
    if(item.mode==="dual"){
     if(distance===0)modes.push("melee");
-    if(distance<=range&&activeDungeon.hasDirectPath(position,enemy.roomPosition,range))modes.push("magic");
+    if(distance<=range&&activeDungeon.hasDirectPath(from,to,range))modes.push("magic");
    }
   }
   return [...new Set(modes)];
  }
- function getTargets(character){
-  return Enemies.getActive().filter(enemy=>targetModes(character,enemy).length>0).map(enemy=>({...enemy,modes:targetModes(character,enemy)}));
- }
- function fail(code,message){return Result.fail(code,message)}
+ function getTargets(character=activeTurn?.character){return character?Enemies.getActive().filter(enemy=>targetModes(character,enemy).length).map(enemy=>({...enemy,modes:targetModes(character,enemy)})):[]}
  function validateSlot(item,ids,dice,mode){
-  if(!ids.length)return Result.ok({dice:[],mode});
-  if(new Set(ids).size!==ids.length)return fail("DUPLICATE_DIE","Un dado no puede asignarse más de una vez.");
-  const selected=ids.map(id=>dice.find(d=>d.id===id));
-  if(selected.some(d=>!d||d.status!=="available"))return fail("DICE_UNAVAILABLE","Todos los dados asignados deben estar disponibles.");
+  if(!Array.isArray(ids)||new Set(ids).size!==ids.length)return fail("DUPLICATE_DIE","Un dado no puede asignarse más de una vez.");
+  const selected=ids.map(id=>dice.find(die=>die.id===id));
+  if(selected.some(die=>!die||die.status!=="available"))return fail("DICE_UNAVAILABLE","Todos los dados asignados deben estar disponibles.");
   if(item.type==="weapon"){
-   if(item.mode==="magic"||(item.mode==="dual"&&mode==="magic")){
-    if(mode!=="magic"&&item.mode==="dual")return fail("INVALID_MODE","Selecciona una modalidad válida para el Báculo Arcano.");
-    if(selected.length!==2||selected.some(d=>d.color!=="blue"))return fail("INVALID_WEAPON_DICE","El ataque mágico requiere exactamente dos dados azules.");
+   const magic=item.mode==="magic"||(item.mode==="dual"&&mode==="magic");
+   if(item.mode==="dual"&&!["magic","melee"].includes(mode))return fail("INVALID_MODE","Modalidad de arma inválida.");
+   if(magic){
+    if(ids.length!==2||selected.some(die=>die.color!=="blue"))return fail("INVALID_WEAPON_DICE","El ataque mágico requiere exactamente dos dados azules.");
    }else{
-    if(item.mode==="dual"&&mode!=="melee")return fail("INVALID_MODE","Selecciona una modalidad válida para el Báculo Arcano.");
-    if(selected.length<1||selected.length>2)return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
-    if(selected.some(d=>d.value>item.maxDie)||(item.mode!=="dual"&&selected.reduce((n,d)=>n+d.value,0)>item.maxSum))return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
+    if(ids.length<1||ids.length>2)return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
+    if(selected.some(die=>die.value>item.maxDie)||selected.reduce((sum,die)=>sum+die.value,0)>item.maxSum)return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
    }
   }else if(item.type==="armor"||item.type==="shield"){
-   if(selected.length!==1||selected[0].value>item.maxDie)return fail("INVALID_DEFENSE_DIE","La pieza defensiva requiere un dado que respete su límite.");
-  }
-  return Result.ok({dice:selected,mode});
+   if(ids.length!==1||selected[0].value>item.maxDie)return fail("INVALID_DEFENSE_DIE","La pieza defensiva requiere un dado que respete su límite.");
+  }else if(ids.length)return fail("INVALID_ASSIGNMENT","Esta pieza no admite dados.");
+  return Result.ok(selected);
  }
  function preview(enemyId,assignments={}){
   const enemy=Enemies.getById(enemyId),character=activeTurn?.character;
@@ -1434,51 +1430,51 @@ const Combat=(()=>{
   const modes=targetModes(character,enemy);if(!modes.length)return fail("OUT_OF_RANGE","Ninguna pieza equipada puede alcanzar a ese enemigo.");
   const used=[],weaponResults=[],defenseResults=[];
   for(const slot of ["primary","secondary"]){
-   const id=character.equipment?.[slot],item=Catalogs.equipment[id];if(!item)continue;
-   const ids=assignments[slot]||[],mode=assignments.modes?.[slot]||(item.mode==="dual"?"melee":item.mode);
-   if(item.type!=="weapon"||!ids.length)continue;
+   const id=character.equipment?.[slot],item=Catalogs.equipment[id];
+   if(item?.type!=="weapon")continue;
+   const ids=assignments[slot]||[];if(!ids.length)continue;
+   const mode=assignments.modes?.[slot]||(item.mode==="dual"?"melee":item.mode);
    if(!modes.includes(mode))return fail("OUT_OF_RANGE","La modalidad "+mode+" no puede alcanzar al enemigo.");
    const valid=validateSlot(item,ids,activeTurn.dice,mode);if(!valid.ok)return valid;
-   const selected=valid.value.dice;if(selected.some(d=>used.includes(d.id)))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
-   used.push(...selected.map(d=>d.id));
+   const selected=valid.value;if(selected.some(die=>used.includes(die.id)))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
+   used.push(...ids);
    const effects=item.effects||[];
    if(mode==="magic"){
-    let pure=Number(effects.find(e=>e.kind==="magic")?.value||0);
-    if(effects.some(e=>e.kind==="blue-five-if-any-pure")&&selected.some(d=>d.value>=5))pure+=1;
-    if(effects.some(e=>e.kind==="blue-five-each-pure"))pure+=selected.filter(d=>d.value>=5).length*Number(effects.find(e=>e.kind==="blue-five-each-pure").value||1);
-    pure+=(character.equipment.accessories||[]).includes("magic-orb")?1:0;
+    let pure=Number(effects.find(effect=>effect.kind==="magic")?.value||0);
+    if(effects.some(effect=>effect.kind==="blue-five-if-any-pure")&&selected.some(die=>die.value>=5))pure+=1;
+    if(effects.some(effect=>effect.kind==="blue-five-each-pure"))pure+=selected.filter(die=>die.value>=5).length*Number(effects.find(effect=>effect.kind==="blue-five-each-pure").value||1);
+    if((character.equipment.accessories||[]).includes("magic-orb"))pure+=1;
     weaponResults.push({slot,itemId:id,mode,dieIds:ids.slice(),attack:0,pure,damage:pure});
    }else{
-    let attack=selected.reduce((n,d)=>n+d.value,0);
-    const redBonus=Number(effects.find(e=>e.kind==="red-attack-per-die")?.value||0)*selected.filter(d=>d.color==="red").length;
-    const greenBonus=Number(effects.find(e=>e.kind==="green-attack-per-die")?.value||0)*selected.filter(d=>d.color==="green").length;
-    attack+=redBonus+greenBonus;
-    if(mode==="melee")attack+=(Equipment.getDerived(character).bonuses.warriorAttack||0)+Number(activeTurn.racialEffects?.adaptability?.attack||0);
-    if(mode==="melee"&&selected.some(d=>d.color==="red")&&(character.equipment.accessories||[]).includes("strength-ring"))attack+=selected.filter(d=>d.color==="red").length;
-    if(mode==="ranged"&&selected.some(d=>d.color==="green")&&(character.equipment.accessories||[]).includes("precision-ring"))attack+=selected.filter(d=>d.color==="green").length;
-    if(mode==="ranged"&&activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition)===0)attack-=1;
-    weaponResults.push({slot,itemId:id,mode,dieIds:ids.slice(),attack,pure:0,damage:Math.max(0,attack-EnemyCatalog.find(e=>e.id===enemy.typeId).defense)});
+    let attack=selected.reduce((sum,die)=>sum+die.value,0);
+    attack+=Number(effects.find(effect=>effect.kind==="red-attack-per-die")?.value||0)*selected.filter(die=>die.color==="red").length;
+    attack+=Number(effects.find(effect=>effect.kind==="green-attack-per-die")?.value||0)*selected.filter(die=>die.color==="green").length;
+    const derived=Equipment.getDerived(character);
+    if(mode==="melee")attack+=(derived.bonuses.warriorAttack||0)+Number(activeTurn.racialEffects?.adaptability?.attack||0);
+    if(mode==="melee"&&character.equipment.accessories?.includes("strength-ring"))attack+=selected.filter(die=>die.color==="red").length;
+    if(mode==="ranged"&&character.equipment.accessories?.includes("precision-ring"))attack+=selected.filter(die=>die.color==="green").length;
+    const distance=activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition);
+    if(mode==="ranged"&&distance===0)attack-=1;
+    weaponResults.push({slot,itemId:id,mode,dieIds:ids.slice(),attack,pure:0,damage:Math.max(0,attack-definition(enemy).defense)});
    }
   }
   for(const slot of ["armor","secondary"]){
-   const id=character.equipment?.[slot],item=Catalogs.equipment[id];if(!item||!(item.type==="armor"||item.type==="shield"))continue;
+   const id=slot==="armor"?character.equipment?.armor:character.equipment?.secondary,item=Catalogs.equipment[id];
+   if(!item||!["armor","shield"].includes(item.type))continue;
    const ids=assignments[slot]||[];if(!ids.length)continue;
    const valid=validateSlot(item,ids,activeTurn.dice);if(!valid.ok)return valid;
-   const die=valid.value.dice[0];if(used.includes(die.id))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
-   used.push(die.id);let defense=die.value;
-   if(die.color==="green")defense+=Number(item.effects.find(e=>e.kind==="green-defense")?.value||0);
-   if(die.color==="blue")defense+=Number(item.effects.find(e=>e.kind==="blue-defense")?.value||0);
-   if(die.color==="red")defense+=Number(item.effects.find(e=>e.kind==="red-defense")?.value||0);
+   const die=valid.value[0];if(used.includes(die.id))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
+   used.push(die.id);
+   let defense=die.value;
+   for(const effect of item.effects||[])if(effect.kind==="green-defense"&&die.color==="green"||effect.kind==="blue-defense"&&die.color==="blue"||effect.kind==="red-defense"&&die.color==="red")defense+=Number(effect.value||0);
    defenseResults.push({slot,itemId:id,dieId:die.id,defense});
   }
-  const physical=weaponResults.filter(x=>x.mode!=="magic").reduce((n,x)=>n+x.damage,0);
-  const magic=weaponResults.filter(x=>x.mode==="magic").reduce((n,x)=>n+x.pure,0);
-  const totalDamage=physical+magic,remainingHp=Math.max(0,enemy.hp-totalDamage);
-  const derived=Equipment.getDerived(character);
-  const permanent=(derived.permanentDefense||0)+Number(activeTurn.racialEffects?.adaptability?.defense||0)+Number(activeTurn.racialEffects?.damageReduction||0);
-  const defense=permanent+defenseResults.reduce((n,x)=>n+x.defense,0);
+  const physical=weaponResults.filter(item=>item.mode!=="magic").reduce((sum,item)=>sum+item.damage,0);
+  const magic=weaponResults.filter(item=>item.mode==="magic").reduce((sum,item)=>sum+item.pure,0);
+  const totalDamage=physical+magic,remainingHp=Math.max(0,enemy.hp-totalDamage),derived=Equipment.getDerived(character);
+  const defense=(derived.permanentDefense||0)+Number(activeTurn.racialEffects?.adaptability?.defense||0)+Number(activeTurn.racialEffects?.damageReduction||0)+defenseResults.reduce((sum,item)=>sum+item.defense,0);
   const modalities={};
-  weaponResults.forEach(result=>{modalities[result.mode]=(modalities[result.mode]||0)+result.damage});
+  weaponResults.forEach(item=>modalities[item.mode]=(modalities[item.mode]||0)+item.damage);
   let counterattack=null;
   if(remainingHp>0){
    const entries=Object.entries(modalities);
@@ -1486,14 +1482,17 @@ const Combat=(()=>{
     const maxDamage=Math.max(...entries.map(([,damage])=>damage));
     const tied=entries.filter(([,damage])=>damage===maxDamage).map(([mode])=>mode);
     const candidates=tied.map(mode=>{
-     const matching=weaponResults.filter(x=>x.mode===mode),dieValues=matching.flatMap(x=>x.dieIds.map(id=>activeTurn.dice.find(d=>d.id===id)?.value||0));
-     const enemyDef=definition(enemy),raw=enemyDef.counterattack[mode]+Math.max(0,...dieValues);
-     return{mode,raw,damage:Math.max(0,raw-defense)};
-    });
-    counterattack=candidates.sort((a,b)=>b.damage-a.damage)[0];
+     const matching=weaponResults.filter(item=>item.mode===mode);
+     const highestDie=Math.max(0,...matching.flatMap(item=>item.dieIds.map(id=>activeTurn.dice.find(die=>die.id===id)?.value||0)));
+     const enemyDef=definition(enemy);
+     const hasMagicSight=mode!=="magic"||activeDungeon.hasLineOfSight(enemy.roomPosition,currentDungeonPosition().position,16);
+     const raw=enemyDef.counterattack[mode]+highestDie;
+     return{mode,raw,damage:hasMagicSight?Math.max(0,raw-defense):null,canCounterattack:hasMagicSight,highestDie};
+    }).filter(item=>item.canCounterattack);
+    if(candidates.length)counterattack=candidates.sort((a,b)=>b.damage-a.damage)[0];
    }else{
     const enemyDef=definition(enemy),entry=Object.entries(enemyDef.counterattack).sort((a,b)=>b[1]-a[1])[0];
-    counterattack={mode:entry[0],raw:entry[1],damage:Math.max(0,entry[1]-defense)};
+    counterattack={mode:entry[0],raw:entry[1],damage:Math.max(0,entry[1]-defense),highestDie:0,canCounterattack:true};
    }
   }
   return Result.ok({enemy,weaponResults,defenseResults,physical,magic,totalDamage,remainingHp,defense,counterattack,usedDice:used,defeated:remainingHp===0});
@@ -1501,24 +1500,30 @@ const Combat=(()=>{
  function resolve(enemyId,assignments={}){
   if(!activeTurn||activeTurn.phase!=="actions")return fail("INVALID_PHASE","El combate solo puede resolverse durante la fase de acciones.");
   const result=preview(enemyId,assignments);if(!result.ok)return result;
-  const state=result.value,spent=state.usedDice.length?Dice.spend(activeTurn,state.usedDice):Result.ok([]);
+  const state=result.value;
+  const spent=state.usedDice.length?Dice.spend(activeTurn,state.usedDice):Result.ok([]);
   if(!spent.ok)return spent;
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
   if(applied.value.status==="defeated"){
-   const encounterRoom=pendingEnemyCombat?.roomPosition;
-   if(encounterRoom===applied.value.roomPosition){
-    const remaining=Enemies.getActiveAt(encounterRoom);
-    pendingEnemyCombat=remaining.length?{roomPosition:encounterRoom,enemyIds:remaining.map(item=>item.id),trigger:pendingEnemyCombat.trigger}:null;
+   const roomPosition=applied.value.roomPosition,remaining=Enemies.getActiveAt(roomPosition);
+   if(pendingEnemyCombat?.roomPosition===roomPosition){
+    pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;
     dungeonMovementBlocked=remaining.length>0;
    }
    EventLog.append("combate","Has derrotado a "+applied.value.name+". No realiza contraataque.");
-   return Result.ok({...state,enemy:applied.value,remainingEnemies:Enemies.getActiveAt(applied.value.roomPosition),defeated:true,turnMustEnd:false});
+   return Result.ok({...state,enemy:applied.value,remainingEnemies:remaining,defeated:true,turnMustEnd:false});
   }
   const damage=state.counterattack?.damage||0;
   activeTurn.character.hp=Math.max(0,activeTurn.character.hp-damage);
-  if(activeTurn.character.hp===0){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";pendingEnemyCombat=null;dungeonMovementBlocked=true;EventLog.append("partida","Derrota: el contraataque redujo la salud a 0.");}
-  else{activeTurn.pendingEnd={reason:"enemy-counterattack",mandatory:true};activeTurn.phase="combat-end-confirmation";dungeonMovementBlocked=true;}
-  EventLog.append("contraataque",applied.value.name+" sobrevive y contraataca mediante "+state.counterattack.mode+". Daño recibido: "+damage+".");
+  if(activeTurn.character.hp===0){
+   activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
+   pendingEnemyCombat=null;dungeonMovementBlocked=true;
+   EventLog.append("partida","Derrota: el contraataque redujo la salud a 0.");
+  }else{
+   activeTurn.pendingEnd={reason:"forced-after-combat",confirmationRequired:true,lostDice:activeTurn.dice.filter(die=>die.status==="available").length};
+   activeTurn.phase="combat-end-confirmation";dungeonMovementBlocked=true;
+  }
+  EventLog.append("contraataque",state.counterattack?applied.value.name+" sobrevive y contraataca mediante "+state.counterattack.mode+". Daño recibido: "+damage+".":applied.value.name+" sobrevive, pero no tiene línea de visión para devolver el ataque mágico.");
   return Result.ok({...state,enemy:applied.value,defeated:false,damageReceived:damage,turnMustEnd:true,defeat:activeTurn.character.hp===0});
  }
  return Object.freeze({getTargets,preview,resolve,targetModes});
