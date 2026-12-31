@@ -2375,17 +2375,36 @@ function renderDungeonRoomInteractions(){
   return;
  }
  if(room.card.kind==="judge"){
-  if(objectiveId===1&&progress?.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);return}
+  const objectiveNames={1:"Recuperar la Reliquia Perdida",2:"El destino roto",3:"Los ecos del destino",4:"El camino de los hilos"};
+  const objectiveDescriptions={
+   1:"Recuperar una reliquia oculta en la sala vinculada y devolverla a la Cámara del Juez antes de que termine el primer acto.",
+   2:"Derrotar a un enemigo, desactivar una trampa y visitar la sala del predecesor para rendirle respetos antes de que termine el acto.",
+   3:"Recuperar tres ecos dispersos por la mazmorra y reunirlos en la Cámara del Juez antes de que termine el acto.",
+   4:"Confirmar la visita a cinco salas diferentes y regresar a la Sala de Objetivo vinculada antes de que termine el acto."
+  };
+  addInteractionButton(panel,"Consulta del Objetivo",()=>{
+   if(!stage||!objectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
+   const deadline=stage===1?7:13,remaining=Math.max(0,deadline-activeTrack.currentTurn);
+   let details=objectiveDescriptions[objectiveId]||"Consulta los pasos del objetivo activo.";
+   const steps=[];
+   if(objectiveId===1&&progress)steps.push((progress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(progress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez");
+   if(objectiveId===2&&progress)steps.push((progress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(progress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(progress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
+   const body=objectiveNames[objectiveId]+".\\n\\n"+details+"\\n\\nTurnos restantes: "+remaining+(steps.length?"\\n\\n"+steps.join("\\n"):"");
+   showInfoNotification("Consulta del Objetivo",body);
+  });
+  addInteractionButton(panel,"Mirar al destino",()=>{
+   const fragments=Array.isArray(activeTurn.character.fragments)?activeTurn.character.fragments:[];
+   if(activeTurn.character.xp<5){showInfoNotification("Mirar al destino","Lo siento, aún no cuentas con la experiencia necesaria para mirar o aprender alguno de tus destinos. regresa más tarde.");return}
+   if(fragments.length>=4){showInfoNotification("Mirar al destino","Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.");return}
+   showInfoNotification("Mirar al destino","La consulta y sus costes están definidos, pero el catálogo de fragmentos y sus efectos todavía no se ha diseñado. Esta interacción aún no puede ofrecer opciones reales.");
+  });
   if(objectiveId===1&&progress?.relicFound&&!progress.relicDelivered){
-   const note=document.createElement("p");note.textContent="Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.";panel.append(note);
-   const button=addInteractionButton(panel,"Entregar la reliquia al sello",deliverRelic);return;
+   const note=document.createElement("p");note.textContent="Has encontrado la reliquia. Gasta un dado disponible de valor 4 o superior para colocarla en el sello.";panel.append(note);
+   addInteractionButton(panel,"Entregar la reliquia al sello",deliverRelic);
+  }else if(objectiveId===1&&progress?.relicDelivered){
+   const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);
   }
-  if(objectiveId===1&&!progress?.relicDelivered){
-   const objectiveRoom=activeDungeon.cells.find(cell=>cell.card?.kind==="objective-1");
-   const roomName=objectiveRoom?.card?.name||"sala vinculada al objetivo";
-   const button=addInteractionButton(panel,"Consultar al Juez",()=>showInfoNotification("El encargo del Juez","Debes encontrar la reliquia en la "+roomName+" y devolverla a esta Cámara antes de que termine la etapa. No se mostrará su ubicación: tendrás que descubrirla explorando."),true);
-   return;
-  }
+  return;
  }
  const actions={
   "room-02":{label:"Buscar",kind:"search"},
