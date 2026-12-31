@@ -1042,6 +1042,8 @@ const Track=(()=>{
   function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
+   if(state.currentTurn===6&&!state.objectiveResults?.[1])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","Debes resolver el Objetivo I antes de avanzar al turno 7.");
+   if(state.currentTurn===12&&!state.objectiveResults?.[2])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","Debes resolver el Objetivo II antes de avanzar al turno 13.");
    if(state.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
    state.currentTurn++;return Result.ok(turnInfo(state.currentTurn));
   }
@@ -1059,8 +1061,8 @@ const Track=(()=>{
   }
   function resolveStageObjective(state,stage,character){
    if(!state||![1,2].includes(stage)||!character)return Result.fail("INVALID_OBJECTIVE_RESOLUTION","No se puede resolver el objetivo de esta etapa.");
-   const expectedTurn=stage===1?7:13;
-   if(state.currentTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se resuelve al alcanzar el final de su etapa.");
+   const expectedTurn=stage===1?6:12;
+   if(state.currentTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se resuelve al finalizar el turno 6 o 12 de su etapa.");
    const previous=state.objectiveResults?.[stage];
    if(previous)return Result.ok({...previous,alreadyResolved:true,penaltyApplied:false});
    const objectiveId=objectiveIdForStage(state,stage),progress=state.objectiveProgress?.["stage"+stage];
