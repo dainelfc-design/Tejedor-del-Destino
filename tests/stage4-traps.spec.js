@@ -145,15 +145,17 @@ test("Instability lets the player exhaust any two available dice instead of taki
   expect(result).toEqual({ hp: 10, exhausted: 2, pending: "result" });
 });
 
-test("failing Derrumbe ends the turn immediately and loses remaining available dice", async ({ page }) => {
+test("failing Derrumbe immediately advances to the next turn after ending the current one", async ({ page }) => {
   await startGameInActions(page);
   await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-07", kind: "trap" } }));
   const result = await page.evaluate(() => ({
     phase: window.FateweaverDev.getTurn().phase,
-    reason: window.FateweaverDev.getTurn().endReason,
+    turnNumber: window.FateweaverDev.getTurn().turnNumber,
+    trackTurn: window.FateweaverDev.getTrackState().currentTurn,
     dice: [...new Set(window.FateweaverDev.getTurn().dice.map(d => d.status))]
   }));
-  expect(result).toEqual({ phase: "ended", reason: "collapse", dice: ["lost"] });
+  expect(result).toEqual({ phase: "preparation", turnNumber: 2, trackTurn: 2, dice: ["unrolled"] });
+  await expect(page.locator("#dungeon-trap-resolution")).toBeHidden();
   await expect(page.locator("#dungeon-trap-actions button")).toHaveCount(0);
 });
 
