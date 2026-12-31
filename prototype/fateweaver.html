@@ -1028,17 +1028,20 @@ const Track=(()=>{
    if(progress.respectsPaid)return Result.ok({alreadyPaid:true,completed:true});
    progress.respectsPaid=true;return Result.ok({alreadyPaid:false,completed:true});
   }
-  function recordObjective3Echo(state,stage,echo){
+  function recordObjective3Echo(state,stage,echo,roomKind){
    const allowed=["echoTrapRecovered","echoEnemyRecovered","echoPredecessorRecovered"];
    if(![1,2].includes(stage)||!allowed.includes(echo))return Result.fail("INVALID_OBJECTIVE_ECHO","Eco del destino no válido.");
+   const expectedRoom=echo==="echoTrapRecovered"?"trap":echo==="echoEnemyRecovered"?"enemy":roomKindForStage(stage);
+   if(roomKind!==expectedRoom)return Result.fail("INVALID_OBJECTIVE_ROOM","Este eco solo puede recuperarse en el tipo de habitación correspondiente.");
    if(objectiveIdForStage(state,stage)!==3)return Result.fail("OBJECTIVE_NOT_ASSIGNED","Los ecos del destino no están asignados a esta etapa.");
    if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
    const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
    const already=Boolean(progress[echo]);progress[echo]=true;
    return Result.ok({alreadyRecorded:already,echo,allRecovered:Boolean(progress.echoTrapRecovered&&progress.echoEnemyRecovered&&progress.echoPredecessorRecovered)});
   }
-  function deliverObjective3Echoes(state,stage){
+  function deliverObjective3Echoes(state,stage,roomKind){
    if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
+   if(roomKind!=="judge")return Result.fail("OBJECTIVE_DELIVERY_ROOM_REQUIRED","Los ecos solo pueden entregarse en la Cámara del Juez.");
    if(objectiveIdForStage(state,stage)!==3)return Result.fail("OBJECTIVE_NOT_ASSIGNED","Los ecos del destino no están asignados a esta etapa.");
    if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
    const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
@@ -1058,8 +1061,9 @@ const Track=(()=>{
    progress.visitedRoomPositions.push(roomPosition);
    return Result.ok({alreadyVisited:false,count:progress.visitedRoomPositions.length});
   }
-  function completeObjective4Journey(state,stage,character){
+  function completeObjective4Journey(state,stage,character,roomKind){
    if(![1,2].includes(stage)||!character)return Result.fail("INVALID_OBJECTIVE_COMPLETION","No se puede completar este recorrido.");
+   if(roomKind!==roomKindForStage(stage))return Result.fail("OBJECTIVE_COMPLETION_ROOM_REQUIRED","Debes regresar a la Sala de Objetivo vinculada para completar el recorrido.");
    if(objectiveIdForStage(state,stage)!==4)return Result.fail("OBJECTIVE_NOT_ASSIGNED","El camino de los hilos no está asignado a esta etapa.");
    if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
    const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
@@ -2479,7 +2483,7 @@ function recoverObjective3Echo(stage,echo,room){
  if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==3||!Track.isStageActive(activeTrack,stage)||!room)return;
  const key=({trap:"echoTrapRecovered",enemy:"echoEnemyRecovered",predecessor:"echoPredecessorRecovered"})[echo];
  if(!key||progress[key])return;
- const record=()=>Track.recordObjective3Echo(activeTrack,stage,key);
+ const record=()=>Track.recordObjective3Echo(activeTrack,stage,key,room.card.kind);
  if(echo==="enemy"){
   if(room.card.kind!=="enemy"||Enemies.getActiveAt(room.position).length||activeTurn.character.hp<=0)return;
   const saved=record();if(!saved.ok||saved.value.alreadyRecorded)return;
@@ -2503,7 +2507,7 @@ function recoverObjective3Echo(stage,echo,room){
 function deliverObjective3Echoes(stage){
  const progress=activeTrack?.objectiveProgress?.["stage"+stage];
  if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==3)return;
- const delivered=Track.deliverObjective3Echoes(activeTrack,stage);
+ const delivered=Track.deliverObjective3Echoes(activeTrack,stage,selectedDungeonRoom()?.card?.kind);
  if(!delivered.ok){showInfoNotification("No se pueden entregar los ecos",delivered.error.message);return}
  if(delivered.value.alreadyDelivered)return;
  const before=activeTurn.character.hp;activeTurn.character.hp=activeTurn.character.maxHp;
@@ -2528,7 +2532,7 @@ function confirmObjective4Visit(stage,room){
 function completeObjective4Journey(stage){
  const progress=activeTrack?.objectiveProgress?.["stage"+stage];
  if(!progress||Track.objectiveIdForStage(activeTrack,stage)!==4)return;
- const completed=Track.completeObjective4Journey(activeTrack,stage,activeTurn.character);
+ const completed=Track.completeObjective4Journey(activeTrack,stage,activeTurn.character,selectedDungeonRoom()?.card?.kind);
  if(!completed.ok){showInfoNotification("No se pudo completar el recorrido",completed.error.message);return}
  if(completed.value.alreadyCompleted)return;
  EventLog.append("objetivo","Completaste el recorrido de cinco salas. Los dados rojos y azules conceden ahora 1 punto de movimiento adicional.");
