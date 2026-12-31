@@ -49,6 +49,9 @@ test("race cards show colored die faces and HP with a heart", async ({ page }) =
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   const human = page.locator('#race-list .race[data-race-id="human"]');
+  await expect(human).toContainText("Fuerza");
+  await expect(human).toContainText("Destreza");
+  await expect(human).toContainText("Intelecto");
   await expect(human.locator(".race-die.red")).toHaveText("2");
   await expect(human.locator(".race-die.green")).toHaveText("1");
   await expect(human.locator(".race-die.blue")).toHaveText("2");
@@ -147,6 +150,7 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
       fiveRows: [...new Set(five.map(d => Math.round(d.y)))].length,
       fiveTop: five.slice(0, 3).every(d => Math.abs(d.y - five[0].y) < 1),
       fiveBottom: Math.abs(five[3].y - five[4].y) < 1,
+      fiveBottomCentered: Math.abs(((five[3].x + five[3].width / 2) + (five[4].x + five[4].width / 2)) / 2 - (pool.getBoundingClientRect().x + pool.getBoundingClientRect().width / 2)) < 1,
       sixRows: [...new Set(six.map(d => Math.round(d.y)))].length,
       sixTop: six.slice(0, 3).every(d => Math.abs(d.y - six[0].y) < 1),
       sixBottom: six.slice(3).every(d => Math.abs(d.y - six[3].y) < 1),
@@ -157,6 +161,7 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
   expect(result.fiveRows).toBe(2);
   expect(result.fiveTop).toBe(true);
   expect(result.fiveBottom).toBe(true);
+  expect(result.fiveBottomCentered).toBe(true);
   expect(result.sixRows).toBe(2);
   expect(result.sixTop).toBe(true);
   expect(result.sixBottom).toBe(true);
