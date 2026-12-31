@@ -84,7 +84,7 @@ test("the selected equipment preview places its icon beside the item name", asyn
   await expect(preview.locator(".equipment-preview-name")).not.toBeEmpty();
 });
 
-test("the selected palette adapts window, cards, typography, and text color", async ({ page }) => {
+test("the selected palette adapts window, cards, and text color while keeping typography consistent", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   const before = await page.evaluate(() => {
@@ -102,8 +102,8 @@ test("the selected palette adapts window, cards, typography, and text color", as
     const cardStyle = getComputedStyle(document.querySelector("#race-list .race"));
     return { font: body.fontFamily, color: body.color, window: windowStyle.backgroundImage, card: cardStyle.backgroundImage };
   });
-  expect(after.font).toContain("Verdana");
-  expect(after.font).not.toBe(before.font);
+  expect(after.font).toBe(before.font);
+  expect(after.font).toContain("Inter");
   expect(after.color).not.toBe(before.color);
   expect(after.window).not.toBe(before.window);
   expect(after.card).not.toBe(before.card);
