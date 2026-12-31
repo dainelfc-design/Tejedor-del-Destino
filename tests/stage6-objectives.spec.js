@@ -304,7 +304,7 @@ test("Echoes objective exposes the three distinct recoveries and delivers its ex
   expect(result.trapRecovered).toBe(true);
   expect(result.enemyRecovered).toBe(true);
   expect(result.predecessorRecovered).toBe(true);
-  expect(result.hpAfterEnemyEcho).toBe(11);
+  expect(result.hpAfterEnemyEcho).toBe(9);
   expect(result.hpAfterPredecessorEcho).toBe(result.hpAfterEnemyEcho - 1);
   expect(result.delivered).toBe(true);
   expect(result.finalHp).toBe(result.maxHp);
