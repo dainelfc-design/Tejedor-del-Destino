@@ -734,45 +734,46 @@ test("TurnFlow resolves objective III failure and advances the stage without lea
   expect(result.progress).toBeNull();
 });
 
-test("turn 13 preparation stays blocked until the Judge encounter exists", async ({ page }) => {
+test("turn 13 preparation summons Met Atron once and unlocks the initial roll", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    const track = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.999999 });
-    track.objectiveAssignments = { stage1: 1, stage2: 2 };
+    const track = dev.getTrackState();
     track.currentTurn = 12;
-    dev.Track.recordObjective2Milestone(track, 2, "enemyDefeated");
-    dev.Track.recordObjective2Milestone(track, 2, "trapDisabled");
-    dev.Track.recordPredecessorRespects(track, 2);
-    dev.Track.resolveStageObjective(track, 2, { xp: 0 });
+    track.objectiveResults[2] = { stage: 2, objectiveId: 2, completed: true, penaltyApplied: false };
+    track.objectiveChecks[2] = true;
     track.currentTurn = 13;
     const turn = dev.Turn.start(dev.getTurn().character, { turnNumber: 13 }).value;
     const mismatchedTurn = dev.Turn.start(dev.getTurn().character, { turnNumber: 12 }).value;
     const mismatch = dev.TurnFlow.prepare(track, mismatchedTurn);
     const prepared = dev.TurnFlow.prepare(track, turn);
-    dev.Track.summonJudge(track);
-    const afterFlagOnly = dev.TurnFlow.prepare(track, turn);
+    const judge = dev.Enemies.getJudge();
+    const rolled = dev.Turn.completePreparation(turn);
     return {
       mismatch: mismatch.error?.code,
-      code: prepared.error?.code,
-      afterFlagOnly: afterFlagOnly.error?.code,
+      prepared: prepared.ok,
+      steps: prepared.value?.steps,
+      judge: judge && { typeId: judge.typeId, name: judge.name, hp: judge.hp, roomPosition: judge.roomPosition },
       judgeSummoned: track.judgeSummoned,
+      judgeActivationStarted: track.judgeActivationStarted,
       turn: track.currentTurn,
       phase: turn.phase,
       preparationResolved: turn.preparation.resolved,
-      externalPending: turn.preparation.externalPending
+      externalPending: turn.preparation.externalPending,
+      rolled: rolled.ok
     };
   });
-  expect(result).toEqual({
-    mismatch: "TRACK_TURN_MISMATCH",
-    code: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
-    afterFlagOnly: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
-    judgeSummoned: true,
-    turn: 13,
-    phase: "preparation",
-    preparationResolved: false,
-    externalPending: true
-  });
+  expect(result.mismatch).toBe("TRACK_TURN_MISMATCH");
+  expect(result.prepared).toBe(true);
+  expect(result.steps).toEqual(["announce-turn", "summon-judge"]);
+  expect(result.judge).toMatchObject({ typeId: "met-atron", name: "Met Atron", hp: 16 });
+  expect(result.judgeSummoned).toBe(true);
+  expect(result.judgeActivationStarted).toBe(false);
+  expect(result.turn).toBe(13);
+  expect(result.phase).toBe("rolling");
+  expect(result.preparationResolved).toBe(true);
+  expect(result.externalPending).toBe(false);
+  expect(result.rolled).toBe(true);
 });
 
 test("stage objective resolution records a single result, applies the relic carry reward once, and clears operational progress", async ({ page }) => {
