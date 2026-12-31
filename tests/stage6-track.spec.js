@@ -47,9 +47,19 @@ test("track advances one turn at a time and stops after turn 18", async ({ page 
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState();
+    const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
+    state.objectiveAssignments = { stage1: 2, stage2: 2 };
+    const character = { xp: 0 };
     const turns = [state.currentTurn];
     for (let index = 0; index < 17; index++) {
+      if (state.currentTurn === 6 || state.currentTurn === 12) {
+        const stage = state.currentTurn === 6 ? 1 : 2;
+        track.recordObjective2Milestone(state, stage, "enemyDefeated");
+        track.recordObjective2Milestone(state, stage, "trapDisabled");
+        track.recordPredecessorRespects(state, stage);
+        const resolution = track.resolveStageObjective(state, stage, character);
+        if (!resolution.ok) throw new Error(resolution.error.message);
+      }
       const next = track.advance(state);
       if (!next.ok) throw new Error(next.error.message);
       turns.push(state.currentTurn);
