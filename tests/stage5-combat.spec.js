@@ -294,7 +294,6 @@ test("Destiny Mortal consumes two dice of value four or more and grants the defe
   });
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    dev.renderDungeonRoomDetails();
     dev.renderDungeonView();
   });
   await page.getByRole("button", { name: "Destino Mortal · eliminar enemigo" }).click();
