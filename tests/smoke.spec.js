@@ -101,6 +101,7 @@ test("the Stage 1 setup remains usable at a mobile viewport", async ({ page }) =
 test("dice keep their attribute colors and controls sit directly below a 3+2/3+3 layout", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
+    document.querySelector("#view-dice").classList.remove("hidden");
     const pool = document.querySelector("#dice-pool");
     const controls = document.querySelector("#dice-controls");
     const colors = ["red", "green", "blue", "red", "green", "blue"];
