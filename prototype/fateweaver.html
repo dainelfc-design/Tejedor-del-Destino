@@ -1442,9 +1442,20 @@ function finishTurnEndUI(){
  let message="Comienza el turno "+activeTurn.turnNumber+".";
  const resolved=transition.value.objectiveResolution;
  if(resolved){
-  message=(resolved.completed?"El objetivo de la etapa "+resolved.stage+" se ha completado. ":"El objetivo de la etapa "+resolved.stage+" ha fallado; la penalización correspondiente queda registrada. ");
-  if(resolved.experienceAwarded)message+="La reliquia transportada se ha consumido y obtienes +1 XP. ";
-  message+="Comienza el turno "+activeTurn.turnNumber+".";
+  if(resolved.objectiveId===2){
+   message=resolved.completed
+    ?"Has conseguido superar a tu predecesor, volviéndote más fuerte en el proceso. Continúa para descubrir a qué prueba te enfrentarás a continuación."
+    :"Al parecer no podrás escapar del destino que se rompió hace tanto tiempo, ¿acaso podrás superarlo en la prueba venidera? Pero el Juez no esperará a eso, y continuará fortaleciéndose.";
+  }else if(resolved.objectiveId===1){
+   message=resolved.completed
+    ?"Has fortalecido el sello y completado el objetivo de la reliquia."
+    :resolved.experienceAwarded
+     ?"No conseguiste fortalecer el sello. La reliquia se ha fundido contigo y te concede +1 XP; el Juez se fortalece por el objetivo incumplido."
+     :"No conseguiste recuperar la reliquia a tiempo. El Juez se fortalece por el objetivo incumplido.";
+  }else{
+   message="El objetivo de la etapa "+resolved.stage+" se ha resuelto.";
+  }
+  message+=" Comienza el turno "+activeTurn.turnNumber+".";
  }
  if(preparation.value.steps.includes("generate-enemy"))message+=" El evento del track ha generado un enemigo en la Cámara del Juez.";
  if(preparation.value.steps.includes("activate-enemies"))message+=" Los enemigos han resuelto su activación.";
