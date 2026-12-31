@@ -131,11 +131,11 @@ test("turns 7 and 13 remain blocked until their objective checks and track event
 
   expect(result).toHaveLength(2);
   expect(result[0]).toMatchObject({
-    ok: true, turnNumber: 7, objectiveCheck: 1, externalPending: true,
+    ok: true, turnNumber: 7, objectiveCheck: true, externalPending: true,
     prematureRollCode: "PREPARATION_EVENT_PENDING", phaseAfterAttempt: "preparation"
   });
   expect(result[1]).toMatchObject({
-    ok: true, turnNumber: 13, objectiveCheck: 2, externalPending: true,
+    ok: true, turnNumber: 13, objectiveCheck: true, externalPending: true,
     prematureRollCode: "PREPARATION_EVENT_PENDING", phaseAfterAttempt: "preparation"
   });
 });
