@@ -481,6 +481,21 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - No deben existir valores, contadores ni estados paralelos mantenidos exclusivamente por la interfaz. La pestaña refleja la fuente única de verdad de las reglas y del estado de la partida.
 - Esta sección define la organización y el comportamiento informativo de la pestaña; no inventa estadísticas para los Jueces ni completa las fichas que permanecen pendientes de diseño en la sección 25.1.
 
+### 2.8. Configuración global de la aplicación
+
+**CONFIRMADO — ALCANCE DEL CONTROL FLOTANTE DE CONFIGURACIÓN.** La aplicación tendrá un único botón flotante de configuración, separado de la navegación principal y de los controles propios de la partida. Su función exclusiva será reunir preferencias globales de presentación y funcionamiento de la aplicación.
+
+- El botón abrirá un panel compacto superpuesto al contenido, sin reservar espacio permanente ni desplazar la vista activa.
+- La sección **Apariencia** permitirá cambiar el tema visual. La selección del tema dejará de ocupar un botón flotante independiente y pasará a estar dentro de este panel.
+- El panel podrá incorporar preferencias globales adicionales, como volumen general, música, efectos de sonido y opciones de accesibilidad o presentación, cuando esas funciones existan.
+- El control no será un centro de gestión de partida ni un menú de acciones del juego. No incluirá guardar/cargar partida, datos de sesión, tiempo de ejecución, duración de la partida, estadísticas del jugador ni controles de turno, personaje, mazmorra, combate u objetivos.
+- El registro cronológico de acontecimientos de la partida —tiradas, movimientos, ataques, daños, recompensas, objetivos y finales— seguirá perteneciendo al espacio de juego y se consultará desde allí. No se trasladará al panel de configuración. Las herramientas de diagnóstico técnico, si se exponen en algún momento, se distinguirán expresamente del historial de acontecimientos de la partida.
+- Las funciones que todavía no estén implementadas no se mostrarán como controles inactivos o promesas funcionales; se incorporarán cuando tengan un comportamiento real definido.
+
+El botón y su panel deberán ser compactos, adaptables a móviles y no cubrir controles esenciales. El panel se cerrará al elegir una preferencia o al volver a pulsar el botón principal. La implementación visual concreta y el orden de sus opciones podrán ajustarse sin ampliar su alcance funcional.
+
+**Separación obligatoria de responsabilidades:** la navegación global cambia entre Mazmorra, Personaje, Objetivos y Ayuda; la navegación interna de Mazmorra lleva a sus subsecciones; el botón de configuración modifica preferencias globales. Ninguno sustituye ni absorbe las funciones de los otros controles.
+ 
 ## 3. La ficha del personaje es la fuente única de verdad
 
 **ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
