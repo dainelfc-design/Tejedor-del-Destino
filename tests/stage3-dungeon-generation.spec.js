@@ -545,7 +545,8 @@ test("movement spends a die, asks for a valid room orientation and enters only a
   await expect(page.locator("#dungeon-grid button:not(:disabled)")).toHaveCount(0);
   await expect(page.locator("#dungeon-start-movement")).toBeDisabled();
   const options=page.locator("#dungeon-orientation-options button");
-  await expect(options).toHaveCount(/180/.test(await options.allTextContents().then(x=>x.join(" ")))?2:1);
+  const validOrientations=await page.evaluate(()=>window.FateweaverDev.getPendingDungeonReveal().rotations.length);
+  await expect(options).toHaveCount(validOrientations);
   await options.first().click();
   await expect(page.locator("#dungeon-confirm-orientation")).toBeEnabled();
   await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
