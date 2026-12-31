@@ -216,6 +216,7 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await page.locator("#dungeon-orientation-options button").first().click();
   await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  await expect(page.getByRole("dialog", { name: "Seleccionar enemigo" })).toBeVisible();
   const result = await page.evaluate(position => ({
     hp: window.FateweaverDev.getTurn().character.hp,
     enemies: window.FateweaverDev.Enemies.getActiveAt(position),
