@@ -48,6 +48,7 @@ test("Buscar recupera una pieza del descarte y aplica el cambio contextual de eq
     const character = window.FateweaverDev.getTurn().character;
     character.deck = character.deck.filter(id => id !== "rapier");
     character.discard = ["rapier"];
+    window.FateweaverDev.renderDungeonView();
   });
   await page.getByRole("button", { name: "Buscar" }).click();
   await page.getByLabel("Dado para Buscar").selectOption({ index: 1 });
