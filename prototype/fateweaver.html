@@ -495,9 +495,10 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
       function beginMovement(color, options={}) {
         const points = color==="red" || color==="blue" ? 1 :
           color==="green" ? (options.greenReduced ? 1 : 2) : 0;
+        const bonus=options.threadPathBonus&&(color==="red"||color==="blue")?1:0;
         if (!points) throw new RangeError("El color del dado de movimiento no es válido.");
-        movementPoints += points;
-        return {position:{...playerPosition},movementPoints,added:points};
+        movementPoints += points+bonus;
+        return {position:{...playerPosition},movementPoints,added:points+bonus};
       }
       function moveTo(x,y) {
         if (movementPoints<1) throw new Error("No quedan puntos de movimiento.");
@@ -988,7 +989,7 @@ const Track=(()=>{
   }
   function createState(options={}){
    const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
-   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
+   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
   }
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
   function roomKindForStage(stage){return stage===1?"objective-1":stage===2?"objective-2":null}
@@ -1027,6 +1028,46 @@ const Track=(()=>{
    if(progress.respectsPaid)return Result.ok({alreadyPaid:true,completed:true});
    progress.respectsPaid=true;return Result.ok({alreadyPaid:false,completed:true});
   }
+  function recordObjective3Echo(state,stage,echo){
+   const allowed=["echoTrapRecovered","echoEnemyRecovered","echoPredecessorRecovered"];
+   if(![1,2].includes(stage)||!allowed.includes(echo))return Result.fail("INVALID_OBJECTIVE_ECHO","Eco del destino no válido.");
+   if(objectiveIdForStage(state,stage)!==3)return Result.fail("OBJECTIVE_NOT_ASSIGNED","Los ecos del destino no están asignados a esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   const already=Boolean(progress[echo]);progress[echo]=true;
+   return Result.ok({alreadyRecorded:already,echo,allRecovered:Boolean(progress.echoTrapRecovered&&progress.echoEnemyRecovered&&progress.echoPredecessorRecovered)});
+  }
+  function deliverObjective3Echoes(state,stage){
+   if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
+   if(objectiveIdForStage(state,stage)!==3)return Result.fail("OBJECTIVE_NOT_ASSIGNED","Los ecos del destino no están asignados a esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if(!progress.echoTrapRecovered||!progress.echoEnemyRecovered||!progress.echoPredecessorRecovered)return Result.fail("OBJECTIVE_ECHOES_INCOMPLETE","Debes recuperar los tres ecos antes de entregarlos.");
+   if(progress.echoesDelivered)return Result.ok({alreadyDelivered:true,completed:true});
+   progress.echoesDelivered=true;return Result.ok({alreadyDelivered:false,completed:true});
+  }
+  function recordObjective4RoomVisit(state,stage,roomPosition,roomKind){
+   if(![1,2].includes(stage)||!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_OBJECTIVE_VISIT","La habitación indicada no es válida.");
+   if(objectiveIdForStage(state,stage)!==4)return Result.fail("OBJECTIVE_NOT_ASSIGNED","El camino de los hilos no está asignado a esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   if(roomKind==="judge"||roomKind===roomKindForStage(stage))return Result.fail("OBJECTIVE_ROOM_EXCLUDED","La Cámara del Juez y la Sala de Objetivo vinculada no cuentan para el recorrido.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if(!Array.isArray(progress.visitedRoomPositions))progress.visitedRoomPositions=[];
+   if(progress.visitedRoomPositions.includes(roomPosition))return Result.ok({alreadyVisited:true,count:progress.visitedRoomPositions.length});
+   if(progress.visitedRoomPositions.length>=5)return Result.fail("OBJECTIVE_VISIT_LIMIT","Ya has confirmado cinco salas diferentes.");
+   progress.visitedRoomPositions.push(roomPosition);
+   return Result.ok({alreadyVisited:false,count:progress.visitedRoomPositions.length});
+  }
+  function completeObjective4Journey(state,stage,character){
+   if(![1,2].includes(stage)||!character)return Result.fail("INVALID_OBJECTIVE_COMPLETION","No se puede completar este recorrido.");
+   if(objectiveIdForStage(state,stage)!==4)return Result.fail("OBJECTIVE_NOT_ASSIGNED","El camino de los hilos no está asignado a esta etapa.");
+   if(!isStageActive(state,stage))return Result.fail("OBJECTIVE_STAGE_INACTIVE","La etapa del objetivo ya no está activa.");
+   const progress=state.objectiveProgress?.["stage"+stage];if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el estado del objetivo.");
+   if((progress.visitedRoomPositions||[]).length<5)return Result.fail("OBJECTIVE_VISITS_INCOMPLETE","Debes confirmar cinco salas diferentes antes de completar el recorrido.");
+   if(progress.journeyCompleted)return Result.ok({alreadyCompleted:true,completed:true});
+   progress.journeyCompleted=true;character.journeyMovementBonus=true;
+   return Result.ok({alreadyCompleted:false,completed:true,movementBonusGranted:true});
+  }
   function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
@@ -1054,6 +1095,10 @@ const Track=(()=>{
     if(!completed&&progress.relicFound){experienceAwarded=1;character.xp=Number(character.xp||0)+1;relicConsumed=true;}
    }else if(objectiveId===2){
     completed=Boolean(progress.respectsPaid);
+   }else if(objectiveId===3){
+    completed=Boolean(progress.echoesDelivered);
+   }else if(objectiveId===4){
+    completed=Boolean(progress.journeyCompleted);
    }else{
     return Result.fail("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED","La resolución automática de este objetivo aún no está implementada; no se ha modificado su progreso ni aplicado una penalización.");
    }
@@ -1073,7 +1118,7 @@ const Track=(()=>{
   }
   function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");state.judgeDefeated=true;return Result.ok({victory:true})}
   function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
-  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,roomKindForStage,stageForRoomKind,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,resolveStageObjective,summonJudge,markJudgeDefeated,normalEnemyBonus});
+  return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,roomKindForStage,stageForRoomKind,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,recordObjective3Echo,deliverObjective3Echoes,recordObjective4RoomVisit,completeObjective4Journey,resolveStageObjective,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 function recordObjective2GameplayMilestone(milestone){
  if(!activeTrack)return false;
@@ -1095,7 +1140,7 @@ function enemyDefinitionForTrack(enemyOrId){
 }
 const Turn={
  start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
- completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(!state.preparation?.resolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver la preparación completa del turno antes de lanzar los dados.");state.phase="rolling";return Dice.rollInitial(state)},
+ completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(!state.preparation?.resolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver la preparación completa del turno antes de lanzar los dados.");state.phase="rolling";const rolled=Dice.rollInitial(state);if(rolled.ok)state.initialAvailableDiceIds=state.dice.filter(die=>die.status==="available").map(die=>die.id);return rolled},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
   if(reason==="collapse"){state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=reason;return Result.ok({ended:true,confirmationRequired:false})}
@@ -2804,7 +2849,7 @@ function spendMovementDie(){
  if(!die)throw new Error("Selecciona un dado disponible.");
  const spent=Dice.spend(activeTurn,[id]);if(!spent.ok)throw new Error(spent.error.message);
  const armor=activeTurn.character.equipment?.armor,reduced=armor==="warrior-chest"||armor==="scale-armor";
- const result=activeDungeon.beginMovement(die.color,{greenReduced:reduced});
+ const result=activeDungeon.beginMovement(die.color,{greenReduced:reduced,threadPathBonus:Boolean(activeTurn.character.journeyMovementBonus)});
  EventLog.append("movimiento","Dado "+die.color+" gastado para movimiento; "+result.added+" punto(s) añadidos.");
 }
 function confirmDungeonMove(){
