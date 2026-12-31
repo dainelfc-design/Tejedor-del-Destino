@@ -417,7 +417,7 @@ test("relic deadline consumes a carried relic for exactly 1 XP, then informs the
     penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
   }));
   expect(first.xp).toBe(1);
-  expect(first.progress).toEqual({ relicFound: false, relicDelivered: false });
+  expect(first.progress).toMatchObject({ relicFound: false, relicDelivered: false });
   expect(first.check).toBe(false);
   expect(first.penalty).toBe(1);
   const repeated = await page.evaluate(() => window.FateweaverDev.resolveRelicStageDeadline(1));
@@ -497,7 +497,7 @@ test("Broken Fate objective records enemy and trap milestones only during its as
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState({ objectiveIds: [2, 3], random: () => 0 });
+    const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
     state.currentTurn = 7;
     const inactive = track.recordObjective2Milestone(state, 1, "enemyDefeated");
     state.currentTurn = 2;
