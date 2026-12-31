@@ -1211,6 +1211,7 @@ function applyTrapDamage(amount){
  EventLog.append("daño","La trampa causa "+damage+" de daño"+(damage!==amount?" (reducido desde "+amount+").":"."));
  if(activeTurn.character.hp===0){
   activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
+  document.getElementById("turn-notice").textContent="Derrota: tu salud ha llegado a 0.";
   pendingTrapActivation.status="defeat";
   pendingTrapActivation.resultMessage="Tu salud ha llegado a 0. Has sido derrotado y la partida termina inmediatamente.";
   EventLog.append("partida","Derrota: la salud del personaje llegó a 0.");
@@ -1227,6 +1228,7 @@ function resolveTrapFailure(choice=null){
  }else if(failure.kind==="collapse"){
   Turn.requestEnd(activeTurn,"collapse");
   pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="Has fallado la prueba de Derrumbe. El turno termina inmediatamente.";
+  document.getElementById("turn-notice").textContent="Fallo de Derrumbe: el turno ha terminado.";
   EventLog.append("trampa","Fallo de Derrumbe: el turno termina inmediatamente.");
  }else if(failure.kind==="instability-choice"){
   if(choice==="damage"){
@@ -1269,7 +1271,7 @@ function continueAfterTrap(){
  pendingTrapActivation=null;dungeonMovementBlocked=false;
  const movement=activeDungeon.getMovementState();
  document.getElementById("dungeon-movement-note").textContent="La trampa se ha resuelto. El movimiento puede continuar; te quedan "+movement.movementPoints+" punto(s).";
- renderDiceTurn();renderDungeonView();
+ renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
 function renderDungeonTrapResolution(){
  const panel=document.getElementById("dungeon-trap-resolution");
@@ -1293,7 +1295,8 @@ function renderDungeonTrapResolution(){
  }else if(pendingTrapActivation.status==="confirm-instability-damage"){
   addAction("Confirmar y recibir daño",()=>resolveTrapFailure("damage"));
  }else if(pendingTrapActivation.status==="result"){
-  addAction("Continuar movimiento",continueAfterTrap);
+  if(activeTurn?.phase==="actions")addAction("Continuar movimiento",continueAfterTrap);
+  else message.textContent+=" El turno ha terminado.";
  }else if(pendingTrapActivation.status==="defeat"){
   message.textContent=pendingTrapActivation.resultMessage;
  }
