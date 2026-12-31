@@ -299,6 +299,8 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(delivery.secondDie).toBe("exhausted");
   const deliveryMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
   expect(deliveryMarker).toContain("Estado: Sello fortalecido");
+  const chamberState = await page.evaluate(() => document.querySelector("#dungeon-interaction-controls").textContent);
+  expect(chamberState).toContain("El sello está fortalecido. Has completado el objetivo de la reliquia.");
 });
 
 test("relic interaction explains when no die meets the 4+ requirement", async ({ page }) => {
