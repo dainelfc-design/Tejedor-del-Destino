@@ -1452,7 +1452,7 @@ function finishTurnEndUI(){
   message+=" Comienza el turno "+activeTurn.turnNumber+".";
  }
  const preparation=TurnFlow.prepare(activeTrack,activeTurn);
- renderDungeonView();renderDiceTurn();
+ renderCharacterTab();renderDungeonView();renderDiceTurn();
  if(!preparation.ok){
   showInfoNotification("Preparación del turno bloqueada",message+" "+preparation.error.message);return;
  }
