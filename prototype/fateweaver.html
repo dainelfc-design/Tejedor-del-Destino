@@ -1757,7 +1757,7 @@ function renderEnemyCombatControls(panel,room,isCurrent){
  const list=forced?[...roomCandidates,...candidates.filter(enemy=>enemy.roomPosition!==room.position)]:roomCandidates;
  if(!list.length)return false;
  const heading=document.createElement("h4");heading.textContent=forced?"Encuentro obligatorio":"Enemigos al alcance";panel.append(heading);
- if(forced){const note=document.createElement("p");note.textContent="El movimiento está interrumpido. Selecciona un enemigo que puedas alcanzar; derrota a los enemigos de esta habitación para reanudarlo.";panel.append(note)}
+ if(forced){const note=document.createElement("p");note.textContent=pendingEnemyCombat.defeatedThisTurn?"Ya derrotaste al menos a un enemigo. Puedes finalizar el turno o continuar combatiendo; el movimiento se reanuda cuando no queden enemigos en esta habitación.":"El movimiento está interrumpido. Derrota a un enemigo para poder finalizar voluntariamente el turno o continuar combatiendo.";panel.append(note)}
  list.forEach(enemy=>{
   const remote=enemy.roomPosition!==room.position;
   const button=addInteractionButton(panel,"Combatir: "+enemy.name+(remote?" · Habitación "+enemy.roomPosition:""),()=>openCombatWindow(enemy.id));
