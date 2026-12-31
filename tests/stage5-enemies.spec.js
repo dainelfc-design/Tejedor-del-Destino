@@ -183,7 +183,7 @@ test("revealing an enemy room with Previsión spawns an enemy without ambush dam
   await page.getByRole("button", { name: "Previsión" }).click();
   await page.getByLabel("Dado azul (valor 4 o más)").selectOption({ index: 1 });
   await page.getByLabel("Habitación oculta").selectOption(String(targetPosition));
-  await page.getByLabel("Orientación").selectOption({ index: 1 });
+  await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Revelar habitación" }).click();
   const result = await page.evaluate(position => ({
     enemies: window.FateweaverDev.Enemies.getActiveAt(position),
