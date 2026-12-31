@@ -721,6 +721,7 @@ test("stage two objective resolution uses its assigned catalog entry and preserv
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    state.currentTurn = 7;
     track.recordObjective2Milestone(state, 2, "enemyDefeated");
     track.recordObjective2Milestone(state, 2, "trapDisabled");
     track.recordPredecessorRespects(state, 2);
