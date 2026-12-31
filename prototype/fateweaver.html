@@ -2294,7 +2294,7 @@ function renderDungeonRoomInteractions(){
    const button=addInteractionButton(panel,"Entregar la reliquia al sello",deliverRelic);return;
   }
   if(objectiveId===1&&!progress?.relicDelivered){
-   const objectiveRoom=activeDungeon.getPublicMap().find(cell=>cell.card.kind==="objective-1");
+   const objectiveRoom=activeDungeon.cells.find(cell=>cell.card?.kind==="objective-1");
    const roomName=objectiveRoom?.card?.name||"sala vinculada al objetivo";
    const button=addInteractionButton(panel,"Consultar al Juez",()=>showInfoNotification("El encargo del Juez","Debes encontrar la reliquia en la "+roomName+" y devolverla a esta Cámara antes de que termine la etapa. No se mostrará su ubicación: tendrás que descubrirla explorando."),true);
    return;
