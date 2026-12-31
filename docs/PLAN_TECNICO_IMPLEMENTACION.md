@@ -563,3 +563,18 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - La generación de enemigos normales del track ahora localiza la Cámara del Juez en el estado interno de la mazmorra (`activeDungeon.cells`) y no en el mapa público revelado.
 - Esto permite generar en la ubicación reglamentaria aunque la Cámara siga oculta, sin revelar su posición al jugador.
 - Se añadió una prueba que comprueba la generación en esa habitación y que el mapa público no expone la ubicación.
+
+### Corrección de prueba de generación del track y estado de integración
+
+- El workflow #482 ejecutó 179 pruebas: 178 pasaron y falló únicamente la prueba de generación de enemigos en la Cámara del Juez oculta.
+- El fallo estaba en la propia aserción del mapa público: algunas celdas públicas no contienen una carta y la prueba leía `room.card.kind` sin comprobarlo. Se corrigió a `room.card?.kind`; la prueba sigue verificando que la Cámara oculta no se expone y que el enemigo se genera en su posición interna.
+- Esta corrección está en la rama `work/stage-0-foundation`, commit `6fb4a60864639c4f67624e913984552ae02fceff`. Su CI todavía debe ejecutarse y pasar antes de dar el bloque por validado.
+
+**Pendientes confirmados antes de conectar el ciclo completo:**
+- El cierre de turno de la interfaz todavía termina el turno actual, pero no avanza el track ni crea/prepara el siguiente turno.
+- El motor `Turn.beginNext` crea el siguiente turno, pero no coordina los eventos del track ni las comprobaciones externas.
+- Las comprobaciones de los objetivos 2–4 no tienen resolutores funcionales. No se puede marcar su preparación como resuelta por defecto.
+- La convocatoria, IA, activación y combate de Met Atron/Juez no están conectados como entidad funcional. Por tanto, no se debe permitir una transición jugable al turno 13 que simule haberlo convocado.
+- La activación de enemigos normales puede iniciar una resolución de combate; la preparación no debe lanzar dados del jugador ni quedar disponible hasta que esa resolución termine.
+- El retroceso del marcador mediante Revertir el destino tiene reglas de repetición de eventos y persistencia de comprobaciones. La futura orquestación debe contemplar ese camino, no solo el avance normal.
+- No se debe habilitar un botón genérico para saltar eventos. La tirada inicial debe permanecer bloqueada mientras exista cualquier preparación externa sin resolver.
