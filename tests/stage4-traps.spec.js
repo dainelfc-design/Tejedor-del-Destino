@@ -102,6 +102,8 @@ test("entering a trap requires and consumes one valid die before movement resume
   await startGameInActions(page);
   await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } }));
   await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Dardos" })).toBeVisible();
+  await expect(page.locator("#dungeon-trap-resolution")).toHaveAttribute("aria-modal", "true");
   await page.getByRole("button", { name: "Destreza · 1" }).click();
   const state = await page.evaluate(() => ({
     green: window.FateweaverDev.getTurn().dice.find(d => d.color === "green").status,
