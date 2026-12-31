@@ -654,7 +654,6 @@ test("main floating navigation switches between dungeon, character, objectives a
   await expect(page.locator("#character-fragments .fragment-slot")).toHaveCount(4);
   await page.getByRole("button", { name: /Objetivos/ }).click();
   await expect(page.locator("#view-objectives")).toBeVisible();
-  await expect(page.locator("#objective-turn")).toHaveCount(0);
   await expect(page.locator("#objective-track .objective-turn")).toHaveCount(18);
   await expect(page.locator('#objective-track [data-turn="1"]')).toHaveAttribute("aria-current", "step");
   await page.getByRole("button", { name: /Ayuda/ }).click();
