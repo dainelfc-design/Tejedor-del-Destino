@@ -1635,7 +1635,7 @@ function renderCombatWindow(message=""){
  const preview=Combat.preview(enemy.id,state),summary=document.createElement("div");summary.className="combat-summary";
  if(preview.ok){
   const p=preview.value;
-  [["Ataque preparado",p.attackTotal],["Ataque físico",p.physical],["Daño mágico puro",p.magic],["Daño total",p.totalDamage],["HP restante enemigo",p.remainingHp],["Defensa preparada",p.defense],["Contraataque",p.counterattack?(p.counterattack.mode+" · "+p.counterattack.damage+" daño"):"No puede devolver el ataque"]].forEach(([label,value])=>{const box=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("p");strong.textContent=label;small.textContent=String(value);box.append(strong,small);summary.append(box)});
+  [["Ataque preparado",p.attackTotal],["Ataque físico",p.physical],["Daño mágico puro",p.magic],["Daño total",p.totalDamage],["HP restante enemigo",p.remainingHp],["Resultado",p.defeated?"Derrota al enemigo":"El enemigo sobrevive"],["Defensa preparada",p.defense],["Contraataque",p.counterattack?(p.counterattack.mode+" · "+p.counterattack.damage+" daño"):"No puede devolver el ataque"]].forEach(([label,value])=>{const box=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("p");strong.textContent=label;small.textContent=String(value);box.append(strong,small);summary.append(box)});
   const hp=document.createElement("p");hp.textContent="Tu salud: "+character.hp+"/"+character.maxHp;summary.append(hp);
  }else{const warning=document.createElement("p");warning.className="combat-warning";warning.textContent=preview.error.message;summary.append(warning)}
  windowBox.append(summary);
@@ -2423,15 +2423,41 @@ function confirmDungeonOrientation(){
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message;pendingDungeonReveal=null;pendingDungeonDestination=null}
  renderDiceTurn();renderDungeonView();
 }
+function renderEnemySelectionWindow(roomPosition){
+ const enemies=Enemies.getActiveAt(roomPosition);if(!enemies.length)return;
+ document.getElementById("enemy-selection-overlay")?.remove();
+ const overlay=document.createElement("div");overlay.id="enemy-selection-overlay";overlay.className="combat-overlay";
+ const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-labelledby","enemy-selection-title");
+ const title=document.createElement("h3");title.id="enemy-selection-title";title.textContent="Seleccionar enemigo";box.append(title);
+ const note=document.createElement("p");note.textContent="Elige un enemigo de esta habitación. Solo se resolverá el objetivo seleccionado.";box.append(note);
+ const targets=Combat.getTargets();
+ enemies.forEach(enemy=>{
+  const button=document.createElement("button");button.type="button";button.textContent="Combatir: "+enemy.name;
+  button.disabled=activeTurn?.phase!=="actions"||!targets.some(target=>target.id===enemy.id);
+  button.addEventListener("click",()=>{overlay.remove();openCombatWindow(enemy.id)});box.append(button);
+ });
+ const close=document.createElement("button");close.type="button";close.className="secondary";close.textContent="Cerrar selección";close.addEventListener("click",()=>overlay.remove());box.append(close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove()});
+ overlay.append(box);document.body.append(overlay);
+}
 function selectRevealedDungeonRoom(cell){
- if(dungeonMovementBlocked){document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return}
+ const activeHere=Enemies.getActiveAt(cell.position);
+ if(dungeonMovementBlocked){
+  if(pendingEnemyCombat&&activeHere.length){selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();renderEnemySelectionWindow(cell.position);return}
+  document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return;
+ }
  const movement=activeDungeon.getMovementState(),player=movement.position;
- if(cell.position===player.position){selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();return}
+ if(cell.position===player.position){
+  selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();
+  if(activeHere.length)renderEnemySelectionWindow(cell.position);
+  return;
+ }
  const source=activeDungeon.getCell(player.x,player.y),target=activeDungeon.getCell(cell.x,cell.y);
- if(activeTurn?.phase==="actions"&&!dungeonMovementBlocked&&activeDungeon.isConnected(source,target)&&(movement.movementPoints>0||activeTurn.dice.some(d=>d.status==="available"))){
+ if(activeTurn?.phase==="actions"&&activeDungeon.isConnected(source,target)&&(movement.movementPoints>0||activeTurn.dice.some(die=>die.status==="available"))){
   pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};selectedDungeonPosition=cell.position;
  }else{selectedDungeonPosition=cell.position;pendingDungeonDestination=null}
  renderDungeonView();
+ if(activeHere.length)renderEnemySelectionWindow(cell.position);
 }
 function cancelDungeonOrientation(){pendingDungeonReveal=null;renderDungeonView()}
 document.getElementById("back-to-dice").addEventListener("click",()=>show("dice"));
