@@ -624,7 +624,7 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 **Alcance:** se revisó la Cámara como habitación, excluyendo el comportamiento de Met Atron/Juez como enemigo.
 
 - [x] Confirmado que el reglamento define cuatro interacciones de jugador en la Cámara: **Consulta del Objetivo**, **Mirar al destino**, **entrega de la Reliquia** y **entrega de los tres Ecos**.
-- [x] Confirmado que «Mirar al destino» tiene requisitos explícitos: mínimo 5 XP, máximo cuatro fragmentos equipados, 2 XP por consultar y 3 XP por adquirir uno. El catálogo de fragmentos y sus efectos sigue pendiente de diseño.
+- [x] Confirmado que «Mirar al destino» tiene requisitos explícitos: mínimo 5 XP, máximo cuatro fragmentos equipados, 2 XP por consultar y 3 XP por adquirir uno. La primera versión del catálogo y el sistema de suministro aleatorio están definidos provisionalmente en el bloque de diseño de fragmentos; su implementación sigue pendiente.
 - [x] Se reemplazó el bloque condicional exclusivo del Objetivo 1 por un menú persistente en la Cámara. Ahora muestra «Consulta del Objetivo» y «Mirar al destino» de forma independiente del objetivo asignado; la entrega de la Reliquia aparece cuando el jugador la lleva y el Objetivo 1 está activo.
 - [x] «Mirar al destino» no se oculta con menos de 5 XP: al seleccionarlo muestra el mensaje de requisito establecido en la sección 25.4. Si se cumplen los requisitos de XP/espacios, informa que el catálogo aún no está implementado, sin inventar fragmentos.
 - [x] «Consulta del Objetivo» presenta el objetivo asignado y el tiempo restante; incluye marcadores de progreso para los objetivos 1 y 2 cuando están disponibles.
@@ -633,7 +633,7 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 **Pendientes y límites detectados:**
 - La entrega de los tres Ecos está definida en el reglamento, pero el estado de sus tres hitos y su interacción de entrega aún no están implementados; por tanto, no se añadió una acción ficticia al menú.
 - Los objetivos 3 y 4 todavía no tienen un modelo completo de progreso que permita a «Consulta del Objetivo» mostrar todos sus pasos dinámicamente. La consulta actual ofrece nombre, descripción y tiempo restante; el seguimiento detallado de esos objetivos se completará al implementar sus modelos.
-- «Mirar al destino» no puede completar el flujo de compra hasta que se diseñe y apruebe el catálogo de fragmentos, sus efectos y la selección aleatoria.
+- «Mirar al destino» no puede completar todavía el flujo de compra: aunque la primera versión del catálogo, sus efectos y la selección aleatoria ya están definidos provisionalmente, su implementación e integración siguen pendientes.
 - La interacción de entrega de la Reliquia mantiene su implementación existente; su resolución de deadline continúa dependiendo de la integración real del ciclo de turnos.
 - La consulta no debe revelar la ubicación física de ninguna Sala de Objetivo.
 
@@ -642,7 +642,7 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 
 ### Diseño del catálogo de fragmentos de destino — revisión individual
 
-- Los fragmentos son mejoras permanentes: una vez adquiridos, sus efectos permanecen durante el resto de la partida. El catálogo completo continúa pendiente; no implementar propuestas que no hayan sido revisadas y aprobadas por el usuario.
+- Los fragmentos son mejoras permanentes: una vez adquiridos, sus efectos permanecen durante el resto de la partida. La primera versión del catálogo comprende once fragmentos revisados individualmente y provisionalmente validados; podrá ampliarse en futuras versiones. No implementar fragmentos nuevos ni efectos no revisados y aprobados por el usuario.
 - **Fragmento del Explorador (definición provisional validada):** evita exclusivamente la pérdida de 1 HP causada por una emboscada al entrar en una habitación sin revelar que contiene enemigos. No cancela otros efectos que pueda tener la emboscada, no evita el combate y no modifica su resolución.
 - **Fragmento del Berserker (definición provisional validada):** concede +1 de ataque por cada 3 HP perdidos respecto a la salud máxima. Se aplica a todos los tipos de ataque: cuerpo a cuerpo, a distancia y mágico. Se calcula dinámicamente; solo cuentan grupos completos de 3 HP, sin redondeo hacia arriba ni contador acumulativo. Al recuperar HP, la bonificación puede disminuir.
 - **Fragmento del Tejedor (definición provisional validada):** añade 1 relance a la cantidad disponible en cada turno y permite relanzar cualquier cantidad de dados disponibles, como un relance normal. Se acumula con cualquier otro efecto que conceda relances adicionales. Los relances no utilizados se pierden al terminar el turno; no se guardan ni acumulan para turnos posteriores.
