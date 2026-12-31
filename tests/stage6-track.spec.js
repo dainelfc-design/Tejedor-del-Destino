@@ -1004,3 +1004,21 @@ test("Path of Threads fails if the route is not completed at its deadline", asyn
   expect(result.penalty).toBe(1);
   expect(result.cleared).toBeNull();
 });
+
+
+test("Path of Threads adds movement only to red and blue dice without changing green armor rules", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dungeon = window.FateweaverDev.getDungeon();
+    dungeon.clearMovementPoints();
+    const red = dungeon.beginMovement("red", { threadPathBonus: true });
+    dungeon.clearMovementPoints();
+    const blue = dungeon.beginMovement("blue", { threadPathBonus: true });
+    dungeon.clearMovementPoints();
+    const green = dungeon.beginMovement("green", { threadPathBonus: true });
+    dungeon.clearMovementPoints();
+    const reducedGreen = dungeon.beginMovement("green", { greenReduced: true, threadPathBonus: true });
+    return { red: red.added, blue: blue.added, green: green.added, reducedGreen: reducedGreen.added };
+  });
+  expect(result).toEqual({ red: 2, blue: 2, green: 2, reducedGreen: 1 });
+});
