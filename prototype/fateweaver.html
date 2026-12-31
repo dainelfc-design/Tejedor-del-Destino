@@ -1438,7 +1438,7 @@ function enterDungeonRoom(room,options={}){
 }
 function generateTrackEnemy(){
  if(!activeDungeon)return Result.fail("DUNGEON_NOT_READY","La mazmorra todavía no está generada.");
- const judgeRoom=activeDungeon.getPublicMap().find(room=>room.revealed&&room.card.kind==="judge");
+ const judgeRoom=activeDungeon.cells.find(room=>room.card.kind==="judge");
  if(!judgeRoom)return Result.fail("JUDGE_ROOM_NOT_FOUND","No se encontró la Cámara del Juez.");
  const generated=Enemies.generate(judgeRoom.position,"track");
  if(generated.ok){pendingEnemyRoomPositions.add(judgeRoom.position);EventLog.append("enemigo","El evento del track genera "+generated.value.name+" en la Cámara del Juez. No inicia combate ni causa daño.");}
