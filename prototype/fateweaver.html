@@ -1439,8 +1439,9 @@ const Combat=(()=>{
    if(magic){
     if(ids.length!==2||selected.some(die=>die.color!=="blue"))return fail("INVALID_WEAPON_DICE","El ataque mágico requiere exactamente dos dados azules.");
    }else{
-    if(ids.length<1||ids.length>2)return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
-    if(selected.some(die=>die.value>item.maxDie)||selected.reduce((sum,die)=>sum+die.value,0)>item.maxSum)return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
+    if(item.mode==="dual"&&ids.length!==2)return fail("INVALID_WEAPON_DICE","El ataque cuerpo a cuerpo del Báculo Arcano requiere dos dados.");
+    if(item.mode!=="dual"&&(ids.length<1||ids.length>2))return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
+    if(selected.some(die=>die.value>item.maxDie)||(item.maxSum>0&&selected.reduce((sum,die)=>sum+die.value,0)>item.maxSum))return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
    }
   }else if(item.type==="armor"||item.type==="shield"){
    if(ids.length!==1||selected[0].value>item.maxDie)return fail("INVALID_DEFENSE_DIE","La pieza defensiva requiere un dado que respete su límite.");
@@ -1479,7 +1480,7 @@ const Combat=(()=>{
     if(mode==="ranged"&&character.equipment.accessories?.includes("precision-ring"))attack+=selected.filter(die=>die.color==="green").length;
     const distance=activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition);
     if(mode==="ranged"&&distance===0)attack-=1;
-    weaponResults.push({slot,itemId:id,mode,dieIds:ids.slice(),attack,pure:0,damage:Math.max(0,attack-definition(enemy).defense)});
+    weaponResults.push({slot,itemId:id,mode,dieIds:ids.slice(),attack,pure:0,damage:attack});
    }
   }
   for(const slot of ["armor","secondary"]){
@@ -1489,16 +1490,26 @@ const Combat=(()=>{
    const valid=validateSlot(item,ids,activeTurn.dice);if(!valid.ok)return valid;
    const die=valid.value[0];if(used.includes(die.id))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
    used.push(die.id);
-   let defense=die.value;
-   for(const effect of item.effects||[])if(effect.kind==="green-defense"&&die.color==="green"||effect.kind==="blue-defense"&&die.color==="blue"||effect.kind==="red-defense"&&die.color==="red")defense+=Number(effect.value||0);
-   defenseResults.push({slot,itemId:id,dieId:die.id,defense});
+   let defense=die.value,attackBonus=0;
+   for(const effect of item.effects||[]){
+    if(effect.kind==="green-defense"&&die.color==="green"||effect.kind==="blue-defense"&&die.color==="blue"||effect.kind==="red-defense"&&die.color==="red")defense+=Number(effect.value||0);
+    if(effect.kind==="red-attack"&&die.color==="red")attackBonus+=Number(effect.value||0);
+   }
+   defenseResults.push({slot,itemId:id,dieId:die.id,defense,attackBonus});
   }
-  const physical=weaponResults.filter(item=>item.mode!=="magic").reduce((sum,item)=>sum+item.damage,0);
+  const physicalAttack=weaponResults.filter(item=>item.mode!=="magic").reduce((sum,item)=>sum+item.attack,0);
+  const armorAttackBonus=weaponResults.some(item=>item.mode!=="magic")?defenseResults.reduce((sum,item)=>sum+item.attackBonus,0):0;
+  const attackTotal=physicalAttack+armorAttackBonus;
+  const physical=weaponResults.some(item=>item.mode!=="magic")?Math.max(0,attackTotal-definition(enemy).defense):0;
   const magic=weaponResults.filter(item=>item.mode==="magic").reduce((sum,item)=>sum+item.pure,0);
   const totalDamage=physical+magic,remainingHp=Math.max(0,enemy.hp-totalDamage),derived=Equipment.getDerived(character);
   const defense=(derived.permanentDefense||0)+Number(activeTurn.racialEffects?.adaptability?.defense||0)+Number(activeTurn.racialEffects?.damageReduction||0)+defenseResults.reduce((sum,item)=>sum+item.defense,0);
   const modalities={};
-  weaponResults.forEach(item=>modalities[item.mode]=(modalities[item.mode]||0)+item.damage);
+  weaponResults.forEach(item=>modalities[item.mode]=(modalities[item.mode]||0)+(item.mode==="magic"?item.pure:item.attack));
+  if(armorAttackBonus&&Object.keys(modalities).some(mode=>mode!=="magic")){
+   const mode=Object.keys(modalities).filter(mode=>mode!=="magic").sort((a,b)=>modalities[b]-modalities[a])[0];
+   modalities[mode]+=armorAttackBonus;
+  }
   let counterattack=null;
   if(remainingHp>0){
    const entries=Object.entries(modalities);
@@ -1519,7 +1530,7 @@ const Combat=(()=>{
     counterattack={mode:entry[0],raw:entry[1],damage:Math.max(0,entry[1]-defense),highestDie:0,canCounterattack:true};
    }
   }
-  const attackTotal=weaponResults.reduce((sum,item)=>sum+Number(item.attack||0),0);\n  return Result.ok({enemy,weaponResults,defenseResults,attackTotal,physical,magic,totalDamage,remainingHp,defense,counterattack,usedDice:used,defeated:remainingHp===0});
+  return Result.ok({enemy,weaponResults,defenseResults,attackTotal,physical,magic,totalDamage,remainingHp,defense,counterattack,usedDice:used,defeated:remainingHp===0});
  }
  function resolve(enemyId,assignments={}){
   if(!activeTurn||activeTurn.phase!=="actions")return fail("INVALID_PHASE","El combate solo puede resolverse durante la fase de acciones.");
