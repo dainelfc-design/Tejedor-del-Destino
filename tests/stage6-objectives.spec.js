@@ -180,7 +180,7 @@ test("track enemy generation uses the hidden Judge Chamber without exposing its 
       generated: generated.ok,
       generatedPosition: generated.ok ? generated.value.roomPosition : null,
       judgePosition: judgeRoom?.position,
-      publicJudgeVisible: dungeon.getPublicMap().some(room => room.card.kind === "judge"),
+      publicJudgeVisible: dungeon.getPublicMap().some(room => room.card?.kind === "judge"),
       activeEnemyCount: dev.Enemies.getActive().length
     };
   });
