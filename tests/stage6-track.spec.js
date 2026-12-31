@@ -917,14 +917,14 @@ test("Echoes of Fate records three distinct echoes, delivers them once, and reso
     const state = track.createState({ objectiveIds: [3, 4], random: () => 0.5 });
     state.objectiveAssignments = { stage1: 3, stage2: 4 };
     state.currentTurn = 3;
-    const inactive = track.recordObjective3Echo(state, 2, "echoTrapRecovered");
-    const first = track.recordObjective3Echo(state, 1, "echoTrapRecovered");
-    const duplicate = track.recordObjective3Echo(state, 1, "echoTrapRecovered");
-    const second = track.recordObjective3Echo(state, 1, "echoEnemyRecovered");
-    const earlyDelivery = track.deliverObjective3Echoes(state, 1);
-    const third = track.recordObjective3Echo(state, 1, "echoPredecessorRecovered");
-    const delivery = track.deliverObjective3Echoes(state, 1);
-    const repeatedDelivery = track.deliverObjective3Echoes(state, 1);
+    const inactive = track.recordObjective3Echo(state, 2, "echoTrapRecovered", "trap");
+    const first = track.recordObjective3Echo(state, 1, "echoTrapRecovered", "trap");
+    const duplicate = track.recordObjective3Echo(state, 1, "echoTrapRecovered", "trap");
+    const second = track.recordObjective3Echo(state, 1, "echoEnemyRecovered", "enemy");
+    const earlyDelivery = track.deliverObjective3Echoes(state, 1, "judge");
+    const third = track.recordObjective3Echo(state, 1, "echoPredecessorRecovered", "objective-1");
+    const delivery = track.deliverObjective3Echoes(state, 1, "judge");
+    const repeatedDelivery = track.deliverObjective3Echoes(state, 1, "judge");
     state.currentTurn = 6;
     const resolution = track.resolveStageObjective(state, 1, { hp: 5, maxHp: 10 });
     return { inactive: inactive.error?.code, first: first.value, duplicate: duplicate.value, second: second.value, earlyDelivery: earlyDelivery.error?.code, third: third.value, delivery: delivery.value, repeatedDelivery: repeatedDelivery.value, resolution: resolution.value, cleared: state.objectiveProgress.stage1, penalty: state.judgePenaltyCount };
@@ -973,7 +973,7 @@ test("Path of Threads counts five unique eligible rooms and grants its permanent
     const fourth = track.recordObjective4RoomVisit(state, 1, 6, "enemy");
     const fifth = track.recordObjective4RoomVisit(state, 1, 7, "interaction");
     const character = { journeyMovementBonus: false };
-    const completion = track.completeObjective4Journey(state, 1, character);
+    const completion = track.completeObjective4Journey(state, 1, character, "objective-1");
     state.currentTurn = 6;
     const resolution = track.resolveStageObjective(state, 1, character);
     return { judge: judge.error?.code, linked: linked.error?.code, first: first.value, duplicate: duplicate.value, count: state.objectiveProgress.stage1.visitedRoomPositions.length, fourth: fourth.value, fifth: fifth.value, completion: completion.value, character, resolution: resolution.value };
@@ -1021,4 +1021,26 @@ test("Path of Threads adds movement only to red and blue dice without changing g
     return { red: red.added, blue: blue.added, green: green.added, reducedGreen: reducedGreen.added };
   });
   expect(result).toEqual({ red: 2, blue: 2, green: 2, reducedGreen: 1 });
+});
+
+
+test("objective III and IV completion APIs reject delivery or completion from the wrong room", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [3, 4], random: () => 0.5 });
+    state.objectiveAssignments = { stage1: 3, stage2: 4 };
+    state.currentTurn = 2;
+    ["echoTrapRecovered", "echoEnemyRecovered", "echoPredecessorRecovered"].forEach((echo, index) => {
+      track.recordObjective3Echo(state, 1, echo, ["trap", "enemy", "objective-1"][index]);
+    });
+    [3, 4, 5, 6, 7].forEach(position => track.recordObjective4RoomVisit(state, 2, position, "enemy"));
+    const wrongDelivery = track.deliverObjective3Echoes(state, 1, "interaction");
+    const wrongCompletion = track.completeObjective4Journey(state, 2, { journeyMovementBonus: false }, "judge");
+    return { wrongDelivery: wrongDelivery.error?.code, wrongCompletion: wrongCompletion.error?.code };
+  });
+  expect(result).toEqual({
+    wrongDelivery: "OBJECTIVE_DELIVERY_ROOM_REQUIRED",
+    wrongCompletion: "OBJECTIVE_COMPLETION_ROOM_REQUIRED"
+  });
 });
