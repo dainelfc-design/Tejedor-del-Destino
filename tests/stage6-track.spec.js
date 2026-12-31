@@ -965,7 +965,7 @@ test("Path of Threads counts five unique eligible rooms and grants its permanent
     const first = track.recordObjective4RoomVisit(state, 1, 3, "enemy");
     const duplicate = track.recordObjective4RoomVisit(state, 1, 3, "enemy");
     const second = track.recordObjective4RoomVisit(state, 1, 4, "trap");
-    const third = track.recordObjective4RoomVisit(state, 1, 5, "interaction");
+    const third = track.recordObjective4RoomVisit(state, 1, 5, "objective-2");
     const fourth = track.recordObjective4RoomVisit(state, 1, 6, "enemy");
     const fifth = track.recordObjective4RoomVisit(state, 1, 7, "interaction");
     const character = { journeyMovementBonus: false };
