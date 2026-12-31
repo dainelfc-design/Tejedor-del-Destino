@@ -614,6 +614,44 @@ test("objective rooms show dormant and expired messages outside their active sta
 });
 
 
+test("track cannot cross either stage boundary before its assigned objective is resolved", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const first = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    first.currentTurn = 6;
+    const blockedFirst = track.advance(first);
+    track.recordRelicFound(first, 1);
+    const resolvedFirst = track.resolveStageObjective(first, 1, { xp: 0 });
+    const advancedFirst = track.advance(first);
+
+    const second = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    second.currentTurn = 12;
+    track.recordObjective2Milestone(second, 2, "enemyDefeated");
+    track.recordObjective2Milestone(second, 2, "trapDisabled");
+    track.recordPredecessorRespects(second, 2);
+    const blockedSecond = track.advance(second);
+    const resolvedSecond = track.resolveStageObjective(second, 2, { xp: 0 });
+    const advancedSecond = track.advance(second);
+    return {
+      blockedFirst: blockedFirst.error?.code,
+      firstResolution: resolvedFirst.value?.completed,
+      firstTurn: advancedFirst.value?.turn,
+      blockedSecond: blockedSecond.error?.code,
+      secondResolution: resolvedSecond.value?.completed,
+      secondTurn: advancedSecond.value?.turn
+    };
+  });
+  expect(result).toEqual({
+    blockedFirst: "OBJECTIVE_STAGE_UNRESOLVED",
+    firstResolution: false,
+    firstTurn: 7,
+    blockedSecond: "OBJECTIVE_STAGE_UNRESOLVED",
+    secondResolution: true,
+    secondTurn: 13
+  });
+});
+
 test("stage objective resolution records a single result, applies the relic carry reward once, and clears operational progress", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
@@ -621,7 +659,7 @@ test("stage objective resolution records a single result, applies the relic carr
     const state = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
     const character = { xp: 0 };
     track.recordRelicFound(state, 1);
-    state.currentTurn = 7;
+    state.currentTurn = 6;
     const first = track.resolveStageObjective(state, 1, character);
     const repeated = track.resolveStageObjective(state, 1, character);
     return {
@@ -668,7 +706,7 @@ test("stage objective resolver refuses objectives without implemented resolution
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
     const state = track.createState({ objectiveIds: [3, 4], random: () => 0.9 });
-    state.currentTurn = 7;
+    state.currentTurn = 6;
     const before = JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount });
     const resolution = track.resolveStageObjective(state, 1, { xp: 0 });
     return { code: resolution.error?.code, before, after: JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount }) };
@@ -686,7 +724,7 @@ test("stage two objective resolution uses its assigned catalog entry and preserv
     track.recordObjective2Milestone(state, 2, "enemyDefeated");
     track.recordObjective2Milestone(state, 2, "trapDisabled");
     track.recordPredecessorRespects(state, 2);
-    state.currentTurn = 13;
+    state.currentTurn = 12;
     const resolved = track.resolveStageObjective(state, 2, { xp: 0 });
     const snapshot = track.inspect(state);
     return { resolved: resolved.value, snapshot };
