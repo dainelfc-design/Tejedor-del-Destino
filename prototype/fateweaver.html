@@ -1417,7 +1417,7 @@ const Combat=(()=>{
    }else{
     if(item.mode==="dual"&&mode!=="melee")return fail("INVALID_MODE","Selecciona una modalidad válida para el Báculo Arcano.");
     if(selected.length<1||selected.length>2)return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
-    if(selected.some(d=>d.value>item.maxDie)||selected.reduce((n,d)=>n+d.value,0)>item.maxSum)return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
+    if(selected.some(d=>d.value>item.maxDie)||(item.mode!=="dual"&&selected.reduce((n,d)=>n+d.value,0)>item.maxSum))return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
    }
   }else if(item.type==="armor"||item.type==="shield"){
    if(selected.length!==1||selected[0].value>item.maxDie)return fail("INVALID_DEFENSE_DIE","La pieza defensiva requiere un dado que respete su límite.");
@@ -1450,7 +1450,7 @@ const Combat=(()=>{
     const redBonus=Number(effects.find(e=>e.kind==="red-attack-per-die")?.value||0)*selected.filter(d=>d.color==="red").length;
     const greenBonus=Number(effects.find(e=>e.kind==="green-attack-per-die")?.value||0)*selected.filter(d=>d.color==="green").length;
     attack+=redBonus+greenBonus;
-    if(mode==="melee")attack+=Equipment.getDerived(character).bonuses.warriorAttack||0;
+    if(mode==="melee")attack+=(Equipment.getDerived(character).bonuses.warriorAttack||0)+Number(activeTurn.racialEffects?.adaptability?.attack||0);
     if(mode==="melee"&&selected.some(d=>d.color==="red")&&(character.equipment.accessories||[]).includes("strength-ring"))attack+=selected.filter(d=>d.color==="red").length;
     if(mode==="ranged"&&selected.some(d=>d.color==="green")&&(character.equipment.accessories||[]).includes("precision-ring"))attack+=selected.filter(d=>d.color==="green").length;
     if(mode==="ranged"&&activeDungeon.distanceBetween(currentDungeonPosition().position,enemy.roomPosition)===0)attack-=1;
