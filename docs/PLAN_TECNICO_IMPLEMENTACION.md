@@ -365,10 +365,15 @@ Trabajo, en este orden de dependencia:
 9. **Contenido limitado:** implementar solo los objetivos y el Juez con reglas confirmadas. No inventar objetivos 5–10, Jueces adicionales, élites, fragmentos ni guardianes no definidos.
 
 **Preparación de Etapa 6 — dependencias y orden de pruebas**
-- Primero modelar estado persistente del track y una función de preparación de turno verificable sin UI.
+- [x] Modelar el estado persistente del track: marcador visible, comprobaciones únicas de objetivos, convocatoria/derrota del Juez y contador de penalizaciones. Separar el marcador visible de los estados persistentes para permitir retrocesos sin repetir objetivos ni convocar dos veces al Juez.
+- [x] Centralizar la secuencia de 18 turnos en `Track.turnInfo()` y derivar de ella los datos de preparación de `Turn.start()`.
+- [x] Modelar los fortalecimientos como un único nivel activo (I, II o III), no como bonificaciones acumulativas; el nivel cambia al retroceder.
+- [x] Añadir pruebas del orden de eventos, avance 1–18, límite final, fortalecimiento y retroceso, comprobaciones únicas y convocatoria única.
+- [ ] Conectar la preparación de turno con la ejecución efectiva de generación, activación, fortalecimientos, objetivos y Juez.
 - Después implementar por separado los tres tipos de evento y probar su orden/efectos con azar inyectable.
 - Añadir pruebas de límites 6→7 y 12→13, convocatoria única del Juez, activación desde turno 14, retroceso repetible 18→17 y persistencia de objetivos/convocatoria.
 - Finalmente conectar notificaciones, ficha del Juez, mapa, barra de estado y flujo de dados. No crear un sistema visual independiente del dominio.
+- Estado actual: primer bloque de dominio implementado; aún no se ha conectado el avance real de turnos ni la resolución de eventos a la interfaz. La suite de regresión de esta etapa debe pasar antes de marcar este bloque como validado.
 - Criterio de preparación: las reglas anteriores están identificadas y las operaciones ya existentes de generación/activación pueden ser llamadas por la fase de preparación sin duplicar su lógica.
 
 **Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas. Los contenidos pendientes siguen claramente deshabilitados o sin definir.
