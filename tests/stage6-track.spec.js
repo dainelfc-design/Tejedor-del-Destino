@@ -100,8 +100,8 @@ test("resolved objectives and Judge summon remain unique when the track rewinds"
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
-    state.objectiveAssignments = { stage1: 2, stage2: 2 };
+    const state = track.createState({ objectiveIds: [2, 1], random: () => 0.999999 });
+    state.objectiveAssignments = { stage1: 2, stage2: 1 };
     const character = { xp: 0 };
     track.recordObjective2Milestone(state, 1, "enemyDefeated");
     track.recordObjective2Milestone(state, 1, "trapDisabled");
@@ -109,8 +109,6 @@ test("resolved objectives and Judge summon remain unique when the track rewinds"
     state.currentTurn = 6;
     const first = track.resolveStageObjective(state, 1, character);
     state.currentTurn = 12;
-    track.recordObjective2Milestone(state, 2, "enemyDefeated");
-    track.recordObjective2Milestone(state, 2, "trapDisabled");
     const second = track.resolveStageObjective(state, 2, character);
     state.currentTurn = 13;
     const summoned = track.summonJudge(state);
@@ -365,6 +363,7 @@ test("track preparation steps contain only events for the new turn after objecti
     state.currentTurn = 12;
     track.recordObjective2Milestone(state, 2, "enemyDefeated");
     track.recordObjective2Milestone(state, 2, "trapDisabled");
+    track.recordPredecessorRespects(state, 2);
     track.resolveStageObjective(state, 2, character);
     state.currentTurn = 13;
     const turn13 = track.preparationSteps(state);
@@ -681,6 +680,7 @@ test("turn 13 preparation stays blocked until the Judge encounter exists", async
     track.currentTurn = 12;
     dev.Track.recordObjective2Milestone(track, 2, "enemyDefeated");
     dev.Track.recordObjective2Milestone(track, 2, "trapDisabled");
+    dev.Track.recordPredecessorRespects(track, 2);
     dev.Track.resolveStageObjective(track, 2, { xp: 0 });
     track.currentTurn = 13;
     const turn = dev.Turn.start(dev.getTurn().character, { turnNumber: 13 }).value;
