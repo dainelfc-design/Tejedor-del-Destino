@@ -1422,37 +1422,37 @@ function animateDiceAction(diceIds,action){
  window.setTimeout(()=>{try{action()}finally{diceAnimationRunning=false;renderDiceTurn()}},reduced?1:650);
 }
 function dieLabel(type){return({pair:"Pareja",twoPairs:"Dos parejas",triple:"Trío",four:"Cuatro iguales",five:"Cinco iguales",full:"Full",straight3:"Escalera de 3",straight4:"Escalera de 4",straight5:"Escalera de 5"})[type]||type}
-function finishTurnEndUI(){
+function finishTurnEndUI(extraNotice=""){
  if(activeTurn?.phase!=="ended"){document.getElementById("turn-notice").textContent="El turno continúa.";renderDiceTurn();return}
  activeDungeon?.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=false;
  const transition=TurnFlow.advance(activeTrack,activeTurn);
  if(!transition.ok){
-  renderDiceTurn();renderObjectivesTab();renderDungeonView();
+  renderDiceTurn();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
   const title=transition.error.code==="OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED"?"Objetivo pendiente":transition.error.code==="TRACK_COMPLETE"?"Track completado":"No se puede avanzar";
-  showInfoNotification(title,transition.error.message);return;
+  showInfoNotification(title,(extraNotice?extraNotice+" ":"")+transition.error.message);return;
  }
  activeTurn=transition.value.nextTurn;selectedDiceForUI.clear();
- renderCharacterTab();renderObjectivesTab();renderDungeonView();
- let message="Comienza el turno "+activeTurn.turnNumber+".";
+ renderCharacterTab();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
+ let message=extraNotice?extraNotice+" ":"";
  const resolved=transition.value.objectiveResolution;
  if(resolved){
   if(resolved.objectiveId===2){
-   message=resolved.completed
+   message+=(resolved.completed
     ?"Has conseguido superar a tu predecesor, volviéndote más fuerte en el proceso. Continúa para descubrir a qué prueba te enfrentarás a continuación."
-    :"Al parecer no podrás escapar del destino que se rompió hace tanto tiempo, ¿acaso podrás superarlo en la prueba venidera? Pero el Juez no esperará a eso, y continuará fortaleciéndose.";
+    :"Al parecer no podrás escapar del destino que se rompió hace tanto tiempo, ¿acaso podrás superarlo en la prueba venidera? Pero el Juez no esperará a eso, y continuará fortaleciéndose.")+" ";
   }else if(resolved.objectiveId===1){
-   message=resolved.completed
+   message+=(resolved.completed
     ?"Has fortalecido el sello y completado el objetivo de la reliquia."
     :resolved.experienceAwarded
      ?"No conseguiste fortalecer el sello. La reliquia se ha fundido contigo y te concede +1 XP; el Juez se fortalece por el objetivo incumplido."
-     :"No conseguiste recuperar la reliquia a tiempo. El Juez se fortalece por el objetivo incumplido.";
+     :"No conseguiste recuperar la reliquia a tiempo. El Juez se fortalece por el objetivo incumplido.")+" ";
   }else{
-   message="El objetivo de la etapa "+resolved.stage+" se ha resuelto.";
+   message+="El objetivo de la etapa "+resolved.stage+" se ha resuelto. ";
   }
-  message+=" Comienza el turno "+activeTurn.turnNumber+".";
  }
+ message+="Comienza el turno "+activeTurn.turnNumber+".";
  const preparation=TurnFlow.prepare(activeTrack,activeTurn);
- renderCharacterTab();renderDungeonView();renderDiceTurn();
+ renderCharacterTab();renderDungeonView();renderDungeonTrapResolution();renderDiceTurn();
  if(!preparation.ok){
   showInfoNotification("Preparación del turno bloqueada",message+" "+preparation.error.message);return;
  }
@@ -2068,10 +2068,15 @@ function resolveTrapFailure(choice=null){
   applyTrapDamage(failure.amount);
   if(pendingTrapActivation.status!=="defeat"){pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="No había un dado válido. Recibes "+TrapRules.damageAfterReduction(failure.amount,activeTurn)+" de daño."}
  }else if(failure.kind==="collapse"){
-  Turn.requestEnd(activeTurn,"collapse");
+  const ended=Turn.requestEnd(activeTurn,"collapse");
+  if(!ended.ok){showInfoNotification("No se pudo finalizar el turno",ended.error.message);return}
   pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="Has fallado la prueba de Derrumbe. El turno termina inmediatamente.";
   document.getElementById("turn-notice").textContent="Fallo de Derrumbe: el turno ha terminado.";
   EventLog.append("trampa","Fallo de Derrumbe: el turno termina inmediatamente.");
+  const collapseNotice=pendingTrapActivation.resultMessage;
+  pendingTrapActivation=null;
+  finishTurnEndUI(collapseNotice);
+  return;
  }else if(failure.kind==="instability-choice"){
   if(choice==="damage"){
    applyTrapDamage(failure.damage);
