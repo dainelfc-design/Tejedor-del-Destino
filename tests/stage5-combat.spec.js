@@ -339,7 +339,7 @@ test("physical ranged attacks suffer minus one attack at range zero", async ({ p
     const die = dev.getTurn().dice.find(item => item.color === "red" && item.value === 6);
     return dev.Combat.preview(id, { primary: [die.id] }).value;
   }, enemy.id);
-  expect(result.weaponResults[0].attack).toBe(5);
+  expect(result.attackTotal).toBe(5);
   expect(result.physical).toBe(0);
 });
 
