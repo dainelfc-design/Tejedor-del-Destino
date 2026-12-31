@@ -283,8 +283,8 @@ test("multiple enemies remain independent and the player may end the turn after 
   await expect(page.getByRole("dialog", { name: "Seleccionar enemigo" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar selección" }).click();
   await expect(page.getByRole("button", { name: "Finalizar turno" })).toBeEnabled();
-  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Finalizar turno" }).click();
+  await page.getByRole("dialog", { name: "Finalizar turno" }).getByRole("button", { name: "Finalizar turno" }).click();
   const afterEnd = await page.evaluate(() => ({ pending: window.FateweaverDev.getPendingEnemyCombat(), phase: window.FateweaverDev.getTurn().phase, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
   expect(afterEnd.pending).toBeNull();
   expect(afterEnd.phase).toBe("ended");
@@ -549,8 +549,8 @@ test("voluntary turn end clears accumulated movement", async ({ page }) => {
     dev.renderDiceTurn();
     dev.show("dice");
   });
-  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Finalizar turno" }).click();
+  await page.getByRole("dialog", { name: "Finalizar turno" }).getByRole("button", { name: "Finalizar turno" }).click();
   const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
   expect(result.phase).toBe("ended");
   expect(result.movement).toBe(0);
