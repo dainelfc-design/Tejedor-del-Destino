@@ -172,6 +172,7 @@ test("relic objective only records progress in its assigned active stage", async
     const state = track.createState();
     state.objectiveAssignments = { stage1: 2, stage2: 1 };
     const wrongStage = track.recordRelicFound(state, 1);
+    state.currentTurn = 7;
     const found = track.recordRelicFound(state, 2);
     const duplicate = track.recordRelicFound(state, 2);
     state.currentTurn = 13;
