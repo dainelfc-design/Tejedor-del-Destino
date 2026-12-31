@@ -104,7 +104,17 @@ Cada acción debe seguir el mismo patrón:
 
 La interfaz no debe reimplementar esas comprobaciones.
 
-### 3.4. Coordinador de flujo
+#### 3.3.1. Resolución y ciclo de vida de objetivos
+
+La infraestructura de Track incorpora un registro histórico por etapa y una operación idempotente de resolución. La operación valida el turno límite, identifica el objetivo asignado por su ID de catálogo, determina el resultado a partir de los marcadores específicos, registra el resultado una sola vez, aplica el contador de penalización cuando corresponde y elimina el progreso operativo de esa etapa. El registro histórico permanece disponible para la interfaz y las consultas posteriores.
+
+La resolución actualmente implementada cubre las condiciones de cierre de los objetivos 1 y 2. El objetivo 1 distingue entre reliquia entregada, reliquia transportada sin entregar y reliquia no recuperada; el caso de reliquia transportada concede 1 XP una sola vez. El objetivo 2 utiliza «Rendir respetos al predecesor» como condición de cumplimiento, dado que su recompensa se obtiene al realizar esa interacción.
+
+Los objetivos 3 y 4 todavía no disponen de resolución conectada al flujo de partida. La operación devuelve un error explícito y conserva íntegro el estado en vez de declarar un fracaso artificial. No se debe habilitar una transición de etapa que los resuelva como fallidos hasta implementar sus interacciones y recompensas.
+
+**Pendiente de integración:** conectar esta operación con el cierre efectivo de los turnos 6 y 12, la secuencia de preparación de los turnos 7 y 13 y la activación/desactivación de las salas de objetivo. La existencia de la operación de dominio y sus pruebas no significa que el flujo de interfaz ya ejecute automáticamente esas transiciones.
+
+## 3.4. Coordinador de flujo
 
 Un coordinador controlará las fases y transiciones de la aplicación:
 
