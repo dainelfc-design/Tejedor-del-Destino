@@ -676,6 +676,7 @@ El Escudo Ligero aparece como alternativa dentro de las opciones de la mano secu
 - Las piezas escogidas deben respetar las ranuras y restricciones de la sección 3.2.
 - La **Armadura Ligera** se equipa automáticamente al comienzo y no forma parte de la selección inicial.
 - El personaje comienza sin accesorios equipados.
+- El personaje comienza con **0 XP**.
 - La Armadura Ligera nunca entra en el mazo de equipo.
 
 ### 4.2. Mazo de equipo
