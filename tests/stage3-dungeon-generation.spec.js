@@ -942,3 +942,18 @@ test("all five color themes preserve readable contrast and consistent typography
     expect(r.font).toContain("Inter");expect(r.heading).toContain("Cinzel");
   }
 });
+
+
+test("Path of Threads grants the extra movement point to red and blue dice without changing green rules", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const Dungeon = window.FateweaverDev.Dungeon;
+    const red = Dungeon.create().beginMovement("red", { threadPathBonus: true });
+    const blue = Dungeon.create().beginMovement("blue", { threadPathBonus: true });
+    const ordinaryRed = Dungeon.create().beginMovement("red");
+    const green = Dungeon.create().beginMovement("green", { threadPathBonus: true });
+    const armoredGreen = Dungeon.create().beginMovement("green", { greenReduced: true, threadPathBonus: true });
+    return { red: red.added, blue: blue.added, ordinaryRed: ordinaryRed.added, green: green.added, armoredGreen: armoredGreen.added };
+  });
+  expect(result).toEqual({ red: 2, blue: 2, ordinaryRed: 1, green: 2, armoredGreen: 1 });
+});
