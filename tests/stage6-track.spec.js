@@ -629,7 +629,7 @@ test("turn 13 preparation stays blocked until the Judge encounter exists", async
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    const track = dev.Track.createState({ objectiveIds: [2, 2], random: () => 0.999999 });
+    const track = dev.Track.createState({ objectiveIds: [2, 1], random: () => 0.999999 });
     track.objectiveAssignments = { stage1: 2, stage2: 2 };
     track.currentTurn = 12;
     dev.Track.recordObjective2Milestone(track, 2, "enemyDefeated");
