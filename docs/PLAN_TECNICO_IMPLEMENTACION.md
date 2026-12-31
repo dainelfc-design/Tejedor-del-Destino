@@ -112,7 +112,11 @@ La resolución actualmente implementada cubre las condiciones de cierre de los o
 
 Los objetivos 3 y 4 todavía no disponen de resolución conectada al flujo de partida. La operación devuelve un error explícito y conserva íntegro el estado en vez de declarar un fracaso artificial. No se debe habilitar una transición de etapa que los resuelva como fallidos hasta implementar sus interacciones y recompensas.
 
-**Integración parcial:** el contrato de dominio ya usa los límites correctos (cierre de turnos 6/12) y bloquea el avance del track si el resultado de la etapa no está registrado. Esto evita saltarse objetivos aún no resueltos, incluidos los objetivos 3 y 4. **Pendiente de integración:** la auditoría del flujo confirma que `finishTurnEndUI()` solo limpia el estado visual y que no hay llamadas a `Track.advance()` ni `Turn.beginNext()` desde la interfaz; por tanto, el track no avanza ni se crea automáticamente el estado del turno siguiente al finalizar una partida. Hay que conectar estas operaciones con el cierre real del turno, la preparación de los turnos 7 y 13 y la activación/desactivación de las salas de objetivo. La existencia de la operación de dominio y sus pruebas no significa que el flujo de interfaz ya ejecute automáticamente esas transiciones.
+**Integración del ciclo de turnos — primera capa:** `TurnFlow.advance()` ya se invoca desde el cierre real de turno. Valida que el turno activo coincida con el marcador, resuelve el objetivo al cerrar los turnos 6/12, avanza `Track` y crea el turno siguiente mediante `Turn.beginNext()`. Si un objetivo no dispone de resolución, la operación falla sin mover el track ni crear el turno siguiente. La resolución antigua de reliquia en los turnos 7/13 y las comprobaciones de objetivo durante la preparación se retiraron para evitar dos rutas que pudieran duplicar XP o penalizaciones.
+
+`TurnFlow.prepare()` consume los pasos de preparación del turno en orden, registra los pasos ya ejecutados para evitar repetirlos y conecta los eventos de generación, activación y fortalecimiento con las operaciones de dominio existentes. La activación que provoca derrota interrumpe la preparación antes de la tirada inicial. El turno 13 permanece bloqueado deliberadamente: `Track.summonJudge()` solo registra una bandera y todavía no existe la entidad/encuentro de combate del Juez; no sería correcto permitir lanzar los dados como si el encuentro estuviera preparado.
+
+**Límites pendientes:** los objetivos 3 y 4 aún no tienen resolución ni sus interacciones; el objetivo 2 carece todavía de la interacción de ofrenda en la sala vinculada; la penalización del objetivo debe conectarse con las estadísticas reales del Juez; y el encuentro del Juez, su activación y el desenlace de los turnos 13–18 siguen pendientes. Por ello, la integración actual es una transición protegida, no una partida completa.
 
 ## 3.4. Coordinador de flujo
 
@@ -387,11 +391,13 @@ Trabajo, en este orden de dependencia:
 - [x] Centralizar la secuencia de 18 turnos en `Track.turnInfo()` y derivar de ella los datos de preparación de `Turn.start()`.
 - [x] Modelar los fortalecimientos como un único nivel activo (I, II o III), no como bonificaciones acumulativas; el nivel cambia al retroceder.
 - [x] Añadir pruebas del orden de eventos, avance 1–18, límite final, fortalecimiento y retroceso, comprobaciones únicas y convocatoria única.
-- [ ] Conectar la preparación de turno con la ejecución efectiva de generación, activación, fortalecimientos, objetivos y Juez.
-- Después implementar por separado los tres tipos de evento y probar su orden/efectos con azar inyectable.
-- Añadir pruebas de límites 6→7 y 12→13, convocatoria única del Juez, activación desde turno 14, retroceso repetible 18→17 y persistencia de objetivos/convocatoria.
-- Finalmente conectar notificaciones, ficha del Juez, mapa, barra de estado y flujo de dados. No crear un sistema visual independiente del dominio.
-- Estado actual: primer bloque de dominio implementado y validado por CI Chromium `52990114375` sobre el commit `64caafd`: **158 pruebas aprobadas, 0 fallos**. El estado persistente se inicializa al comenzar una partida y el track de Objetivos destaca el turno actual. Aún no se ha conectado el avance real de turnos ni la resolución de eventos a la interfaz.
+- [x] Añadir un coordinador de transición que resuelve los objetivos 1/2 al cierre de los turnos 6/12, avanza el track y crea el siguiente estado de turno; bloquear sin mutaciones si la resolución no está implementada.
+- [x] Conectar los pasos de preparación de turnos con generación, activación y fortalecimiento; conservar una lista de pasos completados por turno para evitar duplicados.
+- [x] Conectar el cierre normal, la confirmación de fin y la finalización forzada tras combate con el mismo coordinador de turnos.
+- [ ] Implementar las interacciones y resoluciones de los objetivos 2, 3 y 4 que todavía faltan (en particular, ofrenda al predecesor, recuperación/entrega de ecos y recorrido de cinco salas).
+- [ ] Integrar la entidad y el combate del Juez antes de habilitar el turno 13; conectar penalizaciones con sus estadísticas reales, activaciones desde el turno 14 y desenlace del turno 18.
+- [ ] Añadir pruebas de integración completas para eventos de generación/activación, derrota durante preparación, transiciones 6→7 y 12→13, retroceso repetible y reanudación de pasos pendientes.
+- Estado actual: primera capa de coordinación implementada en la rama de trabajo. La validación CI de estos commits está pendiente; no se declara aprobada ni completada la etapa.
 - Criterio de preparación: las reglas anteriores están identificadas y las operaciones ya existentes de generación/activación pueden ser llamadas por la fase de preparación sin duplicar su lógica.
 
 **Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas; el sistema completo de fragmentos —adquisición, suministro, once efectos, excepciones, integraciones e interfaz— está implementado y validado mediante pruebas automatizadas e integrales. No basta con que el catálogo aparezca en pantalla o que sus reglas estén documentadas. Los contenidos pendientes fuera del alcance de esta primera versión siguen claramente deshabilitados o sin definir.
