@@ -135,9 +135,10 @@
       function beginMovement(color, options={}) {
         const points = color==="red" || color==="blue" ? 1 :
           color==="green" ? (options.greenReduced ? 1 : 2) : 0;
+        const bonus = options.threadPathBonus && (color==="red" || color==="blue") ? 1 : 0;
         if (!points) throw new RangeError("El color del dado de movimiento no es válido.");
-        movementPoints += points;
-        return {position:{...playerPosition},movementPoints,added:points};
+        movementPoints += points+bonus;
+        return {position:{...playerPosition},movementPoints,added:points+bonus};
       }
       function moveTo(x,y) {
         if (movementPoints<1) throw new Error("No quedan puntos de movimiento.");
