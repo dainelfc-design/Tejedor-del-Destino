@@ -299,7 +299,7 @@ Trabajo:
 - [ ] Habilitar Buscar como interacción secundaria en habitaciones con enemigos una vez resuelto el encuentro obligatorio (Etapa 5).
 - [ ] Integrar y probar el orden trampa → enemigo y la reanudación del movimiento cuando el sistema de enemigos de la Etapa 5 esté disponible.
 
-**Progreso:** el ciclo de trampas —activación, superación, desactivación, persistencia, recompensa y reanudación— está implementado. También están implementadas las interacciones independientes Buscar, Teletransportación, Fuente de curación, Previsión, Previsión Lejana, Convertidor de destino y Forzar destino. El personaje comienza con 0 XP y las recompensas actualizan su experiencia. La Etapa 4 permanece abierta únicamente por las integraciones que dependen de enemigos/combate (Etapa 5) y del track (Etapa 6). La suite Chromium de la ejecución `52977246836` terminó con **110 pruebas aprobadas, 0 fallos**.
+**Progreso:** el ciclo de trampas —activación, superación, desactivación, persistencia, recompensa y reanudación— está implementado. También están implementadas las interacciones independientes Buscar, Teletransportación, Fuente de curación, Previsión, Previsión Lejana, Convertidor de destino y Forzar destino. El personaje comienza con 0 XP y las recompensas actualizan su experiencia. La Etapa 4 permanece abierta únicamente por las integraciones que dependen de enemigos/combate (Etapa 5) y del track (Etapa 6). La suite Chromium integrada de la ejecución `52978476633` terminó con **117 pruebas aprobadas, 0 fallos**.
 
 **Criterio de salida:** las pruebas, consecuencias y estados de trampas funcionan sin consumir recursos incorrectos ni permitir acciones inválidas.
 
@@ -308,15 +308,25 @@ Trabajo:
 **Objetivo:** incorporar el ciclo completo de enemigos y combate.
 
 Trabajo:
-- Generación por los tres modos definidos.
-- Instancias independientes y orden de aparición.
-- Activación, movimiento y selección de rutas.
-- Daño de activación y defensas aplicables.
-- Selección de enemigo y combate remoto.
-- Asignación de dados a equipo.
-- Cálculo de daño físico y mágico.
-- Contraataque único, empates, confirmación obligatoria y recompensa.
-- Interrupciones por derrota del jugador o del enemigo.
+- [x] Generación por los tres modos definidos: emboscada al descubrir entrando, revelación remota por Previsión/Previsión Lejana y generación del track en la Cámara del Juez. La generación del track queda disponible como operación de dominio; su invocación desde los eventos del track se integra en Etapa 6.
+- [x] Crear instancias independientes con identidad, posición, HP y estado propios; elegir al azar entre tipos sin instancias activas y, cuando todos estén representados, repetir según el orden del catálogo.
+- [ ] Activación, movimiento y selección de rutas.
+- [ ] Daño de activación y defensas aplicables.
+- [ ] Selección de enemigo y combate remoto.
+- [ ] Asignación de dados a equipo.
+- [ ] Cálculo de daño físico y mágico.
+- [ ] Contraataque único, empates, confirmación obligatoria y recompensa.
+- [ ] Interrupciones por derrota del jugador o del enemigo.
+
+**Progreso técnico — primer bloque: catálogo y generación**
+- [x] Incorporar los nueve enemigos básicos con HP, defensa, tres contraataques, velocidad, tipo de activación y rango exactamente según la sección 16 del reglamento.
+- [x] Implementar selección de tipos no activos, repetición ordenada al agotar tipos disponibles y reactivación de un tipo cuando todas sus instancias han sido derrotadas.
+- [x] Integrar la generación remota sin daño ni combate inmediato.
+- [x] Integrar la emboscada al descubrir entrando: −1 HP y bloqueo del movimiento para el encuentro.
+- [x] Preparar la operación de generación del track en la Cámara del Juez, sin daño ni combate inmediato.
+- [x] Añadir pruebas de catálogo, selección, repetición, independencia de instancias, daño/posición y los tres modos de generación. CI Chromium 52978476633: **117 pruebas aprobadas, 0 fallos**.
+
+**Estado:** Etapa 5 iniciada. El catálogo y la generación están validados; todavía no existe la activación/movimiento de enemigos ni la resolución de combate. La interfaz mantiene el encuentro pendiente bloqueado hasta implementar esos sistemas.
 
 **Criterio de salida:** pasan las pruebas críticas de combate de las secciones 28 y 30 del reglamento maestro.
 
