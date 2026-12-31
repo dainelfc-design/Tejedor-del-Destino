@@ -1502,9 +1502,14 @@ const Combat=(()=>{
   if(!spent.ok)return spent;
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
   if(applied.value.status==="defeated"){
-   pendingEnemyCombat=null;dungeonMovementBlocked=false;
+   const encounterRoom=pendingEnemyCombat?.roomPosition;
+   if(encounterRoom===applied.value.roomPosition){
+    const remaining=Enemies.getActiveAt(encounterRoom);
+    pendingEnemyCombat=remaining.length?{roomPosition:encounterRoom,enemyIds:remaining.map(item=>item.id),trigger:pendingEnemyCombat.trigger}:null;
+    dungeonMovementBlocked=remaining.length>0;
+   }
    EventLog.append("combate","Has derrotado a "+applied.value.name+". No realiza contraataque.");
-   return Result.ok({...state,enemy:applied.value,defeated:true,turnMustEnd:false});
+   return Result.ok({...state,enemy:applied.value,remainingEnemies:Enemies.getActiveAt(applied.value.roomPosition),defeated:true,turnMustEnd:false});
   }
   const damage=state.counterattack?.damage||0;
   activeTurn.character.hp=Math.max(0,activeTurn.character.hp-damage);
@@ -1678,8 +1683,14 @@ function resolveTrapEquipmentReward(action,slot,itemId=null){
 function continueAfterTrap(){
  if(!pendingTrapActivation||pendingTrapActivation.status!=="result"||activeTurn?.phase!=="actions")return;
  pendingTrapActivation=null;dungeonMovementBlocked=false;
- const movement=activeDungeon.getMovementState();
- document.getElementById("dungeon-movement-note").textContent="La trampa se ha resuelto. El movimiento puede continuar; te quedan "+movement.movementPoints+" punto(s).";
+ const movement=activeDungeon.getMovementState(),room=activeDungeon.getPublicMap().find(cell=>cell.position===movement.position.position);
+ const enemiesHere=Enemies.getActiveAt(movement.position.position);
+ if(enemiesHere.length){
+  pendingEnemyCombat={roomPosition:movement.position.position,enemyIds:enemiesHere.map(enemy=>enemy.id),trigger:"after-trap"};
+  dungeonMovementBlocked=true;
+  EventLog.append("combate","La trampa se ha resuelto. Ahora debes resolver el encuentro con "+enemiesHere.length+" enemigo(s).");
+ }
+ document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"La trampa se ha resuelto; el combate pendiente interrumpe el movimiento.":"La trampa se ha resuelto. El movimiento puede continuar; te quedan "+movement.movementPoints+" punto(s).";
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
 function renderDungeonTrapResolution(){
