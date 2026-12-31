@@ -294,12 +294,12 @@ Trabajo:
 - [x] Reanudar el movimiento conservando los puntos restantes cuando el turno y el estado lo permitan.
 - [x] Resolver la regla especial de Inestabilidad del destino, incluida la confirmación de daño cuando no haya dos dados disponibles.
 - [x] Implementar Forzar destino: pagar 4 XP, revelar las dos primeras cartas del mazo, equipar opcionalmente una y descartar la otra, o descartar ambas. La gestión reutiliza las validaciones de ranuras y el cambio contextual de equipo. Pruebas de coste, equipamiento, descarte y condiciones de disponibilidad aprobadas.
-- [ ] Integrar Destino Mortal con la selección, derrota y recompensa de enemigos (Etapa 5).
+- [x] Integrar Destino Mortal con la selección de enemigo normal, consumo de dos dados de valor 4 o más, derrota sin contraataque y recompensa.
 - [ ] Integrar Revertir el destino con el marcador persistente y los eventos repetibles del track (Etapa 6).
-- [ ] Habilitar Buscar como interacción secundaria en habitaciones con enemigos una vez resuelto el encuentro obligatorio (Etapa 5).
-- [ ] Integrar y probar el orden trampa → enemigo y la reanudación del movimiento cuando el sistema de enemigos de la Etapa 5 esté disponible.
+- [x] Habilitar Buscar como interacción secundaria en habitaciones con enemigos una vez resuelto el encuentro obligatorio.
+- [x] Integrar y probar el orden trampa → enemigo y la reanudación del movimiento cuando el sistema de enemigos está disponible.
 
-**Progreso:** el ciclo de trampas —activación, superación, desactivación, persistencia, recompensa y reanudación— está implementado. También están implementadas las interacciones independientes Buscar, Teletransportación, Fuente de curación, Previsión, Previsión Lejana, Convertidor de destino y Forzar destino. El personaje comienza con 0 XP y las recompensas actualizan su experiencia. La Etapa 4 permanece abierta únicamente por las integraciones que dependen de enemigos/combate (Etapa 5) y del track (Etapa 6). La suite Chromium integrada de la ejecución `52979236258` terminó con **124 pruebas aprobadas, 0 fallos**.
+**Progreso:** el ciclo de trampas —activación, superación, desactivación, persistencia, recompensa y reanudación— está implementado. También están implementadas las interacciones independientes Buscar, Teletransportación, Fuente de curación, Previsión, Previsión Lejana, Convertidor de destino y Forzar destino. Destino Mortal ya se integra con el sistema de enemigos y sus recompensas; Buscar se habilita después de resolver el encuentro; y la entrada en habitaciones con trampa y enemigo respeta el orden trampa → enemigo. El personaje comienza con 0 XP y las recompensas actualizan su experiencia. La única interacción diferida es Revertir el destino, que depende del track de la Etapa 6.
 
 **Criterio de salida:** las pruebas, consecuencias y estados de trampas funcionan sin consumir recursos incorrectos ni permitir acciones inválidas.
 
@@ -312,11 +312,11 @@ Trabajo:
 - [x] Crear instancias independientes con identidad, posición, HP y estado propios; elegir al azar entre tipos sin instancias activas y, cuando todos estén representados, repetir según el orden del catálogo.
 - [x] Activación, movimiento y selección de rutas por conexiones reveladas; respeta velocidad, detención al alcanzar una posición de ataque y prioridad de rutas que permiten atacar.
 - [x] Daño de activación y defensas aplicables; ataques simultáneos se agregan antes de aplicar defensa permanente y modificadores defensivos.
-- [ ] Selección de enemigo y combate remoto.
-- [ ] Asignación de dados a equipo.
-- [ ] Cálculo de daño físico y mágico.
-- [ ] Contraataque único, empates, confirmación obligatoria y recompensa.
-- [ ] Interrupciones por derrota del jugador o del enemigo.
+- [x] Selección de enemigo y combate remoto, con selección de objetivos por habitación y validación de alcance, tipo y línea de visión.
+- [x] Asignación de dados a armas, armadura y escudo; conservación de asignaciones al cerrar la ventana.
+- [x] Cálculo agregado de ataque físico, penalización de rango 0 y daño mágico puro, con modificadores de equipo y raza.
+- [x] Contraataque único, desempate por daño efectivo, confirmación obligatoria y recompensas de XP o equipo.
+- [x] Interrupciones por derrota del jugador o del enemigo, bloqueo/reanudación de movimiento y encuentros con varios enemigos.
 
 **Progreso técnico — primer bloque: catálogo y generación**
 - [x] Incorporar los nueve enemigos básicos con HP, defensa, tres contraataques, velocidad, tipo de activación y rango exactamente según la sección 16 del reglamento.
@@ -330,7 +330,18 @@ Trabajo:
 - [x] Aplicar en conjunto el daño de activación de varios enemigos y reducirlo mediante defensa permanente y modificadores defensivos.
 - [x] Añadir pruebas para velocidad, rutas bloqueadas por habitaciones ocultas, ataques cuerpo a cuerpo/a distancia/mágicos y daño simultáneo. CI Chromium 52979236258: **124 pruebas aprobadas, 0 fallos**.
 
-**Estado:** Etapa 5 iniciada. Catálogo, generación y motor de activación están implementados y probados. La activación está disponible como operación de dominio; su invocación desde eventos concretos del track queda para Etapa 6. Todavía no existe la resolución de combate iniciada por el jugador ni las recompensas; la interfaz mantiene los encuentros de entrada bloqueados hasta completar ese sistema.
+**Progreso técnico — segundo bloque: combate integrado**
+- [x] Incorporar ventana de combate con selección de objetivo, cierre por botón/fondo y persistencia de asignaciones no resueltas.
+- [x] Validar espacios y límites de dados según el catálogo de cada arma, armadura y escudo; incluir Báculo Arcano y armas mágicas.
+- [x] Calcular ataque físico total, daño físico tras defensa enemiga y daño mágico puro; aplicar bonificaciones de conjuntos, accesorios, armadura, escudo y Adaptabilidad humana.
+- [x] Resolver una sola respuesta enemiga por combate; aplicar la regla de empate, el dado más alto de la modalidad, defensa total y excepción de línea de visión para contraataque mágico.
+- [x] Obligar a finalizar el turno si el enemigo sobrevive; perder dados disponibles y movimiento acumulado al confirmar.
+- [x] Resolver derrota inmediata del jugador, recompensa +2 XP o equipo, reemplazo contextual de equipo y progreso de conjuntos.
+- [x] Mantener encuentros de varias instancias independientes; permitir objetivos remotos y reanudar movimiento tras resolver todos los enemigos del encuentro.
+- [x] Integrar Destino Mortal y Buscar después del encuentro.
+- [x] Añadir pruebas de selección, alcance remoto, caminos mágicos con giros, asignación, límites, daño, contraataque, empate, recompensas, derrota, Capa de Sombras y continuidad de encuentros.
+
+**Estado:** el ciclo de combate iniciado por el jugador está implementado e integrado con la Etapa 4. La generación de enemigos por evento del track y la operación de activación están disponibles; su invocación desde los eventos concretos se mantiene en Etapa 6. Una ejecución Chromium de la rama de trabajo (52985403116) completó **150 pruebas aprobadas**, pero después se incorporaron ajustes de determinismo de escenarios y de penalización de rango 0; la validación final de esos últimos commits está en curso. No cerrar la Etapa 5 hasta confirmar la suite sobre el último commit.
 
 **Criterio de salida:** pasan las pruebas críticas de combate de las secciones 28 y 30 del reglamento maestro.
 
