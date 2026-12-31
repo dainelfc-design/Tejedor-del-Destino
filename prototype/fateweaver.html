@@ -1258,7 +1258,7 @@ function resolveTrapActivation(dieId){
   const die=options.find(d=>d.id===dieId);if(!die)return;
   const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){document.getElementById("dungeon-trap-message").textContent=spent.error.message;return}
   pendingTrapActivation.status="result";
-  pendingTrapActivation.resultMessage="Prueba superada. Has agotado el dado "+die.value+" de "+(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto").+". La trampa sigue activa.";
+  pendingTrapActivation.resultMessage="Prueba superada. Has agotado el dado "+die.value+" de "+(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+". La trampa sigue activa.";
   EventLog.append("trampa","Prueba de activación superada con un dado "+die.color+" de valor "+die.value+". La trampa permanece activa.");
  }else{
   resolveTrapFailure();
