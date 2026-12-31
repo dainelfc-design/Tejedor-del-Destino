@@ -222,7 +222,7 @@ test("combat window keeps uncommitted die assignments when closed and reopened",
   await page.getByRole("button", { name: "Cerrar ventana de combate" }).click();
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   await expect(page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']")).toHaveValue(/.+/);
-  await expect(page.getByRole("button", { name: "Combatir" })).toBeEnabled();
+  await expect(page.locator("#combat-overlay").getByRole("button", { name: "Combatir" })).toBeEnabled();
 });
 
 test("defeating an enemy opens its reward and awards two XP when selected", async ({ page }) => {
@@ -230,7 +230,7 @@ test("defeating an enemy opens its reward and awards two XP when selected", asyn
   const enemy = await addEnemyAtPlayer(page, 0);
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
-  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await expect(page.getByRole("dialog")).toContainText("Enemigo derrotado");
   await page.getByRole("button", { name: "+2 XP" }).click();
   const result = await page.evaluate(() => ({ xp: window.FateweaverDev.getTurn().character.xp, reward: window.FateweaverDev.getPendingEnemyReward() }));
@@ -248,7 +248,7 @@ test("a surviving enemy forces confirmation and clears all remaining dice and mo
     dev.getDungeon().beginMovement("green");
     dev.openCombatWindow(id);
   }, enemy.id);
-  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("El enemigo ha sobrevivido");
   await page.getByRole("button", { name: "Confirmar finalización del turno" }).click();
   const result = await page.evaluate(() => ({ phase: window.FateweaverDev.getTurn().phase, available: window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").length, movement: window.FateweaverDev.getDungeon().getMovementState().movementPoints }));
@@ -355,7 +355,7 @@ test("Buscar becomes available after the final enemy in an enemy room is defeate
   });
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
-  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "+2 XP" }).click();
   await expect(page.getByRole("button", { name: "Buscar" })).toBeEnabled();
 });
@@ -366,7 +366,7 @@ test("equipment reward uses contextual slot management and discards the replaced
   await page.evaluate(() => { window.FateweaverDev.getTurn().character.deck = ["combat-mace"]; });
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
-  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   await page.getByLabel("Ranura de equipo").selectOption("primary");
   await page.getByRole("button", { name: "Equipar" }).click();
@@ -380,7 +380,7 @@ test("a counterattack that reduces HP to zero causes immediate defeat without en
   const enemy = await addEnemyAtPlayer(page, 0);
   await page.evaluate(() => { window.FateweaverDev.getTurn().character.hp = 1; });
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
-  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Has sido derrotado");
   await expect(page.getByRole("button", { name: "Confirmar finalización del turno" })).toHaveCount(0);
 });
