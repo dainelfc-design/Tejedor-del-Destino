@@ -1094,7 +1094,7 @@ function enemyDefinitionForTrack(enemyOrId){
  return{...base,defense:base.defense+bonus.defense,counterattack:Object.fromEntries(Object.entries(base.counterattack).map(([mode,value])=>[mode,value+bonus.counterattack]))};
 }
 const Turn={
- start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck};return Result.ok(state)},
+ start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
  completePreparation(state,options={}){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(state.preparation?.externalPending&&!options.externalResolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver el evento del track y las comprobaciones de etapa antes de lanzar los dados.");state.phase="rolling";return Dice.rollInitial(state)},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
@@ -1109,6 +1109,63 @@ const Turn={
  resolveEnd(state,confirm){if(!state.pendingEnd)return Result.fail("NO_PENDING_END","No hay una finalización pendiente.");if(!confirm){if(state.pendingEnd.reason==="forced-after-combat")return Result.fail("CONFIRMATION_REQUIRED","Debes confirmar el final del turno.");state.pendingEnd=null;return Result.ok({cancelled:true})}state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=state.pendingEnd.reason;state.pendingEnd=null;return Result.ok({ended:true})},
  beginNext(state,character=state.character){if(state.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual.");if(state.turnNumber>=18)return Result.fail("TURN_LIMIT_REACHED","El turno 18 es el último turno de la partida.");return this.start(character,{turnNumber:state.turnNumber+1})}
 };
+const TurnFlow=(()=>{
+ function advance(track,turn){
+  if(!track||!turn||!Number.isInteger(track.currentTurn)||!Number.isInteger(turn.turnNumber))return Result.fail("INVALID_TURN_FLOW_STATE","No se puede avanzar con un estado de turno o track inválido.");
+  if(turn.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual antes de avanzar.");
+  if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno activo no coinciden.");
+  if(track.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
+  const nextTurn=Turn.beginNext(turn,turn.character);if(!nextTurn.ok)return nextTurn;
+  let objectiveResolution=null;
+  if(track.currentTurn===6||track.currentTurn===12){
+   const stage=track.currentTurn===6?1:2;
+   const resolved=Track.resolveStageObjective(track,stage,turn.character);
+   if(!resolved.ok)return resolved;
+   objectiveResolution=resolved.value;
+  }
+  const advanced=Track.advance(track);if(!advanced.ok)return advanced;
+  if(nextTurn.value.turnNumber!==track.currentTurn)return Result.fail("TURN_FLOW_DESYNCHRONIZED","El turno creado no coincide con la posición avanzada del track.");
+  return Result.ok({nextTurn:nextTurn.value,objectiveResolution,trackTurn:track.currentTurn});
+ }
+ function prepare(track,turn){
+  if(!track||!turn||turn.phase!=="preparation")return Result.fail("INVALID_PREPARATION_STATE","Solo se puede resolver la preparación de un turno nuevo.");
+  const preparation=turn.preparation;
+  if(!preparation)return Result.fail("MISSING_PREPARATION_STATE","El turno no contiene un estado de preparación.");
+  if(preparation.resolved)return Result.ok({alreadyResolved:true,defeat:false,steps:preparation.completedSteps||[]});
+  if(preparation.processing)return Result.fail("PREPARATION_ALREADY_RUNNING","La preparación de este turno ya se está resolviendo.");
+  preparation.processing=true;
+  preparation.completedSteps=Array.isArray(preparation.completedSteps)?preparation.completedSteps:[];
+  const steps=Track.preparationSteps(track);if(!steps.ok){preparation.processing=false;return steps}
+  try{
+   for(const step of steps.value){
+    if(preparation.completedSteps.includes(step.type))continue;
+    let result=null;
+    if(step.type==="announce-turn"){
+     EventLog.append("turno","Comienza el turno "+step.turn+".");
+    }else if(step.type==="generate-enemy"){
+     result=generateTrackEnemy();
+     if(!result?.ok)return result||Result.fail("TRACK_GENERATION_FAILED","No se pudo resolver la generación de enemigos.");
+    }else if(step.type==="activate-enemies"){
+     result=activateDungeonEnemies();
+     if(!result?.ok)return result||Result.fail("TRACK_ACTIVATION_FAILED","No se pudo resolver la activación de enemigos.");
+     preparation.completedSteps.push(step.type);
+     if(result.value?.defeat){preparation.externalPending=false;preparation.resolved=true;return Result.ok({alreadyResolved:false,defeat:true,steps:preparation.completedSteps.slice()})}
+    }else if(step.type==="apply-strengthening"){
+     const bonus=Track.normalEnemyBonus(track);
+     EventLog.append("track","Fortalecimiento "+step.level+" activo: +"+bonus.defense+" defensa y +"+bonus.counterattack+" contraataque para enemigos normales.");
+    }else if(step.type==="summon-judge"){
+     return Result.fail("JUDGE_ENCOUNTER_NOT_IMPLEMENTED","El turno 13 requiere la implementación de la entidad y el combate del Juez. El turno permanece en preparación; no se permitirá lanzar dados sin ese encuentro.");
+    }else{
+     return Result.fail("UNKNOWN_TRACK_PREPARATION_STEP","El paso de preparación "+step.type+" no está implementado.");
+    }
+    preparation.completedSteps.push(step.type);
+   }
+   preparation.externalPending=false;preparation.resolved=true;
+   return Result.ok({alreadyResolved:false,defeat:false,steps:preparation.completedSteps.slice()});
+  }finally{preparation.processing=false}
+ }
+ return Object.freeze({advance,prepare});
+})();
 const TrapRules=(()=>{
  const definitions={
   "room-01":{id:"room-01",name:"Dardos",preferredColor:"green",minimumOther:4,disableColor:"green",disableMinimum:4,failure:{kind:"damage",amount:3}},
