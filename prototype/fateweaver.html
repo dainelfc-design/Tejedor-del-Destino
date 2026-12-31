@@ -1541,7 +1541,8 @@ function addInteractionButton(root,label,handler,secondary=false){
 }
 function interactionField(root,labelText,options,selectedValue=null){
  const wrap=document.createElement("div"),label=document.createElement("label"),select=document.createElement("select");
- label.textContent=labelText;select.append(new Option("Selecciona…",""));
+ const id="room-interaction-"+labelText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");
+ label.htmlFor=id;label.textContent=labelText;select.id=id;select.append(new Option("Selecciona…",""));
  options.forEach(option=>select.append(new Option(option.label,option.value)));
  if(selectedValue!==null)select.value=String(selectedValue);
  wrap.append(label,select);root.append(wrap);return select;
