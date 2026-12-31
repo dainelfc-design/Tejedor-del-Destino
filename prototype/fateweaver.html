@@ -2404,6 +2404,7 @@ function renderDungeonRoomInteractions(){
   }else if(objectiveId===1&&progress?.relicDelivered){
    const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);
   }
+  addInteractionButton(panel,"Previsión",()=>{pendingRoomInteraction={kind:"foresight"};renderDungeonRoomInteractions()},true);
   return;
  }
  const actions={
