@@ -612,3 +612,67 @@ test("objective rooms show dormant and expired messages outside their active sta
   expect(result.afterExpiry).toContain("Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.");
   expect(result.afterExpiry).not.toContain("Recuperar la reliquia");
 });
+
+
+test("stage objective resolution records a single result, applies the relic carry reward once, and clears operational progress", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [1, 2], random: () => 0 });
+    const character = { xp: 0 };
+    track.recordRelicFound(state, 1);
+    state.currentTurn = 7;
+    const first = track.resolveStageObjective(state, 1, character);
+    const repeated = track.resolveStageObjective(state, 1, character);
+    return {
+      first: first.value,
+      repeated: repeated.value,
+      xp: character.xp,
+      check: state.objectiveChecks[1],
+      history: state.objectiveResults[1],
+      clearedProgress: state.objectiveProgress.stage1
+    };
+  });
+  expect(result.first).toMatchObject({
+    stage: 1, objectiveId: 1, completed: false, penaltyApplied: true,
+    experienceAwarded: 1, relicConsumed: true, alreadyResolved: false
+  });
+  expect(result.repeated.alreadyResolved).toBe(true);
+  expect(result.xp).toBe(1);
+  expect(result.check).toBe(false);
+  expect(result.history.completed).toBe(false);
+  expect(result.clearedProgress).toBeNull();
+});
+
+test("stage objective resolution does not penalize a completed objective twice", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [1, 2], random: () => 0 });
+    const character = { xp: 0 };
+    track.recordRelicFound(state, 1);
+    track.recordRelicDelivered(state, 1);
+    state.currentTurn = 7;
+    const first = track.resolveStageObjective(state, 1, character);
+    const repeated = track.resolveStageObjective(state, 1, character);
+    return { first: first.value, repeated: repeated.value, penalties: state.judgePenaltyCount, progress: state.objectiveProgress.stage1 };
+  });
+  expect(result.first).toMatchObject({ completed: true, penaltyApplied: false, experienceAwarded: 0 });
+  expect(result.repeated.alreadyResolved).toBe(true);
+  expect(result.penalties).toBe(0);
+  expect(result.progress).toBeNull();
+});
+
+test("stage objective resolver refuses objectives without implemented resolution rules without mutating state", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [3, 4], random: () => 0 });
+    state.currentTurn = 7;
+    const before = JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount });
+    const resolution = track.resolveStageObjective(state, 1, { xp: 0 });
+    return { code: resolution.error?.code, before, after: JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount }) };
+  });
+  expect(result.code).toBe("OBJECTIVE_RESOLUTION_NOT_IMPLEMENTED");
+  expect(result.after).toBe(result.before);
+});
