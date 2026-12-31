@@ -287,11 +287,16 @@ Trabajo:
 **Objetivo:** implementar las interacciones de habitación y sus interrupciones.
 
 Trabajo:
-- Resolver entrada en habitaciones con trampas y/o enemigos en el orden confirmado.
-- Pruebas de superación y desactivación.
-- Costes, consecuencias y recompensas.
-- Reanudación o bloqueo del movimiento según corresponda.
-- Reglas especiales, incluida Inestabilidad del destino.
+- [x] Resolver la entrada en habitaciones con trampas: prueba automática de superación, consecuencias e interrupción del movimiento.
+- [x] Implementar la interacción opcional de desactivación, con requisitos de dados y bonificación exclusiva del conjunto Ladrón.
+- [x] Registrar trampas desactivadas para impedir nuevas activaciones o recompensas.
+- [x] Adjudicar la recompensa de desactivación: +2 XP o una pieza de equipo, con gestión contextual de equipar o descartar.
+- [x] Reanudar el movimiento conservando los puntos restantes cuando el turno y el estado lo permitan.
+- [x] Resolver la regla especial de Inestabilidad del destino, incluida la confirmación de daño cuando no haya dos dados disponibles.
+- [ ] Completar las demás interacciones de habitación.
+- [ ] Integrar y probar el orden trampa → enemigo cuando el sistema de enemigos de la Etapa 5 esté disponible.
+
+**Progreso:** el ciclo de trampas y sus recompensas está implementado. La Etapa 4 permanece abierta hasta completar las demás interacciones y validar su convivencia con los encuentros. El personaje comienza con 0 XP, y el estado de experiencia se actualiza al recibir recompensas.
 
 **Criterio de salida:** las pruebas, consecuencias y estados de trampas funcionan sin consumir recursos incorrectos ni permitir acciones inválidas.
 
