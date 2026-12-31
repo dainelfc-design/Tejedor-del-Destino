@@ -2249,9 +2249,12 @@ function resolveRelicStageDeadline(stage){
  const completed=Boolean(progress.relicDelivered);
  const check=Track.resolveObjectiveCheck(activeTrack,stage,completed);
  if(!check.ok||check.value.alreadyResolved)return false;
+ EventLog.append("objetivo","Comprobación del Objetivo 1 en el límite de la etapa "+stage+": "+(completed?"completado":"incumplido")+".");
+ if(!completed)EventLog.append("juez","El Juez acumula la penalización correspondiente al objetivo incumplido.");
  const resolveAfterNotice=()=>{
   const result=Track.resolveRelicDeadline(activeTrack,stage,activeTurn.character);
   if(!result.ok){showInfoNotification("No se pudo resolver el objetivo",result.error.message);return}
+  if(result.value.experienceAwarded)EventLog.append("objetivo","La reliquia se consumió y el personaje obtuvo 1 XP.");
   renderCharacterTab();renderObjectivesTab();renderDungeonView();
   if(result.value.experienceAwarded===1){
    showInfoNotification("El Juez se fortalece","El sello se debilita y el Juez recupera parte de sus poderes. La reliquia se ha fundido contigo: +1 XP. El Juez obtiene +1 al daño de activación, +1 a la defensa y +1 a cada contraataque.");
