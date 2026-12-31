@@ -398,3 +398,42 @@ test("Arcane Staff melee mode requires two dice and uses the special six-point i
   expect(result.ok).toBe(true);
   expect(result.value.weaponResults[0].mode).toBe("melee");
 });
+
+test("physical attacks from both hands aggregate before enemy defense and trigger only one counterattack", async ({ page }) => {
+  await startGame(page);
+  const enemy = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.Random.setProvider(() => 0.4);
+    const position = dev.getDungeon().getMovementState().position.position;
+    return dev.Enemies.generate(position, "remote").value;
+  });
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev, turn = dev.getTurn(), character = turn.character;
+    character.equipment.primary = "light-sword";
+    character.equipment.secondary = "throwing-dagger";
+    const red = turn.dice.find(die => die.color === "red");
+    const green = turn.dice.find(die => die.color === "green");
+    red.value = 2; green.value = 2;
+    const preview = dev.Combat.preview(id, { primary: [red.id], secondary: [green.id] });
+    const resolved = dev.Combat.resolve(id, { primary: [red.id], secondary: [green.id] });
+    return { preview: preview.value, resolved: resolved.value, hp: character.hp };
+  }, enemy.id);
+  expect(result.preview.attackTotal).toBe(3);
+  expect(result.preview.physical).toBe(0);
+  expect(result.resolved.counterattack.mode).toBe("melee");
+  expect(result.resolved.damageReceived).toBe(4);
+  expect(result.hp).toBe(6);
+});
+
+test("Human Adaptability adds one attack to the final physical attack total", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev, turn = dev.getTurn();
+    turn.racialEffects.adaptability = { attack: 1, defense: 0 };
+    const die = turn.dice.find(item => item.color === "red" && item.value === 6);
+    return dev.Combat.preview(id, { primary: [die.id] }).value;
+  }, enemy.id);
+  expect(result.attackTotal).toBe(7);
+  expect(result.physical).toBe(2);
+});
