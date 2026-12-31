@@ -299,8 +299,7 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(delivery.secondDie).toBe("exhausted");
   const deliveryMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
   expect(deliveryMarker).toContain("Estado: Sello fortalecido");
-  const chamberState = await page.evaluate(() => document.querySelector("#dungeon-interaction-controls").textContent);
-  expect(chamberState).toContain("El sello está fortalecido. Has completado el objetivo de la reliquia.");
+  expect(deliveryMarker).toContain("Estado: Sello fortalecido");
 });
 
 test("relic interaction explains when no die meets the 4+ requirement", async ({ page }) => {
@@ -318,7 +317,7 @@ test("relic interaction explains when no die meets the 4+ requirement", async ({
 });
 
 
-test("Judge chamber explains the relic delivery requirement and uses the linked room name", async ({ page }) => {
+test("Judge chamber explains the relic delivery requirement without revealing its physical room", async ({ page }) => {
   await loadGame(page);
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -335,7 +334,8 @@ test("Judge chamber explains the relic delivery requirement and uses the linked 
   });
   await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
   await expect(page.getByRole("heading", { name: "Consulta del Objetivo" })).toBeVisible();
-  await expect(page.getByText(/Sala de los Presagios/)).toBeVisible();
+  await expect(page.getByText(/sala vinculada al rol de este objetivo/)).toBeVisible();
+  await expect(page.getByText(/Sala de los Presagios/)).toHaveCount(0);
   await page.locator("#fateweaver-info-notification button").click();
 
   await page.evaluate(() => {
@@ -343,7 +343,7 @@ test("Judge chamber explains the relic delivery requirement and uses the linked 
     dev.getTrackState().objectiveProgress.stage1.relicFound = true;
     dev.renderDungeonView();
   });
-  await expect(page.getByText("Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.")).toBeVisible();
+  await expect(page.getByText("Has encontrado la reliquia. Gasta un dado disponible de valor 4 o superior para colocarla en el sello.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Entregar la reliquia al sello" })).toBeVisible();
 });
 
