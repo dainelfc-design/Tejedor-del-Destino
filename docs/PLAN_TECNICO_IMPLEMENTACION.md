@@ -378,6 +378,11 @@ Trabajo, en este orden de dependencia:
 
 **Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas. Los contenidos pendientes siguen claramente deshabilitados o sin definir.
 
+**Bloque añadido — selección de objetivos y diálogos internos:**
+- Catálogo habilitado de objetivos 1–4, con selección aleatoria de dos objetivos distintos para las etapas I y II, sin repetir dentro de una partida y con proveedor de azar inyectable.
+- Las asignaciones quedan en el estado persistente del track y la pestaña Objetivos muestra los nombres asignados sin revelar ubicaciones.
+- El diálogo nativo de confirmación de fin de turno se sustituyó por una ventana modal interna, con opciones explícitas para continuar jugando o finalizar; cancelar conserva el turno.
+
 ### Etapa 7 — Integración de interfaz y sistemas complementarios
 
 **Objetivo:** completar la experiencia de uso.
