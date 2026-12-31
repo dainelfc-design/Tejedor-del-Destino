@@ -491,3 +491,44 @@ test("track preparation steps map normal events to one explicit operation", asyn
     "activate-enemies", "generate-enemy", "activate-enemies"
   ]);
 });
+
+
+test("Broken Fate objective records enemy and trap milestones only during its assigned active stage", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [2, 3], random: () => 0 });
+    const inactive = track.recordObjective2Milestone(state, 1, "enemyDefeated");
+    state.currentTurn = 2;
+    const enemy = track.recordObjective2Milestone(state, 1, "enemyDefeated");
+    const enemyAgain = track.recordObjective2Milestone(state, 1, "enemyDefeated");
+    const earlyRespect = track.recordPredecessorRespects(state, 1);
+    const trap = track.recordObjective2Milestone(state, 1, "trapDisabled");
+    const respect = track.recordPredecessorRespects(state, 1);
+    const respectAgain = track.recordPredecessorRespects(state, 1);
+    state.currentTurn = 7;
+    const late = track.recordObjective2Milestone(state, 1, "trapDisabled");
+    return { inactive: inactive.error.code, enemy: enemy.value, enemyAgain: enemyAgain.value,
+      earlyRespect: earlyRespect.error.code, trap: trap.value, respect: respect.value,
+      respectAgain: respectAgain.value, late: late.error.code, progress: state.objectiveProgress.stage1 };
+  });
+  expect(result.inactive).toBe("OBJECTIVE_STAGE_INACTIVE");
+  expect(result.enemy.alreadyRecorded).toBe(false);
+  expect(result.enemyAgain.alreadyRecorded).toBe(true);
+  expect(result.earlyRespect).toBe("OBJECTIVE_MILESTONES_INCOMPLETE");
+  expect(result.trap.alreadyRecorded).toBe(false);
+  expect(result.respect.completed).toBe(true);
+  expect(result.respectAgain.alreadyPaid).toBe(true);
+  expect(result.late).toBe("OBJECTIVE_STAGE_INACTIVE");
+  expect(result.progress).toMatchObject({ enemyDefeated: true, trapDisabled: true, respectsPaid: true });
+});
+
+test("Broken Fate objective cannot record milestones when another objective is assigned", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const state = track.createState({ objectiveIds: [1, 3], random: () => 0 });
+    return track.recordObjective2Milestone(state, 1, "enemyDefeated").error.code;
+  });
+  expect(result).toBe("OBJECTIVE_NOT_ASSIGNED");
+});
