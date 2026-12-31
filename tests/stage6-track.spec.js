@@ -618,7 +618,7 @@ test("stage objective resolution records a single result, applies the relic carr
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState({ objectiveIds: [1, 2], random: () => 0 });
+    const state = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
     const character = { xp: 0 };
     track.recordRelicFound(state, 1);
     state.currentTurn = 7;
@@ -648,7 +648,7 @@ test("stage objective resolution does not penalize a completed objective twice",
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState({ objectiveIds: [1, 2], random: () => 0 });
+    const state = track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
     const character = { xp: 0 };
     track.recordRelicFound(state, 1);
     track.recordRelicDelivered(state, 1);
@@ -667,7 +667,7 @@ test("stage objective resolver refuses objectives without implemented resolution
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState({ objectiveIds: [3, 4], random: () => 0 });
+    const state = track.createState({ objectiveIds: [3, 4], random: () => 0.9 });
     state.currentTurn = 7;
     const before = JSON.stringify({ progress: state.objectiveProgress.stage1, checks: state.objectiveChecks, penalties: state.judgePenaltyCount });
     const resolution = track.resolveStageObjective(state, 1, { xp: 0 });
