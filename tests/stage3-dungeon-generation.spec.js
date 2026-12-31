@@ -354,3 +354,27 @@ test("pathfinding uses only revealed rooms connected by reciprocal openings", as
   expect(result.hiddenPath).toEqual([]);
   expect(result.hiddenDistance).toBe(Infinity);
 });
+
+test("final character confirmation generates the hidden dungeon before entering the first dice turn", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  const result = await page.evaluate(() => {
+    const dungeon = window.FateweaverDev.getDungeon();
+    const map = dungeon.getPublicMap();
+    return {
+      generated: Boolean(dungeon),
+      cells: map.length,
+      revealed: map.filter(cell => cell.revealed).length,
+      hiddenLeak: map.filter(cell => !cell.revealed).some(cell => Object.hasOwn(cell, "card")),
+      judgeAtStart: map.find(cell => cell.revealed)?.card?.id === "judge-room"
+    };
+  });
+  expect(result).toEqual({ generated: true, cells: 16, revealed: 1, hiddenLeak: false, judgeAtStart: true });
+  await expect(page.locator("#view-dice")).toBeVisible();
+});
