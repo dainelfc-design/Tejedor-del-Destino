@@ -320,6 +320,56 @@ test("Judge chamber explains the relic delivery requirement without revealing it
 });
 
 
+test("Broken Fate objective offers a 4+ predecessor tribute and equipment reward", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.objectiveAssignments = { stage1: 2, stage2: 1 };
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = index === 0 ? 4 : index === 1 ? 5 : 2;
+    });
+    const dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
+    room.revealed = true;
+    dungeon.teleportTo(room.position);
+    dev.selectRevealedDungeonRoom(room);
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  await expect(page.getByText("Hasta que no completes las pruebas que debió superar el vástago no podrás rendir tus respetos.")).toBeVisible();
+  await expect(page.getByText(/Derrotar a un enemigo/)).toBeVisible();
+  await page.evaluate(() => {
+    const track = window.FateweaverDev.getTrackState();
+    window.FateweaverDev.Track.recordObjective2Milestone(track, 1, "enemyDefeated");
+    window.FateweaverDev.Track.recordObjective2Milestone(track, 1, "trapDisabled");
+    window.FateweaverDev.renderDungeonView();
+  });
+  await expect(page.getByText(/Has cumplido las tareas que tu predecesor no pudo/)).toBeVisible();
+  await page.getByRole("button", { name: "Rendir respetos al predecesor" }).click();
+  await page.getByRole("combobox", { name: "Dado de valor 4 o superior" }).selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Ofrecer dado" }).click();
+  await expect(page.getByRole("heading", { name: "Recompensa del predecesor" })).toBeVisible();
+  await expect(page.getByText(/Tus respetos han sido entregados/)).toBeVisible();
+  const paid = await page.evaluate(() => ({
+    respectsPaid: window.FateweaverDev.getTrackState().objectiveProgress.stage1.respectsPaid,
+    pendingKind: window.FateweaverDev.getPendingEnemyReward()?.kind,
+    exhausted: window.FateweaverDev.getTurn().dice[0].status
+  }));
+  expect(paid).toEqual({ respectsPaid: true, pendingKind: "predecessor", exhausted: "exhausted" });
+  await page.getByRole("button", { name: "Recibir pieza de equipo" }).click();
+  await expect(page.getByText(/Equipo obtenido:/)).toBeVisible();
+  await page.getByRole("button", { name: "Descartar" }).click();
+  const completed = await page.evaluate(() => ({
+    respectsPaid: window.FateweaverDev.getTrackState().objectiveProgress.stage1.respectsPaid,
+    pending: window.FateweaverDev.getPendingEnemyReward()
+  }));
+  expect(completed).toEqual({ respectsPaid: true, pending: null });
+});
+
 test("the objective room offers the relic pickup interaction when objective one is active", async ({ page }) => {
   await loadGame(page);
   await page.evaluate(() => {
