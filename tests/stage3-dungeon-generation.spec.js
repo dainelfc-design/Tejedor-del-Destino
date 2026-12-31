@@ -821,18 +821,123 @@ test("dungeon internal floating navigation scrolls to its three sections and clo
 });
 
 
-test("dice roll animation is present and honors reduced-motion preferences", async ({ page }) => {
+test("initial dice roll and selective reroll animate only the dice being rolled and lock controls", async ({ page }) => {
   await page.goto(gameFile);
-  const result = await page.evaluate(() => {
-    const styles = [...document.styleSheets].flatMap(sheet => {
-      try { return [...sheet.cssRules].map(rule => rule.cssText); } catch { return []; }
-    }).join("\\n");
-    return {
-      animation: styles.includes("@keyframes dice-tumble"),
-      reducedMotion: styles.includes("prefers-reduced-motion: reduce"),
-      rollActionUsesAnimation: document.documentElement.innerHTML.includes("animateDiceAction(activeTurn.dice.map(d=>d.id)"),
-      rerollActionUsesSelectedIds: document.documentElement.innerHTML.includes("animateDiceAction(ids,")
-    };
-  });
-  expect(result).toEqual({ animation: true, reducedMotion: true, rollActionUsesAnimation: true, rerollActionUsesSelectedIds: true });
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  const dice=page.locator("#dice-pool .die-card"),count=await dice.count();
+  await page.getByRole("button", { name: "Lanzar dados" }).click();
+  await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(count);
+  await expect(page.locator("#dice-controls button").first()).toBeDisabled();
+  await expect(dice.first()).toBeDisabled();
+  await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(0,{timeout:2000});
+  await expect(page.locator("#turn-status")).toContainText("Relances");
+  const before=await dice.evaluateAll(nodes=>nodes.map(node=>({id:node.dataset.dieId,value:node.querySelector(".die-value").textContent})));
+  await dice.first().click();
+  await page.getByRole("button",{name:/Relanzar seleccionados/}).click();
+  await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(1);
+  expect(await page.locator("#dice-pool .dice-rolling").getAttribute("data-die-id")).toBe(before[0].id);
+  await expect(dice.nth(1)).not.toBeDisabled();
+  await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(0,{timeout:2000});
+  const after=await dice.evaluateAll(nodes=>nodes.map(node=>({id:node.dataset.dieId,value:node.querySelector(".die-value").textContent})));
+  expect(after.slice(1)).toEqual(before.slice(1));
+});
+
+test("dice roll animation respects reduced-motion preference without delaying the roll", async ({ page }) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(gameFile);
+  await page.getByRole("button",{name:"Continuar"}).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button",{name:"Confirmar raza"}).click();
+  await page.locator("#pick-primary").selectOption({index:1});
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button",{name:"Confirmar selección"}).click();
+  await page.getByRole("button",{name:"Comenzar"}).click();
+  await page.getByRole("button",{name:"Lanzar dados"}).click();
+  await expect(page.locator("#turn-status")).toContainText("Relances",{timeout:1000});
+  await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(0);
+});
+
+test("the player token animates from its old room only after a confirmed move", async ({ page }) => {
+  await page.addInitScript(()=>{window.__playerAnimations=[];Element.prototype.animate=function(keyframes,options){window.__playerAnimations.push({className:String(this.className),keyframes,options});return{cancel(){},finish(){},play(){},pause(){}}}});
+  await page.goto(gameFile);
+  await page.getByRole("button",{name:"Continuar"}).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button",{name:"Confirmar raza"}).click();
+  await page.locator("#pick-primary").selectOption({index:1});
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button",{name:"Confirmar selección"}).click();
+  await page.getByRole("button",{name:"Comenzar"}).click();
+  await page.evaluate(()=>{const turn=window.FateweaverDev.getTurn();turn.phase="actions";turn.dice[0].status="available";window.FateweaverDev.show("dungeon")});
+  await page.locator("#dungeon-grid .discoverable").first().click();
+  expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
+  await page.locator("#dungeon-movement-die").selectOption({index:0});
+  await page.getByRole("button",{name:/Confirmar movimiento/}).click();
+  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
+  const animation=await page.evaluate(()=>window.__playerAnimations);
+  expect(animation).toHaveLength(1);
+  expect(animation[0].className).toContain("dungeon-player-token");
+  expect(animation[0].options.duration).toBe(280);
+  expect(animation[0].keyframes[0].transform).not.toBe("translate(0,0)");
+  expect(animation[0].keyframes[1].transform).toBe("translate(0,0)");
+  await expect(page.locator("#dungeon-grid .current-room .dungeon-player-token")).toBeVisible();
+});
+
+test("player movement skips token animation when reduced motion is requested", async ({ page }) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.addInitScript(()=>{window.__playerAnimations=[];Element.prototype.animate=function(keyframes,options){window.__playerAnimations.push({keyframes,options});return{cancel(){},finish(){},play(){},pause(){}}}});
+  await page.goto(gameFile);
+  await page.getByRole("button",{name:"Continuar"}).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button",{name:"Confirmar raza"}).click();
+  await page.locator("#pick-primary").selectOption({index:1});
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button",{name:"Confirmar selección"}).click();
+  await page.getByRole("button",{name:"Comenzar"}).click();
+  await page.evaluate(()=>{const turn=window.FateweaverDev.getTurn();turn.phase="actions";turn.dice[0].status="available";window.FateweaverDev.show("dungeon")});
+  await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.locator("#dungeon-movement-die").selectOption({index:0});
+  await page.getByRole("button",{name:/Confirmar movimiento/}).click();
+  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
+  expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
+});
+
+test("all five color themes preserve readable contrast and consistent typography", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button",{name:"Continuar"}).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button",{name:"Confirmar raza"}).click();
+  await page.locator("#pick-primary").selectOption({index:1});
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button",{name:"Confirmar selección"}).click();
+  await page.getByRole("button",{name:"Comenzar"}).click();
+  await page.evaluate(()=>{const turn=window.FateweaverDev.getTurn();turn.phase="actions";turn.dice[0].status="available";window.FateweaverDev.show("dungeon")});
+  const results=[];
+  for(const theme of ["blue","green","red","gray","gold"]){
+    await page.locator("#theme-toggle").click();
+    await page.locator('[data-theme-choice="'+theme+'"]').click();
+    results.push(await page.evaluate(()=>{
+      const css=getComputedStyle(document.body),parse=v=>{const m=v.match(/[\\d.]+/g);return m?m.slice(0,3).map(Number):null};
+      const lum=rgb=>{const c=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+      const ratio=(a,b)=>{const x=lum(parse(a)),y=lum(parse(b));return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+      const text=css.getPropertyValue("--text").trim(),muted=css.getPropertyValue("--muted").trim(),title=css.getPropertyValue("--gold2").trim(),panel=css.getPropertyValue("--panel").trim(),panel2=css.getPropertyValue("--panel2").trim(),room=document.querySelector("#dungeon-grid .dungeon-room--judge"),rs=getComputedStyle(room);
+      return{theme:document.body.dataset.theme,normalPanel:ratio(text,panel),normalPanel2:ratio(text,panel2),mutedPanel:ratio(muted,panel),mutedPanel2:ratio(muted,panel2),titlePanel:ratio(title,panel),room:ratio(rs.color,rs.backgroundColor),font:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector(".brand h1")).fontFamily};
+    }));
+  }
+  for(const r of results){
+    expect(r.normalPanel,r.theme+" normal/panel").toBeGreaterThanOrEqual(4.5);
+    expect(r.normalPanel2,r.theme+" normal/panel2").toBeGreaterThanOrEqual(4.5);
+    expect(r.mutedPanel,r.theme+" muted/panel").toBeGreaterThanOrEqual(4.5);
+    expect(r.mutedPanel2,r.theme+" muted/panel2").toBeGreaterThanOrEqual(4.5);
+    expect(r.titlePanel,r.theme+" title/panel").toBeGreaterThanOrEqual(4.5);
+    expect(r.room,r.theme+" room label").toBeGreaterThanOrEqual(4.5);
+    expect(r.font).toContain("Inter");expect(r.heading).toContain("Cinzel");
+  }
 });
