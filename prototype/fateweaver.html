@@ -2617,7 +2617,7 @@ function renderDungeonRoomInteractions(){
  }
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Las interacciones solo están disponibles en la habitación ocupada. Los enemigos remotos se pueden seleccionar desde su habitación.";panel.append(note);return}
  const objectiveStage=activeRelicObjectiveStage(),objectiveId=objectiveStage?Track.objectiveIdForStage(activeTrack,objectiveStage):null,objectiveProgress=objectiveStage?activeTrack.objectiveProgress?.["stage"+objectiveStage]:null;
- if(activeTurn?.phase==="actions"&&!pendingRoomInteraction&&room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
+ if(activeTurn?.phase==="actions"&&!pendingRoomInteraction&&!activeTurn.pendingRacialChoice&&!activeTurn.pendingRacialReward&&!activeTurn.pendingDwarfEquipmentChange&&!activeTurn.pendingGnomeDice?.length&&room.card.kind==="trap"&&objectiveId===3&&objectiveProgress&&!objectiveProgress.echoTrapRecovered){
   const note=document.createElement("p");note.textContent="Hay un eco entre los restos de esta trampa. Puedes recuperarlo sin activar, superar ni desactivar la trampa.";panel.append(note);
   addInteractionButton(panel,"Recuperar el Eco de la trampa",()=>recoverObjective3Echo(objectiveStage,"trap",room));
  }
