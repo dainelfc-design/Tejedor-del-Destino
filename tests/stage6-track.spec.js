@@ -346,3 +346,29 @@ test("Judge chamber explains the relic delivery requirement and uses the linked 
   await expect(page.getByText("Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Entregar la reliquia al sello" })).toBeVisible();
 });
+
+
+test("the objective room offers the relic pickup interaction when objective one is active", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTrackState().objectiveAssignments = { stage1: 1, stage2: 2 };
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = index === 0 ? 4 : 2;
+    });
+    const dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
+    room.revealed = true;
+    dungeon.teleportTo(room.position);
+    dev.selectRevealedDungeonRoom(room);
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  await expect(page.getByRole("button", { name: "Recuperar la reliquia" })).toBeVisible();
+  await page.getByRole("button", { name: "Recuperar la reliquia" }).click();
+  await expect(page.getByRole("heading", { name: "Recuperar la reliquia" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Dado de valor 4 o superior" })).toBeVisible();
+});
