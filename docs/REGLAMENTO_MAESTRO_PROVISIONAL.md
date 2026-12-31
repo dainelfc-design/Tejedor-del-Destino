@@ -1061,7 +1061,7 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 - Después de avanzar el marcador, comienza el turno siguiente.
 - La **fase de Preparación** es la primera fase de cada turno y consiste en resolver el comienzo del turno y los eventos correspondientes del track de destino. Siempre debe completarse antes de que el jugador realice la tirada inicial de dados.
 - Al inicio de cada turno, antes de lanzar los dados, se muestra una notificación que indica el número del turno que comienza y el evento correspondiente.
-- En los turnos 7 y 13 se comprueba primero el objetivo de la etapa que acaba de terminar. La resolución y notificación de esa comprobación preceden al anuncio del nuevo turno y a la resolución de su evento.
+- Al finalizar el turno 6, antes de comenzar el turno 7, se evalúa y resuelve el Objetivo I; después se desactiva y se activa el Objetivo II. Al finalizar el turno 12, antes de comenzar el turno 13, se evalúa y resuelve el Objetivo II y después se desactiva. Cada evaluación y sus efectos deben quedar resueltos antes de anunciar y ejecutar el evento del siguiente turno. En el turno 13, la invocación del Juez ocurre únicamente después de desactivar el Objetivo II.
 - Después de las comprobaciones que correspondan, se resuelve el evento del track de ese turno. Esto incluye, según el caso, la generación de enemigos, la activación de enemigos o el fortalecimiento indicado. Cualquier movimiento, ataque, daño, aparición o modificación que forme parte del evento debe quedar resuelto antes de la tirada inicial del jugador.
 - Si el turno no tiene evento, la fase de Preparación se limita a anunciar el turno y completar las comprobaciones de etapa que correspondan. En particular, el turno 1 no tiene evento del track: la mazmorra ya se ha generado durante la preparación inicial de la partida.
 - Una vez terminada la fase de Preparación, comienza la secuencia de dados definida en la sección 6.1.
@@ -1118,22 +1118,22 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 - **Revertir el destino** retrocede el marcador visible del track un espacio, pero no interrumpe ni reinicia el turno actual; únicamente se muestra la notificación correspondiente.
 - Al retroceder desde el turno 18, el marcador pasa al turno 17. Se ejecuta el evento asociado al espacio de destino como si correspondiera a ese turno, incluidos los eventos de generación, activación o fortalecimiento.
 - Los eventos de generación, activación y fortalecimiento se vuelven a resolver cuando el retroceso lleva a un espacio que contiene ese evento.
-- Los objetivos ya comprobados al comenzar los turnos 7 y 13 no vuelven a comprobarse. Una vez activado el Objetivo II, permanece activo aunque el marcador retroceda a un turno anterior.
+- Los objetivos ya comprobados al finalizar los turnos 6 y 12 no vuelven a comprobarse. Una vez activado el Objetivo II al cerrar el turno 6, permanece activo aunque el marcador retroceda a un turno anterior. Una vez desactivado al cerrar el turno 12, no vuelve a activarse por retrocesos.
 - Una vez convocado Met Atron en el turno 13, permanece activo aunque el marcador retroceda a un turno anterior. No se genera una segunda copia del Juez.
 - La aplicación debe mantener separado el índice visible del track de los estados persistentes de comprobación de objetivos y convocatoria del Juez. La generación del Juez es una convocatoria única; los demás eventos del track se repiten al volver a su espacio.
 
 ### 8.6. Comprobación de objetivos al cambiar de etapa
 
-**Al comenzar el turno 7 — Objetivo I**
+**Al finalizar el turno 6 — resolución del Objetivo I y transición a la Etapa II**
 - Comprobar si el jugador ha completado el Objetivo I.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
 - Si no lo completó, anunciar que el sello que contiene al Juez se debilita y aplicar la penalización común indicada abajo.
 
-**Al comenzar el turno 13 — Objetivo II**
+**Al finalizar el turno 12 — resolución del Objetivo II antes de invocar al Juez**
 - Comprobar si el jugador ha completado el Objetivo II.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
 - Si no lo completó, anunciar que el sello que contiene al Juez se debilita y aplicar la misma penalización común.
-- Después de esta comprobación se resuelve el evento del turno 13: generación del Juez.
+- Una vez resuelto y desactivado el Objetivo II, comienza el turno 13 y se resuelve su evento: generación del Juez.
 
 **Penalización común por cada objetivo incumplido:** el Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque. Se aplica una sola vez por cada objetivo fallido; si ambos objetivos fracasan, los incrementos se acumulan. Esta sección es la única definición mecánica de la penalización.
 
@@ -1561,7 +1561,16 @@ Todos son permanentes mientras estén equipados.
 
 ## 24. Objetivos y salas especiales
 
-**CONFIRMADO.** Cada partida utiliza dos objetivos distintos, seleccionados de forma aleatoria de un catálogo numerado. El catálogo inicial contiene diez objetivos, identificados del **1 al 10**. El sistema debe permitir ampliar el catálogo con nuevos objetivos en el futuro sin tener que modificar la estructura general ni limitarse permanentemente a diez entradas. La selección para una partida debe evitar que se asigne el mismo objetivo a ambas etapas.
+**CONFIRMADO.** Al inicio de cada partida se seleccionan aleatoriamente dos entradas distintas del catálogo completo de objetivos habilitados, sin reemplazo. El catálogo inicial contiene diez entradas, identificadas del **1 al 10**, y puede ampliarse en el futuro sin modificar la estructura general ni imponer un límite rígido. Una misma entrada nunca puede asignarse a las dos etapas de una misma partida. Los números identifican entradas del catálogo; no determinan si una entrada será Objetivo I u Objetivo II.
+
+**Secuencia de activación de los dos objetivos:**
+- Ambos resultados de la selección quedan asignados desde el inicio de la partida, pero no están activos simultáneamente.
+- El Objetivo I está activo durante los turnos 1–6. Solo él admite las interacciones de su sala y se muestra como objetivo vigente en la Cámara del Juez; solo sus hitos pueden registrar progreso.
+- Al finalizar el turno 6 se comprueba el estado del Objetivo I y se aplican todos los resultados que correspondan. Después se desactiva el Objetivo I y se activa el Objetivo II, antes de comenzar el turno 7.
+- El Objetivo II está activo durante los turnos 7–12. Solo él admite las interacciones de su sala y se muestra como objetivo vigente en la Cámara del Juez; solo sus hitos pueden registrar progreso. Las acciones realizadas durante los turnos 1–6 no cuentan retroactivamente para el Objetivo II.
+- Al finalizar el turno 12 se comprueba el estado del Objetivo II y se aplican todos los resultados que correspondan. Después se desactiva el Objetivo II. El turno 13 comienza con ambos objetivos desactivados y, tras esa transición, se invoca al Juez.
+- La evaluación, las recompensas, las penalizaciones y los cambios de activación de cada límite de etapa se resuelven una sola vez, aunque se reintente una transición técnica.
+
 
 Cada objetivo se define mediante la siguiente estructura común:
 
@@ -1573,13 +1582,13 @@ Cada objetivo se define mediante la siguiente estructura común:
 6. **Marcadores de estados.** Indicadores que reflejan automáticamente los hitos o estados relevantes del objetivo. Cada objetivo define sus propios marcadores y las condiciones que los activan.
 7. **Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo.**
 
-La estructura es común, pero el contenido y las mecánicas son particulares de cada objetivo. Cada uno puede tener diferentes condiciones, estados, pasos, costes, recompensas y, cuando corresponda, guardianes o enemigos de élite. La aplicación debe admitir una cantidad variable de pasos y estados; no se debe imponer una secuencia idéntica a todos.
+La estructura es común, pero el contenido y las mecánicas son particulares de cada entrada del catálogo. Cada una puede ocupar cualquiera de los dos roles de etapa y conserva sus condiciones, estados, pasos, costes, recompensas y, cuando corresponda, guardianes o enemigos de élite. La aplicación debe admitir una cantidad variable de pasos y estados; no se debe imponer una secuencia idéntica a todos.
 
-El nombre de la sala que contiene un objetivo debe resolverse a partir de la sala vinculada a ese objetivo en la partida actual. No se debe codificar una sala fija para todos los objetivos ni asumir que el nombre de la sala depende exclusivamente de que el objetivo esté en la primera o segunda etapa.
+**Asignación de roles y salas en cada partida:** la primera entrada seleccionada ocupa el rol **Objetivo I**, está activa durante los turnos 1–6 y se vincula a la **Sala de Presagios**. La segunda entrada seleccionada ocupa el rol **Objetivo II**, está activa durante los turnos 7–12 y se vincula a la **Sala de Adivinación**. Esta asignación de sala depende del rol de etapa, no del número o nombre de la entrada del catálogo. El nombre de la sala vinculada a cada entrada debe resolverse desde la asignación concreta de la partida.
 
 **Regla de información oculta:** los nombres narrativos de las salas pueden aparecer en los textos visibles para el jugador, pero ningún texto, mensaje, consulta o elemento de interfaz debe revelar su ubicación física, coordenadas, posición concreta o lugar dentro de la distribución de la mazmorra. El jugador debe descubrirlas mediante la exploración. Esta restricción también se aplica a la ubicación de objetivos, reliquias y otras habitaciones especiales.
 
-### 24.1. Objetivo 1 — Recuperar la Reliquia Perdida
+### 24.1. Entrada de catálogo 1 — Recuperar la Reliquia Perdida
 
 **Nombre:** Recuperar la Reliquia Perdida.
 
@@ -1640,11 +1649,11 @@ La penalización mecánica por incumplimiento se aplica exclusivamente conforme 
 
 **Estados mínimos que debe distinguir el sistema:** reliquia no encontrada/no transportada; reliquia encontrada y transportada; reliquia entregada y objetivo completado. La reliquia no puede recogerse, entregarse ni convertirse en experiencia más de una vez.
 
-### 24.2. Objetivo 2 — El destino roto
+### 24.2. Entrada de catálogo 2 — El destino roto
 
 **Nombre:** El destino roto.
 
-**Sala vinculada:** la Sala de Adivinación es la Sala de Objetivo de este objetivo. Cuando el Objetivo 2 esté activo, esta es la sala con la que el jugador interactuará para consultar los hitos y rendir respetos al predecesor.
+**Sala vinculada:** depende del rol que esta entrada ocupe en la partida. Si se selecciona como Objetivo I, la sala vinculada es la Sala de Presagios; si se selecciona como Objetivo II, la sala vinculada es la Sala de Adivinación. La interacción descrita a continuación se habilita únicamente durante la etapa en que esta entrada esté activa.
 
 **Descripción:**
 
@@ -1829,7 +1838,7 @@ La penalización por incumplimiento se aplica una sola vez conforme a la regla c
 - El Objetivo 3 es **Los ecos del destino**, definido en la sección 24.3.
 - El Objetivo 4 es **El camino de los hilos**, definido en la sección 24.4.
 - Los objetivos 5 al 10 quedan pendientes de diseño.
-- Los objetivos se seleccionan aleatoriamente para las dos etapas de una partida, sin repetir el mismo objetivo dentro de esa partida.
+- Se seleccionan dos entradas distintas del catálogo completo, aleatoriamente y sin reemplazo. La primera ocupa el rol Objetivo I y se vincula a la Sala de Presagios; la segunda ocupa el rol Objetivo II y se vincula a la Sala de Adivinación. Los números del catálogo no fijan los roles ni las salas.
 - El catálogo debe admitir que se incorporen objetivos adicionales en el futuro. La selección aleatoria debe trabajar con los objetivos disponibles y habilitados, no depender de un límite rígido de diez.
 - Cada objetivo debe definir sus condiciones de cumplimiento, pasos/estados, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
 - La aplicación debe admitir objetivos con distinta cantidad de pasos y diferentes estados internos.
