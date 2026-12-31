@@ -690,7 +690,7 @@ test("stage objective resolution does not penalize a completed objective twice",
     const character = { xp: 0 };
     track.recordRelicFound(state, 1);
     track.recordRelicDelivered(state, 1);
-    state.currentTurn = 7;
+    state.currentTurn = 6;
     const first = track.resolveStageObjective(state, 1, character);
     const repeated = track.resolveStageObjective(state, 1, character);
     return { first: first.value, repeated: repeated.value, penalties: state.judgePenaltyCount, progress: state.objectiveProgress.stage1 };
