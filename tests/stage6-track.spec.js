@@ -681,9 +681,12 @@ test("turn 13 preparation stays blocked until the Judge encounter exists", async
     const mismatchedTurn = dev.Turn.start(dev.getTurn().character, { turnNumber: 12 }).value;
     const mismatch = dev.TurnFlow.prepare(track, mismatchedTurn);
     const prepared = dev.TurnFlow.prepare(track, turn);
+    dev.Track.summonJudge(track);
+    const afterFlagOnly = dev.TurnFlow.prepare(track, turn);
     return {
       mismatch: mismatch.error?.code,
       code: prepared.error?.code,
+      afterFlagOnly: afterFlagOnly.error?.code,
       judgeSummoned: track.judgeSummoned,
       turn: track.currentTurn,
       phase: turn.phase,
@@ -694,7 +697,8 @@ test("turn 13 preparation stays blocked until the Judge encounter exists", async
   expect(result).toEqual({
     mismatch: "TRACK_TURN_MISMATCH",
     code: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
-    judgeSummoned: false,
+    afterFlagOnly: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
+    judgeSummoned: true,
     turn: 13,
     phase: "preparation",
     preparationResolved: false,
