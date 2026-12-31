@@ -147,6 +147,10 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
     const five = makeDice(5);
     const six = makeDice(6);
     return {
+      display: getComputedStyle(pool).display,
+      gridColumns: getComputedStyle(pool).gridTemplateColumns,
+      poolWidth: pool.getBoundingClientRect().width,
+      dieWidths: five.map(d => d.width),
       fiveRows: [...new Set(five.map(d => Math.round(d.y)))].length,
       fiveTop: five.slice(0, 3).every(d => Math.abs(d.y - five[0].y) < 1),
       fiveBottom: Math.abs(five[3].y - five[4].y) < 1,
@@ -158,6 +162,8 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
       controlsImmediatelyAfterDice: pool.nextElementSibling === controls
     };
   });
+  console.log("DICE_LAYOUT_DIAGNOSTIC", JSON.stringify(result));
+  expect(result.display).toBe("grid");
   expect(result.fiveRows).toBe(2);
   expect(result.fiveTop).toBe(true);
   expect(result.fiveBottom).toBe(true);
