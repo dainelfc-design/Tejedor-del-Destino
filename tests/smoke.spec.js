@@ -97,3 +97,46 @@ test("the Stage 1 setup remains usable at a mobile viewport", async ({ page }) =
 
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
 });
+
+test("dice keep their attribute colors and controls sit directly below a 3+2/3+3 layout", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const pool = document.querySelector("#dice-pool");
+    const controls = document.querySelector("#dice-controls");
+    const colors = ["red", "green", "blue", "red", "green", "blue"];
+    const makeDice = count => {
+      pool.replaceChildren();
+      colors.slice(0, count).forEach(color => {
+        const die = document.createElement("button");
+        die.className = "die-card " + color + " unassigned";
+        die.textContent = "4";
+        pool.append(die);
+      });
+      return [...pool.children].map(die => {
+        const rect = die.getBoundingClientRect();
+        const style = getComputedStyle(die);
+        return { x: rect.x, y: rect.y, width: rect.width, background: style.backgroundImage, color: style.color };
+      });
+    };
+    const five = makeDice(5);
+    const six = makeDice(6);
+    return {
+      fiveRows: [...new Set(five.map(d => Math.round(d.y)))].length,
+      fiveTop: five.slice(0, 3).every(d => Math.abs(d.y - five[0].y) < 1),
+      fiveBottom: Math.abs(five[3].y - five[4].y) < 1,
+      sixRows: [...new Set(six.map(d => Math.round(d.y)))].length,
+      sixTop: six.slice(0, 3).every(d => Math.abs(d.y - six[0].y) < 1),
+      sixBottom: six.slice(3).every(d => Math.abs(d.y - six[3].y) < 1),
+      colors: ["red", "green", "blue"].map(color => getComputedStyle(Object.assign(document.createElement("button"), { className: "die-card " + color })).backgroundImage),
+      controlsImmediatelyAfterDice: pool.nextElementSibling === controls
+    };
+  });
+  expect(result.fiveRows).toBe(2);
+  expect(result.fiveTop).toBe(true);
+  expect(result.fiveBottom).toBe(true);
+  expect(result.sixRows).toBe(2);
+  expect(result.sixTop).toBe(true);
+  expect(result.sixBottom).toBe(true);
+  expect(new Set(result.colors).size).toBe(3);
+  expect(result.controlsImmediatelyAfterDice).toBe(true);
+});
