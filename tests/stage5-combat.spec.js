@@ -280,6 +280,8 @@ test("multiple enemies remain independent and the player may end the turn after 
   expect(result.secondEnemy.status).toBe("active");
   expect(result.pending.enemyIds).toContain(result.secondId);
   expect(result.pending.defeatedThisTurn).toBe(true);
+  await expect(page.getByRole("dialog", { name: "Seleccionar enemigo" })).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar selección" }).click();
   await expect(page.getByRole("button", { name: "Finalizar turno" })).toBeEnabled();
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Finalizar turno" }).click();
