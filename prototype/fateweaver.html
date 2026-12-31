@@ -1281,9 +1281,12 @@ function enterDungeonRoom(room,options={}){
    }
    EventLog.append("enemigo","Ha aparecido "+generated.value.name+" en "+room.card.name+". La emboscada inicia un encuentro.");
   }
-  const active=Enemies.getActiveAt(room.position);
-  if(active.length){
-   pendingEnemyCombat={roomPosition:room.position,enemyIds:active.map(enemy=>enemy.id),trigger:options.newlyRevealed?"ambush":"entry"};
+  const active=Enemies.getActiveAt(room.position),hasShadowCloak=(activeTurn?.character?.equipment?.accessories||[]).includes("shadow-cloak");
+  if(active.length&&hasShadowCloak&&!options.newlyRevealed&&!options.forceEncounter){
+   pendingEnemyCombat=null;dungeonMovementBlocked=false;
+   EventLog.append("exploración","La Capa de Sombras permite atravesar esta habitación previamente revelada sin iniciar combate.");
+  }else if(active.length){
+   pendingEnemyCombat={roomPosition:room.position,enemyIds:active.map(enemy=>enemy.id),trigger:options.newlyRevealed?"ambush":options.forceEncounter?"teleport":"entry"};
    dungeonMovementBlocked=true;
    if(!options.newlyRevealed)EventLog.append("combate","Has entrado en una habitación ocupada por enemigos. El movimiento se interrumpe.");
   }else{
@@ -1996,7 +1999,7 @@ function resolveRoomTeleport(dieId,positionValue){
  const result=activeDungeon.teleportTo(position),room=activeDungeon.getPublicMap().find(c=>c.position===position);
  selectedDungeonPosition=position;pendingDungeonDestination=null;pendingRoomInteraction=null;
  EventLog.append("interacción","Te teletransportaste a "+room.card.name+". Los puntos de movimiento se conservaron.");
- if(room.card.kind==="trap"||room.card.kind==="enemy")enterDungeonRoom(room);
+ if(room.card.kind==="trap"||room.card.kind==="enemy")enterDungeonRoom(room,{forceEncounter:room.card.kind==="enemy"});
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
 function resolveRoomHealing(dieId){
