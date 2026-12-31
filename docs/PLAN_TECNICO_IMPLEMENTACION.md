@@ -644,4 +644,5 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 
 - Los fragmentos son mejoras permanentes: una vez adquiridos, sus efectos permanecen durante el resto de la partida. El catálogo completo continúa pendiente; no implementar propuestas que no hayan sido revisadas y aprobadas por el usuario.
 - **Fragmento del Explorador (definición provisional validada):** evita exclusivamente la pérdida de 1 HP causada por una emboscada al entrar en una habitación sin revelar que contiene enemigos. No cancela otros efectos que pueda tener la emboscada, no evita el combate y no modifica su resolución.
+- **Fragmento del Berserker (definición provisional validada):** concede +1 de ataque por cada pareja completa de HP perdidos. Se aplica a todos los tipos de ataque: cuerpo a cuerpo, a distancia y mágico. Se calcula dinámicamente usando HP máximos y actuales; solo cuentan parejas completas, sin redondeo hacia arriba ni contador acumulativo.
 - El resto de los fragmentos candidatos debe analizarse individualmente en cuanto a potencia, interacciones, abusos y excepciones antes de incorporarlo al reglamento o al código.
