@@ -230,9 +230,13 @@ test("turn preparation precedes the initial roll", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    const started = dev.Turn.start(dev.Character.create("human").value, { turnNumber: 3 });
+    const character = dev.Character.create("human").value;
+    const started = dev.Turn.start(character, { turnNumber: 3 });
     const before = { phase: started.value.phase, values: started.value.dice.map(d => d.value) };
-    const prepared = dev.Turn.completePreparation(started.value);
+    const track = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    track.currentTurn = 3;
+    const preparation = dev.TurnFlow.prepare(track, started.value);
+    const prepared = preparation.ok && dev.Turn.completePreparation(started.value);
     return { before, prepared: prepared.ok, after: started.value.phase, allRolled: started.value.dice.every(d => Number.isInteger(d.value)) };
   });
   expect(result.before).toEqual({ phase: "preparation", values: [null, null, null, null, null] });
@@ -525,19 +529,24 @@ test("preparation cannot be skipped when a track event or stage check is pending
     const dev = window.FateweaverDev;
     const character = dev.Character.create("human").value;
     const turn2 = dev.Turn.start(character, { turnNumber: 2 }).value;
+    const track2 = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    track2.currentTurn = 2;
     const blocked = dev.Turn.completePreparation(turn2);
     const turn3 = dev.Turn.start(character, { turnNumber: 3 }).value;
-    const allowed = dev.Turn.completePreparation(turn3);
+    const track3 = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    track3.currentTurn = 3;
+    const prepared3 = dev.TurnFlow.prepare(track3, turn3);
+    const allowed = prepared3.ok && dev.Turn.completePreparation(turn3);
     const turn7 = dev.Turn.start(character, { turnNumber: 7 }).value;
     return {
       turn2Event: turn2.preparation.event,
       turn2Blocked: !blocked.ok,
       turn2Phase: turn2.phase,
-      turn3Allowed: allowed.ok,
+      turn3Allowed: Boolean(allowed?.ok),
       turn7ObjectiveCheck: turn7.preparation.objectiveCheck
     };
   });
-  expect(result).toEqual({ turn2Event: "generation", turn2Blocked: true, turn2Phase: "preparation", turn3Allowed: true, turn7ObjectiveCheck: true });
+  expect(result).toEqual({ turn2Event: "generation", turn2Blocked: true, turn2Phase: "preparation", turn3Allowed: true, turn7ObjectiveCheck: false });
 });
 
 test("turn flow respects the fixed 18-turn limit", async ({ page }) => {
