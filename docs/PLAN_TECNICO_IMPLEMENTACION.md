@@ -548,3 +548,12 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - Ambas comprueban que la preparación del nuevo turno conserva la comprobación de objetivo correspondiente y mantiene `externalPending` activo.
 - También se verifica que `Turn.completePreparation` rechaza la tirada inicial mientras el evento/comprobación externa siga pendiente, sin cambiar la fase de preparación.
 - **Alcance real:** esto protege el contrato del motor de turnos, pero no conecta todavía el final de turno de la interfaz con `Turn.beginNext`, ni ejecuta las ventanas del objetivo, las animaciones/eventos del track o la generación de Met Atron. Esas integraciones siguen pendientes y no deben darse por completadas.
+
+### Aplicación de fortalecimientos a enemigos normales
+
+- Se conectó el fortalecimiento activo del track con la definición efectiva de estadísticas de los enemigos normales.
+- Desde el turno 6 (y al volver a los espacios 12 y 15), los enemigos normales reciben +1 defensa y +1 a cada modalidad de contraataque. El fortalecimiento activo no se acumula con los anteriores: se aplica el último fortalecimiento vigente, conforme a la regla 8.5.
+- La modificación afecta tanto a los valores utilizados por la activación de enemigos como a los valores consultados por el sistema de combate y mostrados en su interfaz.
+- El catálogo base permanece inmutable; las bonificaciones se calculan al consultar la definición efectiva, por lo que retroceder el track también revierte correctamente el fortalecimiento visible.
+- Se añadieron pruebas para los turnos 5, 6, 12 y 15, y para el retroceso al turno 5.
+- **Pendiente:** conectar el ciclo real de finalización/avance/preparación; ejecutar generación y activación automáticamente en su orden; resolver los objetivos 2–4; implementar la generación y activación de Met Atron y aplicar a sus estadísticas las penalizaciones persistentes de los objetivos fallidos.
