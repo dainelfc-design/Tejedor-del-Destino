@@ -1316,7 +1316,7 @@ function renderObjectivesTab(){
  });
  const assigned=activeTrack?.objectiveAssignments||{};const objectiveName=id=>Track.objectiveCatalog.find(item=>item.id===id)?.name||"Objetivo pendiente";document.getElementById("objective-current-summary").textContent=current<=6?"Objetivo I · "+objectiveName(assigned.stage1)+" · Turnos restantes: "+(7-current):current<=12?"Objetivo II · "+objectiveName(assigned.stage2)+" · Turnos restantes: "+(13-current):"Etapa III · Enfrentamiento con el Juez.";
  document.getElementById("objective-next-summary").textContent=current<=6?"Objetivo II · Se activa en la etapa II.":current<=12?"Etapa III · El enfrentamiento con el Juez comienza en el turno 13.":"No hay otra etapa después del enfrentamiento con el Juez.";
- document.getElementById("objective-judge-summary").textContent="El Juez se convoca al comienzo del turno 13. Su ficha dinámica, estadísticas y penalizaciones por objetivos incumplidos aún no están conectadas a la interfaz.";
+ document.getElementById("objective-judge-summary").textContent="El encuentro del Juez todavía no está implementado. El turno 13 permanece bloqueado y no se permite lanzar dados sin su entidad y combate.";
  const history=[];
  [1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result)history.push("Objetivo "+(stage===1?"I":"II")+" · "+(result.completed?"Completado":"Fallado"))});
  document.getElementById("objective-history-summary").textContent=history.length?history.join(" · "):"Todavía no se ha resuelto ningún objetivo.";
