@@ -798,7 +798,7 @@ test("dungeon status bar reflects live turn, health and individual die states", 
   await expect(page.locator("#status-attack")).toHaveText("4");
   await expect(page.locator("#status-defense")).toHaveText("1");
   await expect(page.locator("#status-magic")).toHaveText("1");
-  await expect(page.locator("#status-xp")).toHaveText("— ⭐");
+  await expect(page.locator("#status-xp")).toHaveText("0 ⭐");
   const expectedDice = await page.evaluate(() => window.FateweaverDev.getTurn().dice.length);
   expect(expectedDice).toBeGreaterThan(0);
   await expect(page.locator("#status-dice .status-die")).toHaveCount(expectedDice);
