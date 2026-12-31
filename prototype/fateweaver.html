@@ -1534,6 +1534,7 @@ const Combat=(()=>{
     pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;
     dungeonMovementBlocked=remaining.length>0;
    }
+   if(!remaining.length)pendingEnemyRoomPositions.delete(roomPosition);
    EventLog.append("combate","Has derrotado a "+applied.value.name+". No realiza contraataque.");
    return Result.ok({...state,enemy:applied.value,remainingEnemies:remaining,defeated:true,turnMustEnd:false});
   }
@@ -2177,7 +2178,7 @@ function renderPendingRoomInteraction(panel){
    const spent=Dice.spend(activeTurn,ids);if(!spent.ok)return;
    const defeated=Enemies.damage(enemy.id,enemy.hp);if(!defeated.ok)return;
    const remaining=Enemies.getActiveAt(enemy.roomPosition);
-   if(pendingEnemyCombat?.roomPosition===enemy.roomPosition){pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;dungeonMovementBlocked=remaining.length>0}
+   if(pendingEnemyCombat?.roomPosition===enemy.roomPosition){pendingEnemyCombat=remaining.length?{...pendingEnemyCombat,enemyIds:remaining.map(item=>item.id)}:null;dungeonMovementBlocked=remaining.length>0}if(!remaining.length)pendingEnemyRoomPositions.delete(enemy.roomPosition);
    pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
    EventLog.append("combate","Destino Mortal eliminó a "+enemy.name+" y agotó dos dados.");
    renderDiceTurn();renderDungeonView();renderEnemyRewardWindow();
@@ -2240,7 +2241,7 @@ function resolveRoomTeleport(dieId,positionValue){
  const result=activeDungeon.teleportTo(position),room=activeDungeon.getPublicMap().find(c=>c.position===position);
  selectedDungeonPosition=position;pendingDungeonDestination=null;pendingRoomInteraction=null;
  EventLog.append("interacción","Te teletransportaste a "+room.card.name+". Los puntos de movimiento se conservaron.");
- if(room.card.kind==="trap"||room.card.kind==="enemy")enterDungeonRoom(room,{forceEncounter:room.card.kind==="enemy"});
+ if(room.card.kind==="trap"||Enemies.getActiveAt(room.position).length)enterDungeonRoom(room,{forceEncounter:Enemies.getActiveAt(room.position).length>0});
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
 function resolveRoomHealing(dieId){
@@ -2388,7 +2389,7 @@ function confirmDungeonOrientation(){
   const room=activeDungeon.getPublicMap().find(cell=>cell.x===pending.x&&cell.y===pending.y);
   selectedDungeonPosition=room.position;pendingDungeonDestination=null;pendingDungeonReveal=null;
   if(room.card.kind==="trap"||room.card.kind==="enemy"||Enemies.getActiveAt(room.position).length)enterDungeonRoom(room,{newlyRevealed:room.card.kind==="enemy"});
-  document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?(room.card.kind==="enemy"?"Has entrado en una sala con enemigos. El movimiento queda detenido hasta integrar y resolver el encuentro.":"Has entrado en una sala con trampa. Resuelve la prueba de activación."):"Habitación revelada y entrada confirmada. Te quedan "+moved.movementPoints+" punto(s) de movimiento.";
+  document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?(room.card.kind==="enemy"?"Has entrado en una sala con enemigos. El movimiento queda detenido hasta resolver el combate.":"Has entrado en una sala con trampa. Resuelve la prueba de activación."):"Habitación revelada y entrada confirmada. Te quedan "+moved.movementPoints+" punto(s) de movimiento.";
   EventLog.append("exploración","Habitación revelada y entrada confirmada: "+room.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message;pendingDungeonReveal=null;pendingDungeonDestination=null}
  renderDiceTurn();renderDungeonView();
