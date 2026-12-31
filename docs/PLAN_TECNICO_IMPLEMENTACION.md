@@ -295,11 +295,13 @@ Trabajo:
 - [x] Resolver la regla especial de Inestabilidad del destino, incluida la confirmación de daño cuando no haya dos dados disponibles.
 - [x] Implementar Forzar destino: pagar 4 XP, revelar las dos primeras cartas del mazo, equipar opcionalmente una y descartar la otra, o descartar ambas. La gestión reutiliza las validaciones de ranuras y el cambio contextual de equipo. Pruebas de coste, equipamiento, descarte y condiciones de disponibilidad aprobadas.
 - [x] Integrar Destino Mortal con la selección de enemigo normal, consumo de dos dados de valor 4 o más, derrota sin contraataque y recompensa.
-- [ ] Integrar Revertir el destino con el marcador persistente y los eventos repetibles del track (Etapa 6).
+- [ ] Integrar Revertir el destino con el marcador persistente y los eventos repetibles del track (se implementa y valida dentro de la Etapa 6; no bloquea el cierre funcional de las demás tareas de Etapa 4).
 - [x] Habilitar Buscar como interacción secundaria en habitaciones con enemigos una vez resuelto el encuentro obligatorio.
 - [x] Integrar y probar el orden trampa → enemigo y la reanudación del movimiento cuando el sistema de enemigos está disponible.
 
 **Progreso:** el ciclo de trampas —activación, superación, desactivación, persistencia, recompensa y reanudación— está implementado. También están implementadas las interacciones independientes Buscar, Teletransportación, Fuente de curación, Previsión, Previsión Lejana, Convertidor de destino y Forzar destino. Destino Mortal ya se integra con el sistema de enemigos y sus recompensas; Buscar se habilita después de resolver el encuentro; y la entrada en habitaciones con trampa y enemigo respeta el orden trampa → enemigo. El personaje comienza con 0 XP y las recompensas actualizan su experiencia. La única interacción diferida es Revertir el destino, que depende del track de la Etapa 6.
+
+**Cierre de Etapa 4:** el ciclo de trampas, las interacciones de habitación, las recompensas, la persistencia de desactivación y la reanudación del movimiento están implementados. Revertir el destino se traslada explícitamente a Etapa 6 porque depende del track y de la persistencia de eventos; no se considera una deuda de código aislada de Etapa 4. La entrada en una habitación con trampa abre un diálogo modal accesible (`role=dialog`, `aria-modal=true`) que mantiene la resolución bloqueante hasta completar la prueba. La prueba de integración verifica que el diálogo aparece al entrar.
 
 **Criterio de salida:** las pruebas, consecuencias y estados de trampas funcionan sin consumir recursos incorrectos ni permitir acciones inválidas.
 
@@ -317,6 +319,7 @@ Trabajo:
 - [x] Cálculo agregado de ataque físico, penalización de rango 0 y daño mágico puro, con modificadores de equipo y raza.
 - [x] Contraataque único, desempate por daño efectivo, confirmación obligatoria y recompensas de XP o equipo.
 - [x] Interrupciones por derrota del jugador o del enemigo, bloqueo/reanudación de movimiento y encuentros con varios enemigos.
+- [x] Mostrar automáticamente una ventana modal de selección de enemigo al entrar en una habitación ocupada, incluida una emboscada recién generada; la prueba de integración verifica el diálogo inmediato.
 
 **Progreso técnico — primer bloque: catálogo y generación**
 - [x] Incorporar los nueve enemigos básicos con HP, defensa, tres contraataques, velocidad, tipo de activación y rango exactamente según la sección 16 del reglamento.
@@ -341,7 +344,7 @@ Trabajo:
 - [x] Integrar Destino Mortal y Buscar después del encuentro.
 - [x] Añadir pruebas de selección, alcance remoto, caminos mágicos con giros, asignación, límites, daño, contraataque, empate, recompensas, derrota, Capa de Sombras y continuidad de encuentros.
 
-**Estado:** el ciclo de combate iniciado por el jugador está implementado e integrado con la Etapa 4. La generación de enemigos por evento del track y la operación de activación están disponibles; su invocación desde los eventos concretos se mantiene en Etapa 6. Una ejecución Chromium de la rama de trabajo (52985403116) completó **150 pruebas aprobadas**, pero después se incorporaron ajustes de determinismo de escenarios y de penalización de rango 0; la validación final de esos últimos commits está en curso. No cerrar la Etapa 5 hasta confirmar la suite sobre el último commit.
+**Estado:** el ciclo de combate iniciado por el jugador está implementado e integrado con la Etapa 4. La generación de enemigos por evento del track y la operación de activación están disponibles; su invocación desde los eventos concretos se mantiene en Etapa 6. La entrada en una habitación ocupada abre automáticamente el diálogo de selección de enemigo. La ejecución Chromium `52987050047` completó **152 pruebas aprobadas, 0 fallos** sobre el commit `763fa2d`. Después se añadieron los diálogos modales de entrada y las aserciones de accesibilidad/visibilidad en los tests; la validación de esos cambios está pendiente de la ejecución CI más reciente. No cerrar la Etapa 5 hasta confirmar esa ejecución.
 
 **Criterio de salida:** pasan las pruebas críticas de combate de las secciones 28 y 30 del reglamento maestro.
 
@@ -349,14 +352,24 @@ Trabajo:
 
 **Objetivo:** integrar la progresión temporal y el enfrentamiento final.
 
-Trabajo:
-- Track de turnos y eventos.
-- Retroceso del destino y separación entre posición visible y estados persistentes.
-- Objetivos actualmente definidos.
-- Comprobación de plazos y penalizaciones.
-- Cámara del Juez y sus interacciones confirmadas.
-- Met Atron.
-- Estructura extensible para objetivos y Jueces aún no diseñados.
+Trabajo, en este orden de dependencia:
+
+1. **Modelo del track:** implementar el índice visible de 18 espacios, avance al finalizar turno y separación de estados persistentes. El turno 1 no ejecuta evento; la fase de preparación anuncia el turno y resuelve sus comprobaciones/eventos antes de la tirada inicial.
+2. **Secuencia de eventos fija:** turnos 2, 8, 14 y 17 = Generación; 4, 10, 16 y 18 = Activación; 6, 12 y 15 = Fortalecimiento; 13 = convocatoria del Juez. Los demás espacios no tienen evento.
+3. **Eventos de Generación:** llamar una sola vez a la operación `generateTrackEnemy()` por evento, generando un enemigo normal en la Cámara del Juez sin daño ni combate inmediato.
+4. **Eventos de Activación:** llamar a la operación de activación para todos los enemigos normales activos; resolver rutas, movimientos, ataques, defensa y derrota inmediata antes de lanzar dados.
+5. **Fortalecimientos:** aplicar +1 defensa y +1 contraataque a enemigos normales según el fortalecimiento activo del track. No aplicarlo al Juez.
+6. **Objetivos y cambios de etapa:** al comenzar el turno 7 comprobar Objetivo I; al comenzar el 13 comprobar Objetivo II antes de anunciar/resolver la generación del Juez. Cada objetivo fallido aplica una sola vez al Juez +1 daño de activación, +1 defensa y +1 a cada modalidad de contraataque. Las comprobaciones ya realizadas permanecen persistentes.
+7. **Revertir el destino:** gastar dos dados cualesquiera de valor ≥4 y retroceder un espacio el marcador visible sin reiniciar ni deshacer el turno. Los eventos de generación, activación y fortalecimiento del espacio de destino se vuelven a resolver; las comprobaciones de objetivos y la convocatoria del Juez no se repiten. Retroceder desde 18 lleva a 17.
+8. **Juez y Cámara:** convocar al Juez en turno 13; no se mueve ni ataca ese turno. Su primera activación es en turno 14 y luego en cada turno posterior. Integrar la interacción confirmada de consulta del objetivo y las reglas de Met Atron. Derrotar al Juez declara victoria inmediatamente; terminar turno 18 con el Juez vivo declara derrota.
+9. **Contenido limitado:** implementar solo los objetivos y el Juez con reglas confirmadas. No inventar objetivos 5–10, Jueces adicionales, élites, fragmentos ni guardianes no definidos.
+
+**Preparación de Etapa 6 — dependencias y orden de pruebas**
+- Primero modelar estado persistente del track y una función de preparación de turno verificable sin UI.
+- Después implementar por separado los tres tipos de evento y probar su orden/efectos con azar inyectable.
+- Añadir pruebas de límites 6→7 y 12→13, convocatoria única del Juez, activación desde turno 14, retroceso repetible 18→17 y persistencia de objetivos/convocatoria.
+- Finalmente conectar notificaciones, ficha del Juez, mapa, barra de estado y flujo de dados. No crear un sistema visual independiente del dominio.
+- Criterio de preparación: las reglas anteriores están identificadas y las operaciones ya existentes de generación/activación pueden ser llamadas por la fase de preparación sin duplicar su lógica.
 
 **Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas. Los contenidos pendientes siguen claramente deshabilitados o sin definir.
 
