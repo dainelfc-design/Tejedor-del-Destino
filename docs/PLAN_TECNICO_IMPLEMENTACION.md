@@ -541,3 +541,10 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 - Se añadieron pruebas de navegador para los tres desenlaces, los mensajes y la aplicación única de XP/penalización.
 
 **Pendiente de integración de Etapa 6:** el resolver está implementado y probado como operación de interfaz, pero aún debe invocarse desde el avance/preparación real del turno. También falta conectar la penalización acumulada a las estadísticas reales de Met Atron; el prototipo todavía no tiene una instancia funcional del Juez conectada al catálogo/combate. No se debe presentar la penalización como aplicada a sus estadísticas hasta completar ese enlace.
+
+### Verificación del bloqueo de preparación en los límites de etapa
+
+- Se añadieron pruebas de integración para las transiciones 6 → 7 y 12 → 13 mediante `Turn.beginNext`.
+- Ambas comprueban que la preparación del nuevo turno conserva la comprobación de objetivo correspondiente y mantiene `externalPending` activo.
+- También se verifica que `Turn.completePreparation` rechaza la tirada inicial mientras el evento/comprobación externa siga pendiente, sin cambiar la fase de preparación.
+- **Alcance real:** esto protege el contrato del motor de turnos, pero no conecta todavía el final de turno de la interfaz con `Turn.beginNext`, ni ejecuta las ventanas del objetivo, las animaciones/eventos del track o la generación de Met Atron. Esas integraciones siguen pendientes y no deben darse por completadas.
