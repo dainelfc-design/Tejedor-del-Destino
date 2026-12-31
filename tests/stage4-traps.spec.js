@@ -191,3 +191,155 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
   }));
   expect(resumed).toEqual({ movementPoints: 1, pending: null });
 });
+
+test("new characters start with zero XP", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => ({
+    human: window.FateweaverDev.Character.create("human").value.xp,
+    elf: window.FateweaverDev.Character.create("elf").value.xp
+  }));
+  expect(result).toEqual({ human: 0, elf: 0 });
+});
+
+test("all six trap deactivation requirements match the master rules", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const rules = window.FateweaverDev.TrapRules;
+    const dice = [
+      { id: "r3", color: "red", value: 3, status: "available" },
+      { id: "r4", color: "red", value: 4, status: "available" },
+      { id: "g3", color: "green", value: 3, status: "available" },
+      { id: "g4", color: "green", value: 4, status: "available" },
+      { id: "b3", color: "blue", value: 3, status: "available" },
+      { id: "b4", color: "blue", value: 4, status: "available" }
+    ];
+    return Object.fromEntries(rules.list().map(trap => [
+      trap.id,
+      rules.getDisableOptions(trap.id, dice, 0).map(die => die.id)
+    ]));
+  });
+  expect(result).toEqual({
+    "room-01": ["g4"],
+    "room-05": ["b4"],
+    "room-07": ["r4", "g4", "b4"],
+    "room-10": ["r4", "g4", "b4"],
+    "room-13": ["r4", "g4", "b4"],
+    "room-15": ["r4"]
+  });
+});
+
+test("successful trap deactivation consumes a valid die and grants exactly two XP", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.dice.find(d => d.color === "red").value = 4;
+    turn.dice.find(d => d.color === "green").value = 4;
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("button", { name: "Intentar desactivar" }).click();
+  await page.getByRole("button", { name: "Destreza · 4" }).click();
+  const disabled = await page.evaluate(() => ({
+    traps: window.FateweaverDev.getDisabledDungeonTraps(),
+    green: window.FateweaverDev.getTurn().dice.find(d => d.color === "green").status,
+    xp: window.FateweaverDev.getTurn().character.xp,
+    pending: window.FateweaverDev.getPendingTrapActivation().status
+  }));
+  expect(disabled).toEqual({ traps: ["room-01"], green: "exhausted", xp: 0, pending: "reward-choice" });
+  await page.getByRole("button", { name: "+2 XP" }).click();
+  const rewarded = await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    pending: window.FateweaverDev.getPendingTrapActivation().status
+  }));
+  expect(rewarded).toEqual({ xp: 2, pending: "result" });
+  await page.getByRole("button", { name: "Continuar movimiento" }).click();
+  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } }));
+  expect(await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    pending: window.FateweaverDev.getPendingTrapActivation()
+  }))).toEqual({ xp: 2, pending: null });
+});
+
+test("trap equipment reward equips the top deck card and preserves unique equipment zones", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.character.deck = ["rapier"];
+    turn.character.discard = [];
+    turn.dice.find(d => d.color === "red").value = 4;
+    turn.dice.find(d => d.color === "green").value = 4;
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("button", { name: "Intentar desactivar" }).click();
+  await page.getByRole("button", { name: "Destreza · 4" }).click();
+  await page.getByRole("button", { name: "Obtener equipo" }).click();
+  await expect(page.locator("#dungeon-trap-message")).toContainText("Estoque");
+  await page.getByLabel("Ranura para equipar la recompensa").selectOption("primary");
+  await page.getByRole("button", { name: "Equipar pieza" }).click();
+  const result = await page.evaluate(() => {
+    const c = window.FateweaverDev.getTurn().character;
+    const zones = [
+      ...Object.values(c.equipment).flat().filter(Boolean),
+      ...c.deck,
+      ...c.discard
+    ];
+    return {
+      primary: c.equipment.primary,
+      deck: c.deck,
+      discard: c.discard,
+      unique: zones.length === new Set(zones).size,
+      status: window.FateweaverDev.getPendingTrapActivation().status
+    };
+  });
+  expect(result).toEqual({
+    primary: "rapier",
+    deck: [],
+    discard: ["light-sword"],
+    unique: true,
+    status: "result"
+  });
+});
+
+test("two Thief set pieces reduce only the deactivation threshold by one", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.character.equipment = {
+      primary: "rapier",
+      secondary: "poison-dagger",
+      armor: "light-armor",
+      accessories: []
+    };
+    turn.dice.find(d => d.color === "red").value = 4;
+    turn.dice.find(d => d.color === "green").value = 3;
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("button", { name: "Intentar desactivar" }).click();
+  await page.getByRole("button", { name: "Destreza · 3" }).click();
+  expect(await page.evaluate(() => window.FateweaverDev.getDisabledDungeonTraps())).toEqual(["room-01"]);
+});
+
+test("a trap cannot be disabled or rewarded a second time", async ({ page }) => {
+  await startGameInActions(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.dice.find(d => d.color === "red").value = 4;
+    turn.dice.find(d => d.color === "green").value = 4;
+    dev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+  });
+  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("button", { name: "Intentar desactivar" }).click();
+  await page.getByRole("button", { name: "Destreza · 4" }).click();
+  await page.getByRole("button", { name: "+2 XP" }).click();
+  await page.getByRole("button", { name: "Continuar movimiento" }).click();
+  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } }));
+  const result = await page.evaluate(() => ({
+    xp: window.FateweaverDev.getTurn().character.xp,
+    disabled: window.FateweaverDev.getDisabledDungeonTraps(),
+    pending: window.FateweaverDev.getPendingTrapActivation()
+  }));
+  expect(result).toEqual({ xp: 2, disabled: ["room-01"], pending: null });
+});
