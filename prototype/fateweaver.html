@@ -2608,6 +2608,36 @@ function renderDungeonRoomInteractions(){
  }
  if(!roomInteractionAvailable()){const note=document.createElement("p");note.className="muted";note.textContent="Resuelve primero el evento pendiente de la habitación.";panel.append(note);return}
  if(pendingRoomInteraction){renderPendingRoomInteraction(panel);return}
+ const activeStage=activeRelicObjectiveStage(),activeObjectiveId=activeStage?Track.objectiveIdForStage(activeTrack,activeStage):null,activeProgress=activeStage?activeTrack.objectiveProgress?.["stage"+activeStage]:null;
+ if(activeObjectiveId===3&&activeProgress){
+  if(room.card.kind==="enemy"){
+   const enemies=Enemies.getActiveAt(room.position);
+   if(activeProgress.echoEnemyRecovered){const note=document.createElement("p");note.className="good";note.textContent="El Eco de los enemigos ya fue recuperado.";panel.append(note)}
+   else if(enemies.length){const note=document.createElement("p");note.textContent="Derrota primero a todos los enemigos de esta sala para recuperar el eco.";panel.append(note)}
+   else{const note=document.createElement("p");note.textContent="La sala está despejada. Puedes recuperar el eco pagando 1 HP.";panel.append(note);addInteractionButton(panel,"Recuperar el Eco de los enemigos",()=>recoverObjective3Echo(activeStage,"enemy",room))}
+   return;
+  }
+  if(room.card.kind===Track.roomKindForStage(activeStage)){
+   const note=document.createElement("p");note.textContent=activeProgress.echoPredecessorRecovered?"El Eco del predecesor ya fue recuperado.":"Gasta un dado disponible de cualquier valor y 1 HP para recuperar el Eco del predecesor.";panel.append(note);
+   if(!activeProgress.echoPredecessorRecovered)addInteractionButton(panel,"Recuperar el Eco del predecesor",()=>recoverObjective3Echo(activeStage,"predecessor",room));
+   return;
+  }
+ }
+ if(activeObjectiveId===4&&activeProgress&&room.card.kind!=="judge"){
+  const visited=activeProgress.visitedRoomPositions||[],linkedRoom=room.card.kind===Track.roomKindForStage(activeStage);
+  if(linkedRoom){
+   const note=document.createElement("p");note.textContent="Salas diferentes confirmadas: "+visited.length+"/5.";panel.append(note);
+   if(visited.length<5){const reminder=document.createElement("p");reminder.textContent="Aún te quedan salas por visitar. Continúa explorando la mazmorra y confirma tu paso por cinco estancias diferentes antes de regresar.";panel.append(reminder)}
+   else if(activeProgress.journeyCompleted){const done=document.createElement("p");done.className="good";done.textContent="Has completado tu recorrido. Los dados rojos y azules conceden 1 punto de movimiento adicional.";panel.append(done)}
+   else{const reminder=document.createElement("p");reminder.textContent="Has recorrido un largo y peligroso camino, pero por fin has llegado al final de tu travesía. Es hora de descansar y recibir tus recompensas.";panel.append(reminder);addInteractionButton(panel,"Completar recorrido y recibir recompensa",()=>completeObjective4Journey(activeStage))}
+  }else if(visited.includes(room.position)){
+   const note=document.createElement("p");note.className="good";note.textContent="Ya confirmaste la visita a esta sala. Progreso: "+visited.length+"/5.";panel.append(note)
+  }else if(visited.length<5){
+   const note=document.createElement("p");note.textContent="Puedes confirmar tu visita a esta sala gastando un dado disponible. Progreso: "+visited.length+"/5.";panel.append(note);
+   addInteractionButton(panel,"Confirmar visita a esta sala",()=>confirmObjective4Visit(activeStage,room));
+  }
+  return;
+ }
  const roomRole=Track.stageForRoomKind(room.card.kind);
  if(roomRole===1&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)>6){
   const note=document.createElement("p");note.className="muted";note.textContent="Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.";panel.append(note);return;
@@ -2618,35 +2648,6 @@ function renderDungeonRoomInteractions(){
  const available=activeTurn.dice.filter(d=>d.status==="available");
  const stage=activeRelicObjectiveStage(room.card.kind),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
- if(objectiveId===3&&progress){
-  if(room.card.kind==="enemy"){
-   const enemies=Enemies.getActiveAt(room.position);
-   if(progress.echoEnemyRecovered){const note=document.createElement("p");note.className="good";note.textContent="El Eco de los enemigos ya fue recuperado.";panel.append(note)}
-   else if(enemies.length){const note=document.createElement("p");note.textContent="Derrota primero a todos los enemigos de esta sala para recuperar el eco.";panel.append(note)}
-   else{const note=document.createElement("p");note.textContent="La sala está despejada. Puedes recuperar el eco pagando 1 HP.";panel.append(note);addInteractionButton(panel,"Recuperar el Eco de los enemigos",()=>recoverObjective3Echo(stage,"enemy",room))}
-   return;
-  }
-  if(room.card.kind===Track.roomKindForStage(stage)){
-   const note=document.createElement("p");note.textContent=progress.echoPredecessorRecovered?"El Eco del predecesor ya fue recuperado.":"Gasta un dado disponible de cualquier valor y 1 HP para recuperar el Eco del predecesor.";panel.append(note);
-   if(!progress.echoPredecessorRecovered)addInteractionButton(panel,"Recuperar el Eco del predecesor",()=>recoverObjective3Echo(stage,"predecessor",room));
-   return;
-  }
- }
- if(objectiveId===4&&progress&&room.card.kind!=="judge"){
-  const visited=progress.visitedRoomPositions||[],linkedRoom=room.card.kind===Track.roomKindForStage(stage);
-  if(linkedRoom){
-   const note=document.createElement("p");note.textContent="Salas diferentes confirmadas: "+visited.length+"/5.";panel.append(note);
-   if(visited.length<5){const reminder=document.createElement("p");reminder.textContent="Aún te quedan salas por visitar. Continúa explorando la mazmorra y confirma tu paso por cinco estancias diferentes antes de regresar.";panel.append(reminder)}
-   else if(progress.journeyCompleted){const done=document.createElement("p");done.className="good";done.textContent="Has completado tu recorrido. Los dados rojos y azules conceden 1 punto de movimiento adicional.";panel.append(done)}
-   else{const reminder=document.createElement("p");reminder.textContent="Has recorrido un largo y peligroso camino, pero por fin has llegado al final de tu travesía. Es hora de descansar y recibir tus recompensas.";panel.append(reminder);addInteractionButton(panel,"Completar recorrido y recibir recompensa",()=>completeObjective4Journey(stage))}
-  }else if(visited.includes(room.position)){
-   const note=document.createElement("p");note.className="good";note.textContent="Ya confirmaste la visita a esta sala. Progreso: "+visited.length+"/5.";panel.append(note)
-  }else if(visited.length<5){
-   const note=document.createElement("p");note.textContent="Puedes confirmar tu visita a esta sala gastando un dado disponible. Progreso: "+visited.length+"/5.";panel.append(note);
-   addInteractionButton(panel,"Confirmar visita a esta sala",()=>confirmObjective4Visit(stage,room));
-  }
-  return;
- }
  if(Track.roomKindForStage(stage)===room.card.kind&&objectiveId===1&&progress){
   if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
   else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
