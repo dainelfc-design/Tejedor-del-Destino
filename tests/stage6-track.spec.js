@@ -277,6 +277,8 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(pickup.progress.relicDelivered).toBe(false);
   expect(pickup.xp).toBe(0);
   expect(pickup.firstDie).toBe("exhausted");
+  const pickupMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
+  expect(pickupMarker).toContain("Estado: Reliquia encontrada · en tu poder");
   await page.locator("#fateweaver-info-notification button").click();
 
   await page.evaluate(() => window.FateweaverDev.deliverRelic());
@@ -295,6 +297,8 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(delivery.progress.relicDelivered).toBe(true);
   expect(delivery.xp).toBe(3);
   expect(delivery.secondDie).toBe("exhausted");
+  const deliveryMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
+  expect(deliveryMarker).toContain("Estado: Sello fortalecido");
 });
 
 test("relic interaction explains when no die meets the 4+ requirement", async ({ page }) => {
