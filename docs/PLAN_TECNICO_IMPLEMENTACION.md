@@ -528,3 +528,16 @@ Se conectaron las interacciones visibles del Objetivo 1 en la Sala de los Presag
 - La pestaña Objetivos muestra el marcador «Reliquia encontrada · en tu poder» tras recogerla y «Sello fortalecido» tras entregarla.
 
 **Validación pendiente:** ejecutar CI con las pruebas nuevas. La integración del vencimiento de etapa (turnos 7/13), sus ventanas de confirmación y la penalización del Juez siguen siendo un bloque separado; no se considera cerrado el Objetivo 1 hasta conectar ese flujo real.
+
+
+### Etapa 6 — Resolución del límite del Objetivo 1
+
+Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las operaciones del dominio y los textos del reglamento:
+
+- Si la reliquia fue entregada, al llegar al límite se informa que el objetivo se cumplió; no se concede XP adicional ni se penaliza al Juez.
+- Si la reliquia fue encontrada pero no entregada, primero aparece la notificación narrativa aprobada. Al confirmarla, la reliquia se consume, se concede exactamente 1 XP y se informa del fortalecimiento del Juez.
+- Si la reliquia no fue encontrada, se informa directamente del fortalecimiento del Juez y no se concede XP.
+- La comprobación del objetivo y el contador de penalizaciones son idempotentes: el mismo límite no se resuelve dos veces.
+- Se añadieron pruebas de navegador para los tres desenlaces, los mensajes y la aplicación única de XP/penalización.
+
+**Pendiente de integración de Etapa 6:** el resolver está implementado y probado como operación de interfaz, pero aún debe invocarse desde el avance/preparación real del turno. También falta conectar la penalización acumulada a las estadísticas reales de Met Atron; el prototipo todavía no tiene una instancia funcional del Juez conectada al catálogo/combate. No se debe presentar la penalización como aplicada a sus estadísticas hasta completar ese enlace.
