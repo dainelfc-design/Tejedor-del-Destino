@@ -234,10 +234,11 @@ test("delivered relic succeeds at the deadline without converting into XP", asyn
     const notApplicable = track.resolveRelicDeadline(state, 1, character);
     state.currentTurn = 8;
     const premature = track.resolveRelicDeadline(state, 2, character);
-    state.currentTurn = 7;
+    state.currentTurn = 1;
     state.objectiveAssignments.stage1 = 1;
     track.recordRelicFound(state, 1);
     track.recordRelicDelivered(state, 1);
+    state.currentTurn = 7;
     const delivered = track.resolveRelicDeadline(state, 1, character);
     return { notApplicable: notApplicable.value, premature: premature.error?.code, delivered: delivered.value, xp: character.xp };
   });
