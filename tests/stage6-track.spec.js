@@ -96,37 +96,39 @@ test("strengthening is a single active tier and changes correctly when the marke
   expect(result.current).toBe(14);
 });
 
-test("rewinding repeats track events but preserves objective checks and the unique Judge summon", async ({ page }) => {
+test("resolved objectives and Judge summon remain unique when the track rewinds", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState();
-    state.currentTurn = 7;
-    const failed = track.resolveObjectiveCheck(state, 1, false);
+    const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
+    state.objectiveAssignments = { stage1: 2, stage2: 2 };
+    const character = { xp: 0 };
+    track.recordObjective2Milestone(state, 1, "enemyDefeated");
+    track.recordObjective2Milestone(state, 1, "trapDisabled");
+    track.recordPredecessorRespects(state, 1);
+    state.currentTurn = 6;
+    const first = track.resolveStageObjective(state, 1, character);
+    state.currentTurn = 12;
+    track.recordObjective2Milestone(state, 2, "enemyDefeated");
+    track.recordObjective2Milestone(state, 2, "trapDisabled");
+    const second = track.resolveStageObjective(state, 2, character);
     state.currentTurn = 13;
-    const succeeded = track.resolveObjectiveCheck(state, 2, true);
     const summoned = track.summonJudge(state);
     const rewind = track.rewind(state);
-    const repeatedFirstCheck = track.resolveObjectiveCheck(state, 1, true);
+    const repeatedSecond = track.resolveStageObjective(state, 2, character);
     const repeatedSummon = track.summonJudge(state);
-    return {
-      failed: failed.value,
-      succeeded: succeeded.value,
-      summoned: summoned.value,
-      rewind: rewind.value,
-      repeatedFirstCheck: repeatedFirstCheck.value,
-      repeatedSummon: repeatedSummon.value,
-      state
-    };
+    return { first: first.value, second: second.value, summoned: summoned.value, rewind: rewind.value,
+      repeatedSecond: repeatedSecond.value, repeatedSummon: repeatedSummon.value, state };
   });
-  expect(result.failed.penaltyApplied).toBe(true);
-  expect(result.succeeded.penaltyApplied).toBe(false);
+  expect(result.first.completed).toBe(true);
+  expect(result.second.completed).toBe(false);
+  expect(result.second.penaltyApplied).toBe(true);
   expect(result.summoned.alreadySummoned).toBe(false);
   expect(result.rewind.turn).toBe(12);
-  expect(result.repeatedFirstCheck.alreadyResolved).toBe(true);
-  expect(result.repeatedFirstCheck.completed).toBe(false);
+  expect(result.repeatedSecond.alreadyResolved).toBe(true);
+  expect(result.repeatedSecond.completed).toBe(false);
   expect(result.repeatedSummon.alreadySummoned).toBe(true);
-  expect(result.state.objectiveChecks).toEqual({ 1: false, 2: true });
+  expect(result.state.objectiveChecks).toEqual({ 1: true, 2: false });
   expect(result.state.judgeSummoned).toBe(true);
   expect(result.state.judgePenaltyCount).toBe(1);
 });
@@ -148,8 +150,9 @@ test("turn preparation uses the shared track event model and blocks the initial 
   });
   expect(result.turnTwo.event).toBe("generation");
   expect(result.turnTwo.externalPending).toBe(true);
-  expect(result.turnSeven.objectiveCheck).toBe(true);
-  expect(result.turnSeven.objectiveStageCheck).toBe(1);
+  expect(result.turnSeven.objectiveCheck).toBe(false);
+  expect(result.turnSeven.objectiveStageCheck).toBe(null);
+  expect(result.turnSeven.externalPending).toBe(false);
   expect(result.turnOne.event).toBe("none");
   expect(result.turnOne.externalPending).toBe(false);
   expect(result.blocked).toBe("PREPARATION_EVENT_PENDING");
@@ -214,51 +217,6 @@ test("relic delivery requires prior discovery and can complete only once", async
   expect(result.repeated.alreadyDelivered).toBe(true);
   expect(result.progress).toMatchObject({ relicFound: true, relicDelivered: true });
 });
-
-test("relic deadline awards one XP only when carried but not delivered", async ({ page }) => {
-  await loadGame(page);
-  const result = await page.evaluate(() => {
-    const track = window.FateweaverDev.Track;
-    const state = track.createState();
-    const character = { xp: 0 };
-    state.objectiveAssignments = { stage1: 1, stage2: 2 };
-    track.recordRelicFound(state, 1);
-    state.currentTurn = 7;
-    const first = track.resolveRelicDeadline(state, 1, character);
-    const repeated = track.resolveRelicDeadline(state, 1, character);
-    return { first: first.value, repeated: repeated.value, xp: character.xp, progress: state.objectiveProgress.stage1 };
-  });
-  expect(result.first).toEqual({ applicable: true, completed: false, experienceAwarded: 1, relicConsumed: true });
-  expect(result.repeated.experienceAwarded).toBe(0);
-  expect(result.xp).toBe(1);
-  expect(result.progress).toMatchObject({ relicFound: false, relicDelivered: false });
-});
-
-test("delivered relic succeeds at the deadline without converting into XP", async ({ page }) => {
-  await loadGame(page);
-  const result = await page.evaluate(() => {
-    const track = window.FateweaverDev.Track;
-    const state = track.createState();
-    const character = { xp: 0 };
-    state.objectiveAssignments = { stage1: 2, stage2: 1 };
-    state.currentTurn = 7;
-    const notApplicable = track.resolveRelicDeadline(state, 1, character);
-    state.currentTurn = 8;
-    const premature = track.resolveRelicDeadline(state, 2, character);
-    state.currentTurn = 1;
-    state.objectiveAssignments.stage1 = 1;
-    track.recordRelicFound(state, 1);
-    track.recordRelicDelivered(state, 1);
-    state.currentTurn = 7;
-    const delivered = track.resolveRelicDeadline(state, 1, character);
-    return { notApplicable: notApplicable.value, premature: premature.error?.code, delivered: delivered.value, xp: character.xp };
-  });
-  expect(result.notApplicable.applicable).toBe(false);
-  expect(result.premature).toBe("INVALID_OBJECTIVE_TURN");
-  expect(result.delivered).toEqual({ applicable: true, completed: true, experienceAwarded: 0 });
-  expect(result.xp).toBe(0);
-});
-
 
 test("relic pickup and delivery show player notifications and grant exactly 3 XP", async ({ page }) => {
   await loadGame(page);
@@ -384,102 +342,38 @@ test("the objective room offers the relic pickup interaction when objective one 
 });
 
 
-test("relic deadline success confirms completion without XP or Judge penalty", async ({ page }) => {
-  await loadGame(page);
-  await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const track = dev.getTrackState();
-    track.objectiveAssignments = { stage1: 1, stage2: 2 };
-    dev.Track.recordRelicFound(track, 1);
-    dev.Track.recordRelicDelivered(track, 1);
-    track.currentTurn = 7;
-    dev.resolveRelicStageDeadline(1);
-  });
-  await expect(page.getByRole("heading", { name: "Objetivo completado" })).toBeVisible();
-  await expect(page.getByText("Conseguiste cumplir con el objetivo de esta etapa. Ahora deberás cumplir con el siguiente encargo.")).toBeVisible();
-  await page.getByRole("button", { name: "Continuar" }).click();
-  const result = await page.evaluate(() => ({
-    xp: window.FateweaverDev.getTurn().character.xp,
-    check: window.FateweaverDev.getTrackState().objectiveChecks[1],
-    penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
-  }));
-  expect(result).toEqual({ xp: 0, check: true, penalty: 0 });
-});
-
-test("relic deadline consumes a carried relic for exactly 1 XP, then informs the player of the Judge penalty", async ({ page }) => {
-  await loadGame(page);
-  await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const track = dev.getTrackState();
-    track.objectiveAssignments = { stage1: 1, stage2: 2 };
-    dev.Track.recordRelicFound(track, 1);
-    track.currentTurn = 7;
-    dev.resolveRelicStageDeadline(1);
-  });
-  await expect(page.getByRole("heading", { name: "La reliquia se funde contigo" })).toBeVisible();
-  await expect(page.getByText(/te otorga 1 punto de experiencia/)).toBeVisible();
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByRole("heading", { name: "El Juez se fortalece" })).toBeVisible();
-  const first = await page.evaluate(() => ({
-    xp: window.FateweaverDev.getTurn().character.xp,
-    progress: window.FateweaverDev.getTrackState().objectiveProgress.stage1,
-    check: window.FateweaverDev.getTrackState().objectiveChecks[1],
-    penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
-  }));
-  expect(first.xp).toBe(1);
-  expect(first.progress).toMatchObject({ relicFound: false, relicDelivered: false });
-  expect(first.check).toBe(false);
-  expect(first.penalty).toBe(1);
-  const repeated = await page.evaluate(() => window.FateweaverDev.resolveRelicStageDeadline(1));
-  expect(repeated).toBe(false);
-  expect(await page.evaluate(() => window.FateweaverDev.getTurn().character.xp)).toBe(1);
-});
-
-test("relic deadline with no relic applies the Judge penalty once and awards no XP", async ({ page }) => {
-  await loadGame(page);
-  await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const track = dev.getTrackState();
-    track.objectiveAssignments = { stage1: 1, stage2: 2 };
-    track.currentTurn = 7;
-    dev.resolveRelicStageDeadline(1);
-  });
-  await expect(page.getByRole("heading", { name: "El Juez se fortalece" })).toBeVisible();
-  const first = await page.evaluate(() => ({
-    xp: window.FateweaverDev.getTurn().character.xp,
-    check: window.FateweaverDev.getTrackState().objectiveChecks[1],
-    penalty: window.FateweaverDev.getTrackState().judgePenaltyCount
-  }));
-  expect(first).toEqual({ xp: 0, check: false, penalty: 1 });
-  const repeated = await page.evaluate(() => window.FateweaverDev.resolveRelicStageDeadline(1));
-  expect(repeated).toBe(false);
-  expect(await page.evaluate(() => window.FateweaverDev.getTrackState().judgePenaltyCount)).toBe(1);
-});
-
-
-test("track preparation steps preserve objective-before-announcement and event order", async ({ page }) => {
+test("track preparation steps contain only events for the new turn after objective resolution", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const track = window.FateweaverDev.Track;
-    const state = track.createState({ random: () => 0 });
+    const state = track.createState({ objectiveIds: [2, 3], random: () => 0.999999 });
+    state.objectiveAssignments = { stage1: 2, stage2: 2 };
+    const character = { xp: 0 };
+    state.currentTurn = 6;
+    track.recordObjective2Milestone(state, 1, "enemyDefeated");
+    track.recordObjective2Milestone(state, 1, "trapDisabled");
+    track.recordPredecessorRespects(state, 1);
+    track.resolveStageObjective(state, 1, character);
     state.currentTurn = 7;
     const turn7 = track.preparationSteps(state);
+    state.currentTurn = 12;
+    track.recordObjective2Milestone(state, 2, "enemyDefeated");
+    track.recordObjective2Milestone(state, 2, "trapDisabled");
+    track.resolveStageObjective(state, 2, character);
     state.currentTurn = 13;
     const turn13 = track.preparationSteps(state);
-    track.resolveObjectiveCheck(state, 2, true);
-    const afterObjective = track.preparationSteps(state);
-    track.summonJudge(state);
+    const summoned = track.summonJudge(state);
     const afterSummon = track.preparationSteps(state);
     state.currentTurn = 18;
     const beforeRewind = track.preparationSteps(state);
     track.rewind(state);
     const afterRewind = track.preparationSteps(state);
-    return { turn7: turn7.value, turn13: turn13.value, afterObjective: afterObjective.value,
+    return { turn7: turn7.value, turn13: turn13.value, summoned: summoned.value,
       afterSummon: afterSummon.value, beforeRewind: beforeRewind.value, afterRewind: afterRewind.value };
   });
-  expect(result.turn7.map(step => step.type)).toEqual(["objective-check", "announce-turn"]);
-  expect(result.turn13.map(step => step.type)).toEqual(["objective-check", "announce-turn", "summon-judge"]);
-  expect(result.afterObjective.map(step => step.type)).toEqual(["announce-turn", "summon-judge"]);
+  expect(result.turn7.map(step => step.type)).toEqual(["announce-turn"]);
+  expect(result.turn13.map(step => step.type)).toEqual(["announce-turn", "summon-judge"]);
+  expect(result.summoned.alreadySummoned).toBe(false);
   expect(result.afterSummon.map(step => step.type)).toEqual(["announce-turn"]);
   expect(result.beforeRewind.map(step => step.type)).toEqual(["announce-turn", "activate-enemies"]);
   expect(result.afterRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy"]);
