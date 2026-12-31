@@ -130,7 +130,7 @@ test("an enemy that survives counterattacks once and forces turn-end confirmatio
   expect(result.damageReceived).toBe(2);
   expect(result.hp).toBe(8);
   expect(result.phase).toBe("combat-end-confirmation");
-  expect(result.pendingEnd).toEqual({ reason: "enemy-counterattack", mandatory: true });
+  expect(result.pendingEnd).toEqual({ reason: "forced-after-combat", confirmationRequired: true, lostDice: 5 });
 });
 
 test("magic damage is pure and is not reduced by enemy defense", async ({ page }) => {
