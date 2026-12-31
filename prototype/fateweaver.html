@@ -2627,6 +2627,7 @@ function renderPendingRoomInteraction(panel){
    if(selected.some(die=>!die))return;
    const spent=Dice.spend(activeTurn,ids);if(!spent.ok)return;
    const defeated=Enemies.damage(enemy.id,enemy.hp);if(!defeated.ok)return;
+   recordObjective2GameplayMilestone("enemyDefeated");
    const remaining=Enemies.getActiveAt(enemy.roomPosition);
    if(pendingEnemyCombat){const encounterEnemies=Enemies.getActiveAt(pendingEnemyCombat.roomPosition);if(!encounterEnemies.length){pendingEnemyCombat=null;dungeonMovementBlocked=false}else{pendingEnemyCombat={...pendingEnemyCombat,enemyIds:encounterEnemies.map(item=>item.id),defeatedThisTurn:true};dungeonMovementBlocked=true}}if(!remaining.length)pendingEnemyRoomPositions.delete(enemy.roomPosition);
    pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
