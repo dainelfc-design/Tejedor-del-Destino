@@ -2013,6 +2013,8 @@ function renderDungeonView(){
    if(cell.position===selectedDungeonPosition||pendingDungeonDestination?.position===cell.position)button.classList.add("selected-room");
    const name=document.createElement("span");name.className="dungeon-room-name";name.textContent=cell.card.name;button.append(name);
    const kind=document.createElement("span");kind.className="dungeon-room-kind";kind.textContent=({judge:"Juez",enemy:"Enemigos",trap:"Trampa","objective-1":"Objetivo","objective-2":"Objetivo",interaction:"Interacción"})[cell.card.kind]||"Habitación";button.append(kind);
+   const activeEnemies=Enemies.getActiveAt(cell.position);
+   if(activeEnemies.length){const marker=document.createElement("span");marker.className="dungeon-room-kind enemy-count";marker.textContent="⚔ "+activeEnemies.length;marker.setAttribute("aria-label",activeEnemies.length+" enemigo(s) activo(s)");button.append(marker)}
    if(cell.position===player.position){const token=document.createElement("span");token.className="dungeon-player-token";token.textContent="●";token.setAttribute("aria-label","Jugador");button.append(token)}
    button.setAttribute("aria-label",cell.card.name+(cell.position===player.position?", posición del jugador":""));
    button.addEventListener("click",()=>selectRevealedDungeonRoom(cell));
