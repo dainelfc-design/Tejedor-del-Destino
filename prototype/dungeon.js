@@ -119,6 +119,17 @@
           card:{id:target.card.id,name:target.card.name,kind:target.card.kind,
             rotation,openings:openingsAt(target.card,rotation)}};
       }
+      function revealRemote(position,rotation=0) {
+        const target=cells.find(cell=>cell.position===position);
+        if (!target) throw new RangeError("La casilla de destino no existe.");
+        if (target.revealed) throw new Error("La habitación ya está revelada.");
+        if (rotation!==0 && rotation!==180) throw new RangeError("La orientación solo puede ser 0 o 180 grados.");
+        target.rotation=rotation;
+        target.revealed=true;
+        return {position:target.position,x:target.x,y:target.y,revealed:true,
+          card:{id:target.card.id,name:target.card.name,kind:target.card.kind,
+            rotation,openings:openingsAt(target.card,rotation)}};
+      }
       let playerPosition={x:start.x,y:start.y,position:start.position};
       let movementPoints=0;
       function beginMovement(color, options={}) {
@@ -140,6 +151,12 @@
         return {position:{...playerPosition},movementPoints};
       }
       function getMovementState() {
+        return {position:{...playerPosition},movementPoints};
+      }
+      function teleportTo(position) {
+        const target=cells.find(cell=>cell.position===position&&cell.revealed);
+        if (!target) throw new Error("El destino debe ser una habitación revelada.");
+        playerPosition={x:target.x,y:target.y,position:target.position};
         return {position:{...playerPosition},movementPoints};
       }
       function shortestPath(fromPosition,toPosition) {
@@ -210,6 +227,7 @@
         beginMovement,
         moveTo,
         getMovementState,
+        teleportTo,
         shortestPath,
         distanceBetween,
         directPath,
@@ -222,6 +240,7 @@
         adjacentRevealed,
         validOrientations,
         reveal,
+        revealRemote,
         getConnections() {
           const connections=[];
           for (const a of cells) if (a.revealed) for (const b of cells) {
