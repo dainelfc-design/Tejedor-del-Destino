@@ -842,7 +842,7 @@ test("initial dice roll and selective reroll animate only the dice being rolled 
   await page.getByRole("button",{name:/Relanzar seleccionados/}).click();
   await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(1);
   expect(await page.locator("#dice-pool .dice-rolling").getAttribute("data-die-id")).toBe(before[0].id);
-  await expect(dice.nth(1)).not.toBeDisabled();
+  await expect(dice.nth(1)).toBeDisabled();
   await expect(page.locator("#dice-pool .dice-rolling")).toHaveCount(0,{timeout:2000});
   const after=await dice.evaluateAll(nodes=>nodes.map(node=>({id:node.dataset.dieId,value:node.querySelector(".die-value").textContent})));
   expect(after.slice(1)).toEqual(before.slice(1));
