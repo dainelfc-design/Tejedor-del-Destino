@@ -1290,8 +1290,10 @@ function enterDungeonRoom(room,options={}){
   dungeonMovementBlocked=true;
   EventLog.append("trampa","Has entrado en "+TrapRules.get(room.card.id).name+". Debes resolver su prueba de activación.");
   renderDungeonTrapResolution();
- }else if(room.card.kind==="enemy"){
-  if(options.newlyRevealed){
+  return null;
+ }
+ if(room.card.kind==="enemy"||Enemies.getActiveAt(room.position).length){
+  if(options.newlyRevealed&&room.card.kind==="enemy"&&!Enemies.getActiveAt(room.position).length){
    const generated=Enemies.generate(room.position,"ambush");
    if(!generated.ok)return generated;
    pendingEnemyRoomPositions.add(room.position);
@@ -2068,7 +2070,7 @@ function renderDungeonRoomInteractions(){
   if(encounterRoom)renderEnemyCombatControls(panel,encounterRoom,true);
   return;
  }
- if(room&&room.card.kind==="enemy"){
+ if(room&&Enemies.getActiveAt(room.position).length){
   const active=Enemies.getActiveAt(room.position);
   if(active.length){renderEnemyCombatControls(panel,room,isCurrent);if(!isCurrent)return}
  }
@@ -2360,7 +2362,7 @@ function confirmDungeonMove(){
   }
   const result=activeDungeon.moveTo(target.x,target.y);
   selectedDungeonPosition=target.position;pendingDungeonDestination=null;
-  if(mapCell.card.kind==="trap"||mapCell.card.kind==="enemy")enterDungeonRoom(mapCell);
+  if(mapCell.card.kind==="trap"||Enemies.getActiveAt(mapCell.position).length)enterDungeonRoom(mapCell);
   document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":"Movimiento completado. Te quedan "+result.movementPoints+" punto(s).";
   EventLog.append("movimiento","El jugador se desplazó a la habitación "+mapCell.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message}
@@ -2387,7 +2389,7 @@ function confirmDungeonOrientation(){
   const moved=activeDungeon.moveTo(pending.x,pending.y);
   const room=activeDungeon.getPublicMap().find(cell=>cell.x===pending.x&&cell.y===pending.y);
   selectedDungeonPosition=room.position;pendingDungeonDestination=null;pendingDungeonReveal=null;
-  if(room.card.kind==="trap"||room.card.kind==="enemy")enterDungeonRoom(room,{newlyRevealed:room.card.kind==="enemy"});
+  if(room.card.kind==="trap"||room.card.kind==="enemy"||Enemies.getActiveAt(room.position).length)enterDungeonRoom(room,{newlyRevealed:room.card.kind==="enemy"});
   document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?(room.card.kind==="enemy"?"Has entrado en una sala con enemigos. El movimiento queda detenido hasta integrar y resolver el encuentro.":"Has entrado en una sala con trampa. Resuelve la prueba de activación."):"Habitación revelada y entrada confirmada. Te quedan "+moved.movementPoints+" punto(s) de movimiento.";
   EventLog.append("exploración","Habitación revelada y entrada confirmada: "+room.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message;pendingDungeonReveal=null;pendingDungeonDestination=null}
