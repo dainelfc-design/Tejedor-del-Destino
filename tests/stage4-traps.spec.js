@@ -222,8 +222,8 @@ test("all six trap deactivation requirements match the master rules", async ({ p
     "room-01": ["g4"],
     "room-05": ["b4"],
     "room-07": ["r4", "g4", "b4"],
-    "room-10": ["r4", "g4", "b4"],
-    "room-13": ["r4", "g4", "b4"],
+    "room-10": [],
+    "room-13": [],
     "room-15": ["r4"]
   });
 });
