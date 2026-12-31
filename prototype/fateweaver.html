@@ -1669,6 +1669,7 @@ function renderForcedCombatEnd(result){
  });box.append(confirm);overlay.append(box);
 }
 function renderPlayerDefeat(){
+ pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=true;
  document.getElementById("combat-end-overlay")?.remove();
  const overlay=document.createElement("div");overlay.id="combat-defeat-overlay";overlay.className="combat-overlay";
  const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
