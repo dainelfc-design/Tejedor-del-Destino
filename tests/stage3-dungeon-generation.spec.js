@@ -819,3 +819,20 @@ test("dungeon internal floating navigation scrolls to its three sections and clo
   await menu.getByRole("button", { name: "Visor de habitación" }).click(); await expect(menu).toBeHidden();
   await expect(page.locator("#dungeon-viewer-section")).toBeInViewport();
 });
+
+
+test("dice roll animation is present and honors reduced-motion preferences", async ({ page }) => {
+  await page.goto(gameFile);
+  const result = await page.evaluate(() => {
+    const styles = [...document.styleSheets].flatMap(sheet => {
+      try { return [...sheet.cssRules].map(rule => rule.cssText); } catch { return []; }
+    }).join("\\n");
+    return {
+      animation: styles.includes("@keyframes dice-tumble"),
+      reducedMotion: styles.includes("prefers-reduced-motion: reduce"),
+      rollActionUsesAnimation: document.documentElement.innerHTML.includes("animateDiceAction(activeTurn.dice.map(d=>d.id)"),
+      rerollActionUsesSelectedIds: document.documentElement.innerHTML.includes("animateDiceAction(ids,")
+    };
+  });
+  expect(result).toEqual({ animation: true, reducedMotion: true, rollActionUsesAnimation: true, rerollActionUsesSelectedIds: true });
+});
