@@ -348,4 +348,6 @@ test("the character tab displays the current XP total", async ({ page }) => {
   await startGameInActions(page);
   await page.evaluate(() => window.FateweaverDev.show("character"));
   await expect(page.locator("#character-tab-sheet")).toContainText("0 ⭐");
+  await expect(page.locator("#character-tab-sheet .sheet-stats > .sheet-stat")).toHaveCount(5);
+  await expect(page.locator("#character-tab-sheet .sheet-stats > .sheet-stat").nth(4)).toContainText("Experiencia");
 });
