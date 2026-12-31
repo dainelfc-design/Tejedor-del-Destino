@@ -2302,9 +2302,11 @@ function renderDungeonTrapResolution(){
  const addAction=(label,fn,secondary=false)=>{const button=document.createElement("button");button.type="button";button.textContent=label;if(secondary)button.className="secondary";button.addEventListener("click",fn);actions.append(button);return button};
  if(pendingTrapActivation.status==="activation"){
   const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.racialEffects?.trapOvercomeModifier||0);
-  message.textContent=options.length?"Debes elegir y agotar un dado válido para superar la activación.":"No tienes un dado válido. Se aplica la consecuencia de la trampa.";
+  const stage=activeRelicObjectiveStage(),progress=stage?activeTrack?.objectiveProgress?.["stage"+stage]:null;
+  const canRecoverEcho=Boolean(stage&&Track.objectiveIdForStage(activeTrack,stage)===3&&progress&&!progress.echoTrapRecovered&&!pendingRoomInteraction&&!activeTurn.pendingRacialChoice&&!activeTurn.pendingRacialReward&&!activeTurn.pendingDwarfEquipmentChange&&!activeTurn.pendingGnomeDice?.length&&activeTurn.dice.some(die=>die.status==="available"));
+  message.textContent=options.length?"Debes elegir y agotar un dado válido para superar la activación.":canRecoverEcho?"No tienes un dado válido para superar la trampa. Puedes recuperar el Eco de la trampa antes de resolver su consecuencia.":"No tienes un dado válido. Se aplica la consecuencia de la trampa.";
   options.forEach(die=>{const button=document.createElement("button");button.type="button";button.className="trap-die-choice";button.textContent=(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value;button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapActivation(die.id));diceBox.append(button)});
-  if(!options.length)resolveTrapFailure();
+  if(!options.length&&!canRecoverEcho)resolveTrapFailure();
  }else if(pendingTrapActivation.status==="instability-choice"){
   (activeTurn.dice||[]).filter(d=>d.status==="available").forEach(die=>{const button=document.createElement("button");button.type="button";button.className="trap-die-choice";button.textContent=(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value;button.setAttribute("aria-pressed",String(pendingTrapActivation.selectedDice.includes(die.id)));button.addEventListener("click",()=>{const ids=pendingTrapActivation.selectedDice;if(ids.includes(die.id))pendingTrapActivation.selectedDice=ids.filter(id=>id!==die.id);else if(ids.length<2)ids.push(die.id);renderDungeonTrapResolution()});diceBox.append(button)});
   const exhaust=addAction("Agotar 2 dados",()=>resolveTrapFailure("exhaust"));exhaust.disabled=pendingTrapActivation.selectedDice.length!==2;
