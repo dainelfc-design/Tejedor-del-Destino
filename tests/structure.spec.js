@@ -13,7 +13,7 @@ const stripLeadingComment = source =>
 
 test("the standalone prototype keeps one ordered stylesheet and six JavaScript sections", async ({ page }) => {
   const html = readFileSync(htmlPath, "utf8");
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   const mainScript = scripts[1]?.[1] || "";
   const expectedSections = [
     "01. CONFIGURACIÓN, CATÁLOGOS E ICONOGRAFÍA",
@@ -24,7 +24,7 @@ test("the standalone prototype keeps one ordered stylesheet and six JavaScript s
     "06. PARTIDA ACTIVA, MAZMORRA Y EXPLORACIÓN"
   ];
 
-  expect([...html.matchAll(/<style\\b/gi)]).toHaveLength(1);
+  expect([...html.matchAll(/<style\b/gi)]).toHaveLength(1);
   expect(scripts).toHaveLength(3);
 
   let previousIndex = -1;
@@ -45,7 +45,7 @@ test("the standalone prototype keeps one ordered stylesheet and six JavaScript s
 test("the offline dungeon engine embedded in the HTML matches its canonical source", () => {
   const html = readFileSync(htmlPath, "utf8");
   const source = readFileSync(enginePath, "utf8");
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   expect(scripts).toHaveLength(3);
   expect(stripLeadingComment(scripts[0][1])).toBe(stripLeadingComment(source));
 });
