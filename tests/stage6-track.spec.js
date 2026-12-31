@@ -565,6 +565,47 @@ test("track cannot cross either stage boundary before its assigned objective is 
   });
 });
 
+test("finishing turn one advances the track and resolves turn two generation exactly once", async ({ page }) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "exhausted"; });
+    dev.renderDiceTurn();
+  });
+  await page.getByRole("button", { name: "Finalizar turno" }).click();
+  await expect(page.getByRole("heading", { name: "Turno 2 · Dados" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Turno 2" })).toBeVisible();
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    const enemies = dev.Enemies.getActive();
+    const firstCount = enemies.length;
+    const repeated = dev.TurnFlow.prepare(dev.getTrackState(), turn);
+    return {
+      trackTurn: dev.getTrackState().currentTurn,
+      turnNumber: turn.turnNumber,
+      phase: turn.phase,
+      resolved: turn.preparation.resolved,
+      steps: turn.preparation.completedSteps,
+      enemyCount: firstCount,
+      repeated: repeated.value?.alreadyResolved,
+      enemyCountAfterRepeat: dev.Enemies.getActive().length
+    };
+  });
+  expect(result).toEqual({
+    trackTurn: 2,
+    turnNumber: 2,
+    phase: "preparation",
+    resolved: true,
+    steps: ["announce-turn", "generate-enemy"],
+    enemyCount: 1,
+    repeated: true,
+    enemyCountAfterRepeat: 1
+  });
+});
+
 test("TurnFlow advances the active turn only after resolving the stage objective", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
