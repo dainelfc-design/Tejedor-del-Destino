@@ -847,7 +847,8 @@ document.getElementById("loadout-mode").addEventListener("change",renderEquipmen
 document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";EventLog.append("setup","Configuración inicial de equipo confirmada.");document.getElementById("character-summary").innerHTML=summaryHTML(result.value);show("review")});
 document.getElementById("edit-race").addEventListener("click",()=>{Setup.returnToRace();selectedRaceForUI=null;renderRaces();show("race")});
 document.getElementById("edit-equipment").addEventListener("click",()=>{Setup.returnToEquipment();show("equipment");renderEquipmentPickers()});
-document.getElementById("start-game").addEventListener("click",()=>{const result=Setup.confirm();if(!result.ok)return;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
+let activeDungeon=null;
+document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 
 let activeTurn=null;const selectedDiceForUI=new Set();
@@ -902,7 +903,7 @@ function renderDiceTurn(){
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state});
+window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon});
 })();
 </script>
 <script>
