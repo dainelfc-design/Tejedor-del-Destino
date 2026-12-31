@@ -654,7 +654,13 @@ test("only unrevealed rooms reachable through a reciprocal connection from the p
   const candidates=result.filter(node=>node.discoverable);
   const blocked=result.filter(node=>!node.discoverable);
   expect(candidates.length).toBeGreaterThan(0);
-  expect(candidates.every(node=>node.enabled&&parseFloat(node.borderWidth)>=2&&node.border!=="rgb(48, 53, 69)"&&node.shadow!=="none")).toBe(true);
+  expect(candidates.length).toBeGreaterThan(0);
+  for(const candidate of candidates){
+    expect(candidate.enabled).toBe(true);
+    expect(parseFloat(candidate.borderWidth)).toBeGreaterThanOrEqual(2);
+    expect(candidate.border).toBe("rgb(169, 220, 255)");
+    expect(candidate.shadow).not.toBe("none");
+  }
   expect(blocked.every(node=>!node.enabled)).toBe(true);
 });
 
@@ -691,6 +697,7 @@ test("main floating navigation switches between dungeon, character, objectives a
   await expect(page.locator("#character-tab-sheet .character-sheet")).toBeVisible();
   await expect(page.locator("#character-fragments .fragment-slot")).toHaveCount(4);
   await page.getByRole("button", { name: "Abrir navegación principal" }).click();
+  await expect(page.getByRole("button", { name: /Objetivos/ })).toBeVisible();
   await page.getByRole("button", { name: /Objetivos/ }).click();
   await expect(page.locator("#view-objectives")).toBeVisible();
   await expect(page.locator("#objective-track .objective-turn")).toHaveCount(18);
