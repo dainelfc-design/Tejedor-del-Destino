@@ -1120,7 +1120,7 @@ document.querySelectorAll("[data-dungeon-section]").forEach(button=>button.addEv
  * 06. PARTIDA ACTIVA, MAZMORRA Y EXPLORACIÓN
  * ============================================================ */
 let activeDungeon=null;let lastRenderedPlayerPosition=null;
-document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;pendingTrapActivation=null;disabledDungeonTraps=new Set();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
+document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;pendingTrapActivation=null;dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 
 let activeTurn=null;const selectedDiceForUI=new Set();let diceAnimationRunning=false;
@@ -1186,7 +1186,6 @@ let selectedDungeonPosition=null;
 let pendingDungeonDestination=null;
 let pendingDungeonReveal=null;
 let pendingTrapActivation=null;
-let disabledDungeonTraps=new Set();
 let dungeonMovementBlocked=false;
 function currentDungeonPosition(){return activeDungeon?.getMovementState().position||activeDungeon?.start||null}
 function selectedDungeonRoom(){
@@ -1196,8 +1195,8 @@ function selectedDungeonRoom(){
 }
 function enterDungeonRoom(room){
  if(!room)return;
- if(room.card.kind==="trap"&&!disabledDungeonTraps.has(room.card.id)){
-  pendingTrapActivation={roomId:room.card.id,position:room.position,status:"activation",selectedDice:[]};
+ if(room.card.kind==="trap"){
+  pendingTrapActivation={roomId:room.card.id,status:"activation",selectedDice:[]};
   dungeonMovementBlocked=true;
   EventLog.append("trampa","Has entrado en "+TrapRules.get(room.card.id).name+". Debes resolver su prueba de activación.");
   renderDungeonTrapResolution();
@@ -1473,7 +1472,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],renderCharacterTab,renderObjectivesTab});
+window.FateweaverDev=Object.freeze({Catalogs,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,renderCharacterTab,renderObjectivesTab});
 })();
 
 (()=>{
