@@ -292,6 +292,9 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
 
 /* Etapa 5 · ventana de combate */
 .combat-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:1rem;background:rgba(3,7,12,.82);backdrop-filter:blur(5px)}
+.enemy-count{animation:enemyEdgePulse 1.2s ease-in-out infinite}
+@keyframes enemyEdgePulse{0%,100%{outline:1px solid transparent;outline-offset:0}50%{outline:1px solid var(--danger,#e58a83);outline-offset:2px}}
+@media(prefers-reduced-motion:reduce){.enemy-count{animation:none;outline:1px solid var(--danger,#e58a83)}}
 .combat-window{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:var(--panel,#151d2a);border:1px solid var(--gold,#9f8550);border-radius:14px;padding:1rem;box-shadow:0 20px 70px #000b}
 .combat-window-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
 .combat-window-header h3{margin:.1rem 0 .5rem}
@@ -2394,7 +2397,8 @@ function confirmDungeonMove(){
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
 function selectDungeonDestination(cell){
- if(!activeDungeon||activeTurn?.phase!=="actions"||dungeonMovementBlocked)return;
+ if(!activeDungeon||activeTurn?.phase!=="actions")return;
+ if(dungeonMovementBlocked){document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return}
  const movement=activeDungeon.getMovementState(),player=movement.position;
  if(!activeDungeon.validOrientations(cell.x,cell.y,player.x,player.y).length)return;
  pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};
@@ -2421,6 +2425,7 @@ function confirmDungeonOrientation(){
  renderDiceTurn();renderDungeonView();
 }
 function selectRevealedDungeonRoom(cell){
+ if(dungeonMovementBlocked){document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return}
  const movement=activeDungeon.getMovementState(),player=movement.position;
  if(cell.position===player.position){selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();return}
  const source=activeDungeon.getCell(player.x,player.y),target=activeDungeon.getCell(cell.x,cell.y);
