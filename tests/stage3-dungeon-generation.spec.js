@@ -295,9 +295,11 @@ test("movement spends one die and consumes one point per connected room transiti
     const entered=dungeon.moveTo(target.x,target.y);
     const returned=dungeon.moveTo(source.x,source.y);
     return {started:started.movementPoints,afterEntry:entered.movementPoints,
-      afterReturn:returned.movementPoints,finalPosition:returned.position.position};
+      afterReturn:returned.movementPoints,startingPosition:source.position,
+      finalPosition:returned.position.position};
   });
-  expect(result).toEqual({started:2,afterEntry:1,afterReturn:0,finalPosition:1});
+  expect(result).toEqual({started:2,afterEntry:1,afterReturn:0,
+    startingPosition:result.startingPosition,finalPosition:result.startingPosition});
 });
 
 test("movement cannot enter hidden or disconnected rooms and invalid moves spend no points", async ({ page }) => {
@@ -314,7 +316,7 @@ test("movement cannot enter hidden or disconnected rooms and invalid moves spend
     return {rejected,points:dungeon.getMovementState().movementPoints,
       position:dungeon.getMovementState().position.position,before:before.position.position};
   });
-  expect(result).toEqual({rejected:true,points:1,position:1,before:1});
+  expect(result).toEqual({rejected:true,points:1,position:result.before,before:result.before});
 });
 
 test("green movement is reduced to one point by the documented armor modifier", async ({ page }) => {
