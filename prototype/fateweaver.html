@@ -1413,20 +1413,18 @@ const Combat=(()=>{
  function definition(enemy){return EnemyCatalog.find(item=>item.id===enemy.typeId)}
  function equippedWeapons(character){return ["primary","secondary"].map(slot=>({slot,id:character.equipment?.[slot],item:Catalogs.equipment[character.equipment?.[slot]]})).filter(entry=>entry.item?.type==="weapon")}
  function rangeBonus(character){return (character.equipment?.accessories||[]).includes("aim-helm")?1:0}
+ function weaponCanReach(item,mode,character,enemy){
+  if(!activeDungeon||!currentDungeonPosition())return false;
+  const from=currentDungeonPosition().position,to=enemy.roomPosition,distance=activeDungeon.distanceBetween(from,to),range=Number(item.range||0)+rangeBonus(character);
+  if(mode==="melee")return item.mode==="melee"||item.mode==="dual"?distance===0:false;
+  if(mode==="ranged")return item.mode==="ranged"&&distance<=range&&activeDungeon.hasLineOfSight(from,to,range);
+  if(mode==="magic")return (item.mode==="magic"||item.mode==="dual")&&distance<=range&&activeDungeon.hasDirectPath(from,to,range);
+  return false;
+ }
  function targetModes(character,enemy){
-  if(!activeDungeon||!currentDungeonPosition())return[];
-  const def=definition(enemy);if(!def)return[];
-  const from=currentDungeonPosition().position,to=enemy.roomPosition;
-  const distance=activeDungeon.distanceBetween(from,to),modes=[];
+  const modes=[];
   for(const {item} of equippedWeapons(character)){
-   const range=Number(item.range||0)+rangeBonus(character);
-   if(item.mode==="melee"&&distance===0)modes.push("melee");
-   if(item.mode==="ranged"&&distance<=range&&activeDungeon.hasLineOfSight(from,to,range))modes.push("ranged");
-   if(item.mode==="magic"&&distance<=range&&activeDungeon.hasDirectPath(from,to,range))modes.push("magic");
-   if(item.mode==="dual"){
-    if(distance===0)modes.push("melee");
-    if(distance<=range&&activeDungeon.hasDirectPath(from,to,range))modes.push("magic");
-   }
+   for(const mode of ["melee","ranged","magic"])if(weaponCanReach(item,mode,character,enemy))modes.push(mode);
   }
   return [...new Set(modes)];
  }
@@ -1460,7 +1458,7 @@ const Combat=(()=>{
    if(item?.type!=="weapon")continue;
    const ids=assignments[slot]||[];if(!ids.length)continue;
    const mode=assignments.modes?.[slot]||(item.mode==="dual"?"melee":item.mode);
-   if(!modes.includes(mode))return fail("OUT_OF_RANGE","La modalidad "+mode+" no puede alcanzar al enemigo.");
+   if(!weaponCanReach(item,mode,character,enemy))return fail("OUT_OF_RANGE","La modalidad "+mode+" de "+item.name+" no puede alcanzar al enemigo.");
    const valid=validateSlot(item,ids,activeTurn.dice,mode);if(!valid.ok)return valid;
    const selected=valid.value;if(selected.some(die=>used.includes(die.id)))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
    used.push(...ids);
@@ -1552,7 +1550,7 @@ const Combat=(()=>{
   EventLog.append("contraataque",state.counterattack?applied.value.name+" sobrevive y contraataca mediante "+state.counterattack.mode+". Daño recibido: "+damage+".":applied.value.name+" sobrevive, pero no tiene línea de visión para devolver el ataque mágico.");
   return Result.ok({...state,enemy:applied.value,defeated:false,damageReceived:damage,turnMustEnd:true,defeat:activeTurn.character.hp===0});
  }
- return Object.freeze({getTargets,preview,resolve,targetModes});
+ return Object.freeze({getTargets,preview,resolve,targetModes,weaponCanReach});
 })();
 function combatAssignmentSlots(character){
  const slots=[];
