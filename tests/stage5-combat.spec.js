@@ -278,3 +278,34 @@ test("multiple enemies in one room remain independent and the encounter stays bl
   expect(result.secondEnemy.status).toBe("active");
   expect(result.pending.enemyIds).toContain(result.secondId);
 });
+
+test("Destiny Mortal consumes two dice of value four or more and grants the defeated enemy reward", async ({ page }) => {
+  await startGame(page);
+  const enemy = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const room = dungeon.cells.find(cell => cell.position === player.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-16");
+    dev.getTurn().dice.forEach((die, index) => { die.status = "available"; die.value = 4 + (index % 3); });
+    dev.Random.setProvider(() => 0);
+    const target = dungeon.cells.find(cell => cell.position !== player.position).position;
+    return dev.Enemies.generate(target, "remote").value;
+  });
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.renderDungeonRoomDetails();
+    dev.renderDungeonView();
+  });
+  await page.getByRole("button", { name: "Destino Mortal · eliminar enemigo" }).click();
+  await page.getByLabel("Primer dado (valor 4 o más)").selectOption({ index: 1 });
+  await page.getByLabel("Segundo dado (valor 4 o más)").selectOption({ index: 2 });
+  await page.getByLabel("Enemigo normal").selectOption(enemy.id);
+  await page.getByRole("button", { name: "Activar Destino Mortal" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Enemigo derrotado");
+  await page.getByRole("button", { name: "+2 XP" }).click();
+  const result = await page.evaluate(id => ({ enemy: window.FateweaverDev.Enemies.getById(id), xp: window.FateweaverDev.getTurn().character.xp, available: window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").length }), enemy.id);
+  expect(result.enemy.status).toBe("defeated");
+  expect(result.xp).toBe(2);
+  expect(result.available).toBe(3);
+});
