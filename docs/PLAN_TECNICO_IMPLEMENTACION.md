@@ -590,3 +590,24 @@ Se añadió el flujo de resolución temporal del Objetivo 1, reutilizando las op
 
 
 - **Corrección de prueba y documentación:** la Cámara del Juez no es una habitación oculta: el reglamento (5.2–5.3) establece que se coloca boca arriba y es la posición inicial. La prueba de generación ahora verifica que el enemigo del track aparece en esa cámara pública; no debe afirmar que su ubicación permanece oculta. La consulta de `activeDungeon.cells` se conserva para operar sobre el estado completo del motor, no para ocultar la cámara.
+
+
+### Auditoría de integración general y primer bloque de Objetivo 2
+
+**Estado observado del ciclo:**
+- La partida inicia correctamente desde la confirmación del personaje: genera la mazmorra, crea el track y prepara el turno 1. El turno 1 entra directamente a la tirada inicial porque no tiene evento externo.
+- El cierre voluntario/forzado termina el turno actual, consume los dados disponibles cuando corresponde y limpia el movimiento, pero no llama a `Turn.beginNext`, no avanza `activeTrack` y no prepara el siguiente turno.
+- `Turn.beginNext` crea un turno en fase de preparación; `Turn.completePreparation` bloquea la tirada mientras `externalPending` sea verdadero. No hay aún consumidor de `Track.preparationSteps` que resuelva la secuencia completa.
+- Los eventos de generación y activación tienen funciones ejecutables, y el fortalecimiento de enemigos normales se calcula desde el track; todavía no están orquestados por el ciclo. La activación puede causar derrota inmediata, y no se debe permitir la tirada del jugador antes de resolverla.
+- El turno 7/13 requiere resolver el objetivo asignado antes de avanzar. Solo Objetivo 1 tiene actualmente UI/resolutor de deadline; los otros objetivos no deben quedar marcados como resueltos automáticamente.
+- Met Atron tiene ficha reglamentaria, pero no instancia de enemigo/IA/combate conectada. La convocatoria del turno 13 sigue pendiente.
+- Las pruebas de navegador cubren setup, dados, mazmorra, interacciones, trampas, combate, enemigos y partes de objetivos/track; no prueban una partida completa de 18 turnos porque el avance de turnos no está integrado.
+
+**Objetivo 2 — modelo de progreso inicial:**
+- [x] El estado por etapa conserva los hitos «enemigo derrotado», «trampa desactivada» y «respetos entregados».
+- [x] Los dos primeros hitos solo se pueden registrar si Objetivo 2 está asignado y su etapa está activa.
+- [x] La ofrenda solo se registra cuando los dos hitos previos están cumplidos; el registro es idempotente.
+- [x] Pruebas de asignación, ventana activa, orden de requisitos e idempotencia.
+- **Pendiente:** conectar los hitos con los callbacks reales de combate y desactivación de trampas; implementar interacción/recompensa de la Sala de Adivinación; resolver deadline y recompensa de equipo; después integrar el ciclo de turnos.
+
+**Corrección de CI:** el workflow #488 falló por una prueba antigua que aún esperaba que la Cámara del Juez no fuera visible. El workflow #490 pasó correctamente tras corregir la prueba y la documentación. Las nuevas pruebas del modelo de Objetivo 2 deben validarse en el siguiente workflow.
