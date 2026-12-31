@@ -256,7 +256,7 @@ Trabajo:
 - [x] Calcular distancia/rango por conexiones reveladas, línea de visión recta y camino directo que permite doblar esquinas; se añadieron pruebas para rango máximo, rutas ocultas y recorridos en L.
 - [ ] Integrar la pantalla de mazmorra y los controles de orientación.
 
-**Discrepancia normativa pendiente de resolver:** la distribución agregada de configuraciones de entradas de la sección 5.1 (2/2/4/4/8) no coincide con las entradas individuales de las 20 habitaciones normales de la sección 5.4 (2/3/6/3/6, ordenadas como Sur+Este, Sur+Oeste, Norte+Este+Oeste, Sur+Norte+Este y cuatro lados). El código conserva las entradas individuales de la sección 5.4. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— quedan definidas con cuatro entradas (Norte, Este, Sur y Oeste), según la aclaración del usuario.
+**Discrepancia normativa resuelta:** la sección 5.4 es la fuente definitiva de las 20 habitaciones individuales. Se corrigieron en la sección 5.1 tanto la distribución de entradas (2/3/6/3/6) como la distribución de interacciones por configuración. El catálogo del código y las pruebas de Etapa 3 conservan y verifican esos datos. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— tienen cuatro entradas (Norte, Este, Sur y Oeste).
 
 **Criterio de salida:** la exploración, colocación y movimiento funcionan en escenarios reproducibles, sin revelar información oculta.
 
