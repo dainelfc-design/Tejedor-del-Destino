@@ -2239,6 +2239,40 @@ function showRelicDieSelection(titleText,description,confirmText,onConfirm){
  overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);
  if(valid.length)panel.querySelector("select")?.focus();else panel.querySelector("button")?.focus();
 }
+
+function resolveRelicStageDeadline(stage){
+ const expectedTurn=stage===1?7:13;
+ if(!activeTrack||activeTrack.currentTurn!==expectedTurn)return false;
+ if(Track.objectiveIdForStage(activeTrack,stage)!==1)return false;
+ const progress=activeTrack.objectiveProgress?.["stage"+stage];
+ if(!progress)return false;
+ const completed=Boolean(progress.relicDelivered);
+ const check=Track.resolveObjectiveCheck(activeTrack,stage,completed);
+ if(!check.ok||check.value.alreadyResolved)return false;
+ const resolveAfterNotice=()=>{
+  const result=Track.resolveRelicDeadline(activeTrack,stage,activeTurn.character);
+  if(!result.ok){showInfoNotification("No se pudo resolver el objetivo",result.error.message);return}
+  renderCharacterTab();renderObjectivesTab();renderDungeonView();
+  if(result.value.experienceAwarded===1){
+   showInfoNotification("El Juez se fortalece","El sello se debilita y el Juez recupera parte de sus poderes. La reliquia se ha fundido contigo: +1 XP. El Juez obtiene +1 al daño de activación, +1 a la defensa y +1 a cada contraataque.");
+  }else{
+   showInfoNotification("El Juez se fortalece","No has conseguido recuperar la reliquia. El sello se debilita y el Juez obtiene +1 al daño de activación, +1 a la defensa y +1 a cada contraataque.");
+  }
+ };
+ if(completed){
+  showInfoNotification("Objetivo completado","Conseguiste cumplir con el objetivo de esta etapa. Ahora deberás cumplir con el siguiente encargo.", "Continuar",()=>{
+   Track.resolveRelicDeadline(activeTrack,stage,activeTurn.character);
+   renderObjectivesTab();
+  });
+  return true;
+ }
+ if(progress.relicFound){
+  showInfoNotification("La reliquia se funde contigo","No pudiste fortalecer el sello, es una lástima. Pero la reliquia va a fortalecer un poco tus pobres habilidades: La reliquia se funde contigo y te otorga 1 punto de experiencia", "Continuar",resolveAfterNotice);
+ }else{
+  resolveAfterNotice();
+ }
+ return true;
+}
 function pickUpRelic(){
  const stage=activeRelicObjectiveStage(),progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
  if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress||progress.relicFound||progress.relicDelivered)return;
@@ -2667,7 +2701,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,resolveRelicStageDeadline});
 })();
 
 (()=>{
