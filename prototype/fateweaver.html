@@ -1645,22 +1645,30 @@ function renderCombatWindow(message=""){
    combatAssignments[enemy.id]={primary:[],secondary:[],armor:[],modes:{}};
    closeCombatWindow();renderEnemyRewardWindow();
   }else{
-   closeCombatWindow();renderForcedCombatEnd();
+   closeCombatWindow();if(result.value.defeat)renderPlayerDefeat();else renderForcedCombatEnd(result.value);
   }
   renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonView();
  });
  actions.append(fight);windowBox.append(actions);overlay.append(windowBox);
 }
-function renderForcedCombatEnd(){
+function renderForcedCombatEnd(result){
  let overlay=document.getElementById("combat-end-overlay");if(!overlay){overlay=document.createElement("div");overlay.id="combat-end-overlay";overlay.className="combat-overlay";document.body.append(overlay)}
  overlay.replaceChildren();
  const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
  const title=document.createElement("h3");title.textContent="El enemigo ha sobrevivido";box.append(title);
- const textNode=document.createElement("p");textNode.textContent="El contraataque se ha resuelto. Debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.";box.append(textNode);
+ const textNode=document.createElement("p");textNode.textContent=result?.counterattack?"El enemigo contraatacó mediante "+result.counterattack.mode+" y causó "+result.damageReceived+" de daño. Debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.":"El enemigo sobrevivió, pero no pudo devolver el ataque mágico por falta de línea de visión. Debes finalizar el turno y perderás los dados disponibles y el movimiento acumulado.";box.append(textNode);
  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar finalización del turno";confirm.addEventListener("click",()=>{
   if(activeTurn.pendingEnd){Turn.resolveEnd(activeTurn,true);activeDungeon.clearMovementPoints?.();pendingEnemyCombat=null;dungeonMovementBlocked=true;EventLog.append("turno","El turno terminó obligatoriamente después del contraataque.");}
   overlay.remove();renderDiceTurn();renderDungeonView();
  });box.append(confirm);overlay.append(box);
+}
+function renderPlayerDefeat(){
+ document.getElementById("combat-end-overlay")?.remove();
+ const overlay=document.createElement("div");overlay.id="combat-defeat-overlay";overlay.className="combat-overlay";
+ const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
+ const title=document.createElement("h3");title.textContent="Has sido derrotado";box.append(title);
+ const note=document.createElement("p");note.textContent="Tu salud ha llegado a 0. La partida termina inmediatamente.";box.append(note);
+ overlay.append(box);document.body.append(overlay);
 }
 function finishEnemyReward(){
  document.getElementById("enemy-reward-overlay")?.remove();
