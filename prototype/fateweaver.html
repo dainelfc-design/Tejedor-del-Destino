@@ -3101,7 +3101,14 @@ function renderPendingRoomInteraction(panel){
   const dice=available.filter(die=>die.value>=4).map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value}));
   const first=interactionField(fields,"Primer dado (valor 4 o más)",dice);
   const second=interactionField(fields,"Segundo dado (valor 4 o más)",dice);
-  addAction("Confirmar Revertir el destino",()=>resolveRoomRewind(first.value,second.value));
+  first.addEventListener("change",()=>{
+   [...second.options].forEach(option=>{option.disabled=Boolean(option.value&&option.value===first.value)});
+   if(second.value===first.value)second.value="";
+  });
+  addAction("Confirmar Revertir el destino",()=>{
+   const result=resolveRoomRewind(first.value,second.value);
+   if(!result.ok)showInfoNotification("No se pudo revertir el destino",result.error.message);
+  });
  }else if(state.kind==="mortal"){
   const eligible=Enemies.getActiveNormal(),dice=available.filter(die=>die.value>=4);
   const dieSelect=interactionField(fields,"Primer dado (valor 4 o más)",dice.map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value})));
