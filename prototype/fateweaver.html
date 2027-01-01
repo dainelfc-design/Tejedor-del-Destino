@@ -1935,7 +1935,8 @@ const EnemyActivation=(()=>{
   plans.filter(move=>move.to!==move.from).forEach(move=>EventLog.append("enemigo","El enemigo "+(Enemies.getById(move.enemyId)?.name||move.enemyId)+" se mueve de la habitación "+move.from+" a la "+move.to+"."));
   executedAttacks.forEach(attack=>EventLog.append("activación","El enemigo "+(Enemies.getById(attack.enemyId)?.name||attack.enemyId)+" ataca mediante "+(attack.sameRoomPenalty?"un ataque a distancia desde la misma habitación con −1 al daño.":attack.retreated?"una posición adyacente válida.":"su tipo de activación.")+" Daño: "+attack.damage+"."));
   if(revived)EventLog.append("fragmento","El Fragmento del Inmortal interrumpe la activación: los ataques enemigos restantes se cancelan.");
-  if(damageReceived)EventLog.append("daño","La activación conjunta causa "+totalDamage+" de daño; "+defense+" de defensa reduce el daño recibido a "+damageReceived+".");
+  if(appliedDamage)EventLog.append("daño","La activación enemiga causa "+appliedDamage+" de daño efectivo después de la defensa"+(revived?" y el Fragmento del Inmortal interrumpe los ataques restantes.":"."));
+  
   if(defeated){
    activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
    pendingEnemyCombat=null;EventLog.append("partida","Derrota: la activación de enemigos redujo la salud del personaje a 0.");
@@ -2270,18 +2271,30 @@ function resolveEnemyReward(choice,itemId=null,slot=null){
   finishEnemyReward();return Result.ok(true);
  }
  if(choice==="discard"){
-  if(reward.source==="deck"&&character.deck[0]===reward.itemId){character.deck.shift();if(!character.discard.includes(reward.itemId))character.discard.push(reward.itemId)}
+  if(reward.source==="deck"){
+   const discarded=reward.itemOptions||[reward.itemId];
+   discarded.forEach(id=>{if(!character.discard.includes(id))character.discard.push(id)});
+  }
   EventLog.append("recompensa","Has descartado "+(Catalogs.equipment[reward.itemId]?.name||reward.itemId)+".");
   finishEnemyReward();return Result.ok(true);
  }
  if(choice==="equipment"){
   if(reward.status==="choice"){
-   if(character.deck.length){reward.source="deck";reward.itemId=character.deck[0];reward.status="equip";}
-   else if(character.discard.length){reward.source="discard";reward.status="equip";reward.itemId=itemId||character.discard[0]}
+   if(character.deck.length){
+    const extra=(character.fragments||[]).includes("herrero")?1:0;
+    const racial=character.raceId==="dwarf"?1:0;
+    const count=Math.min(character.deck.length,1+extra+racial);
+    reward.source="deck";reward.itemOptions=character.deck.splice(0,count);reward.itemId=reward.itemOptions[0];reward.status="equip";
+   }else if(character.discard.length){reward.source="discard";reward.itemOptions=null;reward.status="equip";reward.itemId=itemId||character.discard[0]}
    else return Result.fail("NO_EQUIPMENT","No quedan piezas de equipo; elige XP.");
    renderEnemyRewardWindow();return Result.ok(true);
   }
+  if(reward.source==="deck"&&Array.isArray(reward.itemOptions)&&itemId&&reward.itemOptions.includes(itemId))reward.itemId=itemId;
   const item=Catalogs.equipment[reward.itemId];if(!item)return Result.fail("UNKNOWN_EQUIPMENT","Pieza desconocida.");
+  if(reward.source==="deck"&&Array.isArray(reward.itemOptions)){
+   reward.itemOptions.filter(id=>id!==reward.itemId).forEach(id=>{if(!character.discard.includes(id))character.discard.push(id)});
+   reward.itemOptions=[reward.itemId];
+  }
   let patch;
   if(item.type==="weapon")patch=item.hands===2?slot==="primary"?{primary:item.id,secondary:null}:null:slot==="primary"?{primary:item.id}:slot==="secondary"?{secondary:item.id}:null;
   else if(item.type==="shield"&&slot==="secondary")patch={secondary:item.id};
@@ -2315,12 +2328,13 @@ function renderEnemyRewardWindow(){
  }else{
   const item=Catalogs.equipment[pendingEnemyReward.itemId],slots=item?getTrapEquipmentSlots(item,activeTurn.character):[];
   const setCounts=Equipment.getDerived(activeTurn.character).setCounts,setProgress=document.createElement("p");setProgress.className="muted";setProgress.textContent="Conjuntos equipados · Guerrero "+setCounts.warrior+"/3 · Ladrón "+setCounts.thief+"/3 · Mago "+setCounts.mage+"/3. Los efectos de conjunto se activan al alcanzar sus umbrales.";box.append(setProgress);
-  if(pendingEnemyReward.source==="discard"){
+  if(pendingEnemyReward.source==="discard"||pendingEnemyReward.source==="deck"&&(pendingEnemyReward.itemOptions||[]).length>1){
    const select=document.createElement("select");select.setAttribute("aria-label","Pieza de equipo de recompensa");
-   activeTurn.character.discard.forEach(id=>select.append(new Option(Catalogs.equipment[id]?.name||id,id)));
+   const options=pendingEnemyReward.source==="deck"?(pendingEnemyReward.itemOptions||[]):activeTurn.character.discard;
+   options.forEach(id=>select.append(new Option(Catalogs.equipment[id]?.name||id,id)));
    select.value=pendingEnemyReward.itemId;select.addEventListener("change",()=>{pendingEnemyReward.itemId=select.value;renderEnemyRewardWindow()});box.append(select);
   }
-  const note=document.createElement("p");note.textContent=item?"Equipo obtenido: "+item.name+". Puedes equiparlo o descartarlo.":"No quedan piezas disponibles.";box.append(note);
+  const note=document.createElement("p");note.textContent=item?(pendingEnemyReward.source==="deck"&&(pendingEnemyReward.itemOptions||[]).length>1?"Elige una de las piezas examinadas: "+item.name+". Solo puedes conservar una; las demás se descartan.":"Equipo obtenido: "+item.name+". Puedes equiparlo o descartarlo."):"No quedan piezas disponibles.";box.append(note);
   const select=document.createElement("select");select.setAttribute("aria-label","Ranura de equipo");
   const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
   slots.forEach(slot=>select.append(new Option(labels[slot],slot)));if(slots.length)box.append(select);
