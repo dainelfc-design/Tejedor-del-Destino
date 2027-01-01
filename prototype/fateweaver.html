@@ -708,7 +708,21 @@ function requirementsFor(type,mode,maxDie,maxSum){
 }
 const equipment=Object.fromEntries(gearRows.map(([id,name,set,type,mode,hands,range,maxDie,maxSum,effect])=>[id,{id,name,set,type,mode,hands,range,maxDie,maxSum,requirements:requirementsFor(type,mode,maxDie,maxSum),iconKey:iconByEquipmentId[id]||null,effects:effect?effect.split(";").map(token=>{const [kind,value]=token.split(":");return {kind,value:value===undefined?true:Number(value)}}):[]} ]));
 deepFreeze(races);deepFreeze(equipment);
-const Catalogs=Object.freeze({races,equipment});
+const FragmentCatalog=Object.freeze([
+ {id:"explorador",name:"Fragmento del Explorador",description:"Evita exclusivamente el punto de daño de HP causado por una emboscada al entrar en una habitación recién revelada que contiene enemigos. No cancela otros efectos de la emboscada ni evita el combate.",effect:Object.freeze({kind:"ambush-damage-prevention",amount:1})},
+ {id:"berserker",name:"Fragmento del Berserker",description:"+1 ataque por cada 3 HP perdidos respecto a la salud máxima. Se aplica a ataques cuerpo a cuerpo, a distancia y mágicos; se calcula dinámicamente.",effect:Object.freeze({kind:"attack-per-missing-hp",step:3,amount:1})},
+ {id:"herrero",name:"Fragmento del Herrero",description:"Al recibir una recompensa de objeto, examina un objeto adicional de la pila de objetos nuevos. Se acumula con Artesano del Enano; puedes elegir como máximo uno. No funciona si la pila está agotada.",effect:Object.freeze({kind:"extra-item-option",amount:1})},
+ {id:"vida",name:"Fragmento de la Vida",description:"+4 HP a la salud máxima, conservando exactamente los HP perdidos al adquirirlo; no cura HP adicionales.",effect:Object.freeze({kind:"max-hp",amount:4})},
+ {id:"tejedor",name:"Fragmento del Tejedor",description:"+1 relance por turno. Los relances no utilizados se pierden al finalizar el turno.",effect:Object.freeze({kind:"extra-reroll",amount:1})},
+ {id:"maestro-armas",name:"Fragmento del Maestro de armas",description:"+2 al límite máximo de suma de dos dados para armas que tengan un límite numérico de suma. No cambia el límite individual ni afecta a armas mágicas sin límite de suma.",effect:Object.freeze({kind:"weapon-max-sum",amount:2})},
+ {id:"caminante",name:"Fragmento del Caminante",description:"+1 punto de movimiento al comienzo de cada turno. Se acumula con otras fuentes, expira al finalizar el turno y permite iniciar el movimiento sin gastar un dado.",effect:Object.freeze({kind:"start-movement",amount:1})},
+ {id:"devorador",name:"Fragmento del Devorador",description:"+1 XP por cada enemigo derrotado, incluidos los enemigos que reaparezcan.",effect:Object.freeze({kind:"xp-per-enemy",amount:1})},
+ {id:"vampiro",name:"Fragmento del Vampiro",description:"+1 HP por cada enemigo derrotado, sin superar la salud máxima. También se aplica a enemigos que reaparezcan.",effect:Object.freeze({kind:"hp-per-enemy",amount:1})},
+ {id:"inmortal",name:"Fragmento del Inmortal",description:"La primera vez por partida que tus HP llegan a 0, revives inmediatamente con 5 HP. Interrumpe la secuencia y cancela los ataques o contraataques restantes; permanece equipado, pero inactivo.",effect:Object.freeze({kind:"revive-once",amount:5})},
+ {id:"tiempo",name:"Fragmento del Tiempo",description:"Extiende el track hasta el turno 20: generación en el turno 19 y activación en el 20. Ganas si derrotas al Juez antes de terminar el turno 20; si sigue vivo al final, pierdes.",effect:Object.freeze({kind:"track-extension",amount:2})}
+]);
+const fragmentById=Object.freeze(Object.fromEntries(FragmentCatalog.map(fragment=>[fragment.id,fragment])));
+const Catalogs=Object.freeze({races,equipment,fragments:fragmentById});
 const Ids=(()=>{let sequence=0;return{next(prefix="id"){sequence++;return prefix+"-"+sequence.toString(36).padStart(4,"0")},snapshot(){return sequence},restore(value){sequence=value},reset(){sequence=0}}})();
 const EventLog=(()=>{let entries=[];return{append(type,message,details=null){const entry=Object.freeze({id:Ids.next("event"),at:new Date().toISOString(),type,message,details});entries.push(entry);renderEventLog();return entry},list(){return entries.map(x=>({...x}))},clear(){entries=[]},restore(value){entries=value.map(x=>({...x}))}}})();
 const Random=(()=>{let provider=Math.random;return{value(){const n=provider();if(!(n>=0&&n<1))throw Error("El proveedor de azar debe devolver un número entre 0 y 1.");return n},setProvider(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},snapshot(){return provider},restore(fn){if(typeof fn!=="function")throw TypeError("Proveedor de azar inválido");provider=fn},useDefault(){provider=Math.random}}})();
@@ -769,11 +783,54 @@ const Enemies=(()=>{
  return Object.freeze({catalog:EnemyCatalog,judge:JudgeDefinition,judgeCatalog:JudgeCatalog,getJudgeDefinition,summonJudge,generate,damage,move,getAll:()=>instances.map(copy),getActive:()=>instances.filter(enemy=>enemy.status==="active").map(copy),getActiveNormal:()=>instances.filter(enemy=>enemy.status==="active"&&!isJudgeType(enemy.typeId)).map(copy),getActiveJudge:()=>instances.filter(enemy=>enemy.status==="active"&&isJudgeType(enemy.typeId)).map(copy),getActiveAt:position=>instances.filter(enemy=>enemy.status==="active"&&enemy.roomPosition===position).map(copy),getById:id=>copy(instances.find(enemy=>enemy.id===id)||null),getJudge:()=>copy(instances.find(enemy=>isJudgeType(enemy.typeId))||null),reset(){instances=[];repeatCursor=0}});
 })();
 const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
+const FragmentSystem=(()=>{
+ function shuffle(items){const pool=items.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Random.value()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool}
+ function initialize(character){if(!character)return Result.fail("INVALID_CHARACTER","Personaje inválido.");character.fragments=[];character.fragmentSupply=shuffle(FragmentCatalog.map(item=>item.id));character.fragmentDiscard=[];character.pendingFragmentOffer=null;character.inmortalUsed=false;return Result.ok(character)}
+ function consult(character){
+  if(!character)return Result.fail("INVALID_CHARACTER","Personaje inválido.");
+  if(Number(character.xp||0)<5)return Result.fail("INSUFFICIENT_XP","Necesitas al menos 5 XP para mirar al destino.");
+  if((character.fragments||[]).length>=4)return Result.fail("FRAGMENT_SLOTS_FULL","Ya tienes los cuatro espacios de fragmentos ocupados.");
+  if(character.pendingFragmentOffer)return Result.ok({alreadyOpen:true,offer:{...character.pendingFragmentOffer,ids:character.pendingFragmentOffer.ids.slice()}});
+  if(!Array.isArray(character.fragmentSupply))initialize(character);
+  if(character.fragmentSupply.length===0&&character.fragmentDiscard.length){character.fragmentSupply=shuffle(character.fragmentDiscard);character.fragmentDiscard=[]}
+  if(character.fragmentSupply.length===0)return Result.fail("FRAGMENT_SUPPLY_EMPTY","No quedan fragmentos disponibles para consultar.");
+  character.xp-=2;
+  const ids=character.fragmentSupply.splice(0,3);
+  character.pendingFragmentOffer={ids,selectedId:null};
+  return Result.ok({alreadyOpen:false,offer:{ids:ids.slice(),selectedId:null},xp:character.xp});
+ }
+ function select(character,fragmentId){
+  const offer=character?.pendingFragmentOffer;
+  if(!offer||!offer.ids.includes(fragmentId))return Result.fail("FRAGMENT_NOT_OFFERED","Ese fragmento no forma parte de la consulta actual.");
+  offer.selectedId=offer.selectedId===fragmentId?null:fragmentId;
+  return Result.ok({selectedId:offer.selectedId});
+ }
+ function acquire(character){
+  const offer=character?.pendingFragmentOffer;
+  if(!offer||!offer.selectedId)return Result.fail("NO_FRAGMENT_SELECTED","Selecciona un fragmento antes de adquirirlo.");
+  if((character.fragments||[]).length>=4)return Result.fail("FRAGMENT_SLOTS_FULL","Ya tienes los cuatro espacios de fragmentos ocupados.");
+  if(Number(character.xp||0)<3)return Result.fail("INSUFFICIENT_XP","Necesitas 3 XP adicionales para aprender el fragmento.");
+  const selectedId=offer.selectedId;
+  character.xp-=3;
+  character.fragments.push(selectedId);
+  character.fragmentDiscard.push(...offer.ids.filter(id=>id!==selectedId));
+  character.pendingFragmentOffer=null;
+  return Result.ok({fragment:fragmentById[selectedId],xp:character.xp,slot:character.fragments.length-1});
+ }
+ function reject(character){
+  const offer=character?.pendingFragmentOffer;
+  if(!offer)return Result.fail("NO_FRAGMENT_OFFER","No hay una consulta de fragmentos abierta.");
+  character.fragmentDiscard.push(...offer.ids);
+  character.pendingFragmentOffer=null;
+  return Result.ok({rejected:true,xp:character.xp});
+ }
+ return Object.freeze({catalog:FragmentCatalog,initialize,consult,select,acquire,reject});
+})();
 /* ============================================================
  * 02. PERSONAJE, EQUIPAMIENTO Y ESTADO DERIVADO
  * ============================================================ */
 const Character={
- create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");return Result.ok({id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,xp:0,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]})}
+ create(raceId){const race=Catalogs.races[raceId];if(!race)return Result.fail("UNKNOWN_RACE","La raza indicada no existe.");const character={id:Ids.next("character"),raceId,hp:race.maxHp,maxHp:race.maxHp,xp:0,dice:{...race.dice},equipment:{primary:null,secondary:null,armor:"light-armor",accessories:[]},deck:[],discard:[]};FragmentSystem.initialize(character);return Result.ok(character)}
 };
 const Equipment={
  validateLoadout(character,loadout){
@@ -3168,7 +3225,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,JudgeCatalog,JudgeDefinition,getJudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
+window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,EnemyCatalog,JudgeCatalog,JudgeDefinition,getJudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
 })();
 
 (()=>{
