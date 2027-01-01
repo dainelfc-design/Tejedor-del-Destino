@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 3.0 — resultados de CI #847–#850 y correcciones de sintaxis de pruebas; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 3.1 — resultado de CI #851 y estado actualizado de auditoría conjunta de Etapas 6–7; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -858,7 +858,8 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 - La CI #847, correspondiente exactamente a `4546e6d6616e2b1bc58e38fa32cd530c9efe012b`, terminó con conclusión **failure**: **265 pruebas aprobadas y 1 fallida**. La falla fue la prueba nueva de foco al cerrar el contexto de habitación: el clic no había enfocado la casilla antes de abrir la ventana, por lo que el retorno de foco no tenía un destino válido. La corrección de foco explícito se incorpora en el bloque siguiente. La prueba de animación del peón pasó sin reintentos en esta ejecución. [Workflow #847](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53192197749).
 - La CI #848, correspondiente exactamente a `ab8eb4914401ba5a04ab564544004cc36417bd3d`, terminó con conclusión **failure** antes de ejecutar las pruebas de navegador: el chequeo de sintaxis detectó una declaración duplicada de `description` en `renderObjectivesTab`. La suite Chromium no llegó a ejecutarse. Se renombró la variable local y se corrigieron dos pruebas que llamaban directamente a funciones de interfaz no expuestas por `FateweaverDev`. [Workflow #848](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53194574987).
 - La CI #849, correspondiente exactamente a `1d46d3c1517eb23e0f9413a9bcd29f4c59f1102e`, terminó con conclusión **failure**: **267 pruebas aprobadas y 3 fallidas**. Una prueba de Etapa 3 conservaba la expectativa antigua de que el dado verde no recibía el bonus; otra detectó que el manejador global de Escape enfocaba el botón del menú incluso cuando el menú ya estaba cerrado, anulando la devolución de foco del contexto; la tercera exigía que el gradiente radial declarase explícitamente `50% 50%`, aunque CSS centra por defecto `radial-gradient(circle,...)`. Se actualizan la expectativa, el manejo de Escape y la aserción visual. Además, se hace visible el destino seleccionado mediante contorno, sin reintroducir sombras o texturas. [Workflow #849](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53195016835).
-- La CI #850, correspondiente exactamente a `790ba263a0f53645158b6b63433d358e459962d6`, terminó con conclusión **failure** antes de ejecutar las pruebas de navegador: la nueva aserción de gradiente contenía una expresión regular con escape duplicado (`Invalid regular expression: Unterminated group`). Se sustituye por una comprobación literal de cadenas para aceptar tanto el centro explícito como el centro predeterminado de CSS. [Workflow #850](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53196243679).
+- La CI #850, correspondiente exactamente a `790ba263a0f53645158b6b63433d358e459962d6`, terminó con conclusión **failure** antes de ejecutar las pruebas de navegador: la nueva aserción de gradiente contenía una expresión regular con escape duplicado (`Invalid regular expression: Unterminated group`). Se sustituyó por una comprobación literal de cadenas para aceptar tanto el centro explícito como el centro predeterminado de CSS. [Workflow #850](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53196243679).
+- La CI #851, correspondiente exactamente a `def5bbb7d69e312daf87cb8f37beb36aed819ae5`, terminó con conclusión **success**: **270 pruebas aprobadas, 0 fallidas y 0 inestables**. La validación de sintaxis y el job Chromium finalizaron correctamente. La prueba de animación del peón (`tests/stage3-dungeon-generation.spec.js:871`) también pasó sin reintento. [Workflow #851](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53196440430).
 - La cobertura defensiva de Buscar quedó añadida en el commit `cdd52deec4007b042c1b70174d7876ba6ca6c555`; el test de Cámara de Recuperación fue corregido después para preparar un descarte recuperable y un dado disponible. La CI #845 incluye esa cobertura y terminó con éxito.
 - La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación, foco, orientación y ausencia de interacciones remotas ilegales en móvil y escritorio.
 
@@ -881,14 +882,14 @@ Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente 
 
 El orden de trabajo para retomar el proyecto es obligatorio:
 
-1. **Verificar el estado del workflow asociado al SHA actual antes de cada commit.** La CI #846 está completada con éxito en `bdd8476a3fe9ba8f496f58b7e5f390f5a6d36d44`; no hay una ejecución activa asociada a ese SHA.
+1. **Verificar el estado del workflow asociado al SHA actual antes de cada commit.** La CI #851 está completada con éxito en `def5bbb7d69e312daf87cb8f37beb36aed819ae5`: 270 aprobadas, 0 fallidas y 0 inestables. No hay una ejecución activa asociada a ese SHA.
 2. **Mantener la corrección de Buscar cerrada provisionalmente.** La implementación defensiva y sus precondiciones de prueba ya están cubiertas por CI #845. No reabrir esta mecánica sin un hallazgo normativo o funcional concreto.
 3. **Completar la auditoría estática conjunta de Etapas 6 y 7 para el bloque que se vaya a corregir antes de lanzar cada ronda de pruebas.** Trazar las reglas afectadas hacia dominio, interfaz y pruebas; clasificar cada una como cumple, parcial, pendiente, contradictoria o sin cobertura. No cambiar reglas para acomodar tests.
-4. **Mantener bajo observación la prueba inestable del peón** (`tests/stage3-dungeon-generation.spec.js:871`). La CI #847 pasó sin reintentos, pero no se ha demostrado una causa raíz ni una corrección específica. No quitar la aserción ni cambiar la animación sin evidencia.
+4. **Mantener bajo observación la prueba inestable del peón** (`tests/stage3-dungeon-generation.spec.js:871`). La CI #851 pasó sin reintentos. La intermitencia observada en #845 no se reprodujo en #846, #847 ni #851; aun así, no se ha identificado una causa raíz. No quitar la aserción ni cambiar la animación sin evidencia.
 5. **Completar la revisión de Etapas 6 y 7**, especialmente el flujo de preparación/interrupciones, los objetivos 1–4, Revertir el destino, los finales de partida, la interfaz contextual y la accesibilidad móvil/escritorio.
 6. **Actualizar este plan con la matriz de trazabilidad y los defectos concretos** una vez terminada la auditoría estática. Agrupar las correcciones técnicas y documentales en un commit coherente; no crear commits parciales que disparen CI innecesarias.
 7. **Cuando la auditoría y las correcciones estén listas**, ejecutar una sola ronda de validación agrupada: pruebas por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas, incluyendo el Fragmento del Tiempo. Registrar SHA y resultados reales.
-8. **Pasar a Etapa 8** solo cuando los criterios de salida de Etapas 6 y 7 estén satisfechos. La CI verde por sí sola no cierra Etapa 7. No fusionar PR #1 ni modificar `main` sin autorización explícita.
+8. **Pasar a Etapa 8** solo cuando los criterios de salida de Etapas 6 y 7 estén satisfechos. La CI #851 valida el bloque actual, pero no sustituye la partida integral reproducible, la inspección visual manual ni la resolución de ambigüedades normativas pendientes. La CI verde por sí sola no cierra Etapa 7. No fusionar PR #1 ni modificar `main` sin autorización explícita.
 
 ### 12.6. Límites de alcance durante la estabilización
 
@@ -931,7 +932,7 @@ La revisión de Etapas 6 y 7 se realiza como una sola integración porque la pre
 5. **Consulta de habitaciones conectadas:** la primera pulsación fija el destino; una segunda pulsación sobre ese mismo destino abre la consulta informativa sin mover al personaje. Se conserva la selección para poder confirmar el movimiento después de cerrar la consulta.
 6. **Accesibilidad:** la casilla que abre el contexto recibe foco explícito antes de abrirlo; las rutas de «Mi ubicación» y cancelación devuelven el foco a la habitación actual.
 7. **Estilo del tablero:** se eliminan capas CSS heredadas de texturas/rejillas y sombreado interior. Se conservan degradados radiales planos centrados, con centro luminoso y bordes oscuros.
-8. **Cobertura:** se añaden pruebas para reactivación selectiva de dados, extensión temprana del track, movimiento verde, consulta remota, foco y estilo plano. Se ejecutarán juntas después de completar este bloque.
+8. **Cobertura:** se añadieron pruebas para reactivación selectiva de dados, extensión temprana del track, movimiento verde, consulta remota, foco y estilo plano. La CI #851 las ejecutó junto con la regresión completa: 270 aprobadas, 0 fallidas y 0 inestables.
 
 
 ### 12.10. Correcciones de integración después de CI #848
@@ -939,7 +940,7 @@ La revisión de Etapas 6 y 7 se realiza como una sola integración porque la pre
 1. Se corrige la colisión de nombre local en `renderObjectivesTab` que impedía analizar el JavaScript.
 2. Las pruebas de interfaz utilizan `FateweaverDev.show("character")` y `show("objectives")`, que sí forman parte de la API pública de pruebas, en lugar de invocar funciones internas no expuestas.
 3. Se refuerza el caso de los ecos para incluir un dado agotado antes de la tirada inicial y comprobar que permanece excluido de la reactivación.
-4. Se mantiene la regla de no modificar el Reglamento para adaptar expectativas de pruebas. La siguiente CI debe validar conjuntamente los cambios de movimiento, dados elegibles, extensión del track, accesibilidad y estilo del tablero.
+4. Se mantiene la regla de no modificar el Reglamento para adaptar expectativas de pruebas. La CI #851 validó conjuntamente los cambios de movimiento, dados elegibles, extensión del track, accesibilidad y estilo del tablero: 270 pruebas aprobadas.
 
 
 ### 12.11. Hallazgos de arquitectura pendientes de decisión
@@ -950,4 +951,14 @@ La revisión de Etapas 6 y 7 se realiza como una sola integración porque la pre
 
 ### 12.12. Ajuste de la aserción visual
 
-La prueba de gradientes no debe depender de una expresión regular para reconocer el centro predeterminado de CSS. Se comprueba por cadenas literales que el fondo usa un gradiente radial centrado y que no contiene capas repetitivas ni sombreado interior. Esta modificación solo corrige la prueba; no altera el estilo validado por la hoja de estilos.
+La prueba de gradientes no debe depender de una expresión regular para reconocer el centro predeterminado de CSS. Se comprueba por cadenas literales que el fondo usa un gradiente radial centrado y que no contiene capas repetitivas ni sombreado interior. La aserción quedó validada en CI #851; no fue necesario alterar el estilo.
+
+
+### 12.13. Estado tras CI #851
+
+- El bloque conjunto de correcciones de Etapas 6 y 7 está validado en el SHA `def5bbb7d69e312daf87cb8f37beb36aed819ae5`: 270 pruebas aprobadas, 0 fallidas y 0 inestables.
+- La CI confirma las regresiones añadidas para Revertir el destino y el calendario real de Met Atron, la bonificación de movimiento verde, la reactivación selectiva de dados, la extensión temprana del Fragmento del Tiempo, la consulta de habitaciones conectadas, la devolución del foco, el contorno del destino y el estilo radial plano.
+- **Etapa 6 no está cerrada:** queda pendiente la partida integral reproducible de 18–20 turnos y tres etapas, la auditoría final de finales de partida y la decisión normativa sobre la condición de la opción adicional de Artesano del Enano en recompensas de objeto.
+- **Etapa 7 no está cerrada:** queda pendiente la inspección visual manual en móvil/escritorio, la revisión final de accesibilidad/tamaños táctiles y la confirmación del comportamiento del tablero durante la partida integral.
+- El sistema de Jueces es extensible para estadísticas y perfiles de activación/contraataque, pero el registro ejecutable de habilidades únicas sigue pendiente antes de incorporar un Juez futuro con habilidades propias.
+- La prueba de animación del peón pasó sin reintento en #851; se conserva como observación histórica, sin modificar su aserción.
