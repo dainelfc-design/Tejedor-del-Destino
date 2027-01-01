@@ -405,6 +405,9 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 #character-section-menu button{min-height:42px;text-align:left;background:transparent;border-color:transparent}
 #character-section-menu button:hover{border-color:var(--gold);background:var(--surface-start)}
 @media(max-width:420px){#character-section-navigation{right:12px;bottom:132px}}
+
+.equipment-effect-deltas{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}
+.equipment-effect-deltas li{padding:4px 7px;border-radius:6px;background:var(--surface-start)}
 </style>
 
 
@@ -2509,7 +2512,7 @@ function appendEquipmentComparisonPreview(root,item,slot,character){
  const equipment=character.equipment||{},currentIds=slot==="accessories"?(equipment.accessories||[]):item.type==="weapon"&&item.hands===2?[equipment.primary,equipment.secondary].filter(Boolean):[equipment[slot]].filter(Boolean);
  const currentNames=currentIds.map(id=>Catalogs.equipment[id]?.name||id);
  const cards=document.createElement("div");cards.className="dwarf-item-comparison";
- const createCard=(label,name,gears)=>{const card=document.createElement("div");card.className="dwarf-item-card";const strong=document.createElement("strong");strong.textContent=label+" · "+name;card.append(strong);(Array.isArray(gears)?gears:[gears]).filter(Boolean).forEach(gear=>{const props=[gear.type==="weapon"?(gear.mode==="melee"?"Cuerpo a cuerpo":gear.mode==="ranged"?"A distancia":gear.mode==="magic"?"Mágico":"Híbrido"):"",gear.hands===2?"Dos manos":gear.hands===1?"Una mano":"",gear.range>0?"Alcance "+gear.range:"",gear.maxDie>0?"Máximo por dado "+gear.maxDie:"",gear.maxSum>0?"Máximo de suma "+gear.maxSum:""].filter(Boolean);if(props.length){const p=document.createElement("p");p.textContent=gear.name+": "+props.join(" · ");card.append(p)}const effects=document.createElement("ul");(gear.effects||[]).forEach(effect=>{const li=document.createElement("li");li.textContent=effect.kind.replace(/-/g," ")+(effect.value===true?"":" · "+effect.value);effects.append(li)});if(effects.children.length)card.append(effects)});return card};
+ const createCard=(label,name,gears)=>{const card=document.createElement("div");card.className="dwarf-item-card";const strong=document.createElement("strong");strong.textContent=label+" · "+name;card.append(strong);(Array.isArray(gears)?gears:[gears]).filter(Boolean).forEach(gear=>{const props=[gear.type==="weapon"?(gear.mode==="melee"?"Cuerpo a cuerpo":gear.mode==="ranged"?"A distancia":gear.mode==="magic"?"Mágico":"Híbrido"):"",gear.hands===2?"Dos manos":gear.hands===1?"Una mano":"",gear.range>0?"Alcance "+gear.range:"",gear.maxDie>0?"Máximo por dado "+gear.maxDie:"",gear.maxSum>0?"Máximo de suma "+gear.maxSum:""].filter(Boolean);if(gear.description){const description=document.createElement("p");description.textContent=gear.description;card.append(description)}if(props.length){const p=document.createElement("p");p.textContent=gear.name+": "+props.join(" · ");card.append(p)}const effects=document.createElement("ul");(gear.effects||[]).forEach(effect=>{const li=document.createElement("li");li.textContent=effect.kind.replace(/-/g," ")+(effect.value===true?"":" · "+effect.value);effects.append(li)});if(effects.children.length)card.append(effects)});return card};
  cards.append(createCard("Equipado",currentNames.length?currentNames.join(" + "):"Vacío",currentIds.map(id=>Catalogs.equipment[id])),createCard("Nueva pieza",item.name,[item]));section.append(cards);
  let patch=null;
  if(item.type==="weapon")patch=item.hands===2?slot==="primary"?{primary:item.id,secondary:null}:null:slot==="primary"?{primary:item.id}:slot==="secondary"?{secondary:item.id}:null;
@@ -2517,6 +2520,12 @@ function appendEquipmentComparisonPreview(root,item,slot,character){
  else if(item.type==="armor"&&slot==="armor")patch={armor:item.id};
  else if(item.type==="accessory"&&slot==="accessories")patch={accessories:[...(equipment.accessories||[]),item.id]};
  const summary=document.createElement("div");summary.className="dwarf-stat-deltas";
+ const effectText=effect=>effect.kind.replace(/-/g," ")+(effect.value===true?"":" · "+effect.value);
+ const oldEffects=currentIds.flatMap(id=>Catalogs.equipment[id]?.effects||[]),newEffects=item.effects||[];
+ const oldKeys=oldEffects.map(effect=>effect.kind+":"+effect.value),newKeys=newEffects.map(effect=>effect.kind+":"+effect.value);
+ const gained=newEffects.filter((effect,index)=>newKeys.indexOf(effect.kind+":"+effect.value)>=oldKeys.filter(key=>key===effect.kind+":"+effect.value).length+newKeys.slice(0,index).filter(key=>key===effect.kind+":"+effect.value).length);
+ const lost=oldEffects.filter((effect,index)=>oldKeys.indexOf(effect.kind+":"+effect.value)>=newKeys.filter(key=>key===effect.kind+":"+effect.value).length+oldKeys.slice(0,index).filter(key=>key===effect.kind+":"+effect.value).length);
+ if(gained.length||lost.length){const effectChanges=document.createElement("ul");effectChanges.className="equipment-effect-deltas";gained.forEach(effect=>{const li=document.createElement("li");li.className="delta-gain";li.textContent="Ganas: "+effectText(effect);effectChanges.append(li)});lost.forEach(effect=>{const li=document.createElement("li");li.className="delta-loss";li.textContent="Pierdes: "+effectText(effect);effectChanges.append(li)});summary.append(effectChanges)}
  const prepared=patch?Equipment.prepareEquipmentChange(character,patch):null;
  if(prepared?.decision_required){summary.textContent="Esta pieza supera el límite de accesorios. Antes de equiparla tendrás que elegir cuál conservar."}
  else if(!prepared?.ok){summary.textContent=prepared?.error?.message||"Selecciona una ranura compatible para comparar."}
