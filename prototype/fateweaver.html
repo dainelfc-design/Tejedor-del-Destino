@@ -500,6 +500,11 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
         movementPoints += points+bonus;
         return {position:{...playerPosition},movementPoints,added:points+bonus};
       }
+      function addMovementPoints(amount=1) {
+        if(!Number.isInteger(amount)||amount<0)throw new RangeError("Los puntos de movimiento adicionales deben ser un entero no negativo.");
+        movementPoints+=amount;
+        return {position:{...playerPosition},movementPoints,added:amount};
+      }
       function moveTo(x,y) {
         if (movementPoints<1) throw new Error("No quedan puntos de movimiento.");
         const target=getCell(x,y);
@@ -590,6 +595,7 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
         start:{x:start.x,y:start.y,position:start.position},
         piles:{top:top.map(card=>card.id),middle:middle.map(card=>card.id),lower:lower.map(card=>card.id)},
         beginMovement,
+        addMovementPoints,
         moveTo,
         getMovementState,
         clearMovementPoints,
@@ -1228,7 +1234,7 @@ function enemyDefinitionForTrack(enemyOrId){
  return{...base,defense:base.defense+bonus.defense,counterattack:Object.fromEntries(Object.entries(base.counterattack).map(([mode,value])=>[mode,value+bonus.counterattack]))};
 }
 const Turn={
- start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
+ start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.startMovementBonus=(character.fragments||[]).includes("caminante")?1:0;state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
  completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(!state.preparation?.resolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver la preparación completa del turno antes de lanzar los dados.");state.phase="rolling";const rolled=Dice.rollInitial(state);if(rolled.ok)state.initialAvailableDiceIds=state.dice.filter(die=>die.status==="available").map(die=>die.id);return rolled},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
@@ -1608,7 +1614,7 @@ document.querySelectorAll("[data-dungeon-section]").forEach(button=>button.addEv
  * 06. PARTIDA ACTIVA, MAZMORRA Y EXPLORACIÓN
  * ============================================================ */
 let activeDungeon=null;let lastRenderedPlayerPosition=null;
-document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;activeTrack=Track.createState();pendingTrapActivation=null;disabledDungeonTraps=new Set();pendingRoomInteraction=null;pendingEnemyRoomPositions=new Set();pendingEnemyCombat=null;Enemies.reset();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
+document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;activeTrack=Track.createState();pendingTrapActivation=null;disabledDungeonTraps=new Set();pendingRoomInteraction=null;pendingEnemyRoomPositions=new Set();pendingEnemyCombat=null;Enemies.reset();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;applyStartOfTurnMovementBonus(activeTurn);EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
 
 let activeTrack=Track.createState();let activeTurn=null;const selectedDiceForUI=new Set();let diceAnimationRunning=false;
@@ -1622,6 +1628,12 @@ function animateDiceAction(diceIds,action){
  window.setTimeout(()=>{try{action()}finally{diceAnimationRunning=false;renderDiceTurn()}},reduced?1:650);
 }
 function dieLabel(type){return({pair:"Pareja",twoPairs:"Dos parejas",triple:"Trío",four:"Cuatro iguales",five:"Cinco iguales",full:"Full",straight3:"Escalera de 3",straight4:"Escalera de 4",straight5:"Escalera de 5"})[type]||type}
+function applyStartOfTurnMovementBonus(turn){
+ if(!turn||!activeDungeon||!turn.startMovementBonus)return 0;
+ const result=activeDungeon.addMovementPoints(turn.startMovementBonus);
+ EventLog.append("movimiento","El Fragmento del Caminante concede "+result.added+" punto de movimiento al comienzo del turno.");
+ return result.added;
+}
 function finishTurnEndUI(extraNotice=""){
  if(activeTurn?.phase!=="ended"){document.getElementById("turn-notice").textContent="El turno continúa.";renderDiceTurn();return}
  activeDungeon?.clearMovementPoints?.();pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=false;
@@ -1637,7 +1649,7 @@ function finishTurnEndUI(extraNotice=""){
   else{EventLog.append("partida","Victoria: Met Atron ya había sido derrotado.");renderPlayerVictory()}
   renderObjectivesTab();renderDiceTurn();showInfoNotification("Partida terminada",transition.value.outcome==="defeat-time"?"El turno 18 terminó y el Juez sigue vivo. Has perdido.":"Has derrotado al Juez. ¡Victoria!");return;
  }
- activeTurn=transition.value.nextTurn;selectedDiceForUI.clear();
+ activeTurn=transition.value.nextTurn;applyStartOfTurnMovementBonus(activeTurn);selectedDiceForUI.clear();
  renderCharacterTab();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
  let message=extraNotice?extraNotice+" ":"";
  const resolved=transition.value.objectiveResolution;
