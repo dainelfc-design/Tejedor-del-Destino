@@ -3170,7 +3170,7 @@ function renderDungeonRoomInteractions(){
    if(!activeStage||!activeObjectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
    const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-actualTurn+1);
    let details=activeObjectiveId===1&&activeStage===1?"Recuperar una reliquia oculta en la Sala de los Presagios y devolverla a la Cámara del Juez antes de que se acabe el tiempo establecido del primer acto.":objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
-   if(activeObjectiveId===1){const linkedKind=Track.roomKindForStage(activeStage),linkedRoom=activeDungeon.getPublicMap().find(cell=>cell.revealed&&cell.card.kind===linkedKind);details+="\\n\\nLa reliquia se encuentra oculta en la "+(linkedRoom?.card.name||(activeStage===1?"Sala de los Presagios":"Sala de Adivinación"))+"."}
+   if(activeObjectiveId===1){const linkedKind=Track.roomKindForStage(activeStage),linkedRoom=activeDungeon.getPublicMap().find(cell=>cell.revealed&&cell.card.kind===linkedKind);details+="\n\nLa reliquia se encuentra oculta en la "+(linkedRoom?.card.name||(activeStage===1?"Sala de los Presagios":"Sala de Adivinación"))+"."}
    const steps=[];
    if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia Encontrada!",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez!");
    if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
