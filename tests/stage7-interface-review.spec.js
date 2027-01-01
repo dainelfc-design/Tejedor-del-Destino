@@ -76,7 +76,7 @@ test("room orientation can be inspected and turned directly on the dungeon tile"
   expect(prepared).toBe(true);
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await expect(page.locator(".dungeon-orientation-tile")).toBeVisible();
-  await expect(page.locator(".dungeon-orientation-choice")).toHaveCount(await page.locator(".dungeon-orientation-choice").count());
+  expect(await page.locator(".dungeon-orientation-choice").count()).toBeGreaterThan(0);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Original|Girar/);
   await expect(page.locator("#dungeon-grid .dungeon-rotate-control")).toHaveCount(0);
 });
