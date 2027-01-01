@@ -153,9 +153,11 @@ test("defeating Met Atron declares immediate victory and does not create a norma
     const upgraded = dev.Equipment.prepareEquipmentChange(turn.character, { primary: "bastard-sword", secondary: null });
     if (!upgraded.ok) return { setupError: upgraded.error?.message || "No se pudo equipar la Espada bastarda." };
     turn.character = upgraded.value;
-    const red = turn.dice.find(die => die.color === "red" && die.value === 6 && die.status === "available");
-    const green = turn.dice.find(die => die.color === "green" && die.value === 4 && die.status === "available");
+    const red = turn.dice.find(die => die.color === "red" && die.status === "available");
+    const green = turn.dice.find(die => die.color === "green" && die.status === "available");
     if (!red || !green) return { setupError: "No se encontraron los dados de ataque esperados." };
+    red.value = 6;
+    green.value = 4;
     const resolved = dev.Combat.resolve(judge.id, { primary: [red.id, green.id] });
     return {
       setupError: null,
