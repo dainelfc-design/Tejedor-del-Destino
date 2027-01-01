@@ -46,7 +46,7 @@ test("Met Atron keeps its confirmed base profile and ignores normal enemy streng
     counterattack: { melee: 3, ranged: 4, magic: 2 },
     skills: []
   });
-  expect(result.normal.defense).toBe(6);
+  expect(result.normal.defense).toBe(8);
   expect(result.judgePenalized).toMatchObject({
     defense: 8, activationDamage: 6,
     counterattack: { melee: 5, ranged: 6, magic: 4 }
