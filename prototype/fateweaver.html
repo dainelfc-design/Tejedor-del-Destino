@@ -810,12 +810,19 @@ const FragmentSystem=(()=>{
   if(!offer||!offer.selectedId)return Result.fail("NO_FRAGMENT_SELECTED","Selecciona un fragmento antes de adquirirlo.");
   if((character.fragments||[]).length>=4)return Result.fail("FRAGMENT_SLOTS_FULL","Ya tienes los cuatro espacios de fragmentos ocupados.");
   if(Number(character.xp||0)<3)return Result.fail("INSUFFICIENT_XP","Necesitas 3 XP adicionales para aprender el fragmento.");
-  const selectedId=offer.selectedId;
+  const selectedId=offer.selectedId,fragment=fragmentById[selectedId];
+  if(!fragment)return Result.fail("UNKNOWN_FRAGMENT","El fragmento seleccionado no existe en el catálogo.");
+  if(fragment.effect?.kind==="max-hp"&&Number(character.hp||0)<=0)return Result.fail("DEFEATED_CHARACTER","Un personaje derrotado no puede adquirir el Fragmento de la Vida.");
+  const effectApplied=fragment.effect?.kind==="max-hp"?{kind:"max-hp",missingHp:Math.max(0,Number(character.maxHp||0)-Number(character.hp||0))}:null;
   character.xp-=3;
   character.fragments.push(selectedId);
+  if(effectApplied){
+   character.maxHp=Number(character.maxHp||0)+Number(fragment.effect.amount||0);
+   character.hp=character.maxHp-effectApplied.missingHp;
+  }
   character.fragmentDiscard.push(...offer.ids.filter(id=>id!==selectedId));
   character.pendingFragmentOffer=null;
-  return Result.ok({fragment:fragmentById[selectedId],xp:character.xp,slot:character.fragments.length-1});
+  return Result.ok({fragment,xp:character.xp,slot:character.fragments.length-1,effectApplied:effectApplied?{...effectApplied,hp:character.hp,maxHp:character.maxHp}:null});
  }
  function reject(character){
   const offer=character?.pendingFragmentOffer;
@@ -1438,7 +1445,7 @@ function renderFragmentOfferWindow(){
  const cost=document.createElement("p");cost.textContent="Consulta: 2 XP ya pagados. Adquirir un fragmento cuesta 3 XP adicionales. XP disponible: "+character.xp+".";box.append(cost);
  const actions=document.createElement("div");actions.className="actions";
  const acquire=document.createElement("button");acquire.type="button";acquire.textContent="Adquirir fragmento";acquire.disabled=!offer.selectedId||character.xp<3;
- acquire.addEventListener("click",()=>{const result=FragmentSystem.acquire(character);if(!result.ok){showInfoNotification("No se pudo adquirir el fragmento",result.error.message);return}EventLog.append("fragmento","Has adquirido "+result.value.fragment.name+" por 3 XP.");closeFragmentOfferWindow();renderCharacterTab();renderDiceTurn();renderDungeonView()});
+ acquire.addEventListener("click",()=>{const result=FragmentSystem.acquire(character);if(!result.ok){showInfoNotification("No se pudo adquirir el fragmento",result.error.message);return}EventLog.append("fragmento","Has adquirido "+result.value.fragment.name+" por 3 XP."+(result.value.effectApplied?.kind==="max-hp"?" Tu salud máxima aumenta a "+result.value.effectApplied.maxHp+" HP y conservas los "+result.value.effectApplied.missingHp+" HP perdidos.":""));closeFragmentOfferWindow();renderCharacterTab();renderDiceTurn();renderDungeonView()});
  const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Rechazar fragmentos";reject.addEventListener("click",()=>{const result=FragmentSystem.reject(character);if(!result.ok){showInfoNotification("No se pudo rechazar la consulta",result.error.message);return}EventLog.append("fragmento","Has rechazado los fragmentos ofrecidos. Los 2 XP de consulta no se devuelven.");closeFragmentOfferWindow();showInfoNotification("Consulta finalizada","No te voy a refundar los 2 de expriencia, te deseo mejor suerte la próxima vez.");renderCharacterTab();renderDungeonView()});
  actions.append(acquire,reject);box.append(actions);
  overlay.addEventListener("click",event=>{if(event.target===overlay)renderFragmentOfferWindow()});
