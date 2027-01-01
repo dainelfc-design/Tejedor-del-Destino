@@ -853,6 +853,28 @@ test("lethal multi-enemy activation during preparation ends the game without Inm
   expect(result.resolved).toBe(true);
 });
 
+test("objective summaries and milestones remain on the actual stage after rewinding the marker", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.currentTurn = 6;
+    track.turnCounter = 7;
+    track.objectiveAssignments = { stage1: 1, stage2: 3 };
+    track.objectiveResults[1] = { stage: 1, objectiveId: 1, completed: true, penaltyApplied: false };
+    dev.renderObjectivesTab();
+    return {
+      summary: document.getElementById("objective-current-summary").textContent,
+      stageOneActive: dev.Track.isStageActive(track, 1),
+      stageTwoActive: dev.Track.isStageActive(track, 2)
+    };
+  });
+  expect(result.summary).toContain("Objetivo II");
+  expect(result.summary).toContain("Los ecos del destino");
+  expect(result.stageOneActive).toBe(false);
+  expect(result.stageTwoActive).toBe(true);
+});
+
 test("rewind destinations repeat generation and strengthening while the Judge summon stays unique", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
