@@ -338,6 +338,19 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
 .dungeon-turn-controls #dice-controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .dungeon-turn-controls #turn-racial{margin:10px 0}
 @media(max-width:420px){.dungeon-room-doors .room-door{width:12px;height:12px;font-size:8px}.dungeon-enemy-token{width:9px;height:9px}.dungeon-enemy-token.judge-token{width:14px;height:14px}}
+
+.dwarf-equipment-preview{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}
+.dwarf-equipment-preview h4{margin:0 0 9px;color:var(--gold2)}
+.dwarf-item-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dwarf-item-card{min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-start)}
+.dwarf-item-card strong{display:block;color:var(--text)}
+.dwarf-item-card p,.dwarf-item-card li{color:var(--text);font-size:.85rem}
+.dwarf-item-card ul,.dwarf-stat-deltas ul{padding-left:18px;margin:7px 0}
+.dwarf-stat-deltas{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.delta-gain{color:#9de4b8}.delta-loss{color:#ffb2b2}
+.log-copy-button{width:100%;margin:8px 0}
+.log-export{width:100%;min-height:140px;margin:8px 0;background:var(--surface-start);color:var(--text);border:1px solid var(--line);border-radius:8px}
+@media(max-width:440px){.dwarf-item-comparison{grid-template-columns:1fr}}
 </style>
 
 
@@ -1834,8 +1847,33 @@ function renderDiceTurn(){
    const source=document.createElement("select");source.setAttribute("aria-label","Origen de la recompensa");if(activeTurn.character.deck.length){const o=document.createElement("option");o.value="deck";o.textContent="Robar del mazo";source.append(o)}if(activeTurn.character.discard.length){const o=document.createElement("option");o.value="discard";o.textContent="Elegir del descarte";source.append(o)}
    const itemSelect=document.createElement("select");itemSelect.setAttribute("aria-label","Pieza de recompensa");
    const slotSelect=document.createElement("select");slotSelect.setAttribute("aria-label","Ranura para equipar");const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
-   const refreshSlots=()=>{slotSelect.replaceChildren();const item=Catalogs.equipment[itemSelect.value],currentPrimary=Catalogs.equipment[activeTurn.character.equipment.primary],slots=item?.type==="weapon"?(item.hands===2?["primary"]:currentPrimary?.hands===2?["primary"]:["primary","secondary"]):item?.type==="shield"?(currentPrimary?.hands===2?[]:["secondary"]):item?.type==="armor"?["armor"]:item?.type==="accessory"?["accessories"]:[];slots.forEach(slot=>{const o=document.createElement("option");o.value=slot;o.textContent=labels[slot];slotSelect.append(o)})};
-   const fillItems=()=>{itemSelect.replaceChildren();const ids=source.value==="deck"?activeTurn.character.deck.slice(0,(activeTurn.character.fragments||[]).includes("herrero")?3:1):activeTurn.character.discard.slice();ids.forEach(id=>{const o=document.createElement("option");o.value=id;o.textContent=Catalogs.equipment[id].name;itemSelect.append(o)});refreshSlots()};source.addEventListener("change",fillItems);itemSelect.addEventListener("change",refreshSlots);fillItems();box.append(source,itemSelect);
+   const previewBox=document.createElement("section");previewBox.className="dwarf-equipment-preview";previewBox.setAttribute("aria-live","polite");
+   const effectLabels={"red-attack-per-die":"Ataque adicional por dado rojo","green-attack-per-die":"Ataque adicional por dado verde","permanent-defense":"Defensa permanente","red-attack":"Ataque rojo","green-defense":"Defensa verde","blue-defense":"Defensa azul","magic":"Daño mágico","magic-pure":"Daño mágico puro","green-no-move":"El dado verde no concede movimiento adicional","red-defense":"Defensa roja","blue-five-each-pure":"Daño mágico puro por cada cinco de Intelecto","blue-five-if-any-pure":"Daño mágico puro al usar cinco de Intelecto"};
+   const makePatch=(item,slot)=>{if(!item||!slot)return null;if(item.type==="weapon")return item.hands===2?slot==="primary"?{primary:item.id,secondary:null}:null:slot==="primary"?{primary:item.id}:slot==="secondary"?{secondary:item.id}:null;if(item.type==="shield"&&slot==="secondary")return{secondary:item.id};if(item.type==="armor"&&slot==="armor")return{armor:item.id};if(item.type==="accessory"&&slot==="accessories")return{accessories:[...(activeTurn.character.equipment.accessories||[]),item.id]};return null};
+   const collectNumbers=(value,prefix,out)=>{if(!value||typeof value!=="object")return;if(Array.isArray(value))return;Object.entries(value).forEach(([key,v])=>{const path=prefix?prefix+"."+key:key;if(typeof v==="number")out[path]=v;else if(v&&typeof v==="object")collectNumbers(v,path,out)})};
+   const renderComparison=()=>{
+    previewBox.replaceChildren();const item=Catalogs.equipment[itemSelect.value];if(!item){previewBox.textContent="Selecciona una pieza para examinar sus propiedades.";return}
+    const heading=document.createElement("h4");heading.textContent="Comparación de equipo";previewBox.append(heading);
+    const slot=slotSelect.value||null,eq=activeTurn.character.equipment,currentId=slot==="accessories"?(eq.accessories||[])[0]:eq[slot],current=currentId?Catalogs.equipment[currentId]:null;
+    const details=document.createElement("div");details.className="dwarf-item-comparison";
+    const card=(title,gear)=>{const panel=document.createElement("div");panel.className="dwarf-item-card";const name=document.createElement("strong");name.textContent=title+" · "+(gear?.name||"Vacío");panel.append(name);if(gear){const meta=document.createElement("p");meta.textContent=[gear.type==="weapon"?(gear.mode==="melee"?"Cuerpo a cuerpo":gear.mode==="ranged"?"A distancia":gear.mode==="magic"?"Mágico":"Híbrido"):"",gear.hands===2?"Dos manos":gear.hands===1?"Una mano":"",gear.range>0?"Alcance "+gear.range:"",gear.maxDie>0?"Máximo por dado "+gear.maxDie:"",gear.maxSum>0?"Máximo de suma "+gear.maxSum:""].filter(Boolean).join(" · ");panel.append(meta);const effects=document.createElement("ul");(gear.effects||[]).forEach(effect=>{const li=document.createElement("li");li.textContent=(effectLabels[effect.kind]||effect.kind)+(effect.value===true?"":" · "+effect.value);effects.append(li)});if(effects.children.length)panel.append(effects)}return panel};
+    details.append(card("Equipado",current),card("Nuevo",item));previewBox.append(details);
+    const patch=makePatch(item,slot),prepared=patch?Equipment.prepareEquipmentChange(activeTurn.character,patch):null;
+    const changes=document.createElement("div");changes.className="dwarf-stat-deltas";
+    if(prepared?.decision_required){const note=document.createElement("p");note.textContent="Esta pieza supera el límite de accesorios. Antes de confirmar tendrás que elegir cuál conservar.";changes.append(note)}
+    else if(!prepared?.ok){const note=document.createElement("p");note.textContent=prepared?.error?.message||"Selecciona una ranura compatible para comparar.";changes.append(note)}
+    else{
+     const before=Equipment.getDerived(activeTurn.character),after=Equipment.getDerived(prepared.value),a={},b={};collectNumbers(before,"",a);collectNumbers(after,"",b);
+     const labelsMap={"permanentDefense":"Defensa permanente","bonuses.warriorAttack":"Ataque del Guerrero","bonuses.warriorRedDie":"Dados rojos del Guerrero","bonuses.thiefTrapDisable":"Bonificación para desactivar trampas","bonuses.thiefGreenDie":"Dados verdes del Ladrón","bonuses.mageAccessory":"Espacio adicional de accesorio","bonuses.mageBlueDie":"Dados azules del Mago"};
+     const keys=[...new Set([...Object.keys(a),...Object.keys(b)])],deltas=keys.map(key=>({key,delta:(b[key]||0)-(a[key]||0)})).filter(x=>x.delta!==0);
+     const title=document.createElement("strong");title.textContent="Cambios en atributos y bonificaciones";changes.append(title);
+     if(!deltas.length){const note=document.createElement("p");note.textContent="No cambia las bonificaciones generales del personaje. Revisa arriba los efectos propios de la pieza.";changes.append(note)}
+     else{const list=document.createElement("ul");deltas.forEach(({key,delta})=>{const li=document.createElement("li");li.textContent=(labelsMap[key]||key)+": "+(delta>0?"+":"")+delta;li.className=delta>0?"delta-gain":"delta-loss";list.append(li)});changes.append(list)}
+    }
+    previewBox.append(changes);
+   };
+   const refreshSlots=()=>{slotSelect.replaceChildren();const item=Catalogs.equipment[itemSelect.value],currentPrimary=Catalogs.equipment[activeTurn.character.equipment.primary],slots=item?.type==="weapon"?(item.hands===2?["primary"]:currentPrimary?.hands===2?["primary"]:["primary","secondary"]):item?.type==="shield"?(currentPrimary?.hands===2?[]:["secondary"]):item?.type==="armor"?["armor"]:item?.type==="accessory"?["accessories"]:[];slots.forEach(slot=>{const o=document.createElement("option");o.value=slot;o.textContent=labels[slot];slotSelect.append(o)});renderComparison()};
+   const fillItems=()=>{itemSelect.replaceChildren();const ids=source.value==="deck"?activeTurn.character.deck.slice(0,(activeTurn.character.fragments||[]).includes("herrero")?3:1):activeTurn.character.discard.slice();ids.forEach(id=>{const o=document.createElement("option");o.value=id;o.textContent=Catalogs.equipment[id].name;itemSelect.append(o)});refreshSlots()};source.addEventListener("change",fillItems);itemSelect.addEventListener("change",refreshSlots);slotSelect.addEventListener("change",renderComparison);fillItems();box.append(source,itemSelect,previewBox);
    const actions=document.createElement("div");actions.className="actions";const discard=document.createElement("button");discard.className="secondary";discard.textContent="Descartar pieza";discard.addEventListener("click",()=>{const r=Dice.resolveDwarfReward(activeTurn,{source:source.value,itemId:itemSelect.value,action:"discard"});document.getElementById("turn-notice").textContent=r.ok?"Pieza descartada.":r.error.message;renderDiceTurn()});actions.append(discard);
    const equip=document.createElement("button");equip.textContent="Equipar pieza";equip.addEventListener("click",()=>{const r=Dice.resolveDwarfReward(activeTurn,{source:source.value,itemId:itemSelect.value,action:"equip",slot:slotSelect.value});document.getElementById("turn-notice").textContent=r.ok?"Pieza equipada.":r.decision_required?"Elige qué accesorio descartar.":r.error.message;renderDiceTurn()});actions.append(slotSelect,equip);box.append(actions);
   }
@@ -2729,6 +2767,7 @@ function renderDungeonView(){
    if(canStart&&valid){button.disabled=false;button.classList.add("discoverable");button.setAttribute("aria-label","Habitación adyacente sin revelar");button.addEventListener("click",()=>selectDungeonDestination(cell));}
    if(pendingDungeonDestination?.position===cell.position)button.classList.add("selected-room");
    if(pendingDungeonReveal?.position===cell.position){
+    button.disabled=false;
     button.classList.add("room-orientation-preview");
     const orientation=document.createElement("span");orientation.className="room-orientation-label";orientation.textContent=(pendingDungeonReveal.selected===180?"180°":"0°")+" · gira";
     const rotate=document.createElement("span");rotate.className="dungeon-rotate-control";rotate.setAttribute("role","button");rotate.setAttribute("tabindex","0");rotate.setAttribute("aria-label","Girar habitación 180 grados");rotate.textContent="↻";
@@ -2755,7 +2794,7 @@ function renderDungeonView(){
    button.setAttribute("aria-label",cell.card.name+(cell.position===player.position?", posición del jugador":""));
    button.addEventListener("click",()=>selectRevealedDungeonRoom(cell));
   }
-  button.disabled=button.disabled||Boolean(pendingDungeonReveal);button.setAttribute("role","gridcell");grid.append(button);
+  button.disabled=button.disabled||Boolean(pendingDungeonReveal&&pendingDungeonReveal.position!==cell.position);button.setAttribute("role","gridcell");grid.append(button);
  });
  renderDungeonRoomDetails();
  renderDungeonMovementControls();
@@ -3047,17 +3086,17 @@ function renderDungeonRoomInteractions(){
   const activeProgress=activeStage?activeTrack.objectiveProgress?.["stage"+activeStage]:null;
   const objectiveNames={1:"Recuperar la Reliquia Perdida",2:"El destino roto",3:"Los ecos del destino",4:"El camino de los hilos"};
   const objectiveDescriptions={
-   1:"Recupera la reliquia oculta en la Sala de los Presagios y devuélvela a la Cámara del Juez para fortalecer el sello antes de que el tiempo se agote.",
+   1:"Para fortalecer el sello que limita los poderes del Juez, es necesario recuperar una reliquia que se encuentra oculta en algún lugar de la mazmorra y devolverla a la Cámara del Juez para que sea absorbida por el sello. De no conseguirlo a tiempo, el Juez continuará debilitando el sello y recuperando sus poderes.",
    2:"Hace algún tiempo, otro vástago de Tejedor intentó superar estas pruebas en esta misma mazmorra, pero no lo consiguió. En su honor debes seguir sus pasos y rendirle honores mientras superas ese destino que se rompió con su fracaso. Deberás derrotar a un enemigo, desactivar una trampa y visitar sus restos en la sala donde permanecen para rendir tus respetos. Todo eso antes de que se acabe el tiempo; de lo contrario, es probable que tu destino también se rompa.",
    3:"Antes de ti, otros vástagos de Tejedor recorrieron estos pasillos buscando demostrar que eran dignos de tejer su propio destino. Algunos triunfaron, otros desaparecieron y unos pocos dejaron tras de sí fragmentos de sus últimas voluntades. Tres de esos ecos permanecen dispersos por la mazmorra. Encuéntralos y reúnelos en la Cámara del Juez antes de que el tiempo los consuma para siempre. Quizás sus destinos puedan enseñarte algo sobre el tuyo.",
    4:"Cada paso que das en esta mazmorra revela una parte del destino que te aguarda. Pero no basta con avanzar sin rumbo: debes recorrer sus distintas estancias, dejar que sus hilos se entrelacen con los tuyos y demostrar que eres capaz de encontrar tu propio camino. Explora cinco salas diferentes y regresa para reclamar la recompensa que te espera."
   };
   addInteractionButton(panel,"Consulta del Objetivo",()=>{
    if(!activeStage||!activeObjectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
-   const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-actualTurn);
+   const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-actualTurn+1);
    let details=objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
    const steps=[];
-   if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez");
+   if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez!");
    if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
    if(activeObjectiveId===3&&activeProgress)steps.push((activeProgress.echoTrapRecovered?"✓ ":"○ ")+"Eco de la trampa",(activeProgress.echoEnemyRecovered?"✓ ":"○ ")+"Eco de los enemigos",(activeProgress.echoPredecessorRecovered?"✓ ":"○ ")+"Eco del predecesor",(activeProgress.echoesDelivered?"✓ ":"○ ")+"Entregar los tres ecos");
    if(activeObjectiveId===4&&activeProgress)steps.push(...Array.from({length:5},(_,index)=>(index<(activeProgress.visitedRoomPositions||[]).length?"✓ ":"○ ")+(index+1)+"ª sala visitada"),(activeProgress.journeyCompleted?"✓ ":"○ ")+"Recorrido completado");
