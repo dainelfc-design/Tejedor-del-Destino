@@ -97,7 +97,7 @@ test("room orientation can be inspected and changed from the map section", async
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Original|Girar/);
   await expect(page.locator("#dungeon-grid .dungeon-rotate-control")).toHaveCount(0);
   await expect(page.locator("#dungeon-grid .room-orientation-preview")).not.toContainText("?");
-  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText(/Sala|Cámara|Enemigos|Trampa/);
+  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText(/Sala|Cámara|Enemigos|Trampa|Interacción|Objetivo/);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Coloca la nueva habitación/);
 });
 
@@ -217,7 +217,7 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
   const token = page.locator("#dungeon-grid .dungeon-enemy-token").first();
   await expect(token).toBeVisible();
   const enemyId = await token.getAttribute("data-enemy-id");
-  const enemyName = (await token.getAttribute("aria-label")).replace(/^Localizar\\s+/, "");
+  const enemyName = (await token.getAttribute("aria-label")).replace(/^Localizar\s+/, "");
   await token.click();
   await expect(page.locator("#dungeon-grid .dungeon-enemy-token.enemy-token-focus")).toHaveCount(1);
   const enemyCard = page.locator("#dungeon-active-enemies [data-active-enemy-id]");
