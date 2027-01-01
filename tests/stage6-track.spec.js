@@ -274,7 +274,8 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   const deliveryMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
   expect(deliveryMarker).toContain("Estado: Activo · Turnos restantes: 6");
   expect(deliveryMarker).toContain("Sello fortalecido");
-  expect(deliveryMarker).toContain("Estado: Sello fortalecido");
+  expect(deliveryMarker).toContain("Estado: Completado");
+  expect(deliveryMarker).toContain("Sello fortalecido");
 });
 
 test("relic interaction explains when no die meets the 4+ requirement", async ({ page }) => {
@@ -633,8 +634,11 @@ test("finishing turn one advances the track and resolves turn two generation exa
     dev.show("dungeon");
   });
   await page.getByRole("button", { name: "Finalizar turno" }).click();
+  await expect(page.locator("#view-dice")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Turno 2 · Dados" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Turno 2", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByRole("button", { name: "Lanzar dados" })).toBeVisible();
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();

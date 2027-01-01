@@ -270,8 +270,8 @@ test("Revertir el destino repeats a generation event at the destination space", 
   });
   await page.locator(`.dungeon-room[data-position="${position}"]`).click();
   await page.getByRole("button", { name: "Revertir el destino" }).click();
-  await page.locator("#room-interaction-primer-dado-valor-4-o-mas").selectOption({ index: 1 });
-  await page.locator("#room-interaction-segundo-dado-valor-4-o-mas").selectOption({ index: 2 });
+  await page.getByRole("combobox", { name: "Primer dado (valor 4 o más)" }).selectOption({ index: 1 });
+  await page.getByRole("combobox", { name: "Segundo dado (valor 4 o más)" }).selectOption({ index: 2 });
   await page.getByRole("button", { name: "Confirmar Revertir el destino" }).click();
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -331,9 +331,10 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
   });
   await page.locator(`.dungeon-room[data-position="${position}"]`).click();
   await page.getByRole("button", { name: "Revertir el destino" }).click();
-  const fields = page.locator("#room-interaction-primer-dado-valor-4-o-mas, #room-interaction-segundo-dado-valor-4-o-mas");
-  await fields.nth(0).selectOption({ index: 1 });
-  await fields.nth(1).selectOption({ index: 2 });
+  const firstDie = page.getByRole("combobox", { name: "Primer dado (valor 4 o más)" });
+  const secondDie = page.getByRole("combobox", { name: "Segundo dado (valor 4 o más)" });
+  await firstDie.selectOption({ index: 1 });
+  await secondDie.selectOption({ index: 2 });
   await page.getByRole("button", { name: "Confirmar Revertir el destino" }).click();
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;

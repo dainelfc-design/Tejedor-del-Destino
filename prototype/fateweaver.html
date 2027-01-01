@@ -1775,10 +1775,18 @@ function renderObjectivesTab(){
   if(steps.length){const list=document.createElement("ul");list.className="objective-progress-list";steps.forEach(([done,label])=>{const li=document.createElement("li");li.className=done?"done":"pending";li.textContent=(done?"✓ ":"○ ")+label;list.append(li)});root.append(list)}
   if(!isActive){const note=document.createElement("p");note.className="muted";note.textContent="Se activará al comenzar la siguiente etapa.";root.append(note)}
  };
+ const objectiveCompleted=(id,progress)=>{
+  if(!progress)return false;
+  if(id===1)return Boolean(progress.relicDelivered);
+  if(id===2)return Boolean(progress.enemyDefeated&&progress.trapDisabled&&progress.respectsPaid);
+  if(id===3)return Boolean(progress.echoesDelivered);
+  if(id===4)return Boolean(progress.journeyCompleted);
+  return false;
+ };
  const activeStage=actualTurn<=6?1:actualTurn<=12?2:null;
  if(activeStage){
-  const id=assigned["stage"+activeStage],progress=activeTrack?.objectiveProgress?.["stage"+activeStage];
-  currentSummary.textContent="Objetivo "+(activeStage===1?"I":"II")+" · "+objectiveName(id)+" · Estado: Activo · Turnos restantes: "+Math.max(0,(activeStage===1?6:12)-actualTurn+1);
+  const id=assigned["stage"+activeStage],progress=activeTrack?.objectiveProgress?.["stage"+activeStage],completed=objectiveCompleted(id,progress);
+  currentSummary.textContent="Objetivo "+(activeStage===1?"I":"II")+" · "+objectiveName(id)+" · Estado: "+(completed?"Completado":"Activo")+(completed?"":" · Turnos restantes: "+Math.max(0,(activeStage===1?6:12)-actualTurn+1));
   fillDetail(currentDetail,id,progress,activeStage,true);
   if(id===1&&progress)currentSummary.textContent+=" · "+(progress.relicDelivered?"Sello fortalecido":progress.relicFound?"Reliquia encontrada":"Reliquia pendiente");
   if(id===3&&progress)currentSummary.textContent+=" · Ecos: "+[progress.echoTrapRecovered,progress.echoEnemyRecovered,progress.echoPredecessorRecovered].filter(Boolean).length+"/3";
@@ -1816,7 +1824,42 @@ function renderObjectivesTab(){
  }
  document.querySelectorAll("#view-objectives .objective-card").forEach(card=>card.classList.remove("pending"));
 }
-function show(view){currentView=view;const views=document.querySelectorAll("#setup-views > section[id^=\"view-\"]");views.forEach(el=>{el.classList.add("hidden");el.classList.remove("active");el.setAttribute("aria-hidden","true")});const target=document.getElementById("view-"+view);if(!target){console.error("Pantalla no encontrada:",view);return}target.classList.remove("hidden");target.classList.add("active");target.setAttribute("aria-hidden","false");const stepMap={intro:0,race:1,equipment:2,review:3,dice:3,dungeon:3};const step=stepMap[view]??0;document.querySelectorAll("[data-progress-step]").forEach(el=>{const n=Number(el.dataset.progressStep);el.classList.toggle("active",n===step);el.classList.toggle("done",n<step);el.closest(".progress")?.classList.toggle("hidden",view==="dungeon")});const chapter=document.getElementById("setup-chapter");if(chapter)chapter.textContent=({intro:"LA PRUEBA · PREPARACIÓN",race:"LA PRUEBA · TU LINAJE",equipment:"LA PRUEBA · TU EQUIPO",review:"LA PRUEBA · CONFIRMACIÓN",dice:"LA MAZMORRA · TURNO 1",dungeon:"LA MAZMORRA · EXPLORACIÓN"})[view]||"LA PRUEBA";if(typeof EventLog!=="undefined")EventLog.append("navegación","Accediste a: "+({intro:"Introducción",race:"Selección de raza",equipment:"Selección de equipo",review:"Revisión del personaje",dice:"Turno 1 · Dados",dungeon:"Mazmorra"})[view]);if(view==="dungeon"&&typeof renderDungeonView==="function")renderDungeonView();if(view==="character")renderCharacterTab();if(view==="objectives")renderObjectivesTab();updateGlobalNavigation();updateDungeonSectionNavigation();updateCharacterSectionNavigation()}
+function show(view){
+ currentView=view;
+ const views=document.querySelectorAll('#setup-views > section[id^="view-"]');
+ views.forEach(el=>{
+  el.classList.add("hidden");
+  el.classList.remove("active");
+  el.setAttribute("aria-hidden","true");
+ });
+ const target=document.getElementById("view-"+view);
+ if(!target){console.error("Pantalla no encontrada:",view);return}
+ target.classList.remove("hidden");
+ target.classList.add("active");
+ target.setAttribute("aria-hidden","false");
+ const stepMap={intro:0,race:1,equipment:2,review:3,dice:3,dungeon:3};
+ const step=stepMap[view]??0;
+ document.querySelectorAll("[data-progress-step]").forEach(el=>{
+  const n=Number(el.dataset.progressStep);
+  el.classList.toggle("active",n===step);
+  el.classList.toggle("done",n<step);
+  el.closest(".progress")?.classList.toggle("hidden",view==="dungeon");
+ });
+ const chapter=document.getElementById("setup-chapter");
+ const chapterLabels={intro:"LA PRUEBA · PREPARACIÓN",race:"LA PRUEBA · TU LINAJE",equipment:"LA PRUEBA · TU EQUIPO",review:"LA PRUEBA · CONFIRMACIÓN",dungeon:"LA MAZMORRA · EXPLORACIÓN"};
+ if(chapter)chapter.textContent=view==="dice"&&activeTurn?"LA MAZMORRA · TURNO "+activeTurn.turnNumber:chapterLabels[view]||"LA PRUEBA";
+ if(typeof EventLog!=="undefined"){
+  const viewLabels={intro:"Introducción",race:"Selección de raza",equipment:"Selección de equipo",review:"Revisión del personaje",dungeon:"Mazmorra"};
+  const label=view==="dice"&&activeTurn?"Turno "+activeTurn.turnNumber+" · Dados":viewLabels[view]||view;
+  EventLog.append("navegación","Accediste a: "+label);
+ }
+ if(view==="dungeon"&&typeof renderDungeonView==="function")renderDungeonView();
+ if(view==="character")renderCharacterTab();
+ if(view==="objectives")renderObjectivesTab();
+ updateGlobalNavigation();
+ updateDungeonSectionNavigation();
+ updateCharacterSectionNavigation();
+}
 function raceCardHTML(r){
  return '<div class="race-heading">'+renderIcon("race."+r.id,r.name)+'<span>'+r.name+'</span></div>'+
   '<p class="stats"><span class="chip dice red">Fuerza <span class="race-die red" aria-label="'+r.dice.red+' dados de Fuerza">'+r.dice.red+'</span></span><span class="chip dice green">Destreza <span class="race-die green" aria-label="'+r.dice.green+' dados de Destreza">'+r.dice.green+'</span></span><span class="chip dice blue">Intelecto <span class="race-die blue" aria-label="'+r.dice.blue+' dados de Intelecto">'+r.dice.blue+'</span></span><span class="chip race-hp">❤️ '+r.maxHp+'</span></p>'+
@@ -1890,7 +1933,7 @@ async function copyCompleteEventLog(){
   if(button)button.textContent=copied?"Registro copiado":"Selecciona y copia el texto";
  }
 }
-function summaryHTML(c){
+function summaryHTML(c,idPrefix="character"){
  const race=Catalogs.races[c.raceId],eq=c.equipment,derived=Equipment.getDerived(c);
  const currentDice=activeTurn?.character===c?activeTurn.dice:null;
  const counts=currentDice?{red:currentDice.filter(d=>d.color==="red").length,green:currentDice.filter(d=>d.color==="green").length,blue:currentDice.filter(d=>d.color==="blue").length}:race.dice;
@@ -1901,9 +1944,9 @@ function summaryHTML(c){
  const accessories=Array.isArray(eq.accessories)?eq.accessories:[];
  const accessorySlots=Math.max(1,derived.accessorySlots||1),accessoryMarkup=Array.from({length:accessorySlots},(_,index)=>slot("Accesorio "+(index+1),accessories[index]||null)).join("");
  return '<div class="character-sheet">'+
- '<div class="sheet-identity" id="character-identity">'+IconRenderer.render("race."+race.id,{label:race.name,size:64,className:"sheet-race-icon"})+'<div><div class="sheet-race-name">'+race.name+'</div><div class="sheet-subtitle">Ficha del personaje · Estado actual</div></div></div>'+
- '<div class="sheet-stats" id="character-stats"><div class="sheet-stat"><div class="sheet-stat-label">Fuerza · Rojo</div><div class="sheet-stat-value red">'+counts.red+' dados</div></div><div class="sheet-stat"><div class="sheet-stat-label">Destreza · Verde</div><div class="sheet-stat-value green">'+counts.green+' dados</div></div><div class="sheet-stat"><div class="sheet-stat-label">Intelecto · Azul</div><div class="sheet-stat-value blue">'+counts.blue+' dados</div></div><div class="sheet-stat"><div class="sheet-stat-label">Salud</div><div class="sheet-stat-value hp-value">❤️ '+c.hp+' / '+c.maxHp+'</div></div><div class="sheet-stat"><div class="sheet-stat-label">Experiencia</div><div class="sheet-stat-value">'+Number(c.xp||0)+' ⭐</div></div></div>'+
- '<section class="sheet-section" id="character-equipment"><h3>Equipo equipado</h3><div class="sheet-equipment">'+hands+slot("Armadura",eq.armor)+accessoryMarkup+'</div></section>'+
+ '<div class="sheet-identity" id="'+idPrefix+'-identity">'+IconRenderer.render("race."+race.id,{label:race.name,size:64,className:"sheet-race-icon"})+'<div><div class="sheet-race-name">'+race.name+'</div><div class="sheet-subtitle">Ficha del personaje · Estado actual</div></div></div>'+
+ '<div class="sheet-stats" id="'+idPrefix+'-stats"><div class="sheet-stat"><div class="sheet-stat-label">Fuerza · Rojo</div><div class="sheet-stat-value red">'+counts.red+' dados</div></div><div class="sheet-stat"><div class="sheet-stat-label">Destreza · Verde</div><div class="sheet-stat-value green">'+counts.green+' dados</div></div><div class="sheet-stat"><div class="sheet-stat-label">Intelecto · Azul</div><div class="sheet-stat-value blue">'+counts.blue+' dados</div></div><div class="sheet-stat"><div class="sheet-stat-label">Salud</div><div class="sheet-stat-value hp-value">❤️ '+c.hp+' / '+c.maxHp+'</div></div><div class="sheet-stat"><div class="sheet-stat-label">Experiencia</div><div class="sheet-stat-value">'+Number(c.xp||0)+' ⭐</div></div></div>'+
+ '<section class="sheet-section" id="'+idPrefix+'-equipment"><h3>Equipo equipado</h3><div class="sheet-equipment">'+hands+slot("Armadura",eq.armor)+accessoryMarkup+'</div></section>'+
  '<section class="sheet-section sheet-ability"><h3>Habilidad racial · '+race.ability.name+'</h3><p><strong>Se activa con:</strong> '+race.ability.triggerLabel+'</p><p><strong>Efecto:</strong> '+race.ability.effect+'</p></section></div>';
 }
 EventLog.append("system","Base técnica de Etapa 1 inicializada.");
@@ -1914,7 +1957,7 @@ const modeControl=document.getElementById("loadout-mode");INITIAL_LOADOUT_CONFIG
 document.getElementById("continue-intro").addEventListener("click",()=>{selectedRaceForUI=null;show("race");try{renderRaces()}catch(error){console.error("No se pudo mostrar la selección de razas:",error);const root=document.getElementById("race-list");if(root)root.textContent="No se pudo cargar la selección de razas. Recarga la página e inténtalo de nuevo."}});
 document.getElementById("confirm-race").addEventListener("click",()=>{const r=Setup.selectRace(selectedRaceForUI);if(!r.ok)return;Setup.createDraft();show("equipment");renderEquipmentPickers()});
 document.getElementById("loadout-mode").addEventListener("change",renderEquipmentPickers);
-document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";EventLog.append("setup","Configuración inicial de equipo confirmada.");document.getElementById("character-summary").innerHTML=summaryHTML(result.value);show("review")});
+document.getElementById("confirm-equipment").addEventListener("click",()=>{const loadout=selectedLoadoutFromUI();const result=Setup.applyLoadout(loadout);const error=document.getElementById("equipment-error");if(!result.ok){error.textContent=result.error.message;return}error.textContent="";EventLog.append("setup","Configuración inicial de equipo confirmada.");document.getElementById("character-summary").innerHTML=summaryHTML(result.value,"review-character");show("review")});
 document.getElementById("edit-race").addEventListener("click",()=>{Setup.returnToRace();selectedRaceForUI=null;renderRaces();show("race")});
 document.getElementById("edit-equipment").addEventListener("click",()=>{Setup.returnToEquipment();show("equipment");renderEquipmentPickers()});
 document.getElementById("global-nav-toggle").addEventListener("click",()=>{const menu=document.getElementById("global-nav-menu"),toggle=document.getElementById("global-nav-toggle"),open=toggle.getAttribute("aria-expanded")==="true";menu.hidden=open;toggle.setAttribute("aria-expanded",String(!open));toggle.setAttribute("aria-label",open?"Abrir navegación principal":"Cerrar navegación principal")});
@@ -1964,6 +2007,7 @@ function finishTurnEndUI(extraNotice=""){
   renderObjectivesTab();renderDiceTurn();showInfoNotification("Partida terminada",transition.value.outcome==="defeat-time"?"El turno "+(activeTrack?.timeExtended?20:18)+" terminó y el Juez sigue vivo. Has perdido.":"Has derrotado al Juez. ¡Victoria!");return;
  }
  activeTurn=transition.value.nextTurn;applyStartOfTurnMovementBonus(activeTurn);selectedDiceForUI.clear();
+ show("dice");
  renderCharacterTab();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
  let message=extraNotice?extraNotice+" ":"";
  const resolved=transition.value.objectiveResolution;

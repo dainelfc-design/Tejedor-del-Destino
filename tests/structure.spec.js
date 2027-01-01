@@ -43,6 +43,30 @@ test("the standalone prototype keeps one ordered stylesheet and six JavaScript s
     return ids.filter((id, index) => ids.indexOf(id) !== index);
   });
   expect(duplicateIds).toEqual([]);
+
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption("light-sword");
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    window.FateweaverDev.getTurn().phase = "actions";
+    window.FateweaverDev.show("character");
+  });
+
+  const runtimeAudit = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map(element => element.id);
+    const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+    const navigationTargets = [...document.querySelectorAll("[data-character-section]")].map(button => {
+      const matches = [...document.querySelectorAll("[id]")].filter(element => element.id === button.dataset.characterSection);
+      return matches.length === 1 && matches[0].closest("#view-character") !== null;
+    });
+    return { duplicateIds, navigationTargets };
+  });
+  expect(runtimeAudit.duplicateIds).toEqual([]);
+  expect(runtimeAudit.navigationTargets.every(Boolean)).toBe(true);
 });
 
 test("the offline dungeon engine embedded in the HTML matches its canonical source", () => {

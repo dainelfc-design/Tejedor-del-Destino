@@ -132,8 +132,9 @@ test("character tab has five internal navigation sections and detailed equipped 
   expect(await page.locator("[data-character-section]").count()).toBe(5);
   await page.getByRole("button", { name: "Abrir navegación del personaje" }).click();
   await page.getByRole("button", { name: /Equipo equipado/ }).click();
-  await expect(page.locator("#character-equipment")).toBeVisible();
-  await expect(page.locator("#character-equipment")).toContainText("Espada");
+  await expect(page.locator("#view-character #character-equipment")).toBeVisible();
+  await expect(page.locator("#view-character #character-equipment")).toContainText("Espada");
+  await expect(page.locator("#character-summary #review-character-equipment")).toBeAttached();
 });
 
 test("objective tab shows current and next conditions plus Judge base and live statistics", async ({ page }) => {
