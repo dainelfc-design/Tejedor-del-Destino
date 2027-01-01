@@ -724,10 +724,13 @@ const EnemyCatalog=Object.freeze([
  {id:"banshee",name:"Banshee",hp:1,defense:5,counterattack:{melee:1,ranged:2,magic:2},speed:4,activationType:"ranged",range:3},
  {id:"corrupted-warlock",name:"Brujo Corrupto",hp:1,defense:4,counterattack:{melee:1,ranged:1,magic:3},speed:2,activationType:"magic",range:2}
 ].map(enemy=>Object.freeze({...enemy,counterattack:Object.freeze({...enemy.counterattack})})));
-const JudgeDefinition=Object.freeze({id:"met-atron",name:"Met Atron",description:"Avatar de uno de los Tejedores más antiguos. Arrogante y poderoso; no posee habilidades propias.",hp:16,defense:6,speed:2,activationType:"ranged",activationDamage:4,range:2,counterattack:Object.freeze({melee:3,ranged:4,magic:2}),skills:Object.freeze([])});
+const JudgeCatalog=Object.freeze([Object.freeze({id:"met-atron",name:"Met Atron",description:"Avatar de uno de los Tejedores más antiguos. Arrogante y poderoso; no posee habilidades propias.",hp:16,defense:6,speed:2,activationType:"ranged",activationDamage:4,range:2,counterattack:Object.freeze({melee:3,ranged:4,magic:2}),skills:Object.freeze([]),abilities:Object.freeze([]),failurePenalty:Object.freeze({defense:1,activationDamage:1,counterattack:1})})]);
+const JudgeDefinition=JudgeCatalog[0];
+const getJudgeDefinition=judgeId=>JudgeCatalog.find(definition=>definition.id===judgeId)||null;
+const isJudgeType=typeId=>Boolean(getJudgeDefinition(typeId));
 const Enemies=(()=>{
  let instances=[],repeatCursor=0;
- const definitionFor=typeId=>EnemyCatalog.find(def=>def.id===typeId)||(typeId===JudgeDefinition.id?JudgeDefinition:null);
+ const definitionFor=typeId=>EnemyCatalog.find(def=>def.id===typeId)||getJudgeDefinition(typeId);
  const copy=enemy=>{if(!enemy)return null;const definition=definitionFor(enemy.typeId);return{...enemy,counterattack:{...(definition?.counterattack||{})}}};
  function generate(roomPosition,mode="remote"){
   if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la habitación no es válida.");
@@ -741,11 +744,13 @@ const Enemies=(()=>{
   instances.push(instance);
   return Result.ok({...copy(instance),definition});
  }
- function summonJudge(roomPosition){
+ function summonJudge(roomPosition,judgeId=JudgeCatalog[0].id){
   if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la Cámara del Juez no es válida.");
-  const existing=instances.find(enemy=>enemy.typeId===JudgeDefinition.id);
+  const definition=getJudgeDefinition(judgeId);
+  if(!definition)return Result.fail("UNKNOWN_JUDGE","El Juez solicitado no existe en el catálogo.");
+  const existing=instances.find(enemy=>enemy.typeId===definition.id);
   if(existing)return Result.ok(copy(existing));
-  const instance={id:Ids.next("judge"),typeId:JudgeDefinition.id,name:JudgeDefinition.name,roomPosition,hp:JudgeDefinition.hp,maxHp:JudgeDefinition.hp,status:"active",spawnMode:"judge",appearanceOrder:instances.length+1};
+  const instance={id:Ids.next("judge"),typeId:definition.id,name:definition.name,roomPosition,hp:definition.hp,maxHp:definition.hp,status:"active",spawnMode:"judge",appearanceOrder:instances.length+1};
   instances.push(instance);return Result.ok(copy(instance));
  }
  function damage(id,amount){
@@ -761,7 +766,7 @@ const Enemies=(()=>{
   if(!Number.isInteger(roomPosition)||roomPosition<1||roomPosition>16)return Result.fail("INVALID_ENEMY_POSITION","La posición de la habitación no es válida.");
   enemy.roomPosition=roomPosition;return Result.ok(copy(enemy));
  }
- return Object.freeze({catalog:EnemyCatalog,judge:JudgeDefinition,generate,summonJudge,damage,move,getAll:()=>instances.map(copy),getActive:()=>instances.filter(enemy=>enemy.status==="active").map(copy),getActiveNormal:()=>instances.filter(enemy=>enemy.status==="active"&&enemy.typeId!==JudgeDefinition.id).map(copy),getActiveJudge:()=>instances.filter(enemy=>enemy.status==="active"&&enemy.typeId===JudgeDefinition.id).map(copy),getActiveAt:position=>instances.filter(enemy=>enemy.status==="active"&&enemy.roomPosition===position).map(copy),getById:id=>copy(instances.find(enemy=>enemy.id===id)||null),getJudge:()=>copy(instances.find(enemy=>enemy.typeId===JudgeDefinition.id)||null),reset(){instances=[];repeatCursor=0}});
+ return Object.freeze({catalog:EnemyCatalog,judge:JudgeDefinition,judgeCatalog:JudgeCatalog,getJudgeDefinition,summonJudge,generate,damage,move,getAll:()=>instances.map(copy),getActive:()=>instances.filter(enemy=>enemy.status==="active").map(copy),getActiveNormal:()=>instances.filter(enemy=>enemy.status==="active"&&!isJudgeType(enemy.typeId)).map(copy),getActiveJudge:()=>instances.filter(enemy=>enemy.status==="active"&&isJudgeType(enemy.typeId)).map(copy),getActiveAt:position=>instances.filter(enemy=>enemy.status==="active"&&enemy.roomPosition===position).map(copy),getById:id=>copy(instances.find(enemy=>enemy.id===id)||null),getJudge:()=>copy(instances.find(enemy=>isJudgeType(enemy.typeId))||null),reset(){instances=[];repeatCursor=0}});
 })();
 const Result={ok:value=>({ok:true,value}),fail:(code,message)=>({ok:false,error:{code,message}})};
 /* ============================================================
@@ -1148,9 +1153,10 @@ function recordObjective2GameplayMilestone(milestone){
 }
 function enemyDefinitionForTrack(enemyOrId){
  const typeId=typeof enemyOrId==="string"?enemyOrId:enemyOrId?.typeId;
- if(typeId===JudgeDefinition.id){
-  const penalty=Number(activeTrack?.judgePenaltyCount||0);
-  return{...JudgeDefinition,defense:JudgeDefinition.defense+penalty,activationDamage:JudgeDefinition.activationDamage+penalty,counterattack:Object.fromEntries(Object.entries(JudgeDefinition.counterattack).map(([mode,value])=>[mode,value+penalty]))};
+ const judgeDefinition=getJudgeDefinition(typeId);
+ if(judgeDefinition){
+  const penalty=Number(activeTrack?.judgePenaltyCount||0),modifiers=judgeDefinition.failurePenalty||{};
+  return{...judgeDefinition,defense:judgeDefinition.defense+penalty*Number(modifiers.defense||0),activationDamage:judgeDefinition.activationDamage+penalty*Number(modifiers.activationDamage||0),counterattack:Object.fromEntries(Object.entries(judgeDefinition.counterattack||{}).map(([mode,value])=>[mode,value+penalty*Number(modifiers.counterattack||0)]))};
  }
  const base=EnemyCatalog.find(item=>item.id===typeId);
  if(!base)return null;
@@ -1385,8 +1391,8 @@ function renderObjectivesTab(){
  });
  const assigned=activeTrack?.objectiveAssignments||{};const objectiveName=id=>Track.objectiveCatalog.find(item=>item.id===id)?.name||"Objetivo pendiente";document.getElementById("objective-current-summary").textContent=current<=6?"Objetivo I · "+objectiveName(assigned.stage1)+" · Turnos restantes: "+(7-current):current<=12?"Objetivo II · "+objectiveName(assigned.stage2)+" · Turnos restantes: "+(13-current):"Etapa III · Enfrentamiento con el Juez.";
  document.getElementById("objective-next-summary").textContent=current<=6?"Objetivo II · Se activa en la etapa II.":current<=12?"Etapa III · El enfrentamiento con el Juez comienza en el turno 13.":"No hay otra etapa después del enfrentamiento con el Juez.";
- const judge=Enemies.getJudge(),judgeStats=enemyDefinitionForTrack({typeId:JudgeDefinition.id}),judgeStatus=activeTrack?.judgeDefeated?"Derrotado":activeTrack?.judgeSummoned?"Generado":"Pendiente";
- document.getElementById("objective-judge-summary").textContent="Met Atron · Estado: "+judgeStatus+" · HP "+(judge?.hp??JudgeDefinition.hp)+"/"+JudgeDefinition.hp+" · Defensa "+judgeStats.defense+" · Daño de activación "+judgeStats.activationDamage+" · Contraataque C "+judgeStats.counterattack.melee+" / D "+judgeStats.counterattack.ranged+" / M "+judgeStats.counterattack.magic+" · Penalizaciones por objetivos fallidos: "+Number(activeTrack?.judgePenaltyCount||0)+". Los fortalecimientos normales no afectan al Juez.";
+ const judge=Enemies.getJudge(),judgeDefinition=getJudgeDefinition(judge?.typeId||JudgeCatalog[0].id),judgeStats=enemyDefinitionForTrack({typeId:judgeDefinition.id}),judgeStatus=activeTrack?.judgeDefeated?"Derrotado":activeTrack?.judgeSummoned?"Generado":"Pendiente";
+ document.getElementById("objective-judge-summary").textContent=judgeDefinition.name+" · Estado: "+judgeStatus+" · HP "+(judge?.hp??judgeDefinition.hp)+"/"+judgeDefinition.hp+" · Defensa "+judgeStats.defense+" · Daño de activación "+judgeStats.activationDamage+" · Contraataque C "+judgeStats.counterattack.melee+" / D "+judgeStats.counterattack.ranged+" / M "+judgeStats.counterattack.magic+" · Penalizaciones por objetivos fallidos: "+Number(activeTrack?.judgePenaltyCount||0)+". Los fortalecimientos normales no afectan al Juez.";
  const history=[];
  [1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result)history.push("Objetivo "+(stage===1?"I":"II")+" · "+(result.completed?"Completado":"Fallado"))});
  document.getElementById("objective-history-summary").textContent=history.length?history.join(" · "):"Todavía no se ha resuelto ningún objetivo.";
@@ -1747,7 +1753,7 @@ const EnemyActivation=(()=>{
   if(!definition)return{enemyId:enemy.id,from:enemy.roomPosition,to:enemy.roomPosition,path:[enemy.roomPosition],attack:false,damage:0};
   const current=enemy.roomPosition,mode=definition.activationType,baseDamage=definition.activationDamage??definition.counterattack[mode];
   if(current===playerPosition){
-   if(mode==="ranged"&&enemy.typeId!==JudgeDefinition.id){
+   if(mode==="ranged"&&!isJudgeType(enemy.typeId)){
     const retreat=(graph.get(current)||[]).find(position=>canAttack(definition,position,playerPosition));
     if(retreat!==undefined)return{enemyId:enemy.id,from:current,to:retreat,path:[current,retreat],attack:true,damage:baseDamage,retreated:true};
     return{enemyId:enemy.id,from:current,to:current,path:[current],attack:true,damage:Math.max(0,baseDamage-1),sameRoomPenalty:1};
@@ -1770,10 +1776,10 @@ const EnemyActivation=(()=>{
   if(!activeDungeon||!activeTurn)return Result.fail("GAME_NOT_READY","No hay una partida activa.");
   const playerPosition=currentDungeonPosition()?.position;if(!playerPosition)return Result.fail("PLAYER_POSITION_MISSING","No se encontró la posición del jugador.");
   const includeNormal=options.includeNormal!==false,includeJudge=Boolean(options.includeJudge);
-  const active=Enemies.getActive().filter(enemy=>enemy.typeId===JudgeDefinition.id?includeJudge:includeNormal);
+  const active=Enemies.getActive().filter(enemy=>isJudgeType(enemy.typeId)?includeJudge:includeNormal);
   const graph=adjacency(),plans=active.map(enemy=>plan(enemy,playerPosition,graph));
   plans.forEach(move=>{if(move.to!==move.from)Enemies.move(move.enemyId,move.to)});
-  if(includeJudge&&active.some(enemy=>enemy.typeId===JudgeDefinition.id)&&activeTrack)activeTrack.judgeActivationStarted=true;
+  if(includeJudge&&active.some(enemy=>isJudgeType(enemy.typeId))&&activeTrack)activeTrack.judgeActivationStarted=true;
   const attacks=plans.filter(move=>move.attack);
   const totalDamage=attacks.reduce((sum,attack)=>sum+attack.damage,0);
   const derived=Equipment.getDerived(activeTurn.character),racialDefense=Number(activeTurn.racialEffects?.adaptability?.defense||0),temporaryReduction=Number(activeTurn.racialEffects?.damageReduction||0);
@@ -1930,7 +1936,7 @@ const Combat=(()=>{
   const spent=state.usedDice.length?Dice.spend(activeTurn,state.usedDice):Result.ok([]);
   if(!spent.ok)return spent;
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
-  if(applied.value.status==="defeated"&&applied.value.typeId===JudgeDefinition.id){
+  if(applied.value.status==="defeated"&&isJudgeType(applied.value.typeId)){
    const victory=Track.markJudgeDefeated(activeTrack);if(!victory.ok)return victory;
    activeTurn.phase="ended";activeTurn.endReason="victory";activeTurn.outcome="victory";activeTurn.pendingEnd=null;
    pendingEnemyCombat=null;pendingEnemyReward=null;dungeonMovementBlocked=true;
@@ -3162,7 +3168,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,JudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
+window.FateweaverDev=Object.freeze({Catalogs,EnemyCatalog,JudgeCatalog,JudgeDefinition,getJudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
 })();
 
 (()=>{
