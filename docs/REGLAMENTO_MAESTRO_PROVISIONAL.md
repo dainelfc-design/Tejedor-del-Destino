@@ -3,7 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
-**Versión documental:** 2.2 — consolidación de tablero y consulta contextual de mazmorra, 2027-01-01  
+**Versión documental:** 2.3 — consolidación de navegación, configuración y registro de partida, 2027-01-01  
 **Fecha de consolidación:** 2026-12-30  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
@@ -543,8 +543,8 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - El botón abrirá un panel compacto superpuesto al contenido, sin reservar espacio permanente ni desplazar la vista activa.
 - La sección **Apariencia** permitirá cambiar el tema visual. La selección del tema dejará de ocupar un botón flotante independiente y pasará a estar dentro de este panel.
 - El panel podrá incorporar preferencias globales adicionales, como volumen general, música, efectos de sonido y opciones de accesibilidad o presentación, cuando esas funciones existan.
-- El control no será un centro de gestión de partida ni un menú de acciones del juego. No incluirá guardar/cargar partida, datos de sesión, tiempo de ejecución, duración de la partida, estadísticas del jugador ni controles de turno, personaje, mazmorra, combate u objetivos.
-- El registro cronológico de acontecimientos de la partida —tiradas, movimientos, ataques, daños, recompensas, objetivos y finales— seguirá perteneciendo al espacio de juego y se consultará desde allí. No se trasladará al panel de configuración. Las herramientas de diagnóstico técnico, si se exponen en algún momento, se distinguirán expresamente del historial de acontecimientos de la partida.
+- El control no será un centro de gestión de partida ni un menú de acciones del juego. No incluirá guardar/cargar partida, tiempo de ejecución, duración de la partida, estadísticas del jugador ni controles de turno, personaje, mazmorra, combate u objetivos.
+- El **Registro de partida** seguirá siendo el historial cronológico de acontecimientos del juego —tiradas, movimientos, ataques, daños, recompensas, objetivos y finales—, pero su acceso se incorporará como herramienta de consulta dentro de Configuración. El registro mantendrá su fuente de datos y podrá consultarse y cerrarse sin alterar el estado ni la posición de la partida. Esta ubicación es solo de acceso: no convierte el historial en una preferencia global. Las herramientas de diagnóstico técnico, si se exponen en algún momento, se distinguirán expresamente del historial de acontecimientos de la partida.
 - Las funciones que todavía no estén implementadas no se mostrarán como controles inactivos o promesas funcionales; se incorporarán cuando tengan un comportamiento real definido.
 
 El botón y su panel deberán ser compactos, adaptables a móviles y no cubrir controles esenciales. El panel se cerrará al elegir una preferencia o al volver a pulsar el botón principal. La implementación visual concreta y el orden de sus opciones podrán ajustarse sin ampliar su alcance funcional.

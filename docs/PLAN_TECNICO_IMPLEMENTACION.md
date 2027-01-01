@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 3.5 — corrección de sintaxis de exportación del registro tras CI #854; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 3.6 — consolidación de interfaz, accesibilidad y flujos contextuales; sincronizada con el Reglamento Maestro Provisional 2.3 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -991,3 +991,17 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - La CI #854, ejecutada sobre el SHA `727a00cd2eee21a22bfb2c328433d84b9b5a0db6`, terminó con **failure antes de iniciar Playwright**. La validación estática del JavaScript detectó `Identifier 'button' has already been declared` dentro de `copyCompleteEventLog`; la suite de navegador quedó omitida, por lo que esta ejecución no aporta resultados nuevos de pruebas funcionales. [Workflow #854](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53202351886).
 - La causa fue una redeclaración local: la función ya recibe el botón pulsado como parámetro, pero volvía a declarar `button` al construir el texto del registro. Se elimina únicamente esa segunda declaración y se conserva el parámetro, de modo que el feedback siga apareciendo en el botón normal o en el acceso rápido que originó la acción.
 - No se modifican el motor, las reglas, el Reglamento Maestro ni las pruebas. La corrección queda pendiente de validación en la siguiente CI; no se considera validada hasta inspeccionar sus logs y resultados.
+
+
+### 12.17. Consolidación de interfaz y flujos contextuales
+
+- La navegación interna de la mazmorra se distingue de la navegación global por silueta, etiqueta y separación; la navegación global y los controles de rotación/centrado del mapa se conservan.
+- El registro de partida se consulta desde Configuración, sin botón independiente en la cabecera. El tema activo se muestra junto al acceso a Configuración y los cinco temas siguen disponibles.
+- Los dados inactivos se oscurecen y muestran una cruz en la tirada y la barra de estado; los agotados permanecen oscurecidos sin cruz. Los colores de Fuerza, Destreza e Intelecto no dependen del tema.
+- Los selectores de dados para movimiento, interacciones, recompensas de objetivo y trampas usan controles visuales con valor, color y atributo. Los selectores de piezas/ranuras que no representan dados permanecen nativos cuando su formato textual es suficiente.
+- Las habitaciones ocultas ofrecen Moverse o Previsión. La selección de dado de movimiento es visual y el dado no se gasta hasta confirmar la colocación de una habitación nueva; cancelar limpia el destino y la orientación provisionales. Mientras exista un destino pendiente, se bloquea la selección de otras habitaciones. La vista previa no presenta nombre, tipo ni salidas de la habitación antes de confirmar. Previsión exige un dado azul legal y revela sin entrar.
+- La habitación ocupada dispone de un acceso contextual a sus interacciones dentro de su casilla. Las acciones detalladas siguen en la ventana contextual; los enemigos continúan seleccionables desde su habitación cuando el objetivo es legal.
+- La presentación de trampas identifica la habitación y el requisito de activación; los resultados automáticos muestran explícitamente la causa y la consecuencia sin cambiar el momento de resolución.
+- Los colores de borde de habitaciones se derivan de variables por tema para evitar excepciones cromáticas fijas.
+- La sección 2.8 del Reglamento Maestro Provisional se actualiza para reflejar la nueva ubicación de acceso al Registro de partida. No cambia su contenido ni su fuente de datos.
+- La ronda general Playwright queda pendiente. Antes de ejecutarla se realizará revisión estática de los flujos y de las regresiones, sin lanzar pruebas intermedias.

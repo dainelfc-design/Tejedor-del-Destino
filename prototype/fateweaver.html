@@ -147,7 +147,7 @@ body{font-family:var(--font-body);color:var(--text)}
 .objective-card.pending{opacity:.78}
 .help-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .help-card p{margin:5px 0;color:var(--muted)}
-@media(max-width:700px){#global-navigation{right:12px;bottom:12px}.global-nav-toggle{width:50px;height:50px}.objective-track{grid-template-columns:1fr}.fragment-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.help-grid{grid-template-columns:1fr}}
+@media(max-width:700px){#global-navigation{right:12px;bottom:12px}.global-nav-toggle{width:50px;height:50px}#dungeon-section-navigation{right:12px;bottom:88px}.dungeon-section-toggle{min-width:108px;min-height:40px}.objective-track{grid-template-columns:1fr}.fragment-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.help-grid{grid-template-columns:1fr}}
 
 /* Registro de interacciones desplegable */
 .log-control{position:absolute;left:0;top:8px;z-index:31}
@@ -239,7 +239,7 @@ body{font-family:var(--font-body);color:var(--text)}
 .dungeon-orientation-choice[aria-pressed="true"]{border-color:var(--gold);background:#59472a;color:#fff}
 .dungeon-trap-resolution{margin-top:14px;padding:14px;border:1px solid var(--gold);border-radius:10px;background:var(--surface-start)}.dungeon-trap-resolution:not(.hidden){position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:min(82vh,680px);overflow:auto;margin:0;padding:22px;background:var(--window-end);box-shadow:0 0 0 100vmax rgba(0,0,0,.76),0 24px 70px #000b}.dungeon-trap-resolution h3{margin:0 0 7px;color:var(--gold2)}.trap-die-options{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.trap-die-choice[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:2px}.trap-resolution-message{margin:7px 0;color:var(--text)}
 @media(max-width:420px){.dungeon-grid{gap:0}.dungeon-room{margin:2px;padding:4px 2px;border-radius:6px}.dungeon-room-name{font-size:.5rem}.dungeon-room-kind{font-size:.48rem}.dungeon-status-strip{font-size:.82rem}}
-.dungeon-status-bar{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:repeat(6,minmax(64px,1fr)) minmax(120px,1.5fr);gap:6px;padding:8px;margin:10px 0;background:var(--window-end);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 16px #0007}.status-module{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-start)}.status-label{font-size:.68rem;line-height:1.2;color:var(--muted);white-space:nowrap}.status-module strong{font-size:.92rem;white-space:nowrap}.status-dice-module{min-width:0}.status-dice{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.status-die{position:relative;width:22px;height:22px;display:grid;place-items:center;border-radius:5px;border:1px solid var(--gold);font-size:.76rem;font-weight:800;color:#fff}.status-die.red{background:#a93d49}.status-die.green{background:#28794e}.status-die.blue{background:#2865a0}.status-die.exhausted,.status-die.lost,.status-die.unassigned{filter:brightness(.48);border-color:transparent}.status-die.unassigned:after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1rem;text-shadow:0 1px 3px #000}#dungeon-section-navigation{position:fixed;right:18px;bottom:84px;z-index:49;display:grid;justify-items:end;gap:8px}#dungeon-section-navigation[hidden]{display:none}.dungeon-section-toggle{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);background:var(--window-end);color:var(--gold2);box-shadow:0 6px 20px #0009}.dungeon-section-menu{display:grid;gap:5px;width:190px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--window-end);box-shadow:0 12px 32px #000b}.dungeon-section-menu[hidden]{display:none}.dungeon-section-menu button{min-height:44px;text-align:left;background:transparent;border-color:transparent}.dungeon-section-menu button:hover{border-color:var(--gold);background:var(--surface-start)}.dungeon-enemies{margin:12px 0}@media(max-width:720px){.dungeon-status-bar{grid-template-columns:repeat(3,minmax(0,1fr))}.status-dice-module{grid-column:span 3}.status-dice{gap:5px}}@media(max-width:420px){#dungeon-section-navigation{right:12px;bottom:78px}.dungeon-status-bar{gap:4px;padding:5px}.status-module{padding:5px}.status-label{font-size:.62rem}.status-module strong{font-size:.82rem}}
+.dungeon-status-bar{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:repeat(6,minmax(64px,1fr)) minmax(120px,1.5fr);gap:6px;padding:8px;margin:10px 0;background:var(--window-end);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 16px #0007}.status-module{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-start)}.status-label{font-size:.68rem;line-height:1.2;color:var(--muted);white-space:nowrap}.status-module strong{font-size:.92rem;white-space:nowrap}.status-dice-module{min-width:0}.status-dice{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.status-die{position:relative;width:22px;height:22px;display:grid;place-items:center;border-radius:5px;border:1px solid var(--gold);font-size:.76rem;font-weight:800;color:#fff}.status-die.red{background:#a93d49}.status-die.green{background:#28794e}.status-die.blue{background:#2865a0}.status-die.exhausted,.status-die.lost,.status-die.unassigned{filter:brightness(.48);border-color:transparent}.status-die.unassigned:after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1rem;text-shadow:0 1px 3px #000}#dungeon-section-navigation{position:fixed;right:18px;bottom:92px;z-index:49;display:grid;justify-items:end;gap:8px}#dungeon-section-navigation[hidden]{display:none}.dungeon-section-toggle{min-width:116px;min-height:42px;padding:0 12px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:.82rem;font-weight:750;letter-spacing:.02em;box-shadow:0 6px 20px #0009}.dungeon-section-toggle::before{content:"▤";font-size:1rem;color:var(--gold2)}.dungeon-section-menu{display:grid;gap:5px;width:190px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--window-end);box-shadow:0 12px 32px #000b}.dungeon-section-menu[hidden]{display:none}.dungeon-section-menu button{min-height:44px;text-align:left;background:transparent;border-color:transparent}.dungeon-section-menu button:hover{border-color:var(--gold);background:var(--surface-start)}.dungeon-enemies{margin:12px 0}@media(max-width:720px){.dungeon-status-bar{grid-template-columns:repeat(3,minmax(0,1fr))}.status-dice-module{grid-column:span 3}.status-dice{gap:5px}}@media(max-width:420px){#dungeon-section-navigation{right:12px;bottom:78px}.dungeon-status-bar{gap:4px;padding:5px}.status-module{padding:5px}.status-label{font-size:.62rem}.status-module strong{font-size:.82rem}}
 /* Sistema transversal de tema: tipografía estable, contraste y superficies del mapa. */
 :root{--font-display:"Cinzel",Georgia,serif;--font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--room-label:#edf4ff;--room-hidden:#101824;--room-hidden-border:#52657b;--room-judge:#49351f;--room-enemy:#47252e;--room-trap:#1d3d30;--room-objective:#1d3855;--room-interaction:#303b4d}
 body[data-theme="blue"]{--font-display:"Cinzel",Georgia,serif;--font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--room-label:#edf4ff;--room-hidden:#101824;--room-hidden-border:#8eb8e8;--room-judge:#49351f;--room-enemy:#47252e;--room-trap:#1d3d30;--room-objective:#1d3855;--room-interaction:#303b4d}
@@ -247,23 +247,28 @@ body[data-theme="green"]{--font-display:"Cinzel",Georgia,serif;--font-body:Inter
 body[data-theme="red"]{--font-display:"Cinzel",Georgia,serif;--font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--room-label:#fff0f0;--room-hidden:#1b1115;--room-hidden-border:#d98a91;--room-judge:#503523;--room-enemy:#512630;--room-trap:#263b32;--room-objective:#28384d;--room-interaction:#453039}
 body[data-theme="gray"]{--font-display:"Cinzel",Georgia,serif;--font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--room-label:#f1f4f8;--room-hidden:#11151c;--room-hidden-border:#aebdce;--room-judge:#45402f;--room-enemy:#453039;--room-trap:#293d36;--room-objective:#293d53;--room-interaction:#343d49}
 body[data-theme="gold"]{--font-display:"Cinzel",Georgia,serif;--font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--room-label:#fff8e9;--room-hidden:#1a160f;--room-hidden-border:#d6b16b;--room-judge:#514027;--room-enemy:#4c2c31;--room-trap:#2b4032;--room-objective:#303c4e;--room-interaction:#413726}
+body[data-theme="blue"]{--room-enemy-border:#d98b96;--room-trap-border:#79b99a;--room-objective-border:#83b8e8;--room-interaction-border:#9aa8c2}
+body[data-theme="green"]{--room-enemy-border:#d98b96;--room-trap-border:#83c5a4;--room-objective-border:#8bc1c5;--room-interaction-border:#8da99b}
+body[data-theme="red"]{--room-enemy-border:#d98a91;--room-trap-border:#8fbaa0;--room-objective-border:#8daac8;--room-interaction-border:#c6a0a8}
+body[data-theme="gray"]{--room-enemy-border:#b99aa4;--room-trap-border:#a0b8a8;--room-objective-border:#a7bbd2;--room-interaction-border:#aebdce}
+body[data-theme="gold"]{--room-enemy-border:#c28a85;--room-trap-border:#a8b78b;--room-objective-border:#c0ad7e;--room-interaction-border:#b9a989}
 body[data-theme]{font-family:var(--font-body);color:var(--text)}
 body[data-theme] .brand h1,body[data-theme] #setup-views h2,body[data-theme] #setup-views h3,body[data-theme] #setup-views .race-heading,body[data-theme] #setup-views .sheet-section h3,body[data-theme] .chapter,body[data-theme] .dungeon-heading h2,body[data-theme] .dungeon-room-viewer h3,body[data-theme] .dungeon-movement h3{font-family:var(--font-display)!important}
 body[data-theme] .dungeon-room{color:var(--room-label);border-color:var(--line)}
 /* El selector de botones del wizard tiene mayor especificidad: fijar explícitamente las salas dentro del mapa. */
 body[data-theme] #setup-views #view-dungeon .dungeon-room{color:var(--room-label)!important;background:var(--surface-start)!important;border-color:var(--line)!important}
 body[data-theme] #setup-views #view-dungeon .dungeon-room--judge{background:var(--room-judge)!important;border-color:var(--gold)!important}
-body[data-theme] #setup-views #view-dungeon .dungeon-room--enemy{background:var(--room-enemy)!important;border-color:#d98b96!important}
-body[data-theme] #setup-views #view-dungeon .dungeon-room--trap{background:var(--room-trap)!important;border-color:#79b99a!important}
-body[data-theme] #setup-views #view-dungeon .dungeon-room--objective-1,body[data-theme] #setup-views #view-dungeon .dungeon-room--objective-2{background:var(--room-objective)!important;border-color:#83b8e8!important}
-body[data-theme] #setup-views #view-dungeon .dungeon-room--interaction{background:var(--room-interaction)!important;border-color:var(--muted)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--enemy{background:var(--room-enemy)!important;border-color:var(--room-enemy-border)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--trap{background:var(--room-trap)!important;border-color:var(--room-trap-border)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--objective-1,body[data-theme] #setup-views #view-dungeon .dungeon-room--objective-2{background:var(--room-objective)!important;border-color:var(--room-objective-border)!important}
+body[data-theme] #setup-views #view-dungeon .dungeon-room--interaction{background:var(--room-interaction)!important;border-color:var(--room-interaction-border)!important}
 body[data-theme] #setup-views #view-dungeon .dungeon-room.hidden-room{background:var(--room-hidden)!important;border-color:var(--room-hidden-border)!important;color:var(--text)!important}
 
 body[data-theme] .dungeon-room--judge{background:var(--room-judge);border-color:var(--gold)}
-body[data-theme] .dungeon-room--enemy{background:var(--room-enemy);border-color:#d98b96}
-body[data-theme] .dungeon-room--trap{background:var(--room-trap);border-color:#79b99a}
-body[data-theme] .dungeon-room--objective-1,body[data-theme] .dungeon-room--objective-2{background:var(--room-objective);border-color:#83b8e8}
-body[data-theme] .dungeon-room--interaction{background:var(--room-interaction);border-color:var(--muted)}
+body[data-theme] .dungeon-room--enemy{background:var(--room-enemy);border-color:var(--room-enemy-border)}
+body[data-theme] .dungeon-room--trap{background:var(--room-trap);border-color:var(--room-trap-border)}
+body[data-theme] .dungeon-room--objective-1,body[data-theme] .dungeon-room--objective-2{background:var(--room-objective);border-color:var(--room-objective-border)}
+body[data-theme] .dungeon-room--interaction{background:var(--room-interaction);border-color:var(--room-interaction-border)}
 body[data-theme] .dungeon-room.hidden-room{background:var(--room-hidden);border-color:var(--room-hidden-border)}
 body[data-theme] .dungeon-room.hidden-room.discoverable,body[data-theme] #setup-views #view-dungeon .dungeon-room.hidden-room.discoverable,body[data-theme] #view-dungeon .dungeon-room.hidden-room.discoverable{border:2px solid var(--gold)!important;background:linear-gradient(145deg,var(--panel2),var(--room-hidden))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 55%,transparent)!important;color:var(--text)!important}
 body[data-theme] .dungeon-room.hidden-room.discoverable:focus-visible{outline-color:var(--gold2)}
@@ -419,9 +424,9 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 
 /* Configuración global flotante: solo contiene preferencias que ya funcionan. */
 .theme-control{position:fixed!important;left:18px!important;right:auto!important;top:auto!important;bottom:20px!important;z-index:70}
-.theme-toggle{width:46px;height:46px;padding:0!important;justify-content:center;border-radius:50%!important;font-size:1.2rem!important;background:var(--window-end)!important;border-color:var(--gold)!important;box-shadow:0 6px 20px #0009}
+.theme-toggle{min-height:46px;width:auto;max-width:min(260px,calc(100vw - 24px));padding:0 13px!important;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:13px!important;font-size:.78rem!important;background:var(--window-end)!important;border-color:var(--gold)!important;box-shadow:0 6px 20px #0009}.theme-current-label{padding-left:8px;border-left:1px solid var(--line);color:var(--gold2);font-weight:850}.settings-tools-title{margin:10px 7px 5px;padding-top:9px;border-top:1px solid var(--line);color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}.log-control{position:static;z-index:auto}.log-control>summary{display:block;list-style:none;cursor:pointer;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-size:.8rem;font-weight:700}.log-menu{position:static;width:100%;max-height:42vh;margin-top:7px;overflow:auto;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;box-shadow:none;color:var(--text)}.theme-menu{width:min(260px,calc(100vw - 24px));max-height:calc(100vh - 100px);overflow:auto}
 .theme-menu{top:auto!important;bottom:calc(100% + 8px)!important;right:0!important}
-@media(max-width:420px){.theme-control{left:12px!important;right:auto!important;bottom:16px!important}}
+@media(max-width:420px){.theme-control{left:12px!important;right:auto!important;bottom:16px!important}.theme-toggle{min-height:42px;padding:0 10px!important;font-size:.72rem!important}.theme-current-label{padding-left:6px}}
 
 .objective-history-entry{padding:9px 0;border-top:1px solid var(--line);opacity:.76}
 .objective-history-entry strong{color:var(--muted)}
@@ -543,6 +548,19 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
 .room-viewer-status{color:var(--gold2)!important;font-weight:750}
 .dungeon-interaction-panel{margin:10px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
 .dungeon-interaction-panel h4{margin:0 0 8px;color:var(--gold2);font:600 .95rem var(--font-display)}
+/* Jerarquía visual y selectores de dados integrados. */
+.die-choice-grid{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.die-choice-button{width:72px;min-width:72px;min-height:76px;padding:7px 5px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px solid #ffffff55!important;border-radius:12px!important;color:#fff!important;background:#273447!important}
+.die-choice-button.red{background:linear-gradient(145deg,#bd454b,#85252e)!important;border-color:#e8787d!important}
+.die-choice-button.green{background:linear-gradient(145deg,#2f9862,#18553a)!important;border-color:#65c58b!important}
+.die-choice-button.blue{background:linear-gradient(145deg,#397fc1,#204d7d)!important;border-color:#78b7f0!important}
+.die-choice-button[aria-pressed="true"]{outline:3px solid var(--gold2);outline-offset:3px;transform:translateY(-2px)}
+.die-choice-button:disabled{opacity:.35;filter:grayscale(.7)}
+.die-choice-face{width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff88;border-radius:9px;background:#0002;font-size:1.55rem;font-weight:900;line-height:1}
+.die-choice-attribute{font-size:.61rem;line-height:1.1;font-weight:850;letter-spacing:.025em;text-align:center}
+.dungeon-room-interact{position:absolute!important;right:4px;bottom:4px;z-index:8;width:28px;min-width:28px;height:27px;min-height:27px;padding:0!important;display:grid;place-items:center;border-radius:8px!important;background:var(--panel)!important;border:1px solid var(--gold)!important;color:var(--gold2)!important;font-size:.95rem!important}
+.dungeon-section-toggle{font-family:var(--font-body);border-style:solid}
+@media(max-width:420px){.die-choice-button{width:66px;min-width:66px;min-height:70px}.dungeon-section-toggle{min-width:102px}.theme-toggle{max-width:calc(100vw - 24px)}}
 </style>
 
 
@@ -556,7 +574,7 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
  <div class="brand-tools">
   <div class="brand-copy"><div class="eyebrow">La prueba ancestral</div><h1>FATEWEAVER</h1><p>Tejedor del Destino · Nadie puede tejer el destino de otros antes de tejer el suyo.</p></div>
   <div class="theme-control">
-   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Abrir configuración" aria-expanded="false" aria-controls="theme-menu">⚙</button>
+   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Abrir configuración" aria-expanded="false" aria-controls="theme-menu"><span aria-hidden="true">⚙</span><span>Configuración</span><span id="theme-current-label" class="theme-current-label">Azul</span></button>
    <div class="theme-menu" id="theme-menu" hidden>
     <div class="theme-menu-title">Apariencia</div>
     <button type="button" class="theme-option" data-theme-choice="blue"><i class="theme-swatch swatch-blue"></i>Azul</button>
@@ -564,9 +582,10 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
     <button type="button" class="theme-option" data-theme-choice="red"><i class="theme-swatch swatch-red"></i>Rojo</button>
     <button type="button" class="theme-option" data-theme-choice="gray"><i class="theme-swatch swatch-gray"></i>Gris</button>
     <button type="button" class="theme-option" data-theme-choice="gold"><i class="theme-swatch swatch-gold"></i>Dorado</button>
+    <div class="settings-tools-title">Herramientas de partida</div>
+    <details class="log-control" id="event-log-panel"><summary>☷ Registro de partida</summary><div class="log-menu"><div class="log-menu-title">Registro cronológico de acontecimientos</div><button id="copy-event-log" type="button" class="secondary log-copy-button">Copiar registro completo</button><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details>
    </div>
   </div>
-  <details class="log-control" id="event-log-panel"><summary>☷ Registro</summary><div class="log-menu"><div class="log-menu-title">Registro de interacciones</div><button id="copy-event-log" type="button" class="secondary log-copy-button">Copiar registro completo</button><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details><button id="copy-event-log-quick" type="button" class="secondary log-copy-quick" title="Copiar el registro completo para compartirlo">Copiar registro</button>
  </div>
 </header>
 <div class="window" id="setup-window"><div class="topbar"><div class="chapter" id="setup-chapter">LA PRUEBA · PREPARACIÓN</div><div class="progress" aria-label="Progreso de preparación"><span class="step active" data-progress-step="0" title="Introducción"></span><span class="step" data-progress-step="1" title="Raza"></span><span class="step" data-progress-step="2" title="Equipo"></span><span class="step" data-progress-step="3" title="Revisión"></span></div></div><div class="content" id="setup-views"><section id="view-intro" class="panel active" aria-hidden="false"><h2>La prueba del destino</h2><p>Todos los Fateweaver afrontan una prueba al alcanzar la mayoría de edad. Para desligarse de su destino y aspirar a una existencia superior, adoptan un cuerpo mortal y recorren una mazmorra donde otros vástagos se enfrentaron antes a su destino. Algunos superaron la prueba; otros quedaron atrapados en ella. Ahora ha llegado tu turno de tejer tu propia obra.</p><div class="actions"><button id="continue-intro">Continuar</button></div></section>
@@ -581,13 +600,13 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
  <div id="dungeon-turn-controls" class="dungeon-turn-controls"><div id="dungeon-notice-host"></div></div><div class="dungeon-status-strip"><span id="dungeon-turn">Turno 1</span><span id="dungeon-hp">❤️ —</span><span id="dungeon-movement-points">Movimiento: 0</span></div>
  <section id="dungeon-map-section" class="dungeon-map-section" aria-label="Cuadrícula de la mazmorra"><div class="dungeon-map-toolbar"><h3>La mazmorra</h3><div class="dungeon-map-actions"><button id="dungeon-locate-player" type="button" class="secondary" title="Volver a mi habitación">⌖ Mi ubicación</button><button id="dungeon-rotate-map" type="button" class="secondary" aria-pressed="false" title="Girar la vista del mapa 180 grados">↻ Girar vista</button></div></div><div id="dungeon-map-viewport" class="dungeon-map-viewport" tabindex="0" aria-label="Área desplazable del mapa"><div id="dungeon-grid" class="dungeon-grid" role="grid" aria-label="Mapa de la mazmorra"></div></div><section id="dungeon-map-orientation" class="dungeon-map-orientation hidden" aria-live="polite"></section><div id="dungeon-room-context-host"></div><p class="dungeon-legend"><span><i class="legend-swatch judge"></i>Cámara del Juez</span><span><i class="legend-swatch enemy"></i>Enemigos</span><span><i class="legend-swatch trap"></i>Trampas</span><span><i class="legend-swatch objective"></i>Objetivo</span><span><i class="legend-swatch hidden"></i>Oculta</span></p>
  <div class="dungeon-map-hint">Toca una habitación para seleccionarla. Los peones y contadores te permiten localizar e identificar enemigos.</div></section>
- <section class="panel dungeon-movement"><h3>Movimiento</h3><p id="dungeon-movement-note" class="muted">Elige un dado disponible para iniciar el movimiento.</p><div class="row"><label for="dungeon-movement-die">Dado</label><select id="dungeon-movement-die"></select><button id="dungeon-start-movement" type="button">Iniciar movimiento</button></div><div id="dungeon-trap-resolution" class="dungeon-trap-resolution hidden" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="dungeon-trap-title"><h3 id="dungeon-trap-title">Trampa</h3><p id="dungeon-trap-message" class="trap-resolution-message"></p><div id="dungeon-trap-dice" class="trap-die-options"></div><div class="actions" id="dungeon-trap-actions"></div></div></section>
+ <section class="panel dungeon-movement"><h3>Movimiento</h3><p id="dungeon-movement-note" class="muted">Elige un dado disponible para iniciar el movimiento.</p><div class="row"><div id="dungeon-movement-die-options" class="die-choice-grid" role="group" aria-label="Selecciona el dado para moverte"></div><button id="dungeon-cancel-movement" type="button" class="secondary" hidden>Cancelar destino</button><button id="dungeon-start-movement" type="button">Iniciar movimiento</button></div><div id="dungeon-trap-resolution" class="dungeon-trap-resolution hidden" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="dungeon-trap-title"><h3 id="dungeon-trap-title">Trampa</h3><p id="dungeon-trap-message" class="trap-resolution-message"></p><div id="dungeon-trap-dice" class="trap-die-options"></div><div class="actions" id="dungeon-trap-actions"></div></div></section>
  <section id="dungeon-enemies-section" class="panel dungeon-enemies"><h3>Enemigos activos</h3><div id="dungeon-active-enemies" class="dungeon-active-enemies"><p class="muted">No hay enemigos activos.</p></div></section>
 </section>
  <section id="view-character" class="panel hidden" aria-label="Pestaña Personaje"><div class="main-tab-heading"><h2>Personaje</h2><p>Tu identidad, atributos y equipo equipado. Esta ficha refleja el estado actual del personaje.</p></div><div id="character-tab-sheet"></div><section class="character-extra"><h3>Fragmentos de destino</h3><p class="muted">Cuatro espacios permanentes. Los espacios vacíos se mantienen visibles.</p><div id="character-fragments" class="fragment-slots"></div></section><section class="character-extra" id="character-effects-section"><h3>Efectos activos</h3><div id="character-effects" class="effect-list"></div></section><nav id="character-section-navigation" hidden aria-label="Navegación interna del personaje"><div id="character-section-menu" hidden><button type="button" data-character-section="character-identity"><span aria-hidden="true">♙</span> Identidad</button><button type="button" data-character-section="character-stats"><span aria-hidden="true">✦</span> Atributos y estado</button><button type="button" data-character-section="character-equipment"><span aria-hidden="true">⚔</span> Equipo equipado</button><button type="button" data-character-section="character-fragments"><span aria-hidden="true">✧</span> Fragmentos de destino</button><button type="button" data-character-section="character-effects-section"><span aria-hidden="true">◈</span> Efectos activos</button></div><button type="button" id="character-section-toggle" aria-label="Abrir navegación del personaje" aria-expanded="false" aria-controls="character-section-menu">☷</button></nav></section>
  <section id="view-objectives" class="panel hidden" aria-label="Pestaña Objetivos"><div class="main-tab-heading"><h2>Objetivos y destino</h2><p id="objective-track-description">Track fijo de 18 turnos. Los eventos permanecen visibles desde el comienzo de la partida.</p></div><div id="objective-track" class="objective-track"></div><div class="objective-cards"><section class="objective-card pending"><h3>Objetivo de la etapa actual</h3><p id="objective-current-summary" class="muted"></p><div id="objective-current-detail" class="objective-card-detail"></div></section><section class="objective-card pending"><h3>Objetivo de la siguiente etapa</h3><p id="objective-next-summary" class="muted"></p><div id="objective-next-detail" class="objective-card-detail"></div></section><section class="objective-card pending"><h3>El Juez</h3><p id="objective-judge-summary" class="muted"></p><div id="objective-judge-detail" class="objective-card-detail"></div></section><section class="objective-card"><h3>Historial de objetivos</h3><p id="objective-history-summary" class="muted">Todavía no se ha resuelto ningún objetivo.</p><div id="objective-history-detail" class="objective-card-detail"></div></section></div></section>
  <section id="view-help" class="panel hidden" aria-label="Pestaña Ayuda"><div class="main-tab-heading"><h2>Ayuda</h2><p>Referencia rápida para orientarte durante la prueba ancestral.</p></div><div class="help-grid"><section class="help-card"><h3>Tejido de dados</h3><p>Lanza tus dados, realiza hasta dos relances y confirma las combinaciones que quieras utilizar. Los dados confirmados quedan asignados a esas combinaciones.</p></section><section class="help-card"><h3>Acciones</h3><p>Puedes explorar, moverte, combatir, resolver trampas y utilizar las interacciones disponibles en cada habitación. Toca los peones y símbolos de la propia mazmorra para consultar o ejecutar las acciones disponibles. Las interacciones solo pueden realizarse desde la habitación ocupada.</p></section><section class="help-card"><h3>Exploración</h3><p>Las habitaciones oscuras no revelan su identidad. Un borde brillante indica que puedes intentar descubrir una habitación conectada desde tu posición.</p></section><section class="help-card"><h3>Conexiones</h3><p>Los pasillos iluminados representan conexiones recíprocas entre habitaciones reveladas. Una salida sin entrada correspondiente no forma un camino válido.</p></section><section class="help-card"><h3>Objetivos</h3><p>Consulta la pestaña Objetivos para revisar el track base de 18 turnos y su posible extensión hasta el turno 20 con el Fragmento del Tiempo, además del estado de las etapas y del Juez.</p></section><section class="help-card"><h3>Personaje</h3><p>La pestaña Personaje muestra tu raza, habilidad racial, atributos, equipo equipado, fragmentos de destino y efectos activos.</p></section></div></section>
- </div></div><nav id="dungeon-section-navigation" hidden aria-label="Navegación interna de mazmorra"><div id="dungeon-section-menu" class="dungeon-section-menu" hidden><button type="button" data-dungeon-section="dungeon-map-section">⌂ Mazmorra</button><button type="button" data-dungeon-section="dungeon-enemies-section">⚔ Enemigos</button></div><button type="button" id="dungeon-section-toggle" class="dungeon-section-toggle" aria-label="Abrir navegación de mazmorra" aria-expanded="false" aria-controls="dungeon-section-menu">☷</button></nav>
+ </div></div><nav id="dungeon-section-navigation" hidden aria-label="Navegación interna de mazmorra"><div id="dungeon-section-menu" class="dungeon-section-menu" hidden><button type="button" data-dungeon-section="dungeon-map-section">⌂ Mazmorra</button><button type="button" data-dungeon-section="dungeon-enemies-section">⚔ Enemigos</button></div><button type="button" id="dungeon-section-toggle" class="dungeon-section-toggle" aria-label="Abrir secciones de mazmorra" aria-expanded="false" aria-controls="dungeon-section-menu">Secciones</button></nav>
 <nav id="global-navigation" hidden aria-label="Navegación principal"><div id="global-nav-menu" class="global-nav-menu" hidden><button type="button" class="global-nav-item" data-main-tab="dungeon"><span class="global-nav-icon" aria-hidden="true">⌂</span>Mazmorra</button><button type="button" class="global-nav-item" data-main-tab="character"><span class="global-nav-icon" aria-hidden="true">♙</span>Personaje</button><button type="button" class="global-nav-item" data-main-tab="objectives"><span class="global-nav-icon" aria-hidden="true">✧</span>Objetivos</button><button type="button" class="global-nav-item" data-main-tab="help"><span class="global-nav-icon" aria-hidden="true">?</span>Ayuda</button></div><button type="button" id="global-nav-toggle" class="global-nav-toggle" aria-label="Abrir navegación principal" aria-expanded="false" aria-controls="global-nav-menu">☰</button></nav><div id="accessory-overflow" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accessory-overflow-title"><div class="modal-card"><h2 id="accessory-overflow-title">Ranura de accesorio perdida</h2><p>Ya no tienes la bonificación de dos piezas del conjunto Mago. Debes descartar uno de los accesorios y conservar el otro.</p><div id="accessory-overflow-choices"></div><div class="actions"><button id="confirm-accessory-discard" disabled>Confirmar descarte</button><button id="cancel-accessory-discard" class="secondary">Cancelar</button></div></div></div><footer class="app-footer"><span>FATEWEAVER · Tejedor del Destino</span><details class="credits-compact"><summary>Créditos de iconos</summary><ul id="icon-credits"></ul><p>Iconos de Game-icons.net bajo CC BY 3.0.</p></details></footer>
 </main>
 
@@ -1976,7 +1995,7 @@ async function copyCompleteEventLog(button=document.getElementById("copy-event-l
   if(button){button.textContent="Registro copiado";button.disabled=true;window.setTimeout(()=>{button.textContent=originalLabel;button.disabled=false},1800)}
  }catch(error){
   let area=document.getElementById("event-log-export");if(!area){area=document.createElement("textarea");area.id="event-log-export";area.className="log-export";area.readOnly=true;document.querySelector(".log-menu")?.prepend(area)}
-  const panel=document.getElementById("event-log-panel");if(panel)panel.open=true;
+  const panel=document.getElementById("event-log-panel"),settings=document.getElementById("theme-menu"),settingsToggle=document.getElementById("theme-toggle");if(panel)panel.open=true;if(settings){settings.hidden=false;settingsToggle?.setAttribute("aria-expanded","true")}
   area.value=text;area.hidden=false;area.focus();area.select();
   let copied=false;try{copied=document.execCommand("copy")}catch(_){}
   if(button)button.textContent=copied?"Registro copiado":"Selecciona y copia el texto";
@@ -2190,6 +2209,7 @@ function renderDiceTurn(){
 
  
 let selectedDungeonPosition=null;
+let selectedMovementDieId=null;
 let pendingDungeonDestination=null;
 let pendingDungeonReveal=null;
 let pendingTrapActivation=null;
@@ -3013,19 +3033,19 @@ function renderDungeonTrapResolution(){
  if(!pendingTrapActivation)return;
  const trap=TrapRules.get(pendingTrapActivation.roomId),message=document.getElementById("dungeon-trap-message"),diceBox=document.getElementById("dungeon-trap-dice"),actions=document.getElementById("dungeon-trap-actions");
  document.getElementById("dungeon-trap-title").textContent=trap?.name||"Trampa";
- message.textContent=pendingTrapActivation.resultMessage||"";
+ message.textContent=pendingTrapActivation.resultMessage||"";if(trap?.name&&message.textContent&&!message.textContent.includes(trap.name))message.textContent=trap.name+": "+message.textContent;
  diceBox.replaceChildren();actions.replaceChildren();
  const addAction=(label,fn,secondary=false)=>{const button=document.createElement("button");button.type="button";button.textContent=label;if(secondary)button.className="secondary";button.addEventListener("click",fn);actions.append(button);return button};
  if(pendingTrapActivation.status==="activation"){
   const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.racialEffects?.trapOvercomeModifier||0);
   const stage=activeRelicObjectiveStage(),progress=stage?activeTrack?.objectiveProgress?.["stage"+stage]:null;
   const canRecoverEcho=Boolean(stage&&Track.objectiveIdForStage(activeTrack,stage)===3&&progress&&!progress.echoTrapRecovered&&!pendingRoomInteraction&&!activeTurn.pendingRacialChoice&&!activeTurn.pendingRacialReward&&!activeTurn.pendingDwarfEquipmentChange&&!activeTurn.pendingGnomeDice?.length&&activeTurn.dice.some(die=>die.status==="available"));
-  message.textContent=options.length?"Debes elegir y agotar un dado válido para superar la activación.":canRecoverEcho?"No tienes un dado válido para superar la trampa. Puedes recuperar el Eco de la trampa antes de resolver su consecuencia.":"No tienes un dado válido. Se aplica la consecuencia de la trampa.";
-  options.forEach(die=>{const button=document.createElement("button");button.type="button";button.className="trap-die-choice";button.textContent=(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value;button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapActivation(die.id));diceBox.append(button)});
+  message.textContent=options.length?trap.name+": debes elegir y agotar un dado válido para superar la prueba de activación.":canRecoverEcho?trap.name+": no tienes un dado válido para superar la trampa. Puedes recuperar el Eco antes de resolver su consecuencia.":trap.name+": no tienes un dado válido. Se aplica la consecuencia de la trampa.";
+  options.forEach(die=>{const button=createDieChoiceButton(die);button.classList.add("trap-die-choice");button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapActivation(die.id));diceBox.append(button)});
   if(!options.length&&canRecoverEcho){const failure=TrapRules.getFailure(pendingTrapActivation.roomId);if(failure?.kind==="instability-choice")addAction("Recibir 3 de daño",()=>resolveTrapFailure("damage"),true);else addAction("Resolver consecuencia de la trampa",()=>resolveTrapFailure(),true)}
   if(!options.length&&!canRecoverEcho){resolveTrapFailure()}
  }else if(pendingTrapActivation.status==="instability-choice"){
-  (activeTurn.dice||[]).filter(d=>d.status==="available").forEach(die=>{const button=document.createElement("button");button.type="button";button.className="trap-die-choice";button.textContent=(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value;button.setAttribute("aria-pressed",String(pendingTrapActivation.selectedDice.includes(die.id)));button.addEventListener("click",()=>{const ids=pendingTrapActivation.selectedDice;if(ids.includes(die.id))pendingTrapActivation.selectedDice=ids.filter(id=>id!==die.id);else if(ids.length<2)ids.push(die.id);renderDungeonTrapResolution()});diceBox.append(button)});
+  (activeTurn.dice||[]).filter(d=>d.status==="available").forEach(die=>{const button=createDieChoiceButton(die,pendingTrapActivation.selectedDice.includes(die.id));button.classList.add("trap-die-choice");button.addEventListener("click",()=>{const ids=pendingTrapActivation.selectedDice;if(ids.includes(die.id))pendingTrapActivation.selectedDice=ids.filter(id=>id!==die.id);else if(ids.length<2)ids.push(die.id);renderDungeonTrapResolution()});diceBox.append(button)});
   const exhaust=addAction("Agotar 2 dados",()=>resolveTrapFailure("exhaust"));exhaust.disabled=pendingTrapActivation.selectedDice.length!==2;
   addAction("Recibir 3 de daño",()=>resolveTrapFailure("damage"),true);
  }else if(pendingTrapActivation.status==="confirm-instability-damage"){
@@ -3033,7 +3053,7 @@ function renderDungeonTrapResolution(){
  }else if(pendingTrapActivation.status==="disable"){
   const modifier=trapDisableModifier(),options=TrapRules.getDisableOptions(pendingTrapActivation.roomId,activeTurn.dice,modifier);
   message.textContent="Elige un dado disponible que cumpla el requisito para desactivar la trampa"+(modifier?" (bonificación Ladrón: −1 al valor mínimo)":"")+". Esta prueba consume el dado elegido.";
-  options.forEach(die=>{const button=document.createElement("button");button.type="button";button.className="trap-die-choice";button.textContent=(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value;button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapDisable(die.id));diceBox.append(button)});
+  options.forEach(die=>{const button=createDieChoiceButton(die);button.classList.add("trap-die-choice");button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapDisable(die.id));diceBox.append(button)});
   addAction("Cancelar",()=>{pendingTrapActivation.status="result";renderDungeonTrapResolution()},true);
  }else if(pendingTrapActivation.status==="reward-choice"){
   message.textContent="Trampa desactivada. Elige tu recompensa: +2 XP o una pieza de equipo.";
@@ -3093,7 +3113,7 @@ function enemyTokenColorClass(enemy){
 }
 function closeDungeonContext(){const overlay=document.getElementById("dungeon-room-context");if(!overlay)return;const returnFocus=overlay._returnFocus;overlay.remove();if(returnFocus?.isConnected)returnFocus.focus()}
 function openDungeonContext(position){
- if(pendingDungeonReveal)return;
+ if(pendingDungeonReveal||pendingDungeonDestination)return;
  const room=activeDungeon?.getPublicMap().find(cell=>cell.position===position&&cell.revealed);if(!room||pendingTrapActivation&&pendingTrapActivation.roomId!==room.card.id)return;
  selectedDungeonPosition=position;
  let overlay=document.getElementById("dungeon-room-context");
@@ -3137,14 +3157,14 @@ function renderActiveEnemiesList(){
  });
 }
 function renderDungeonView(){
- if(!activeDungeon)return;renderDungeonStatusBar();const map=activeDungeon.getPublicMap(),movement=activeDungeon.getMovementState(),player=movement.position;document.getElementById("dungeon-turn").textContent="Turno "+(activeTurn?.turnNumber||1);document.getElementById("dungeon-hp").textContent="❤️ "+(activeTurn?.character?.hp??"—")+"/"+(activeTurn?.character?.maxHp??"—");document.getElementById("dungeon-movement-points").textContent="Movimiento: "+movement.movementPoints;document.getElementById("dungeon-status").textContent=dungeonMovementBlocked?"Movimiento detenido por una interacción pendiente.":activeTurn?.phase!=="actions"?"Consulta el mapa. El movimiento no está disponible ahora.":pendingDungeonDestination?"Destino fijado. Confirma el movimiento o vuelve a tocar la habitación para consultarla.":"Toca una habitación conectada para fijar tu destino.";
+ if(!activeDungeon)return;renderDungeonStatusBar();const map=activeDungeon.getPublicMap(),movement=activeDungeon.getMovementState(),player=movement.position;document.getElementById("dungeon-turn").textContent="Turno "+(activeTurn?.turnNumber||1);document.getElementById("dungeon-hp").textContent="❤️ "+(activeTurn?.character?.hp??"—")+"/"+(activeTurn?.character?.maxHp??"—");document.getElementById("dungeon-movement-points").textContent="Movimiento: "+movement.movementPoints;document.getElementById("dungeon-status").textContent=dungeonMovementBlocked?"Movimiento detenido por una interacción pendiente.":activeTurn?.phase!=="actions"?"Consulta el mapa. El movimiento no está disponible ahora.":pendingDungeonDestination?"Destino seleccionado. Confirma el movimiento o cancela la colocación.":"Toca una habitación conectada para elegir Moverse o Previsión.";
  const grid=document.getElementById("dungeon-grid"),previousToken=grid.querySelector(".dungeon-player-token"),previousRect=previousToken?.getBoundingClientRect(),previousPosition=lastRenderedPlayerPosition;grid.replaceChildren();grid.classList.toggle("is-rotated",Boolean(window.dungeonMapRotated));const connectionSet=new Set(activeDungeon.getConnections().map(pair=>pair.slice().sort((a,b)=>a-b).join(":"))),directions=[{dx:0,dy:-1,side:"n"},{dx:1,dy:0,side:"e"},{dx:0,dy:1,side:"s"},{dx:-1,dy:0,side:"w"}];const canStart=activeTurn?.phase==="actions"&&!dungeonMovementBlocked&&!pendingDungeonReveal&&(movement.movementPoints>0||activeTurn.dice.some(d=>d.status==="available"));
  map.slice().sort((a,b)=>a.y-b.y||a.x-b.x).forEach(cell=>{const tile=document.createElement("div");tile.className="dungeon-room";tile.dataset.position=String(cell.position);tile.setAttribute("role","gridcell");tile.tabIndex=0;directions.forEach(({dx,dy,side})=>{const neighbor=map.find(candidate=>candidate.x===cell.x+dx&&candidate.y===cell.y+dy);if(!neighbor||!neighbor.revealed||!cell.revealed||!connectionSet.has([cell.position,neighbor.position].sort((a,b)=>a-b).join(":")))return;const corridor=document.createElement("span");corridor.className="dungeon-corridor "+side+" is-lit";if(cell.position===player.position||neighbor.position===player.position)corridor.classList.add("is-active");corridor.setAttribute("aria-hidden","true");tile.append(corridor)});
- if(!cell.revealed){tile.classList.add("hidden-room");tile.setAttribute("aria-label","Habitación no revelada");const valid=activeDungeon.validOrientations(cell.x,cell.y,player.x,player.y).length>0;tile.setAttribute("aria-disabled",String(!(canStart&&valid)));tile.tabIndex=canStart&&valid?0:-1;if(canStart&&valid){tile.classList.add("discoverable");tile.setAttribute("aria-label","Explorar habitación conectada");tile.addEventListener("click",()=>selectDungeonDestination(cell))}if(pendingDungeonDestination?.position===cell.position)tile.classList.add("selected-room");if(pendingDungeonReveal?.position===cell.position){const preview=activeDungeon.getCell(cell.x,cell.y),card=preview?.card;tile.classList.remove("hidden-room");tile.classList.add("room-orientation-preview","dungeon-room--"+(card?.kind||"interaction"));tile.setAttribute("aria-disabled","true");tile.tabIndex=-1;tile.setAttribute("aria-label","Vista previa de "+(card?.name||"nueva habitación")+"; confirma para revelar");const name=document.createElement("span");name.className="dungeon-room-name";name.textContent=card?.name||"Nueva habitación";tile.append(name);const kind=document.createElement("span");kind.className="dungeon-room-kind";kind.textContent=({judge:"Cámara del Juez",enemy:"Enemigos",trap:"Trampa","objective-1":"Objetivo","objective-2":"Objetivo",interaction:"Interacción"})[card?.kind]||"Habitación";tile.append(kind);const emblem=document.createElement("span");emblem.className="dungeon-room-emblem emblem-"+(card?.kind||"interaction");emblem.textContent=({judge:"♛",enemy:"⚔",trap:"⚠","objective-1":"◇","objective-2":"◇",interaction:"✧"})[card?.kind]||"✧";emblem.setAttribute("aria-hidden","true");tile.append(emblem);const doors=document.createElement("span");doors.className="dungeon-room-doors";const glyph={N:"↑",E:"→",S:"↓",W:"←"};(activeDungeon.openingsAt(card,pendingDungeonReveal.selected)||[]).forEach(side=>{const mark=document.createElement("i");mark.className="room-door room-door-"+side.toLowerCase();mark.textContent=glyph[side];doors.append(mark)});tile.append(doors)}}
+ if(!cell.revealed){tile.classList.add("hidden-room");tile.setAttribute("aria-label","Habitación no revelada");const valid=activeDungeon.validOrientations(cell.x,cell.y,player.x,player.y).length>0;tile.setAttribute("aria-disabled",String(!(canStart&&valid)));tile.tabIndex=canStart&&valid?0:-1;if(canStart&&valid){tile.classList.add("discoverable");tile.setAttribute("aria-label","Explorar habitación conectada");tile.addEventListener("click",()=>selectDungeonDestination(cell))}if(pendingDungeonDestination?.position===cell.position)tile.classList.add("selected-room");if(pendingDungeonReveal?.position===cell.position){const card={kind:"hidden",name:"Nueva habitación",openings:[]};tile.classList.remove("hidden-room");tile.classList.add("room-orientation-preview","dungeon-room--"+(card?.kind||"interaction"));tile.setAttribute("aria-disabled","true");tile.tabIndex=-1;tile.setAttribute("aria-label","Vista previa de "+(card?.name||"nueva habitación")+"; confirma para revelar");const name=document.createElement("span");name.className="dungeon-room-name";name.textContent=card?.name||"Nueva habitación";tile.append(name);const kind=document.createElement("span");kind.className="dungeon-room-kind";kind.textContent=({judge:"Cámara del Juez",enemy:"Enemigos",trap:"Trampa","objective-1":"Objetivo","objective-2":"Objetivo",interaction:"Interacción"})[card?.kind]||"Habitación";tile.append(kind);const emblem=document.createElement("span");emblem.className="dungeon-room-emblem emblem-"+(card?.kind||"interaction");emblem.textContent=({judge:"♛",enemy:"⚔",trap:"⚠","objective-1":"◇","objective-2":"◇",interaction:"✧"})[card?.kind]||"✧";emblem.setAttribute("aria-hidden","true");tile.append(emblem);const doors=document.createElement("span");doors.className="dungeon-room-doors";const glyph={N:"↑",E:"→",S:"↓",W:"←"};(activeDungeon.openingsAt(card,pendingDungeonReveal.selected)||[]).forEach(side=>{const mark=document.createElement("i");mark.className="room-door room-door-"+side.toLowerCase();mark.textContent=glyph[side];doors.append(mark)});tile.append(doors)}}
  else{tile.classList.add("dungeon-room--"+cell.card.kind);if(cell.card.kind==="trap"&&disabledDungeonTraps.has(cell.card.id))tile.classList.add("is-disabled");if(cell.position===player.position)tile.classList.add("current-room");if(cell.position===selectedDungeonPosition||pendingDungeonDestination?.position===cell.position)tile.classList.add("selected-room");const name=document.createElement("span");name.className="dungeon-room-name";name.textContent=cell.card.name;tile.append(name);const kind=document.createElement("span");kind.className="dungeon-room-kind";kind.textContent=({judge:"Cámara del Juez",enemy:"Enemigos",trap:"Trampa","objective-1":"Objetivo","objective-2":"Objetivo",interaction:"Interacción"})[cell.card.kind]||"Habitación";tile.append(kind);const emblem=document.createElement("span");emblem.className="dungeon-room-emblem emblem-"+cell.card.kind;emblem.textContent=({judge:"♛",enemy:"⚔",trap:"⚠","objective-1":"◇","objective-2":"◇",interaction:"✧"})[cell.card.kind]||"✧";emblem.setAttribute("aria-hidden","true");tile.append(emblem);const doors=document.createElement("span");doors.className="dungeon-room-doors";doors.setAttribute("aria-label","Salidas: "+(cell.card.openings||[]).join(", "));const glyph={N:"↑",E:"→",S:"↓",W:"←"};(cell.card.openings||[]).forEach(side=>{const mark=document.createElement("i");mark.className="room-door room-door-"+side.toLowerCase();mark.textContent=glyph[side];doors.append(mark)});tile.append(doors);tile.setAttribute("aria-label",cell.card.name+" · Orientación: "+(cell.card.rotation||0)+"° · Salidas: "+(cell.card.openings||[]).join(", "));tile.title="Orientación "+(cell.card.rotation||0)+"° · Salidas: "+(cell.card.openings||[]).join(" · ");
  const activeEnemies=Enemies.getActiveAt(cell.position);if(activeEnemies.length){const tokens=document.createElement("span");tokens.className="dungeon-enemy-tokens";activeEnemies.forEach(enemy=>{const token=document.createElement("span");const isJudge=Enemies.getJudge()?.id===enemy.id;token.className="dungeon-enemy-token "+enemyTokenColorClass(enemy)+(isJudge?" judge-token":"")+" enemy-"+String(enemy.typeId||"unknown").replace(/[^a-z0-9-]/gi,"");token.title=enemy.name||"Enemigo";token.dataset.enemyId=String(enemy.id);token.setAttribute("aria-label","Localizar "+(enemy.name||"enemigo"));token.addEventListener("click",event=>{event.stopPropagation();focusDungeonEnemy(enemy,"map")});tokens.append(token)});tile.append(tokens);if(activeEnemies.length>1){const count=document.createElement("button");count.type="button";count.className="dungeon-enemy-count";count.textContent=String(activeEnemies.length);count.setAttribute("aria-label","Consultar "+activeEnemies.length+" enemigos en esta habitación");count.title="Consultar enemigos";count.addEventListener("click",event=>{event.stopPropagation();if(cell.position===player.position)renderEnemySelectionWindow(cell.position);else showInfoNotification("Enemigos en esta sala",activeEnemies.map(enemy=>enemy.name).join("\n"))});tile.append(count)}}
  
- if(cell.position===player.position){const token=document.createElement("button");token.type="button";token.className="dungeon-player-token";token.textContent="●";token.disabled=Boolean(pendingDungeonReveal);token.setAttribute("aria-label","Abrir Personajes");token.title="Abrir Personajes";token.addEventListener("click",event=>{event.stopPropagation();show("character")});tile.append(token)}
+ if(cell.position===player.position){const token=document.createElement("button");token.type="button";token.className="dungeon-player-token";token.textContent="●";token.disabled=Boolean(pendingDungeonReveal);token.setAttribute("aria-label","Abrir Personajes");token.title="Abrir Personajes";token.addEventListener("click",event=>{event.stopPropagation();show("character")});tile.append(token);if(roomInteractionAvailable()&&!pendingDungeonDestination&&!pendingDungeonReveal){const interact=document.createElement("button");interact.type="button";interact.className="dungeon-room-interact";interact.textContent="✦";interact.title="Interactuar en esta habitación";interact.setAttribute("aria-label","Abrir interacciones de la habitación actual");interact.addEventListener("click",event=>{event.stopPropagation();openDungeonContext(cell.position)});tile.append(interact)}}
  if(cell.position!==player.position)tile.addEventListener("click",()=>{tile.focus();selectRevealedDungeonRoom(cell)});else tile.addEventListener("click",()=>{tile.focus();openDungeonContext(cell.position)})
  tile.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();tile.click()}});if(pendingDungeonReveal)tile.classList.toggle("is-placement-locked",tile.dataset.position!==String(pendingDungeonReveal.position))}grid.append(tile)});
  renderActiveEnemiesList();renderDungeonMovementControls();renderDungeonOrientation();renderDungeonRoomDetails();renderDungeonRoomInteractions();const currentToken=grid.querySelector(".dungeon-player-token");if(previousRect&&previousPosition!==null&&previousPosition!==player.position&&currentToken&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches&&typeof currentToken.animate==="function"){const nextRect=currentToken.getBoundingClientRect(),dx=previousRect.left-nextRect.left,dy=previousRect.top-nextRect.top;currentToken.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"translate(0,0)"}],{duration:280,easing:"cubic-bezier(.2,.7,.25,1)",fill:"both"})}lastRenderedPlayerPosition=player.position;
@@ -3170,15 +3190,19 @@ function roomInteractionAvailable(){
 function addInteractionButton(root,label,handler,secondary=false){
  const button=document.createElement("button");button.type="button";button.textContent=label;if(secondary)button.className="secondary";button.addEventListener("click",handler);root.append(button);return button;
 }
-function interactionField(root,labelText,options,selectedValue=null){
- const wrap=document.createElement("div"),label=document.createElement("label"),select=document.createElement("select");
- const id="room-interaction-"+labelText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");
- label.htmlFor=id;label.textContent=labelText;select.id=id;select.append(new Option("Selecciona…",""));
- options.forEach(option=>select.append(new Option(option.label,option.value)));
- if(selectedValue!==null)select.value=String(selectedValue);
- wrap.append(label,select);root.append(wrap);return select;
+function createDieChoiceButton(die,selected=false){
+ const button=document.createElement("button");button.type="button";button.className="die-choice-button "+die.color;button.setAttribute("aria-pressed",String(selected));
+ const face=document.createElement("span");face.className="die-choice-face";face.textContent=String(die.value);
+ const attribute=document.createElement("span");attribute.className="die-choice-attribute";attribute.textContent=({red:"FUERZA",green:"DESTREZA",blue:"INTELECTO"})[die.color]||"DADO";
+ button.append(face,attribute);return button;
 }
-
+function interactionField(root,labelText,options,selectedValue=null){
+ const wrap=document.createElement("div"),label=document.createElement("label");const id="room-interaction-"+labelText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");label.htmlFor=id;label.textContent=labelText;
+ if(/dado/i.test(labelText)){const picker=document.createElement("div");picker.id=id;picker.className="die-choice-grid";picker.setAttribute("role","group");picker.setAttribute("aria-label",labelText);picker.value=selectedValue===null?"":String(selectedValue);
+  options.forEach(option=>{const die=(activeTurn?.dice||[]).find(item=>String(item.id)===String(option.value));if(!die)return;const button=createDieChoiceButton(die,picker.value===String(die.id));button.addEventListener("click",()=>{picker.value=String(die.id);picker.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)))});picker.append(button)});
+  wrap.append(label,picker);root.append(wrap);return picker}
+ const select=document.createElement("select");select.id=id;select.append(new Option("Selecciona…",""));options.forEach(option=>select.append(new Option(option.label,option.value)));if(selectedValue!==null)select.value=String(selectedValue);wrap.append(label,select);root.append(wrap);return select;
+}
 function activeRelicObjectiveStage(roomKind=null){
  const actualTurn=activeTrack?.turnCounter??activeTrack?.currentTurn??activeTurn?.turnNumber??1;
  const stage=roomKind?Track.stageForRoomKind(roomKind):(actualTurn<=6?1:actualTurn<=12?2:null);
@@ -3196,30 +3220,14 @@ function showInfoNotification(titleText,message,buttonText="Continuar",onClose=n
  close.addEventListener("click",dismiss);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss()});
  actions.append(close);panel.append(title,body,actions);overlay.append(panel);document.body.append(overlay);close.focus();
 }
-function showAvailableDieSelection(titleText,description,confirmText,onConfirm){
- document.getElementById("fateweaver-objective-die-dialog")?.remove();
- const overlay=document.createElement("div");overlay.id="fateweaver-objective-die-dialog";overlay.className="modal-backdrop";
- const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
- const title=document.createElement("h2");title.textContent=titleText;
- const message=document.createElement("p");message.textContent=description;
- const valid=(activeTurn?.dice||[]).filter(die=>die.status==="available");
- const actions=document.createElement("div");actions.className="actions";
- const close=()=>overlay.remove();
- if(!valid.length){
-  const empty=document.createElement("p");empty.className="muted";empty.textContent="No tienes dados disponibles para esta interacción.";
-  const done=document.createElement("button");done.type="button";done.textContent="Cerrar";done.addEventListener("click",close);
-  panel.append(title,message,empty,done);
- }else{
-  const label=document.createElement("label");label.textContent="Selecciona un dado disponible";
-  const select=document.createElement("select");select.setAttribute("aria-label","Dado disponible");select.append(new Option("Selecciona un dado…",""));
-  valid.forEach(die=>select.append(new Option((die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value,String(die.id))));
-  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",close);
-  const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.disabled=true;select.addEventListener("change",()=>{confirm.disabled=!select.value});
-  confirm.addEventListener("click",()=>{const die=valid.find(item=>String(item.id)===select.value);if(!die)return;const result=onConfirm(die);if(result!==false)close()});
-  actions.append(cancel,confirm);panel.append(title,message,label,select,actions);
- }
- overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);
- if(valid.length)panel.querySelector("select")?.focus();else panel.querySelector("button")?.focus();
+function showAvailableDieSelection(titleText,description,confirmText,onConfirm,filterFn=null){
+ document.getElementById("fateweaver-objective-die-dialog")?.remove();const overlay=document.createElement("div");overlay.id="fateweaver-objective-die-dialog";overlay.className="modal-backdrop";const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ const title=document.createElement("h2");title.textContent=titleText;const message=document.createElement("p");message.textContent=description;const valid=(activeTurn?.dice||[]).filter(die=>die.status==="available"&&(!filterFn||filterFn(die))),actions=document.createElement("div");actions.className="actions";const close=()=>overlay.remove();
+ if(!valid.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No tienes dados disponibles que cumplan este requisito.";const done=document.createElement("button");done.type="button";done.textContent="Cerrar";done.addEventListener("click",close);panel.append(title,message,empty,done)}
+ else{const label=document.createElement("label");label.textContent="Selecciona un dado disponible";const choices=document.createElement("div");choices.className="die-choice-grid";let selectedId=null;
+  valid.forEach(die=>{const button=createDieChoiceButton(die);button.addEventListener("click",()=>{selectedId=die.id;choices.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));confirm.disabled=false});choices.append(button)});
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",close);const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.disabled=true;confirm.addEventListener("click",()=>{const die=valid.find(item=>item.id===selectedId);if(!die)return;const result=onConfirm(die);if(result!==false)close()});actions.append(cancel,confirm);panel.append(title,message,label,choices,actions)}
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);panel.querySelector("button")?.focus();
 }
 function recoverObjective3Echo(stage,echo,room){
  const progress=activeTrack?.objectiveProgress?.["stage"+stage];
@@ -3281,31 +3289,14 @@ function completeObjective4Journey(stage){
  showInfoNotification("Recorrido completado","Has confirmado cinco salas diferentes. A partir de ahora, cada dado rojo o azul utilizado para moverte concede 1 punto de movimiento adicional.");
 }
 function showRelicDieSelection(titleText,description,confirmText,onConfirm){
- document.getElementById("fateweaver-relic-dialog")?.remove();
- const overlay=document.createElement("div");overlay.id="fateweaver-relic-dialog";overlay.className="modal-backdrop";
- const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","fateweaver-relic-title");
- const title=document.createElement("h2");title.id="fateweaver-relic-title";title.textContent=titleText;
- const message=document.createElement("p");message.textContent=description;
- const valid=(activeTurn?.dice||[]).filter(die=>die.status==="available"&&die.value>=4);
- const actions=document.createElement("div");actions.className="actions";
- const close=()=>overlay.remove();
- if(!valid.length){
-  const empty=document.createElement("p");empty.className="muted";empty.textContent="Ahora mismo no tiene dados que satisfagan este requisito.";
-  const done=document.createElement("button");done.type="button";done.textContent="Cerrar";done.addEventListener("click",close);
-  panel.append(title,message,empty,done);
- }else{
-  const label=document.createElement("label");label.textContent="Selecciona un dado disponible (valor 4 o superior)";
-  const select=document.createElement("select");select.setAttribute("aria-label","Dado de valor 4 o superior");select.append(new Option("Selecciona un dado…",""));
-  valid.forEach(die=>select.append(new Option((die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value,String(die.id))));
-  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",close);
-  const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.disabled=true;select.addEventListener("change",()=>{confirm.disabled=!select.value});
-  confirm.addEventListener("click",()=>{const die=valid.find(item=>String(item.id)===select.value);if(!die)return;const result=onConfirm(die);if(result!==false)close()});
-  actions.append(cancel,confirm);panel.append(title,message,label,select,actions);
- }
- overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);
- if(valid.length)panel.querySelector("select")?.focus();else panel.querySelector("button")?.focus();
+ document.getElementById("fateweaver-relic-dialog")?.remove();const overlay=document.createElement("div");overlay.id="fateweaver-relic-dialog";overlay.className="modal-backdrop";const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","fateweaver-relic-title");
+ const title=document.createElement("h2");title.id="fateweaver-relic-title";title.textContent=titleText;const message=document.createElement("p");message.textContent=description;const valid=(activeTurn?.dice||[]).filter(die=>die.status==="available"&&die.value>=4),actions=document.createElement("div");actions.className="actions";const close=()=>overlay.remove();
+ if(!valid.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Ahora mismo no tienes dados que satisfagan este requisito.";const done=document.createElement("button");done.type="button";done.textContent="Cerrar";done.addEventListener("click",close);panel.append(title,message,empty,done)}
+ else{const label=document.createElement("label");label.textContent="Selecciona un dado disponible (valor 4 o superior)";const choices=document.createElement("div");choices.className="die-choice-grid";let selectedId=null;
+  valid.forEach(die=>{const button=createDieChoiceButton(die);button.addEventListener("click",()=>{selectedId=die.id;choices.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));confirm.disabled=false});choices.append(button)});
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",close);const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.disabled=true;confirm.addEventListener("click",()=>{const die=valid.find(item=>item.id===selectedId);if(!die)return;const result=onConfirm(die);if(result!==false)close()});actions.append(cancel,confirm);panel.append(title,message,label,choices,actions)}
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close()});overlay.append(panel);document.body.append(overlay);panel.querySelector("button")?.focus();
 }
-
 function pickUpRelic(stage=activeRelicObjectiveStage()){ 
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
  if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==1||!progress||progress.relicFound||progress.relicDelivered)return;
@@ -3466,7 +3457,7 @@ function renderDungeonRoomInteractions(){
   }else if(activeObjectiveId===1&&activeProgress?.relicDelivered){
    const note=document.createElement("p");note.className="good";note.textContent="El sello está fortalecido. Has completado el objetivo de la reliquia.";panel.append(note);
   }
-  addInteractionButton(panel,"Previsión",()=>{pendingRoomInteraction={kind:"foresight"};renderDungeonRoomInteractions()},true);
+  
   return;
  }
  const actions={
@@ -3517,7 +3508,7 @@ function renderDungeonRoomInteractions(){
  }else{
   const note=document.createElement("p");note.className="muted";note.textContent="Esta habitación no tiene una interacción disponible.";panel.append(note);
  }
- addInteractionButton(panel,"Previsión",()=>{pendingRoomInteraction={kind:"foresight"};renderDungeonRoomInteractions()},true);
+ 
 }
 function renderPendingRoomInteraction(panel){
  const state=pendingRoomInteraction,character=activeTurn.character,available=activeTurn.dice.filter(d=>d.status==="available");
@@ -3756,13 +3747,12 @@ function resolveRoomForce(action,chosenId=null,slot=null){
  commit(prepared.value);
 }
 function renderDungeonMovementControls(){
- const select=document.getElementById("dungeon-movement-die"),button=document.getElementById("dungeon-start-movement"),note=document.getElementById("dungeon-movement-note");
- const movement=activeDungeon.getMovementState(),available=(activeTurn?.dice||[]).filter(d=>d.status==="available");
- select.replaceChildren();available.forEach(d=>{const option=document.createElement("option");option.value=d.id;option.textContent=(d.color==="red"?"Fuerza":d.color==="green"?"Destreza":"Intelecto")+" · "+d.value;select.append(option)});
- const canAct=activeTurn?.phase==="actions"&&!dungeonMovementBlocked;
- select.disabled=!canAct||Boolean(pendingDungeonReveal)||available.length===0||Boolean(pendingDungeonDestination&&movement.movementPoints>0);
- button.disabled=!canAct||Boolean(pendingDungeonReveal)||(!pendingDungeonDestination&&!(movement.movementPoints>0&&available.length>0))||(pendingDungeonDestination&&movement.movementPoints<1&&available.length===0);
- button.textContent=pendingDungeonDestination?(movement.movementPoints>0?"Confirmar movimiento":"Confirmar movimiento · gastar dado"):(movement.movementPoints>0?"Añadir dado al movimiento":"Selecciona una habitación");
+ const choices=document.getElementById("dungeon-movement-die-options"),button=document.getElementById("dungeon-start-movement"),cancel=document.getElementById("dungeon-cancel-movement"),note=document.getElementById("dungeon-movement-note");
+ const movement=activeDungeon.getMovementState(),available=(activeTurn?.dice||[]).filter(d=>d.status==="available");if(!available.some(d=>String(d.id)===String(selectedMovementDieId)))selectedMovementDieId=null;
+ choices.replaceChildren();available.forEach(die=>{const choice=createDieChoiceButton(die,String(die.id)===String(selectedMovementDieId));choice.addEventListener("click",()=>{selectedMovementDieId=die.id;choices.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===choice)));renderDungeonMovementControls()});choices.append(choice)});
+ const canAct=activeTurn?.phase==="actions"&&!dungeonMovementBlocked,hasSelected=available.some(d=>String(d.id)===String(selectedMovementDieId));
+ button.disabled=!canAct||Boolean(pendingDungeonReveal)||(pendingDungeonDestination?movement.movementPoints<1&&!hasSelected:movement.movementPoints<1||!hasSelected);
+ button.textContent=pendingDungeonDestination?"Confirmar movimiento":(movement.movementPoints>0?"Añadir dado al movimiento":"Selecciona una habitación");cancel.hidden=!pendingDungeonDestination&&!pendingDungeonReveal;
  if(dungeonMovementBlocked)note.textContent="Movimiento detenido hasta resolver la interacción pendiente de esta habitación.";
  else if(pendingDungeonDestination){const target=activeDungeon.getPublicMap().find(cell=>cell.position===pendingDungeonDestination.position);note.textContent="Destino seleccionado: "+(target?.revealed?target.card.name:"habitación sin revelar")+". Confirma el movimiento para continuar."}
  else if(movement.movementPoints>0)note.textContent="Tienes "+movement.movementPoints+" punto(s) de movimiento. Selecciona una habitación conectada o añade otro dado.";
@@ -3770,50 +3760,47 @@ function renderDungeonMovementControls(){
  renderDungeonOrientation();
 }
 function spendMovementDie(){
- const select=document.getElementById("dungeon-movement-die"),id=select.value,die=activeTurn?.dice.find(d=>d.id===id&&d.status==="available");
+ const id=selectedMovementDieId,die=activeTurn?.dice.find(d=>d.id===id&&d.status==="available");
  if(!die)throw new Error("Selecciona un dado disponible.");
  const spent=Dice.spend(activeTurn,[id]);if(!spent.ok)throw new Error(spent.error.message);
  const armor=activeTurn.character.equipment?.armor,reduced=armor==="warrior-chest"||armor==="scale-armor";
  const result=activeDungeon.beginMovement(die.color,{greenReduced:reduced,threadPathBonus:Boolean(activeTurn.character.journeyMovementBonus)});
+ selectedMovementDieId=null;
  EventLog.append("movimiento","Dado "+die.color+" gastado para movimiento; "+result.added+" punto(s) añadidos.");
 }
 function confirmDungeonMove(){
- if(!activeTurn||activeTurn.phase!=="actions"||dungeonMovementBlocked)return;
- const movement=activeDungeon.getMovementState();
+ if(!activeTurn||activeTurn.phase!=="actions"||dungeonMovementBlocked)return;const movement=activeDungeon.getMovementState();
  try{
-  if(!pendingDungeonDestination){
-   if(movement.movementPoints>0){spendMovementDie();renderDiceTurn();renderDungeonView()}
-   return;
-  }
-  if(movement.movementPoints<1)spendMovementDie();
-  const current=activeDungeon.getMovementState().position,target=pendingDungeonDestination;
-  const mapCell=activeDungeon.getPublicMap().find(cell=>cell.position===target.position);
+  if(!pendingDungeonDestination){if(movement.movementPoints>0&&selectedMovementDieId){spendMovementDie();renderDiceTurn();renderDungeonView()}return}
+  const current=movement.position,target=pendingDungeonDestination,mapCell=activeDungeon.getPublicMap().find(cell=>cell.position===target.position);
   if(!mapCell?.revealed){
-   const rotations=activeDungeon.validOrientations(target.x,target.y,current.x,current.y);
-   if(!rotations.length)throw new Error("La habitación ya no tiene una conexión válida desde tu posición.");
-   pendingDungeonReveal={x:target.x,y:target.y,position:target.position,rotations,selected:rotations[0]};
-   renderDungeonOrientation();
-   renderDiceTurn();
-   renderDungeonView();
-   return;
+   if(movement.movementPoints<1&&!activeTurn.dice.some(d=>d.id===selectedMovementDieId&&d.status==="available"))throw new Error("Selecciona un dado disponible para moverte.");
+   const rotations=activeDungeon.validOrientations(target.x,target.y,current.x,current.y);if(!rotations.length)throw new Error("La habitación ya no tiene una conexión válida desde tu posición.");
+   pendingDungeonReveal={x:target.x,y:target.y,position:target.position,rotations,selected:rotations[0],movementDieId:movement.movementPoints<1?selectedMovementDieId:null};renderDungeonOrientation();renderDungeonView();return;
   }
-  const result=activeDungeon.moveTo(target.x,target.y);
-  selectedDungeonPosition=target.position;pendingDungeonDestination=null;
+  if(movement.movementPoints<1)spendMovementDie();const result=activeDungeon.moveTo(target.x,target.y);selectedDungeonPosition=target.position;pendingDungeonDestination=null;
   if(mapCell.card.kind==="trap"||Enemies.getActiveAt(mapCell.position).length)enterDungeonRoom(mapCell);
-  document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":"Movimiento completado. Te quedan "+result.movementPoints+" punto(s).";
-  EventLog.append("movimiento","El jugador se desplazó a la habitación "+mapCell.card.name+".");
+  document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":"Movimiento completado. Te quedan "+result.movementPoints+" punto(s).";EventLog.append("movimiento","El jugador se desplazó a la habitación "+mapCell.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message}
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
-function selectDungeonDestination(cell){
- if(!activeDungeon||activeTurn?.phase!=="actions")return;
- if(dungeonMovementBlocked){document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return}
- const movement=activeDungeon.getMovementState(),player=movement.position;
- if(!activeDungeon.validOrientations(cell.x,cell.y,player.x,player.y).length)return;
- pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};
- selectedDungeonPosition=cell.position;
- renderDungeonView();
+function openForesightOrientation(cell,die){
+ const player=currentDungeonPosition(),rotations=activeDungeon.validOrientations(cell.x,cell.y,player.x,player.y);if(!rotations.length)return;
+ const overlay=document.createElement("div");overlay.className="modal-backdrop";const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ const title=document.createElement("h2");title.textContent="Previsión · Orientación";const note=document.createElement("p");note.textContent="Decide la orientación de la habitación. Su identidad y contenido permanecerán ocultos hasta que se revele.";const options=document.createElement("div");options.className="actions";let selected=rotations[0];
+ rotations.forEach(rotation=>{const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent=rotation===0?"Orientación original · 0°":"Girar · 180°";button.setAttribute("aria-pressed",String(rotation===selected));button.addEventListener("click",()=>{selected=rotation;options.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)))});options.append(button)});
+ const actions=document.createElement("div");actions.className="actions";const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",()=>overlay.remove());const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar Previsión";confirm.addEventListener("click",()=>{pendingRoomInteraction={kind:"foresight"};resolveRoomForesight("foresight",[die.id],cell.position,selected);overlay.remove()});actions.append(cancel,confirm);panel.append(title,note,options,actions);overlay.append(panel);document.body.append(overlay);cancel.focus();
 }
+function openHiddenRoomChoice(cell){
+ if(!activeDungeon||activeTurn?.phase!=="actions"||dungeonMovementBlocked||pendingDungeonDestination||pendingDungeonReveal||pendingRoomInteraction)return;const player=currentDungeonPosition();if(!activeDungeon.validOrientations(cell.x,cell.y,player.x,player.y).length)return;
+ const overlay=document.createElement("div");overlay.className="modal-backdrop";const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ const title=document.createElement("h2");title.textContent="Habitación sin revelar";const note=document.createElement("p");note.textContent="Elige si quieres entrar en la habitación o examinarla a distancia. Su contenido no se mostrará hasta confirmar la acción.";const actions=document.createElement("div");actions.className="actions";
+ const move=document.createElement("button");move.type="button";move.textContent="Moverse";move.addEventListener("click",()=>{overlay.remove();pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};selectedDungeonPosition=cell.position;selectedMovementDieId=null;renderDungeonView();renderDungeonMovementControls();document.querySelector('#dungeon-grid [data-position="'+String(cell.position)+'"]')?.focus()});
+ const foresight=document.createElement("button");foresight.type="button";foresight.className="secondary";foresight.textContent="Previsión";foresight.addEventListener("click",()=>{overlay.remove();const tiara=Equipment.getDerived(activeTurn.character).activeEffects.some(effect=>effect.kind==="foresight-blue-any");showAvailableDieSelection("Previsión","Selecciona un dado azul disponible de valor 4 o superior"+(tiara?" (la Tiara permite cualquier valor).":"."),"Elegir orientación",die=>openForesightOrientation(cell,die),die=>die.color==="blue"&&(tiara||die.value>=4))});
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",()=>overlay.remove());actions.append(move,foresight,cancel);panel.append(title,note,actions);overlay.append(panel);overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove()});document.body.append(overlay);move.focus();
+}
+function selectDungeonDestination(cell){openHiddenRoomChoice(cell)}
+
 function renderDungeonOrientation(){
  const panel=document.getElementById("dungeon-map-orientation");if(!panel)return;
  if(!pendingDungeonReveal){panel.classList.add("hidden");panel.replaceChildren();return}
@@ -3821,7 +3808,7 @@ function renderDungeonOrientation(){
  const heading=document.createElement("h4");heading.textContent="Coloca la nueva habitación";panel.append(heading);
  const movement=activeDungeon.getMovementState(),dx=movement.position.x-pendingDungeonReveal.x,dy=movement.position.y-pendingDungeonReveal.y;
  const entry=dy===-1?"N":dx===1?"E":dy===1?"S":"W",entryLabel={N:"Norte",E:"Este",S:"Sur",W:"Oeste"}[entry],connectedSide={N:"S",E:"W",S:"N",W:"E"}[entry];
- const previewCell=activeDungeon.getCell(pendingDungeonReveal.x,pendingDungeonReveal.y),previewCard=previewCell?.card;
+ const previewCard={name:"Nueva sala",openings:[]};
  const note=document.createElement("p");note.textContent=(previewCard?.name||"Nueva sala")+" · La entrada conectará por el lado "+entryLabel+". Gírala y confirma cuando la conexión se vea correcta.";panel.append(note);
  const preview=document.createElement("div");preview.className="dungeon-orientation-preview";
  const tile=document.createElement("div");tile.className="dungeon-orientation-tile"+(pendingDungeonReveal.selected===180?" is-rotated":"");tile.textContent=previewCard?.name||"Nueva sala";
@@ -3832,17 +3819,16 @@ function renderDungeonOrientation(){
  const actions=document.createElement("div");actions.className="actions";const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",cancelDungeonOrientation);const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar orientación y entrar";confirm.disabled=pendingDungeonReveal.selected===null;confirm.addEventListener("click",confirmDungeonOrientation);actions.append(cancel,confirm);panel.append(preview,controls,selected,actions);
 }
 function confirmDungeonOrientation(){
- if(!pendingDungeonReveal||pendingDungeonReveal.selected===null)return;
- const pending=pendingDungeonReveal,movement=activeDungeon.getMovementState();
+ if(!pendingDungeonReveal||pendingDungeonReveal.selected===null)return;const pending=pendingDungeonReveal,movement=activeDungeon.getMovementState();
  try{
+  if(movement.movementPoints<1){if(!pending.movementDieId)throw new Error("Selecciona un dado disponible antes de confirmar el movimiento.");selectedMovementDieId=pending.movementDieId;spendMovementDie()}
   activeDungeon.reveal(pending.x,pending.y,movement.position.x,movement.position.y,pending.selected);
-  const moved=activeDungeon.moveTo(pending.x,pending.y);
-  const room=activeDungeon.getPublicMap().find(cell=>cell.x===pending.x&&cell.y===pending.y);
-  selectedDungeonPosition=room.position;pendingDungeonDestination=null;pendingDungeonReveal=null;
+  const moved=activeDungeon.moveTo(pending.x,pending.y),room=activeDungeon.getPublicMap().find(cell=>cell.x===pending.x&&cell.y===pending.y);
+  selectedDungeonPosition=room.position;pendingDungeonDestination=null;pendingDungeonReveal=null;selectedMovementDieId=null;
   if(room.card.kind==="trap"||room.card.kind==="enemy"||Enemies.getActiveAt(room.position).length)enterDungeonRoom(room,{newlyRevealed:room.card.kind==="enemy"});
   document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?(room.card.kind==="enemy"?"Has entrado en una sala con enemigos. El movimiento queda detenido hasta resolver el combate.":"Has entrado en una sala con trampa. Resuelve la prueba de activación."):"Habitación revelada y entrada confirmada. Te quedan "+moved.movementPoints+" punto(s) de movimiento.";
   EventLog.append("exploración","Habitación revelada y entrada confirmada: "+room.card.name+".");
- }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message;pendingDungeonReveal=null;pendingDungeonDestination=null;selectedDungeonPosition=currentDungeonPosition()?.position??null}
+ }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message;pendingDungeonReveal=null;pendingDungeonDestination=null;selectedMovementDieId=null;selectedDungeonPosition=currentDungeonPosition()?.position??null}
  renderDiceTurn();renderDungeonView();
 }
 function renderEnemySelectionWindow(roomPosition){
@@ -3864,6 +3850,7 @@ function renderEnemySelectionWindow(roomPosition){
 }
 function selectRevealedDungeonRoom(cell){
  if(pendingDungeonReveal)return;
+ if(pendingDungeonDestination&&cell.position!==pendingDungeonDestination.position){document.getElementById("dungeon-status").textContent="Ya fijaste un destino. Confirma el movimiento o cancélalo antes de elegir otra habitación.";return;}
  if(dungeonMovementBlocked){document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return}
  const movement=activeDungeon.getMovementState(),player=movement.position;
  if(cell.position===player.position){pendingDungeonDestination=null;selectedDungeonPosition=cell.position;document.querySelector('#dungeon-grid [data-position="'+String(cell.position)+'"]')?.focus();openDungeonContext(cell.position);return}
@@ -3875,11 +3862,12 @@ function selectRevealedDungeonRoom(cell){
   selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();document.querySelector('#dungeon-grid [data-position="'+String(cell.position)+'"]')?.focus();openDungeonContext(cell.position);
  }
 }
-function cancelDungeonOrientation(){pendingDungeonReveal=null;pendingDungeonDestination=null;selectedDungeonPosition=currentDungeonPosition()?.position??null;renderDungeonView();document.querySelector("#dungeon-grid .current-room")?.focus()}
+function cancelDungeonOrientation(){pendingDungeonReveal=null;pendingDungeonDestination=null;selectedMovementDieId=null;selectedDungeonPosition=currentDungeonPosition()?.position??null;renderDungeonView();renderDungeonMovementControls();document.querySelector("#dungeon-grid .current-room")?.focus()}
 // No existe navegación de regreso a la fase de dados después de confirmarla.
 document.getElementById("dungeon-rotate-map")?.addEventListener("click",()=>{window.dungeonMapRotated=!window.dungeonMapRotated;const button=document.getElementById("dungeon-rotate-map");button?.setAttribute("aria-pressed",String(window.dungeonMapRotated));renderDungeonView()});
 document.getElementById("dungeon-locate-player")?.addEventListener("click",()=>{const position=currentDungeonPosition()?.position;if(position===undefined||position===null)return;closeDungeonContext();pendingDungeonDestination=null;pendingDungeonReveal=null;selectedDungeonPosition=position;renderDungeonView();const tile=document.querySelector('#dungeon-grid [data-position="'+String(position)+'"]');tile?.focus();tile?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center",inline:"center"})});
 document.getElementById("dungeon-start-movement").addEventListener("click",confirmDungeonMove);
+document.getElementById("dungeon-cancel-movement")?.addEventListener("click",cancelDungeonOrientation);
 
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
@@ -3894,6 +3882,7 @@ window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,Enem
  const apply=theme=>{
   const valid=["blue","green","red","gray","gold"].includes(theme)?theme:"blue";
   document.body.dataset.theme=valid;
+  const currentLabel=document.getElementById("theme-current-label");if(currentLabel)currentLabel.textContent=({blue:"Azul",green:"Verde",red:"Rojo",gray:"Gris",gold:"Dorado"})[valid];
   choices.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===valid)));
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=({blue:"#0d1420",green:"#101a17",red:"#1b1115",gray:"#11151c",gold:"#1a160f"})[valid];
