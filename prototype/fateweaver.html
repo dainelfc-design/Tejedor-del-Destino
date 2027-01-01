@@ -1234,7 +1234,7 @@ function enemyDefinitionForTrack(enemyOrId){
  return{...base,defense:base.defense+bonus.defense,counterattack:Object.fromEntries(Object.entries(base.counterattack).map(([mode,value])=>[mode,value+bonus.counterattack]))};
 }
 const Turn={
- start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const state=Dice.createTurn(character,{...options,turnNumber:requestedTurn});state.startMovementBonus=(character.fragments||[]).includes("caminante")?1:0;state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
+ start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const extraRerolls=Number(options.extraRerolls||0)+((character.fragments||[]).includes("tejedor")?1:0);const state=Dice.createTurn(character,{...options,extraRerolls,turnNumber:requestedTurn});state.startMovementBonus=(character.fragments||[]).includes("caminante")?1:0;state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
  completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(!state.preparation?.resolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver la preparación completa del turno antes de lanzar los dados.");state.phase="rolling";const rolled=Dice.rollInitial(state);if(rolled.ok)state.initialAvailableDiceIds=state.dice.filter(die=>die.status==="available").map(die=>die.id);return rolled},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
@@ -1935,6 +1935,7 @@ const Combat=(()=>{
  function definition(enemy){return enemyDefinitionForTrack(enemy)}
  function equippedWeapons(character){return ["primary","secondary"].map(slot=>({slot,id:character.equipment?.[slot],item:Catalogs.equipment[character.equipment?.[slot]]})).filter(entry=>entry.item?.type==="weapon")}
  function rangeBonus(character){return (character.equipment?.accessories||[]).includes("aim-helm")?1:0}
+ function maxSumEligible(item){return Number(item.maxSum)>0}
  function weaponCanReach(item,mode,character,enemy){
   if(!activeDungeon||!currentDungeonPosition())return false;
   const from=currentDungeonPosition().position,to=enemy.roomPosition,distance=activeDungeon.distanceBetween(from,to),range=Number(item.range||0)+rangeBonus(character);
@@ -1963,7 +1964,8 @@ const Combat=(()=>{
    }else{
     if(item.mode==="dual"&&ids.length!==2)return fail("INVALID_WEAPON_DICE","El ataque cuerpo a cuerpo del Báculo Arcano requiere dos dados.");
     if(item.mode!=="dual"&&(ids.length<1||ids.length>2))return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
-    const maxDie=item.mode==="dual"?6:item.maxDie,maxSum=item.mode==="dual"?null:item.maxSum;
+    const maxDie=item.mode==="dual"?6:item.maxDie;
+    const maxSum=item.mode==="dual"||!(maxSumEligible(item))?null:item.maxSum+((character.fragments||[]).includes("maestro-armas")?2:0);
     if(selected.some(die=>die.value>maxDie)||(maxSum>0&&selected.reduce((sum,die)=>sum+die.value,0)>maxSum))return fail("WEAPON_LIMIT","Los dados superan el límite individual o combinado del arma.");
    }
   }else if(item.type==="armor"||item.type==="shield"){
@@ -2158,7 +2160,7 @@ function renderCombatWindow(message=""){
    const select=document.createElement("select");select.setAttribute("aria-label",item.name+" · dado "+(index+1));
    select.append(new Option(index===0?"Sin dado":"Segundo dado (opcional)",""));
    const current=state[slot]?.[index]||"";
-   allDice.filter(die=>{if(usedByOther(slot,index).includes(die.id)&&die.id!==current)return false;const otherId=state[slot]?.[index===0?1:0],otherDie=activeTurn.dice.find(candidate=>candidate.id===otherId);const maxSum=item.mode==="dual"?null:item.maxSum;if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&maxSum>0&&otherDie&&die.value+otherDie.value>maxSum)return false;return true}).forEach(die=>{
+   allDice.filter(die=>{if(usedByOther(slot,index).includes(die.id)&&die.id!==current)return false;const otherId=state[slot]?.[index===0?1:0],otherDie=activeTurn.dice.find(candidate=>candidate.id===otherId);const maxSum=item.mode==="dual"||!(Number(item.maxSum)>0)?null:item.maxSum+((character.fragments||[]).includes("maestro-armas")?2:0);if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&maxSum>0&&otherDie&&die.value+otherDie.value>maxSum)return false;return true}).forEach(die=>{
     if(kind==="weapon"&&(item.mode==="magic"||item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.color!=="blue")return;
     if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.value>(item.mode==="dual"?6:item.maxDie))return;
     if(kind==="defense"&&die.value>item.maxDie)return;
