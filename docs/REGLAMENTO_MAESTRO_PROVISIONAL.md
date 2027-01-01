@@ -353,6 +353,26 @@ La pestaña Mazmorra incorpora un control compacto de navegación flotante, situ
 - Las animaciones de inicio de turno son visualizaciones secuenciales de los eventos resueltos por las reglas del track y no una implementación alternativa de dichas reglas.
 - Los detalles de diseño gráfico, dimensiones, ilustraciones, tipografía, distribución exacta de cada control y contenido completo del menú de ayuda permanecen abiertos mientras no se definan expresamente.
 
+
+**ACTUALIZACIÓN CONFIRMADA DE PRESENTACIÓN — MAZMORRA COMO TABLERO INTERACTIVO**
+
+Esta actualización sustituye, para la interfaz, las instrucciones anteriores de esta sección que exigen un visor ampliado permanente de habitación y que prohíben controles interactivos dentro de las casillas. No modifica ninguna regla mecánica del mapa, movimiento, combate, enemigos, trampas ni objetivos.
+
+- La cuadrícula de 4 × 4 es el tablero central y el espacio principal de interacción. Todas las casillas mantienen dimensiones uniformes.
+- La identidad visual de las salas se representa en el propio tablero mediante superficies diferenciadas, conexiones visibles, orientación y símbolos. Las habitaciones ocultas no muestran contenido ni identificadores.
+- El jugador se representa con un peón verde interactivo. Al tocarlo se abre la pestaña **Objetivos**.
+- Cada enemigo visible se representa con un peón individual e interactivo. Al tocarlo se ofrecen las acciones válidas: combatir cuando el enemigo sea un objetivo legal de combate, o localizar su ficha en la lista de enemigos activos. La lista contiene una ficha por enemigo y tocarla lleva al enemigo correspondiente en el mapa.
+- Si hay varios enemigos en una habitación, se conserva el indicador numérico de cantidad y la posibilidad de consultar sus nombres.
+- Las trampas visibles muestran un símbolo interactivo. Al tocarlo, la interfaz presenta la prueba de activación si está pendiente por la entrada a la sala, o las opciones de interacción que correspondan al estado real de la trampa. La activación automática al entrar sigue siendo automática; no se convierte en una acción opcional.
+- Los símbolos de las demás interacciones de una habitación permiten abrir sus opciones desde el mapa. Las acciones solo se ejecutan si el jugador ocupa esa habitación y se cumplen las condiciones mecánicas.
+- Se elimina el visor ampliado permanente y la tarjeta redundante de habitación actual. La información contextual aparece solo cuando el jugador toca una sala o un símbolo, como una capa contextual sobre la experiencia de la mazmorra; no constituye una segunda pantalla de exploración.
+- Al seleccionar una habitación conectada para moverse, el destino queda fijado en el tablero. Si está oculta, se presenta una vista previa de la habitación en su casilla y el jugador puede alternar entre orientación original (0°) y giro de 180°, comprobar la conexión y confirmar la entrada. La vista previa no activa eventos ni equivale a haber entrado: la habitación solo pasa al estado revelado y el movimiento se completa cuando se confirma la colocación válida.
+- Tras confirmar, el peón del jugador se desplaza desde la casilla anterior hasta la nueva mediante una animación breve. Se bloquean las acciones que puedan interferir durante el desplazamiento.
+- Se incorpora un control para girar 180° la vista completa del tablero. Este giro es exclusivamente visual: no cambia coordenadas, conexiones, salidas, orientación de las cartas ni reglas de movimiento.
+- La navegación interna de Mazmorra se limita a **Mazmorra** y **Enemigos**. No existe una sección independiente de visor de habitación.
+
+La interfaz debe mantener el estado de cada símbolo y acción sincronizado con los sistemas reales del juego. Ningún control puede permitir una interacción remota ni saltarse costes, pruebas, requisitos o consecuencias definidos en el Reglamento.
+
 ---
 
 
