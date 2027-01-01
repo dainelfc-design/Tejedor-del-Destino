@@ -392,3 +392,131 @@ No incluir todavía el motor completo de combate, la generación de mazmorra ni 
 ---
 
 **Fin del plan técnico de implementación.**
+
+---
+
+## 13. Revisión transversal de experiencia visual y flujo de juego (2027-01-01)
+
+**Estado:** incorporado al plan para auditoría y aprobación; no autoriza cambios de reglas ni implementación antes de aprobar el plan revisado.  
+**Motivo:** revisión de seis capturas de la ejecución móvil y comparación con los prototipos históricos `fateweaver_explorador_v21` y `v22_prueba_integrada`.
+
+### 13.1. Principios y límites
+
+1. El Reglamento Maestro vigente sigue siendo la única fuente normativa. Esta sección define requisitos de presentación, navegación, accesibilidad y verificación; no redefine reglas de juego.
+2. El estado central y los controladores de dominio siguen siendo autoridad. Ningún botón, modal, mapa o componente visual podrá saltarse validaciones ni mutar estado por su cuenta.
+3. No reconstruir la interfaz como un conjunto de pantallas independientes que permitan retroceder a fases ya consumidas. La fase visible debe derivarse del estado real del turno.
+4. No copiar mecánicas de v21/v22 si contradicen el Reglamento Maestro. Esos prototipos sirven como referencia de experiencia de exploración y presentación.
+5. Separar estrictamente dos transformaciones: (a) rotar la representación visual del mapa completo, que no cambia coordenadas, conexiones ni orientaciones lógicas; (b) orientar una habitación durante su colocación, que conserva las restricciones normativas vigentes. El reglamento/procedimiento actual documenta orientación vertical y giro de 180° para las cartas; no introducir giros de 90° sin una decisión normativa expresa.
+6. La UI debe ser legible y operable en móvil y escritorio, sin superposiciones, controles inaccesibles ni texto técnico innecesario.
+
+### 13.2. Flujo de turno: Lanzar → Combinar → Actuar
+
+- Representar las tres fases como una secuencia continua y visible, con indicador de fase actual y fases completadas.
+- Al confirmar combinaciones válidas, entrar directamente en Actuar dentro de la experiencia de mazmorra; no enviar al jugador a una sección/pantalla separada que requiera navegación manual.
+- Eliminar el control de interfaz «Volver a dados» una vez que la transición haya consumido esa fase. No basta con ocultarlo: el coordinador de flujo debe rechazar transiciones hacia atrás que no estén autorizadas por las reglas.
+- Los estados de acciones pendientes, dados disponibles/consumidos, recompensas pendientes, interrupciones y resolución deben gobernar qué controles aparecen y cuándo.
+- Las acciones inválidas no deben cambiar estado, consumir dados ni producir efectos secundarios.
+- Mantener visibles las acciones de mazmorra permitidas en la fase Actuar y el acceso a la información necesaria para decidirlas.
+
+**Pruebas de aceptación:** transición automática Combinar→Actuar; navegación directa y por controles del dispositivo no permite volver a Lanzar/Combinar tras confirmar; acción inválida no altera estado; recarga/re-render no reabre una fase consumida; recompensas/interrupciones pendientes bloquean solo las acciones que corresponda según reglas.
+
+### 13.3. Mapa integrado de mazmorra
+
+- El mapa es el centro de la fase Actuar. Eliminar la tarjeta redundante y separada «Visor de habitación» como requisito de navegación.
+- Cada casilla/habitación debe tener dimensiones uniformes dentro de una misma vista; no cambiar tamaño por estar seleccionada, revelada u ocupada. Los estados se expresan mediante borde, iluminación, iconos y etiquetas.
+- Mostrar en cada habitación revelada sus salidas/direcciones y las conexiones efectivas con habitaciones vecinas. Las puertas/conexiones deben distinguirse de las salidas disponibles que aún no conectan con otra habitación.
+- Mostrar de forma consistente: jugador, enemigos (con identidad de instancia distinguible cuando haya más de uno), Juez, trampas, objetivos, interacciones y habitaciones no reveladas, usando iconografía/leyenda accesible y no solo color.
+- La habitación actual/seleccionada debe ofrecer su información contextual y acciones en una capa integrada al mapa (por ejemplo, panel contextual asociado a la casilla o panel adaptable junto/al pie del mapa); no duplicar un visor independiente con datos divergentes.
+- La información contextual debe incluir el nombre/tipo, estado, salidas y las interacciones permitidas para esa habitación, derivadas del estado y de las reglas.
+- Añadir control de rotación de la vista completa del mapa. Debe rotar únicamente la presentación: la posición lógica del jugador, coordenadas, adyacencias, orientación de cartas, conexiones y validez de movimientos permanecen invariantes. Los rumbos mostrados deben transformarse visualmente de manera coherente.
+- Mantener separada la orientación de una habitación recién revelada/colocada: ofrecer la operación de giro autorizada por el Reglamento antes de confirmar la colocación; no confundirla con rotar el mapa.
+- La cuadrícula podrá adaptar escala/scroll al viewport, pero no deformar las proporciones de las habitaciones ni recortar información accionable.
+
+**Pruebas de aceptación:** dimensiones uniformes en todas las casillas; conexiones coherentes en las cuatro direcciones; rotar la vista 90°/180°/270° no cambia el grafo ni las acciones legales; orientar una carta durante colocación actualiza salidas conforme a la regla autorizada; jugador/enemigos/Juez/objetivos/trampas identificables sin depender exclusivamente del color; interacción seleccionada coincide con la habitación real.
+
+### 13.4. Inspección de recompensas y comparación de equipo (Artesano)
+
+- Sustituir el flujo basado únicamente en desplegables por una inspección explícita de cada pieza obtenida.
+- Antes de decidir equipar o descartar, mostrar la ficha completa de la pieza nueva y la pieza actualmente equipada en la ranura compatible, si existe.
+- La comparación debe presentar valores y efectos relevantes lado a lado y un resumen calculado de diferencias: atributos, ataque/daño, defensa, requisitos, alcance, bonificaciones, penalizaciones, conjuntos y efectos especiales que realmente existan en el catálogo.
+- Señalar ganancias, pérdidas y valores sin cambio con texto/iconos además del color. No inventar una estadística comparativa que el catálogo no defina.
+- La elección de ranura solo se presenta cuando el objeto admite más de una ranura; las incompatibilidades deben explicarse y no permitir confirmar una acción ilegal.
+- Conservar sin cambios la regla vigente sobre procedencia, cantidad de objetos, pila de nuevos/descarte y elección final. La interfaz representa esa regla; no la amplía.
+- Permitir inspeccionar cada opción adicional generada por Artesano/efectos acumulables antes de escoger, manteniendo la restricción normativa de cuántas piezas pueden conservarse/equiparse.
+
+**Pruebas de aceptación:** objeto nuevo sin pieza equipada; sustitución con diferencias positivas y negativas; objetos de ranura única y múltiple; objeto incompatible; efectos que alteran valores derivados; elección de descartar; varias opciones por efectos acumulados; pila agotada. Comprobar que inspeccionar no consume, equipa ni descarta.
+
+### 13.5. Narrativa, diálogos y contenido textual
+
+- Corregir la serialización/presentación de saltos de línea: nunca mostrar secuencias literales `\\n` o `\\n\\n` cuando el contenido representa saltos.
+- Renderizar narrativa, objetivos, pasos, estado de progreso, turnos restantes y consecuencias en bloques semánticos legibles; no volcar una ficha técnica en un único párrafo.
+- Mantener los textos narrativos aprobados por el Reglamento/catálogo. No reescribir el lore ni inventar frases para llenar campos.
+- Separar narración, instrucciones operativas, condiciones y estado de los objetivos mediante jerarquía tipográfica, espaciado y etiquetas.
+- Los diálogos/modales deben conservar contexto de la partida y tener cierre/continuación claros; no ocultar controles esenciales ni bloquear el mapa más de lo necesario.
+
+**Pruebas de aceptación:** textos con uno o varios saltos; listas de objetivos específicos; objetivos completados/fallidos; consulta del Juez; textos largos en móvil; caracteres acentuados y símbolos; ausencia de secuencias de escape visibles.
+
+### 13.6. Contraste, tipografía y estados visuales
+
+- Definir tokens de color semánticos para texto principal/secundario, superficies, bordes, selección, éxito, advertencia y error.
+- Asegurar contraste legible en textos secundarios, instrucciones, opciones no seleccionadas, estados deshabilitados y botones; deshabilitado no significa ilegible.
+- Los estados seleccionados, disponibles, consumidos, bloqueados, pendientes y completados deben diferenciarse por más de una señal visual (por ejemplo, color + borde/icono/texto).
+- Normalizar tamaño, espaciado, altura táctil y jerarquía de títulos. Evitar tarjetas anidadas y espacios vacíos que alarguen innecesariamente el recorrido vertical.
+- No usar el color como único medio para identificar fuerza/destreza/intelecto, enemigo/trampa/objetivo/Juez o estado de una acción.
+
+**Pruebas de aceptación:** auditoría automatizada de contraste cuando sea viable; capturas en viewport móvil estrecho y escritorio; foco visible por teclado; controles táctiles con área suficiente; estados diferenciables en escala de grises.
+
+### 13.7. Navegación flotante y registro
+
+- Revisar el menú flotante: no debe tapar mapa, diálogos, botones, selectores ni información contextual. Debe respetar áreas seguras del dispositivo y reposicionarse/contraerse cuando el viewport o teclado lo requiera.
+- La navegación debe mostrar destinos pertinentes al estado actual, no accesos que permitan romper la secuencia del turno. Accesos globales (ajustes, ayuda, registro) no alteran la fase.
+- El registro debe ofrecer una acción visible «Copiar registro completo». Copiará la secuencia cronológica íntegra y legible, no solo el texto actualmente desplegado o filtrado.
+- Si el portapapeles no está disponible, ofrecer alternativa seleccionable/manual y confirmar claramente el resultado sin perder el registro.
+- No exponer datos internos irrelevantes ni truncar silenciosamente eventos.
+
+**Pruebas de aceptación:** menú con pantalla pequeña, scroll y teclado abierto; ausencia de superposición; navegación durante cada fase; copiar registro corto/largo, con acentos y saltos de línea; fallback de portapapeles; contenido copiado coincide con el registro íntegro.
+
+### 13.8. Plan de ejecución revisado y dependencias
+
+Orden obligatorio para evitar rehacer pantallas:
+
+1. **Auditoría normativa y de arquitectura:** mapear cada requisito visual a secciones/reglas del Reglamento y a componentes/controladores existentes. Registrar contradicciones y pendientes; no resolverlos inventando reglas.
+2. **Modelo de flujo y estado:** verificar fases, transiciones, interrupciones y acciones pendientes. Corregir primero el coordinador y sus pruebas de dominio.
+3. **Modelo de mapa y orientación:** definir proyección visual del grafo, orientación lógica de habitaciones, conectores y rotación de vista sin mutación del dominio.
+4. **Componentes de mapa integrados:** casillas uniformes, marcadores, selección contextual e interacciones; retirar visor redundante solo después de migrar todas sus funciones.
+5. **Inspección/comparación de equipo:** construir vistas desde los catálogos y valores derivados existentes.
+6. **Narrativa y accesibilidad visual:** renderizado de saltos de línea, jerarquía textual, contraste, navegación flotante.
+7. **Registro copiable:** implementar sobre la fuente cronológica canónica.
+8. **Regresión integral y revisión visual:** ejecutar todas las pruebas automatizadas, escenarios deterministas y recorridos manuales en móvil/escritorio.
+
+No iniciar un bloque si sus dependencias de dominio no están cubiertas por pruebas. No mezclar un rediseño visual con cambios de reglas.
+
+### 13.9. Matriz mínima de pruebas de interfaz y regresión
+
+- Flujo Lanzar→Combinar→Actuar y bloqueo de retroceso.
+- Turnos con recompensa pendiente, interrupción, combate y acciones agotadas.
+- Mapa 4×4 completo, parcial y con habitaciones no reveladas.
+- Habitaciones con cada combinación de salidas permitida, conexiones y orientaciones.
+- Rotación de vista en todos los ángulos admitidos por la interfaz, comprobando invariancia del estado.
+- Dos o más enemigos del mismo tipo con HP/estados/posiciones independientes.
+- Juez, objetivos, trampas e interacciones simultáneas en habitaciones distintas.
+- Selección de habitaciones, acciones legales/ilegales y cambios de habitación actual.
+- Recompensa de Artesano con una y varias opciones, equipo vacío, sustitución y descarte.
+- Consultas narrativas largas, saltos de línea, acentos y símbolos.
+- Navegación flotante con scroll, modal, teclado y viewport móvil.
+- Copiado completo del registro y fallback.
+- Persistencia/serialización y restauración del estado sin retroceder fases ni perder eventos.
+
+### 13.10. Criterios de salida
+
+La revisión visual/funcional no se considera terminada hasta cumplir simultáneamente:
+
+- Todas las pruebas automatizadas existentes y nuevas pasan; los timeouts se investigan y corrigen en su causa, no aumentando límites sin diagnóstico.
+- No hay regresiones en reglas del Reglamento Maestro.
+- Recorrido completo de partida validado en móvil y escritorio.
+- Capturas de evidencia de Lanzar, Combinar, Actuar, mapa con múltiples tipos de habitación, inspección de equipo, consulta narrativa, navegación y registro.
+- Contraste, tamaños uniformes y ausencia de solapamientos verificados.
+- El estado lógico del juego permanece idéntico al rotar la vista del mapa.
+- El registro copiado coincide con el historial cronológico completo.
+- La etapa no se declara cerrada por la mera aprobación de pruebas unitarias: requiere pruebas de integración, visuales y de regresión.
+
