@@ -1602,12 +1602,19 @@ function renderCharacterTab(){
  root.innerHTML=summaryHTML(character);
  const fragments=document.getElementById("character-fragments");fragments.replaceChildren();
  const owned=Array.isArray(character.fragments)?character.fragments:[];
- for(let i=0;i<4;i++){const slot=document.createElement("div");slot.className="fragment-slot";const definition=owned[i]?Catalogs.fragments?.[owned[i]]:null;slot.textContent=definition?definition.name:"Espacio "+(i+1)+" · Vacío";if(definition)slot.title=definition.description;fragments.append(slot)}
+ for(let i=0;i<4;i++){const slot=document.createElement("div");slot.className="fragment-slot";const definition=owned[i]?Catalogs.fragments?.[owned[i]]:null;slot.textContent=definition?definition.name:"Espacio "+(i+1)+" · Vacío";if(definition){const detail=document.createElement("small");detail.textContent=definition.description;slot.append(detail)}fragments.append(slot)}
  const effects=document.getElementById("character-effects");effects.replaceChildren();
- const active=activeTurn?.racialEffects||{};
- const entries=Object.entries(active).filter(([,value])=>value!==null&&value!==undefined&&value!==false&&value!==0&&value!=="");
- if(!entries.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No hay efectos temporales registrados en este momento.";effects.append(empty)}
- else entries.forEach(([key,value])=>{const item=document.createElement("div");item.className="effect-entry";item.textContent=key.replace(/([A-Z])/g," $1")+": "+(typeof value==="object"?JSON.stringify(value):String(value));effects.append(item)});
+ const derived=Equipment.getDerived(character),entries=[];
+ if(derived.permanentDefense)entries.push("Defensa permanente: +"+derived.permanentDefense);
+ const bonusLabels={warriorAttack:"Ataque del conjunto Guerrero",warriorRedDie:"Dados rojos del conjunto Guerrero",thiefTrapDisable:"Bonificación para desactivar trampas del conjunto Ladrón",thiefGreenDie:"Dados verdes del conjunto Ladrón",mageAccessory:"Espacio adicional de accesorio del conjunto Mago",mageBlueDie:"Dados azules del conjunto Mago"};
+ Object.entries(derived.bonuses||{}).forEach(([key,value])=>{if(value)entries.push((bonusLabels[key]||key)+": +"+value)});
+ const effectLabels={"permanent-defense":"Defensa permanente","red-attack":"Ataque rojo","green-defense":"Defensa verde","blue-defense":"Defensa azul","magic":"Daño mágico","magic-pure":"Daño mágico puro","red-attack-per-die":"Ataque rojo por dado","green-attack-per-die":"Ataque verde por dado","green-no-move":"El dado verde no concede movimiento adicional","red-defense":"Defensa roja","blue-five-each-pure":"Daño mágico puro por cada cinco de Intelecto","blue-five-if-any-pure":"Daño mágico puro por cinco de Intelecto"};
+ derived.activeEffects.forEach(effect=>{const item=Catalogs.equipment[effect.source];entries.push((item?.name||effect.source)+": "+(effectLabels[effect.kind]||effect.kind.replace(/-/g," "))+(effect.value===true?"":" · "+effect.value))});
+ const racial=activeTurn?.racialEffects||{};
+ Object.entries(racial).filter(([,value])=>value!==null&&value!==undefined&&value!==false&&value!==0&&value!=="").forEach(([key,value])=>entries.push(key.replace(/([A-Z])/g," $1")+": "+(typeof value==="object"?JSON.stringify(value):String(value))));
+ if(activeTurn?.journeyMovementBonus)entries.push("Camino de los hilos: +1 punto de movimiento por dado utilizado para moverte.");
+ if(!entries.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No hay bonificaciones ni efectos activos en este momento.";effects.append(empty)}
+ else entries.forEach(value=>{const item=document.createElement("div");item.className="effect-entry";item.textContent=value;effects.append(item)});
 }
 const OBJECTIVE_TRACK_EVENTS=Object.freeze(["—","✚","—","⚔","—","⬆","—","✚","—","⚔","—","⬆","♛","✚","⬆","⚔","✚","⚔","✚","⚔"]);
 function renderObjectivesTab(){
