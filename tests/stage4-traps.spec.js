@@ -132,7 +132,10 @@ test("failing Darts activation applies damage automatically without spending an 
 
 test("Instability lets the player exhaust any two available dice instead of taking damage", async ({ page }) => {
   await startGameInActions(page);
-  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-13", kind: "trap" } }));
+  await page.evaluate(() => {
+    window.FateweaverDev.getTrackState().objectiveAssignments.stage1 = 1;
+    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-13", kind: "trap" } });
+  });
   await expect(page.locator("#dungeon-trap-message")).toContainText("Elige recibir 3 de daño o agotar 2 dados");
   await page.locator("#dungeon-trap-dice .trap-die-choice").nth(0).click();
   await page.locator("#dungeon-trap-dice .trap-die-choice").nth(1).click();
@@ -262,9 +265,11 @@ test("the Thief bonus lowers all six deactivation thresholds without changing re
 test("Instability requires confirmation before damage when fewer than two dice remain", async ({ page }) => {
   await startGameInActions(page);
   await page.evaluate(() => {
-    const turn = window.FateweaverDev.getTurn();
+    const dev = window.FateweaverDev;
+    dev.getTrackState().objectiveAssignments.stage1 = 1;
+    const turn = dev.getTurn();
     turn.dice.forEach((die, index) => { if (index > 0) die.status = "exhausted"; });
-    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-13", kind: "trap" } });
+    dev.enterDungeonRoom({ position: 2, card: { id: "room-13", kind: "trap" } });
   });
   await expect(page.locator("#dungeon-trap-message")).toContainText("Confirma que recibes 3 de daño");
   await page.getByRole("button", { name: "Confirmar y recibir daño" }).click();
