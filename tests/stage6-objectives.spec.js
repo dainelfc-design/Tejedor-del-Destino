@@ -221,7 +221,9 @@ test("judge chamber exposes the objective consultation in its interaction menu",
     const dev = window.FateweaverDev;
     dev.getTurn().phase = "actions";
     dev.show("dungeon");
-    dev.renderDungeonRoomInteractions();
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
     const labels = [...document.querySelectorAll("#dungeon-interaction-controls button")].map(button => button.textContent.trim());
     return { visible: labels.includes("Consulta del Objetivo") };
   });

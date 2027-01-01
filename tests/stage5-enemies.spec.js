@@ -180,7 +180,13 @@ test("revealing an enemy room with Previsión spawns an enemy without ambush dam
     return target.position;
   });
   const hpBefore = await page.evaluate(() => window.FateweaverDev.getTurn().character.hp);
-  await page.getByRole("button", { name: "Previsión" }).click();
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
+  });
+  await page.locator("#dungeon-interaction-controls").getByRole("button", { name: "Previsión", exact: true }).click();
   await page.getByLabel("Dado azul (valor 4 o más)").selectOption({ index: 1 });
   await page.getByLabel("Habitación oculta").selectOption(String(targetPosition));
   await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption({ index: 1 });

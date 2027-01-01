@@ -288,7 +288,6 @@ test("Revertir el destino repeats a generation event at the destination space", 
     turnNumber: 3,
     diceValues: [4, 4, 2, 2, 2]
   });
-  await page.locator(`.dungeon-room[data-position="${position}"]`).click();
   await page.getByRole("button", { name: "Revertir el destino" }).click();
   await page.getByRole("combobox", { name: "Primer dado (valor 4 o más)" }).selectOption({ index: 1 });
   await page.getByRole("combobox", { name: "Segundo dado (valor 4 o más)" }).selectOption({ index: 2 });
@@ -336,7 +335,6 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
     diceValues: [4, 5, 2, 2, 2],
     seedEnemies: 2
   });
-  await page.locator(`.dungeon-room[data-position="${position}"]`).click();
   await page.getByRole("button", { name: "Revertir el destino" }).click();
   const firstDie = page.getByRole("combobox", { name: "Primer dado (valor 4 o más)" });
   const secondDie = page.getByRole("combobox", { name: "Segundo dado (valor 4 o más)" });

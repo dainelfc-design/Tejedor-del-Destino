@@ -393,7 +393,7 @@ test("defeating an enemy opens its reward and awards two XP when selected", asyn
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Enemigo derrotado");
+  await expect(page.locator("#enemy-reward-overlay .combat-window")).toContainText("Enemigo derrotado");
   await page.getByRole("button", { name: "+2 XP" }).click();
   const result = await page.evaluate(() => ({ xp: window.FateweaverDev.getTurn().character.xp, reward: window.FateweaverDev.getPendingEnemyReward() }));
   expect(result.xp).toBe(2);
@@ -481,7 +481,7 @@ test("Destiny Mortal consumes two dice of value four or more and grants the defe
   await page.getByLabel("Segundo dado (valor 4 o más)").selectOption({ index: 2 });
   await page.getByLabel("Enemigo normal").selectOption(enemy.id);
   await page.getByRole("button", { name: "Activar Destino Mortal" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Enemigo derrotado");
+  await expect(page.locator("#enemy-reward-overlay .combat-window")).toContainText("Enemigo derrotado");
   await page.getByRole("button", { name: "+2 XP" }).click();
   const result = await page.evaluate(id => ({ enemy: window.FateweaverDev.Enemies.getById(id), xp: window.FateweaverDev.getTurn().character.xp, available: window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").length }), enemy.id);
   expect(result.enemy.status).toBe("defeated");

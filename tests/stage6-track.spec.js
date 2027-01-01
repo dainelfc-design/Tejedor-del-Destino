@@ -305,8 +305,11 @@ test("Judge chamber explains the relic delivery requirement without revealing it
     });
     dev.show("dungeon");
     dev.renderDungeonView();
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
   });
-  await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
+  await page.locator("#dungeon-interaction-controls").getByRole("button", { name: "Consulta del Objetivo", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Consulta del Objetivo" })).toBeVisible();
   await expect(page.getByText(/Sala de los Presagios/)).toBeVisible();
   await expect(page.locator("#fateweaver-info-notification .notification-body")).not.toContainText(/coordenadas|posición física|casilla \\d+/i);
@@ -316,6 +319,9 @@ test("Judge chamber explains the relic delivery requirement without revealing it
     const dev = window.FateweaverDev;
     dev.getTrackState().objectiveProgress.stage1.relicFound = true;
     dev.renderDungeonView();
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
   });
   await expect(page.getByText("Has encontrado la reliquia. Gasta un dado disponible de valor 4 o superior para colocarla en el sello.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Entregar la reliquia al sello" })).toBeVisible();

@@ -756,7 +756,7 @@ test("mobile global navigation overlays the active view and keeps every option c
   expect(viewAfter.y).toBe(viewBefore.y);
   expect(viewAfter.width).toBe(viewBefore.width);
   expect(viewAfter.height).toBe(viewBefore.height);
-  await page.getByRole("button", { name: /Personaje/ }).click();
+  await page.getByRole("button", { name: "Personaje", exact: true }).click();
   await expect(page.locator("#view-character")).toBeVisible();
   await expect(menu).toBeHidden();
 });
