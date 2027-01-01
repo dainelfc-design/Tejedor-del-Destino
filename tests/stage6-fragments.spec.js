@@ -242,6 +242,51 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
   expect(result.track).toBe(20);
 });
 
+test("Revertir el destino spends two 4+ dice, repeats the destination event and does not restart the turn", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.turnNumber = 5;
+    turn.dice.forEach((die,index)=>{die.status="available";die.value=index===0?4:index===1?5:2});
+    const track = dev.getTrackState();
+    track.currentTurn = 5;
+    track.turnCounter = 5;
+    const player = dev.getDungeon().getMovementState().position;
+    const cell = dev.getDungeon().getCell(player.x,player.y);
+    cell.card = { ...cell.card, id: "room-20", name: "Santuario del Retorno", kind: "interaction" };
+    cell.revealed = true;
+    dev.Enemies.generate(player.position,"remote");
+    dev.Enemies.generate(player.position,"remote");
+    dev.renderDungeonRoomInteractions();
+  });
+  await page.getByRole("button", { name: "Revertir el destino" }).click();
+  const fields = page.locator("#room-interaction-primer-dado-valor-4-o-mas, #room-interaction-segundo-dado-valor-4-o-mas");
+  await fields.nth(0).selectOption({ index: 1 });
+  await fields.nth(1).selectOption({ index: 2 });
+  await page.getByRole("button", { name: "Confirmar Revertir el destino" }).click();
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    const track = dev.getTrackState();
+    return {
+      marker: track.currentTurn,
+      actualTurn: track.turnCounter,
+      turnNumber: turn.turnNumber,
+      spent: turn.dice.slice(0,2).map(die=>die.status),
+      hp: turn.character.hp,
+      enemies: dev.Enemies.getActive().length
+    };
+  });
+  expect(result.marker).toBe(4);
+  expect(result.actualTurn).toBe(5);
+  expect(result.turnNumber).toBe(5);
+  expect(result.spent).toEqual(["exhausted","exhausted"]);
+  expect(result.hp).toBeLessThan(10);
+  expect(result.enemies).toBe(2);
+});
+
 test("Smith examines up to two new equipment pieces and keeps at most one", async ({ page }) => {
   await startGame(page);
   const enemy = await page.evaluate(() => {
