@@ -3,6 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
+**Versión documental:** 2.1 — sincronización de Reglamento y plan técnico, 2027-01-01  
 **Fecha de consolidación:** 2026-12-30  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
@@ -112,11 +113,11 @@ Los colores son la representación visible de los hilos del destino y de los atr
 **CONFIRMADO — FLUJO DE PREPARACIÓN E INTERFAZ.** Esta sección desarrolla los pasos posteriores a la introducción de atributos y anteriores al comienzo del turno 1. El orden completo de pantallas se mantiene en la sección 2.1; esta sección especifica el comportamiento de las pantallas de selección y revisión.
 
 **Selección de raza**
-- Las seis razas se presentan en una lista vertical, una debajo de otra.
-- Al consultar una raza, se despliega una ficha descriptiva inmediatamente debajo de esa raza.
-- Solo una ficha puede estar desplegada a la vez. Al consultar otra raza, la ficha anterior se cierra y se abre la nueva.
-- La ficha muestra la distribución de los cinco dados iniciales, los HP iniciales y la habilidad racial con su **nombre visible**, la combinación exacta que se necesita conseguir y el efecto que produce. La combinación debe describirse en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»). El nombre, el requisito y el efecto proceden de una única definición del catálogo de razas.
-- Consultar una raza y elegirla son acciones diferenciadas. El jugador puede revisar distintas razas sin que cada consulta cambie automáticamente su elección.
+- Las seis razas se presentan simultáneamente como tarjetas completas en una vista comparativa, de modo que el jugador pueda revisar sus diferencias sin abrir fichas desplegables.
+- Cada tarjeta muestra el icono y nombre de la raza, la distribución de los cinco dados iniciales, los HP iniciales y la habilidad racial con su **nombre visible**, la combinación exacta que se necesita conseguir y el efecto que produce. La combinación debe describirse en lenguaje directo (por ejemplo, «trío: tres dados del mismo valor» o «escalera de cinco: cinco valores consecutivos»).
+- La distribución de dados se representa mediante pequeños iconos cuadrados de dado, conservando el color de cada atributo. Las etiquetas visibles son **Fuerza** para el dado rojo, **Destreza** para el verde e **Intelecto** para el azul; no se utilizan «Rojo», «Verde» o «Azul» como nombres de atributo.
+- La salud inicial se representa con un icono de corazón ❤️ junto al valor de HP, manteniendo la misma convención visual utilizada en las demás secciones de la interfaz.
+- La tarjeta completa es seleccionable y la opción elegida debe distinguirse visualmente. La presentación comparativa no debe alterar la elección ni los datos de ninguna raza.
 - Los datos, la condición de activación expresada en lenguaje visible y los efectos mostrados deben proceder de una única definición del catálogo de la sección 3.6. No se deben mantener descripciones mecánicas paralelas que puedan contradecir ese catálogo.
 
 **Selección de equipo inicial**
@@ -176,6 +177,9 @@ Este anuncio comunica que la partida ha comenzado, identifica el turno actual y 
 - El mensaje aclara que los dados que no queden enlazados en combinaciones confirmadas no estarán disponibles para usar durante ese turno.
 - La salud se representa con un corazón rojo junto al valor actual y máximo de HP.
 - Las tarjetas de combinaciones deben ser compactas, con dados pequeños y una cuadrícula que aproveche el ancho disponible sin dejar grandes espacios vacíos.
+- Las opciones de combinación deben mostrar su texto identificativo (por ejemplo, «Opción 1 de 2») con contraste suficiente respecto al fondo y legibilidad clara tanto en estado normal como al seleccionar una opción. El estado seleccionado debe distinguirse sin hacer que el texto pierda legibilidad.
+- Los dados de la tirada se distribuyen en filas de un máximo de tres dados. Cada fila se centra de forma independiente: cuando la última fila contiene solo dos dados, estos quedan centrados debajo de la fila superior; si contiene uno, también queda centrado. Con seis dados se muestran dos filas de tres.
+- Los controles de relanzamiento y las demás acciones propias de esta pantalla se colocan inmediatamente debajo del conjunto de dados, evitando que el jugador tenga que desplazarse para alternar entre los dados y sus controles.
 - En la selección de equipo, el botón que conduce a la ficha de revisión se denomina **Confirmar selección** y se coloca a la derecha de **Volver a raza**.
 - El jugador realiza la tirada inicial de todos sus dados y, a continuación, puede seleccionar individualmente los dados que desea relanzar.
 - Dispone de hasta dos relances base. Puede relanzar los dados que quiera en cada ocasión y no está obligado a gastar los dos relances: puede finalizar esta fase antes. Los controles y la información visible se actualizan dentro de la misma pantalla según el estado de la tirada y los relances restantes.
@@ -228,7 +232,7 @@ El acceso para cambiar entre las cuatro pestañas principales debe estar disponi
 - El menú se superpone temporalmente al contenido: no debe reservar una columna, desplazar el contenido ni alterar el tamaño o la distribución de la pestaña activa.
 - El botón y las opciones deben mantener contraste y tamaño táctil adecuados, adaptarse a pantallas móviles y evitar cubrir controles o información importantes. Su posición debe ser consistente y accesible en las cuatro pestañas.
 
-Este control global es distinto del menú flotante interno de la pestaña Mazmorra, que permite desplazarse entre Cuadrícula, Visor de habitación y Enemigos. Ambos controles cumplen funciones diferentes y no deben confundirse.
+Este control global es distinto del acceso flotante interno de la pestaña Mazmorra, que permite desplazarse entre la Cuadrícula y el listado de Enemigos. La consulta de una habitación no constituye una sección ni un visor permanente independiente: su información se presenta de forma contextual e integrada en la propia vista del mapa.
 
 **Barra superior fija de estado — exclusiva de Mazmorra**
 
@@ -265,11 +269,11 @@ No se deben sustituir los colores de los dados agotados o no asignados por negro
   - **Sala de objetivo:** tono azulado claro.
 - Estos colores pueden aplicarse al fondo de la habitación o, si no se utiliza un fondo ilustrado, al borde de la casilla. La diferencia de color debe seguir siendo visible y coherente.
 - El jugador se representa mediante un peón verde con un borde negro fino que facilite el contraste con la habitación.
-- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa, el visor y el listado de enemigos.
+- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa, el detalle contextual y el listado de enemigos.
 
 **Representación de varios enemigos en una misma habitación**
 
-Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación se represente en el visor ampliado.
+Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación aparezca seleccionada en el detalle contextual.
 
 - Al tocar el círculo blanco, la interfaz muestra los nombres de todos los enemigos presentes en esa habitación.
 - Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar directamente su peón se muestra el nombre de ese enemigo.
@@ -277,25 +281,28 @@ Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a l
 - Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos situado debajo del visor.
 - El indicador debe reflejar el número real y actualizado de enemigos presentes en la habitación. No debe confundirse con la cantidad de tipos de enemigo ni con el número total de enemigos de la partida.
 
-**Visor ampliado de habitación**
+**Información contextual de habitación integrada en el mapa**
 
-Debajo de la cuadrícula se muestra una representación ampliada de una habitación:
+No debe existir una sección persistente ni un panel fijo independiente denominado «Visor de habitación». La información de una habitación se integra en la propia vista de la cuadrícula y aparece como detalle contextual al seleccionar una habitación revelada:
 
-- Cuando el visor corresponde a la habitación ocupada por el jugador, muestra el nombre de la sala, sus salidas y los iconos de las interacciones que pueden realizarse en ella.
-- Al seleccionar otra habitación ya revelada de la cuadrícula, el visor muestra esa habitación ampliada en modo de consulta. Sus interacciones permanecen identificadas visualmente, pero bloqueadas: no se pueden ejecutar desde una habitación que el jugador no ocupa.
-- La representación de los peones enemigos y el indicador de cantidad de enemigos debe seguir las mismas reglas descritas para la cuadrícula.
-- Un botón de ubicación, con una representación visual similar a la de un control GPS, devuelve el visor a la habitación actual del jugador.
-- Tocar directamente la casilla donde se encuentra el peón del jugador también devuelve el visor a su habitación actual.
-- El visor no debe revelar información de habitaciones que todavía estén ocultas.
+- La habitación ocupada por el jugador se identifica claramente y presenta su nombre, orientación, salidas y las interacciones disponibles.
+- Al seleccionar otra habitación revelada, se muestran sus datos en modo de consulta. Las interacciones se identifican, pero no pueden ejecutarse a distancia.
+- La información contextual debe distinguir de forma inequívoca la habitación seleccionada de la habitación ocupada por el jugador.
+- Un control de ubicación devuelve la selección a la habitación actual del jugador; tocar la casilla del peón también la selecciona.
+- La representación de peones e indicadores de cantidad de enemigos conserva las reglas de la cuadrícula.
+- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones que permanezcan ocultas.
+- El detalle contextual no debe reservar permanentemente una franja de pantalla ni reducir innecesariamente el área de la cuadrícula; en móvil puede presentarse como panel compacto superpuesto o desplegable, sin tapar controles esenciales.
 
 **Listado de enemigos activos**
 
-Debajo del visor ampliado aparece una lista vertical de los enemigos activos:
+En la sección de Enemigos de la pestaña Mazmorra aparece una lista vertical de los enemigos activos:
 
 - Cada ficha muestra el nombre y las estadísticas del enemigo.
 - El fondo o tono de cada ficha debe corresponder al color asignado al peón de ese enemigo en la cuadrícula.
 - Al tocar una ficha de enemigo, la interfaz se desplaza hasta la cuadrícula de la mazmorra y el peón correspondiente parpadea para que el jugador pueda localizarlo visualmente.
 - La identificación debe corresponder al enemigo seleccionado, incluso si hay varios enemigos activos en la misma habitación o en habitaciones distintas.
+
+**Rotación de la vista del mapa — CONFIRMADO.** El jugador puede girar la presentación visual de la cuadrícula para facilitar su lectura. Esta operación solo transforma la vista: no modifica las coordenadas lógicas, la orientación registrada de las habitaciones, sus conexiones, sus salidas ni las rutas legales. La orientación de una habitación durante su colocación/revelación es una operación distinta y se resuelve conforme a las reglas de conexión. Las dimensiones de las casillas deben mantenerse uniformes al rotar y en todos los tamaños de pantalla.
 
 **Movimiento visual del peón del jugador**
 
@@ -315,7 +322,7 @@ La animación es una presentación visual del movimiento ya validado; no altera 
 
 Al terminar un turno, el marcador del track avanza conforme a las reglas temporales. Antes de permitir la tirada inicial de dados del turno siguiente, la pantalla principal debe presentar el nuevo turno y resolver visualmente, en el orden correspondiente, las comprobaciones y los eventos de inicio definidos en las reglas del track.
 
-1. En los turnos **7 y 13**, primero se comprueba el resultado del objetivo de la etapa anterior y se presenta la notificación correspondiente. Esta comprobación debe ocurrir antes del anuncio del nuevo turno y de cualquier evento de ese turno.
+1. Al finalizar los turnos **6 y 12**, se comprueba y resuelve el objetivo de la etapa que termina antes de iniciar el turno siguiente. La interfaz presenta la notificación correspondiente y no permite comenzar la tirada del siguiente turno hasta completar la resolución. El turno 13 comienza con ambos objetivos desactivados y, tras la transición, se invoca al Juez conforme a su ficha.
 2. Después se muestra una notificación que identifica el número del nuevo turno e indica si hay un evento programado.
 3. Si el turno no tiene evento, la notificación lo indica expresamente y no se reproduce ninguna animación de evento.
 4. Si hay evento, la pestaña Mazmorra presenta la animación correspondiente:
@@ -349,6 +356,26 @@ La pestaña Mazmorra incorpora un control compacto de navegación flotante, situ
 - Los controles de interacción deben estar disponibles únicamente cuando correspondan a la habitación ocupada, al estado del personaje y a las reglas aplicables.
 - Las animaciones de inicio de turno son visualizaciones secuenciales de los eventos resueltos por las reglas del track y no una implementación alternativa de dichas reglas.
 - Los detalles de diseño gráfico, dimensiones, ilustraciones, tipografía, distribución exacta de cada control y contenido completo del menú de ayuda permanecen abiertos mientras no se definan expresamente.
+
+
+**ACTUALIZACIÓN CONFIRMADA DE PRESENTACIÓN — MAZMORRA COMO TABLERO INTERACTIVO**
+
+Esta actualización sustituye, para la interfaz, las instrucciones anteriores de esta sección que exigen un visor ampliado permanente de habitación y que prohíben controles interactivos dentro de las casillas. No modifica ninguna regla mecánica del mapa, movimiento, combate, enemigos, trampas ni objetivos.
+
+- La cuadrícula de 4 × 4 es el tablero central y el espacio principal de interacción. Todas las casillas mantienen dimensiones uniformes.
+- La identidad visual de las salas se representa en el propio tablero mediante superficies diferenciadas, conexiones visibles, orientación y símbolos. Las habitaciones ocultas que aún no han sido seleccionadas no muestran contenido ni identificadores. Cuando el jugador fija una de ellas como destino e inicia su colocación, su cara se muestra como vista previa provisional en la casilla correspondiente.
+- El jugador se representa con un peón verde interactivo. Al tocarlo se abre la pestaña **Objetivos**.
+- Cada enemigo visible se representa con un peón individual e interactivo. Al tocarlo, la interfaz desplaza la vista hasta su ficha en la lista de enemigos activos y destaca el peón correspondiente. Cada ficha presenta sus estadísticas y las acciones válidas, incluido el control para combatir cuando el enemigo sea un objetivo legal. Desde la ficha también se puede localizar de nuevo al enemigo en el mapa.
+- Si hay varios enemigos en una habitación, se conserva el indicador numérico de cantidad y la posibilidad de consultar sus nombres.
+- Las trampas visibles muestran un símbolo interactivo. Al tocarlo, la interfaz presenta la prueba de activación si está pendiente por la entrada a la sala, o las opciones de interacción que correspondan al estado real de la trampa. La activación automática al entrar sigue siendo automática; no se convierte en una acción opcional.
+- Los símbolos de las demás interacciones de una habitación permiten abrir sus opciones desde el mapa. Las acciones solo se ejecutan si el jugador ocupa esa habitación y se cumplen las condiciones mecánicas.
+- Se elimina el visor ampliado permanente y la tarjeta redundante de habitación actual. La información contextual aparece solo cuando el jugador toca una sala o un símbolo, como una capa contextual sobre la experiencia de la mazmorra; no constituye una segunda pantalla de exploración.
+- Al seleccionar una habitación conectada para moverse, el destino queda fijado en el tablero. Si está oculta, al iniciar la colocación se muestra la cara de la habitación como vista previa provisional en su casilla. El jugador puede alternar entre orientación original (0°) y giro de 180°, comprobar visualmente las salidas y la conexión, y confirmar la entrada. La vista previa no activa eventos ni equivale a haber entrado: la habitación solo pasa al estado revelado y el movimiento se completa cuando se confirma la colocación válida. Si cancela la colocación, la habitación vuelve a mostrarse como oculta.
+- Tras confirmar, el peón del jugador se desplaza desde la casilla anterior hasta la nueva mediante una animación breve. Se bloquean las acciones que puedan interferir durante el desplazamiento.
+- Se incorpora un control para girar 180° la vista completa del tablero. Este giro es exclusivamente visual: no cambia coordenadas, conexiones, salidas, orientación de las cartas ni reglas de movimiento.
+- La navegación interna de Mazmorra se limita a **Mazmorra** y **Enemigos**. No existe una sección independiente de visor de habitación.
+
+La interfaz debe mantener el estado de cada símbolo y acción sincronizado con los sistemas reales del juego. Ningún control puede permitir una interacción remota ni saltarse costes, pruebas, requisitos o consecuencias definidos en el Reglamento.
 
 ---
 
@@ -453,7 +480,7 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - Cada tarjeta muestra el nombre del objetivo, su descripción completa, sus condiciones y pasos, el progreso de cada paso y los turnos restantes de su etapa.
 - Los pasos y sus indicadores de progreso se actualizan automáticamente a partir del estado real del objetivo. La pestaña no permite marcar pasos manualmente.
 - La tarjeta identifica el estado del objetivo, según corresponda: pendiente, activo, completado o fallido.
-- Al comenzar el turno 7, después de realizar la comprobación del Objetivo I que establece la sección 8.6, la tarjeta del Objetivo II pasa a la posición principal y recibe el énfasis visual. La tarjeta del Objetivo I deja de ser la principal y queda atenuada.
+- Al comenzar el turno 7, después de que al finalizar el turno 6 se haya evaluado y resuelto el Objetivo I y se haya activado el Objetivo II conforme a la sección 8.6, la tarjeta del Objetivo II pasa a la posición principal y recibe el énfasis visual. La tarjeta del Objetivo I deja de ser la principal y queda atenuada.
 - La información de estas tarjetas es de consulta. Las interacciones específicas de cada objetivo siguen realizándose en las salas e interfaces definidas para ese objetivo.
 
 **Tarjeta informativa del Juez**
@@ -467,7 +494,7 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - Incluye un resumen de los incrementos acumulados, mostrando por separado el total añadido a ataque, defensa y contraataque.
 - La vida actual se actualiza durante el combate. Las estadísticas y los incrementos se actualizan automáticamente cuando se aplica una penalización u otro efecto que modifique al Juez.
 - La tarjeta muestra el estado del Juez: **pendiente**, **generado** o **derrotado**.
-- Al comenzar el turno 13, una vez resuelta la comprobación del Objetivo II y generado el Juez conforme a la sección 8, su tarjeta pasa a ocupar la posición principal y recibe el mismo nivel de énfasis visual que tenía la tarjeta del objetivo activo.
+- Al comenzar el turno 13, después de que al finalizar el turno 12 se haya evaluado y resuelto y desactivado el Objetivo II, y una vez generado el Juez conforme a la sección 8, la tarjeta del Juez pasa a ocupar la posición principal y recibe el mismo nivel de énfasis visual que tenía la tarjeta del objetivo activo.
 - La tarjeta es informativa y no sustituye las interacciones de la Cámara del Juez. Tampoco debe revelar ubicaciones físicas de salas, objetivos o elementos ocultos de la mazmorra.
 
 **Fuente de información y coherencia**
@@ -478,6 +505,21 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - No deben existir valores, contadores ni estados paralelos mantenidos exclusivamente por la interfaz. La pestaña refleja la fuente única de verdad de las reglas y del estado de la partida.
 - Esta sección define la organización y el comportamiento informativo de la pestaña; no inventa estadísticas para los Jueces ni completa las fichas que permanecen pendientes de diseño en la sección 25.1.
 
+### 2.8. Configuración global de la aplicación
+
+**CONFIRMADO — ALCANCE DEL CONTROL FLOTANTE DE CONFIGURACIÓN.** La aplicación tendrá un único botón flotante de configuración, separado de la navegación principal y de los controles propios de la partida. Su función exclusiva será reunir preferencias globales de presentación y funcionamiento de la aplicación.
+
+- El botón abrirá un panel compacto superpuesto al contenido, sin reservar espacio permanente ni desplazar la vista activa.
+- La sección **Apariencia** permitirá cambiar el tema visual. La selección del tema dejará de ocupar un botón flotante independiente y pasará a estar dentro de este panel.
+- El panel podrá incorporar preferencias globales adicionales, como volumen general, música, efectos de sonido y opciones de accesibilidad o presentación, cuando esas funciones existan.
+- El control no será un centro de gestión de partida ni un menú de acciones del juego. No incluirá guardar/cargar partida, datos de sesión, tiempo de ejecución, duración de la partida, estadísticas del jugador ni controles de turno, personaje, mazmorra, combate u objetivos.
+- El registro cronológico de acontecimientos de la partida —tiradas, movimientos, ataques, daños, recompensas, objetivos y finales— seguirá perteneciendo al espacio de juego y se consultará desde allí. No se trasladará al panel de configuración. Las herramientas de diagnóstico técnico, si se exponen en algún momento, se distinguirán expresamente del historial de acontecimientos de la partida.
+- Las funciones que todavía no estén implementadas no se mostrarán como controles inactivos o promesas funcionales; se incorporarán cuando tengan un comportamiento real definido.
+
+El botón y su panel deberán ser compactos, adaptables a móviles y no cubrir controles esenciales. El panel se cerrará al elegir una preferencia o al volver a pulsar el botón principal. La implementación visual concreta y el orden de sus opciones podrán ajustarse sin ampliar su alcance funcional.
+
+**Separación obligatoria de responsabilidades:** la navegación global cambia entre Mazmorra, Personaje, Objetivos y Ayuda; la navegación interna de Mazmorra lleva a sus subsecciones; el botón de configuración modifica preferencias globales. Ninguno sustituye ni absorbe las funciones de los otros controles.
+ 
 ## 3. La ficha del personaje es la fuente única de verdad
 
 **ARQUITECTURA OBLIGATORIA.** Todo lo que el jugador es, tiene equipado, puede utilizar o mantiene activo debe estar centralizado en una única ficha de personaje.
@@ -658,6 +700,7 @@ El Escudo Ligero aparece como alternativa dentro de las opciones de la mano secu
 - Las piezas escogidas deben respetar las ranuras y restricciones de la sección 3.2.
 - La **Armadura Ligera** se equipa automáticamente al comienzo y no forma parte de la selección inicial.
 - El personaje comienza sin accesorios equipados.
+- El personaje comienza con **0 XP**.
 - La Armadura Ligera nunca entra en el mazo de equipo.
 
 ### 4.2. Mazo de equipo
@@ -690,10 +733,10 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Configuración | Cantidad |
 |---|---:|
 | Sur + Este | 2 |
-| Sur + Oeste | 2 |
-| Norte + Este + Oeste | 4 |
-| Sur + Norte + Este | 4 |
-| Norte + Sur + Este + Oeste | 8 |
+| Sur + Oeste | 3 |
+| Norte + Este + Oeste | 6 |
+| Sur + Norte + Este | 3 |
+| Norte + Sur + Este + Oeste | 6 |
 | **Total** | **20** |
 
 **Distribución de interacciones por configuración:**
@@ -701,10 +744,10 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Configuración de entradas | Trampas | Enemigos | Solo interacción | Total |
 |---|---:|---:|---:|---:|
 | Sur + Este | 1 | 0 | 1 | 2 |
-| Sur + Oeste | 0 | 1 | 1 | 2 |
-| Norte + Este + Oeste | 1 | 1 | 2 | 4 |
-| Sur + Norte + Este | 1 | 2 | 1 | 4 |
-| Norte + Sur + Este + Oeste | 3 | 2 | 3 | 8 |
+| Sur + Oeste | 0 | 1 | 2 | 3 |
+| Norte + Este + Oeste | 2 | 1 | 3 | 6 |
+| Sur + Norte + Este | 1 | 2 | 0 | 3 |
+| Norte + Sur + Este + Oeste | 2 | 2 | 2 | 6 |
 | **Total** | **6** | **6** | **8** | **20** |
 
 **Regla de orientación y conexión:**
@@ -791,6 +834,8 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
 | 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
+**Salas especiales:** la Sala del Juez, la Sala de los Presagios (Objetivo I) y la Sala de Adivinación (Objetivo II) tienen cuatro entradas, una en cada lado: Norte, Este, Sur y Oeste. Esta configuración se conserva al girar la carta 180°.
+
 **Reglas comunes según el tipo de habitación:**
 - **Habitaciones con trampas:** la prueba de superación se resuelve automáticamente al entrar si la trampa sigue activa. No existe una acción para activarla ni una interacción manual para superar su activación. La única interacción opcional es intentar desactivarla, conforme a la Parte V.
 - **Habitaciones con enemigos:** el enemigo se genera automáticamente cuando se revela por primera vez la habitación, ya sea al entrar o mediante Previsión/Previsión Lejana. No existe una interacción manual para generar enemigos. La interacción secundaria es **Buscar**, disponible cuando no haya un encuentro obligatorio pendiente. Los eventos de Generación del track se resuelven por separado en la Cámara del Juez.
@@ -867,6 +912,23 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 - Los efectos que conceden relances adicionales modifican el número de relances disponibles, no el número de dados.
 - Las habilidades raciales se comprueban a partir de las combinaciones confirmadas y no deben volver a activarse por cambios de valor que no constituyan una nueva combinación.
 
+**Fragmento del Caminante (definición provisional validada):** al comienzo de cada turno, el jugador recibe 1 punto de movimiento adicional. Este punto se incorpora al total de puntos de movimiento acumulados, igual que el punto adicional que concede normalmente un dado verde. Puede gastarse en cualquier momento del turno para pagar una transición a una habitación, siguiendo las reglas normales de movimiento. Se acumula con los puntos de movimiento procedentes de dados y otros efectos; cualquier punto de movimiento que no se utilice se pierde al terminar el turno. Si el jugador tiene puntos de movimiento acumulados y disponibles, puede iniciar la acción Moverse sin gastar un dado. En ese caso, se muestra la ventana habitual de confirmación de movimiento, que informa de que tiene puntos de movimiento sin gastar y pregunta si desea moverse. Al confirmar, el movimiento se resuelve conforme a las reglas normales.
+
+**Fragmento del Devorador (definición provisional validada):** cada vez que el jugador derrota a un enemigo obtiene 1 XP adicional, independientemente de la recompensa que seleccione. Se aplica a todos los enemigos, incluidos los futuros enemigos de élite y guardianes si se incorporan al juego. La ganancia es independiente de la recompensa elegida y se suma a cualquier XP que esta conceda. Cada derrota concede el XP, incluso si el mismo enemigo reaparece y vuelve a ser derrotado. El juego debe notificar expresamente al jugador la ganancia adicional de XP.
+- **Fragmento del Herrero (definición provisional validada):** cuando el jugador recibe una recompensa de objeto, toma un objeto adicional de la pila de objetos nuevos para examinarlo. Este efecto se acumula con la habilidad racial Artesano del Enano: si posee ambos, toma tres objetos en total. En cualquier caso, puede elegir como máximo uno; descarta los objetos restantes, o todos si no elige ninguno. Si la pila de objetos nuevos está agotada, el efecto del fragmento queda inhabilitado para esa recompensa: no toma objetos del descarte ni altera las reglas de recuperación de objetos. Se comporta igual que la habilidad racial Artesano del Enano en esa situación.
+- **Fragmento del Vampiro (definición provisional validada):** cada vez que el jugador derrota a un enemigo, recupera 1 HP sin superar su salud máxima. Si ya tiene la salud máxima, el efecto se omite y no produce recuperación ni requiere notificación. Si posteriormente pierde HP, el efecto vuelve a aplicarse con la siguiente derrota. Se activa por cada derrota, incluso cuando el enemigo ya había sido derrotado anteriormente y reaparece.
+- **Fragmento del Inmortal (definición provisional validada):** se activa automáticamente cuando el jugador llega a 0 HP y debería morir, incluso durante la preparación del turno por activaciones enemigas. El jugador revive inmediatamente con 5 HP. Cada ataque enemigo se resuelve individualmente; al activarse el fragmento, se interrumpe la secuencia y se cancelan todos los ataques y contraataques que queden pendientes, evitando que el daño restante de esa misma secuencia vuelva a reducir al jugador a 0 HP. Solo puede activarse una vez por partida. Después de utilizarse queda desactivado, pero continúa ocupando su espacio de artefacto y no puede retirarse, sustituirse ni liberar ese espacio. Esta regla es una excepción expresa a la derrota inmediata habitual al llegar a 0 HP.
+- **Fragmento del Tiempo (definición provisional validada):** amplía el track de destino completo hasta el turno 20 para el jugador que lo equipa, en lugar del límite habitual del turno 18. El turno 19 conserva el evento de generación que corresponde al track y el turno 20 conserva el evento de activación correspondiente; no son turnos gratuitos ni omiten las fases/eventos normales. El Juez sigue siendo una amenaza durante la extensión. Si el jugador lo derrota antes de terminar el turno 20, obtiene la victoria inmediatamente; si termina el turno 20 y el Juez continúa vivo, pierde la partida. La ampliación afecta al track completo de ese jugador, no solo a la condición final de derrota.
+- **Fragmento de la Vida (definición provisional validada):** al equiparlo, aumenta la salud máxima del personaje en 4 HP y conserva exactamente la cantidad de HP perdidos antes de adquirirlo; no recupera HP adicionales. Por ejemplo, 12/12 pasa a 16/16, 12/8 pasa a 16/12 y 12/5 pasa a 16/9. Un personaje con 0 HP ya está derrotado y no puede adquirirlo.
+
+**Fragmento del Explorador (definición provisional validada):** evita exclusivamente el punto de daño de HP que una emboscada causaría al entrar en una habitación recién revelada que contiene enemigos. No cancela la emboscada, no evita otros efectos que esta pueda producir y no evita el combate contra los enemigos de la habitación.
+
+**Fragmento del Berserker (definición provisional validada):** concede +1 al ataque por cada 3 HP que el personaje haya perdido respecto a su salud máxima. Solo cuentan grupos completos de 3 HP perdidos: con 0–2 HP perdidos no concede bonificación; con 3–5 concede +1; con 6–8 concede +2, y así sucesivamente. Se aplica a todos los tipos de ataque del personaje: cuerpo a cuerpo, a distancia y mágico. La bonificación se calcula dinámicamente a partir de la salud actual y la salud máxima, por lo que puede aumentar al perder HP y disminuir al recuperar HP.
+
+**Fragmento del Tejedor (definición provisional validada):** concede 1 relance adicional por turno. Este relance se suma a los relances que el personaje tenga por otras fuentes. Si no se utiliza durante el turno en curso, se pierde al finalizar ese turno; no se acumula ni se conserva para turnos posteriores.
+
+**Fragmento del Maestro de armas (definición provisional validada):** aumenta en 2 el límite máximo de la suma de los valores de dos dados exigida por un arma que tenga definido un límite numérico de suma. No modifica el límite individual de valor de cada dado ni afecta a armas mágicas que no utilicen un límite de suma de dos dados.
+
 ### 6.5. Acción básica: Moverse
 
 **CONFIRMADO.** Para iniciar un movimiento, el jugador debe gastar un dado disponible. El color determina los puntos de movimiento:
@@ -906,6 +968,7 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 **Restricciones de equipo**
 - El Peto del Guerrero y la Armadura de Escamas impiden que un dado verde conceda el punto adicional de movimiento. Con cualquiera de esas armaduras equipada, un dado verde concede 1 punto de movimiento, igual que un dado rojo o azul.
 - Los efectos de equipo se consultan desde la ficha central del personaje. No se deben codificar excepciones independientes en la interfaz.
+- El punto de movimiento adicional del Fragmento del Caminante es independiente de los puntos concedidos por dados verdes. Las restricciones del Peto del Guerrero y la Armadura de Escamas sobre el punto adicional del dado verde no anulan el punto que concede este fragmento.
 
 ### 6.7. Enemigos en la habitación actual al comenzar el turno
 
@@ -1030,7 +1093,7 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 - Después de avanzar el marcador, comienza el turno siguiente.
 - La **fase de Preparación** es la primera fase de cada turno y consiste en resolver el comienzo del turno y los eventos correspondientes del track de destino. Siempre debe completarse antes de que el jugador realice la tirada inicial de dados.
 - Al inicio de cada turno, antes de lanzar los dados, se muestra una notificación que indica el número del turno que comienza y el evento correspondiente.
-- En los turnos 7 y 13 se comprueba primero el objetivo de la etapa que acaba de terminar. La resolución y notificación de esa comprobación preceden al anuncio del nuevo turno y a la resolución de su evento.
+- Al finalizar el turno 6, antes de comenzar el turno 7, se evalúa y resuelve el Objetivo I; después se desactiva y se activa el Objetivo II. Al finalizar el turno 12, antes de comenzar el turno 13, se evalúa y resuelve el Objetivo II y después se desactiva. Cada evaluación y sus efectos deben quedar resueltos antes de anunciar y ejecutar el evento del siguiente turno. En el turno 13, la invocación del Juez ocurre únicamente después de desactivar el Objetivo II.
 - Después de las comprobaciones que correspondan, se resuelve el evento del track de ese turno. Esto incluye, según el caso, la generación de enemigos, la activación de enemigos o el fortalecimiento indicado. Cualquier movimiento, ataque, daño, aparición o modificación que forme parte del evento debe quedar resuelto antes de la tirada inicial del jugador.
 - Si el turno no tiene evento, la fase de Preparación se limita a anunciar el turno y completar las comprobaciones de etapa que correspondan. En particular, el turno 1 no tiene evento del track: la mazmorra ya se ha generado durante la preparación inicial de la partida.
 - Una vez terminada la fase de Preparación, comienza la secuencia de dados definida en la sección 6.1.
@@ -1087,22 +1150,22 @@ En cualquier forma de finalización, una vez cerrado el turno se aplica el avanc
 - **Revertir el destino** retrocede el marcador visible del track un espacio, pero no interrumpe ni reinicia el turno actual; únicamente se muestra la notificación correspondiente.
 - Al retroceder desde el turno 18, el marcador pasa al turno 17. Se ejecuta el evento asociado al espacio de destino como si correspondiera a ese turno, incluidos los eventos de generación, activación o fortalecimiento.
 - Los eventos de generación, activación y fortalecimiento se vuelven a resolver cuando el retroceso lleva a un espacio que contiene ese evento.
-- Los objetivos ya comprobados al comenzar los turnos 7 y 13 no vuelven a comprobarse. Una vez activado el Objetivo II, permanece activo aunque el marcador retroceda a un turno anterior.
+- Los objetivos ya comprobados al finalizar los turnos 6 y 12 no vuelven a comprobarse. Una vez activado el Objetivo II al cerrar el turno 6, permanece activo aunque el marcador retroceda a un turno anterior. Una vez desactivado al cerrar el turno 12, no vuelve a activarse por retrocesos.
 - Una vez convocado Met Atron en el turno 13, permanece activo aunque el marcador retroceda a un turno anterior. No se genera una segunda copia del Juez.
 - La aplicación debe mantener separado el índice visible del track de los estados persistentes de comprobación de objetivos y convocatoria del Juez. La generación del Juez es una convocatoria única; los demás eventos del track se repiten al volver a su espacio.
 
 ### 8.6. Comprobación de objetivos al cambiar de etapa
 
-**Al comenzar el turno 7 — Objetivo I**
+**Al finalizar el turno 6 — resolución del Objetivo I y transición a la Etapa II**
 - Comprobar si el jugador ha completado el Objetivo I.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
 - Si no lo completó, anunciar que el sello que contiene al Juez se debilita y aplicar la penalización común indicada abajo.
 
-**Al comenzar el turno 13 — Objetivo II**
+**Al finalizar el turno 12 — resolución del Objetivo II antes de invocar al Juez**
 - Comprobar si el jugador ha completado el Objetivo II.
 - Si lo completó, notificarle que va por buen camino para debilitar al Juez.
 - Si no lo completó, anunciar que el sello que contiene al Juez se debilita y aplicar la misma penalización común.
-- Después de esta comprobación se resuelve el evento del turno 13: generación del Juez.
+- Una vez resuelto y desactivado el Objetivo II, comienza el turno 13 y se resuelve su evento: generación del Juez.
 
 **Penalización común por cada objetivo incumplido:** el Juez obtiene permanentemente +1 al daño de activación, +1 a la defensa y +1 a cada uno de sus tres valores de contraataque. Se aplica una sola vez por cada objetivo fallido; si ambos objetivos fracasan, los incrementos se acumulan. Esta sección es la única definición mecánica de la penalización.
 
@@ -1241,7 +1304,7 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 
 ## 13. Daño de activación
 
-- Se usa el valor de contraataque correspondiente al tipo de ataque de activación.
+- Por regla general, se usa el valor de contraataque correspondiente al tipo de ataque de activación. Si la ficha de una entidad define un daño de activación independiente, prevalece ese valor. En particular, Met Atron utiliza su daño de activación propio (4 de base, más las penalizaciones por objetivos incumplidos), no su valor de contraataque a distancia.
 - El daño se aplica automáticamente al jugador.
 - El daño de activación se reduce por la defensa permanente del jugador y por los modificadores temporales de defensa que estén activos en ese momento. El daño efectivo nunca es inferior a 0, salvo que una regla especial indique expresamente otra cosa.
 - Los dados que se lanzarán durante el turno no pueden utilizarse para defenderse de una activación, porque todavía no están disponibles. La defensa aportada por dados asignados en una ventana de combate no se aplica a este daño.
@@ -1484,7 +1547,7 @@ Todos tienen 1 HP.
 | Pieza | Ranura/tipo | Dados | Alcance | Efecto |
 |---|---|---|---:|---|
 | Maza de Combate | 1 mano, cuerpo a cuerpo | Dos dados ≤6; suma ≤8 | 0 | Cada dado rojo usado añade +1 ataque |
-| Hacha de Guerra | 2 manos, cuerpo a cuerpo | Dos dados ≤6; suma ≤12 | 0 | Cada dado rojo usado añade +1 ataque |
+| Hacha de Guerra | 2 manos, cuerpo a cuerpo | Dos dados ≤6; suma ≤10 | 0 | Cada dado rojo usado añade +1 ataque |
 | Shuriken | 1 mano, distancia | Dos dados ≤6; suma ≤6 | 1 | Cada dado verde usado añade +1 ataque |
 | Arco Largo | 2 manos, distancia | Dos dados ≤6; suma ≤10 | 3 | Cada dado verde usado añade +1 ataque |
 | Varita Reforzada | 1 mano, mágico | Dos dados azules cualesquiera | 2 | 1 daño puro; si al menos un dado usado es ≥5, +1 daño puro |
@@ -1530,7 +1593,16 @@ Todos son permanentes mientras estén equipados.
 
 ## 24. Objetivos y salas especiales
 
-**CONFIRMADO.** Cada partida utiliza dos objetivos distintos, seleccionados de forma aleatoria de un catálogo numerado. El catálogo inicial contiene diez objetivos, identificados del **1 al 10**. El sistema debe permitir ampliar el catálogo con nuevos objetivos en el futuro sin tener que modificar la estructura general ni limitarse permanentemente a diez entradas. La selección para una partida debe evitar que se asigne el mismo objetivo a ambas etapas.
+**CONFIRMADO.** Al inicio de cada partida se seleccionan aleatoriamente dos entradas distintas del catálogo completo de objetivos habilitados, sin reemplazo. El catálogo inicial contiene diez entradas, identificadas del **1 al 10**, y puede ampliarse en el futuro sin modificar la estructura general ni imponer un límite rígido. Una misma entrada nunca puede asignarse a las dos etapas de una misma partida. Los números identifican entradas del catálogo; no determinan si una entrada será Objetivo I u Objetivo II.
+
+**Secuencia de activación de los dos objetivos:**
+- Ambos resultados de la selección quedan asignados desde el inicio de la partida, pero no están activos simultáneamente.
+- El Objetivo I está activo durante los turnos 1–6. Solo él admite las interacciones de su sala y se muestra como objetivo vigente en la Cámara del Juez; solo sus hitos pueden registrar progreso.
+- Al finalizar el turno 6 se comprueba el estado del Objetivo I y se aplican todos los resultados que correspondan. Después se desactiva el Objetivo I y se activa el Objetivo II, antes de comenzar el turno 7.
+- El Objetivo II está activo durante los turnos 7–12. Solo él admite las interacciones de su sala y se muestra como objetivo vigente en la Cámara del Juez; solo sus hitos pueden registrar progreso. Las acciones realizadas durante los turnos 1–6 no cuentan retroactivamente para el Objetivo II.
+- Al finalizar el turno 12 se comprueba el estado del Objetivo II y se aplican todos los resultados que correspondan. Después se desactiva el Objetivo II. El turno 13 comienza con ambos objetivos desactivados y, tras esa transición, se invoca al Juez.
+- La evaluación, las recompensas, las penalizaciones y los cambios de activación de cada límite de etapa se resuelven una sola vez, aunque se reintente una transición técnica.
+
 
 Cada objetivo se define mediante la siguiente estructura común:
 
@@ -1542,13 +1614,19 @@ Cada objetivo se define mediante la siguiente estructura común:
 6. **Marcadores de estados.** Indicadores que reflejan automáticamente los hitos o estados relevantes del objetivo. Cada objetivo define sus propios marcadores y las condiciones que los activan.
 7. **Interacción al confirmar si se cumplió el objetivo al llegar al límite de tiempo.**
 
-La estructura es común, pero el contenido y las mecánicas son particulares de cada objetivo. Cada uno puede tener diferentes condiciones, estados, pasos, costes, recompensas y, cuando corresponda, guardianes o enemigos de élite. La aplicación debe admitir una cantidad variable de pasos y estados; no se debe imponer una secuencia idéntica a todos.
+La estructura es común, pero el contenido y las mecánicas son particulares de cada entrada del catálogo. Cada una puede ocupar cualquiera de los dos roles de etapa y conserva sus condiciones, estados, pasos, costes, recompensas y, cuando corresponda, guardianes o enemigos de élite. La aplicación debe admitir una cantidad variable de pasos y estados; no se debe imponer una secuencia idéntica a todos.
 
-El nombre de la sala que contiene un objetivo debe resolverse a partir de la sala vinculada a ese objetivo en la partida actual. No se debe codificar una sala fija para todos los objetivos ni asumir que el nombre de la sala depende exclusivamente de que el objetivo esté en la primera o segunda etapa.
+**Asignación de roles y salas en cada partida:** la primera entrada seleccionada ocupa el rol **Objetivo I**, está activa durante los turnos 1–6 y se vincula a la **Sala de Presagios**. La segunda entrada seleccionada ocupa el rol **Objetivo II**, está activa durante los turnos 7–12 y se vincula a la **Sala de Adivinación**. Esta asignación de sala depende del rol de etapa, no del número o nombre de la entrada del catálogo. El nombre de la sala vinculada a cada entrada debe resolverse desde la asignación concreta de la partida.
 
 **Regla de información oculta:** los nombres narrativos de las salas pueden aparecer en los textos visibles para el jugador, pero ningún texto, mensaje, consulta o elemento de interfaz debe revelar su ubicación física, coordenadas, posición concreta o lugar dentro de la distribución de la mazmorra. El jugador debe descubrirlas mediante la exploración. Esta restricción también se aplica a la ubicación de objetivos, reliquias y otras habitaciones especiales.
 
-### 24.1. Objetivo 1 — Recuperar la Reliquia Perdida
+**Resolución y caducidad de cada objetivo — CONFIRMADO.** Un objetivo solo se considera completado cuando se cumplen **todos** sus objetivos específicos. Si se cumplen todos, se concede la recompensa propia de la entrada del catálogo asignada a esa etapa. Si falta al menos uno, el objetivo se considera fallido y se aplican las consecuencias propias de esa entrada. Cada entrada define sus propias recompensas y consecuencias; no se sustituye ese contenido por una recompensa o penalización genérica.
+
+Al finalizar la actividad de una etapa, se elimina todo el progreso operativo de ese objetivo y desaparecen sus elementos e interacciones. El objetivo permanece en la pestaña **Objetivos** únicamente como **Completado** o **Fallado**. No se puede recuperar ni continuar un objetivo fallido durante la etapa siguiente. La sala física permanece en la mazmorra; lo que caduca es el contenido interactivo del objetivo.
+
+**Comportamiento de las salas al cambiar de etapa — CONFIRMADO.** Al finalizar el turno 6, la Sala de Presagios deja de permitir la interacción del Objetivo I y, al consultarla, muestra exactamente: «Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.» Si la Sala de Adivinación se descubre antes de activarse el Objetivo II, muestra exactamente: «Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.» Al activarse el Objetivo II al comienzo de su ventana (turno 7), la Sala de Adivinación ofrece la interacción normal definida por la entrada del catálogo asignada a Objetivo II. Cuando ese objetivo finaliza al terminar el turno 12, sus elementos e interacciones también desaparecen. No se define un mensaje posterior específico para la Sala de Adivinación; no debe inventarse uno.
+
+### 24.1. Entrada de catálogo 1 — Recuperar la Reliquia Perdida
 
 **Nombre:** Recuperar la Reliquia Perdida.
 
@@ -1609,11 +1687,11 @@ La penalización mecánica por incumplimiento se aplica exclusivamente conforme 
 
 **Estados mínimos que debe distinguir el sistema:** reliquia no encontrada/no transportada; reliquia encontrada y transportada; reliquia entregada y objetivo completado. La reliquia no puede recogerse, entregarse ni convertirse en experiencia más de una vez.
 
-### 24.2. Objetivo 2 — El destino roto
+### 24.2. Entrada de catálogo 2 — El destino roto
 
 **Nombre:** El destino roto.
 
-**Sala vinculada:** la Sala de Adivinación es la Sala de Objetivo de este objetivo. Cuando el Objetivo 2 esté activo, esta es la sala con la que el jugador interactuará para consultar los hitos y rendir respetos al predecesor.
+**Sala vinculada:** depende del rol que esta entrada ocupe en la partida. Si se selecciona como Objetivo I, la sala vinculada es la Sala de Presagios; si se selecciona como Objetivo II, la sala vinculada es la Sala de Adivinación. La interacción descrita a continuación se habilita únicamente durante la etapa en que esta entrada esté activa.
 
 **Descripción:**
 
@@ -1798,7 +1876,7 @@ La penalización por incumplimiento se aplica una sola vez conforme a la regla c
 - El Objetivo 3 es **Los ecos del destino**, definido en la sección 24.3.
 - El Objetivo 4 es **El camino de los hilos**, definido en la sección 24.4.
 - Los objetivos 5 al 10 quedan pendientes de diseño.
-- Los objetivos se seleccionan aleatoriamente para las dos etapas de una partida, sin repetir el mismo objetivo dentro de esa partida.
+- Se seleccionan dos entradas distintas del catálogo completo, aleatoriamente y sin reemplazo. La primera ocupa el rol Objetivo I y se vincula a la Sala de Presagios; la segunda ocupa el rol Objetivo II y se vincula a la Sala de Adivinación. Los números del catálogo no fijan los roles ni las salas.
 - El catálogo debe admitir que se incorporen objetivos adicionales en el futuro. La selección aleatoria debe trabajar con los objetivos disponibles y habilitados, no depender de un límite rígido de diez.
 - Cada objetivo debe definir sus condiciones de cumplimiento, pasos/estados, interacciones, plazo, recompensa y enemigos especiales, si los incluye.
 - La aplicación debe admitir objetivos con distinta cantidad de pasos y diferentes estados internos.
@@ -1875,11 +1953,18 @@ Al terminar el plazo del objetivo, la partida registra automáticamente si se cu
 
 Por tanto, adquirir un fragmento cuesta 5 XP en total: 2 XP por consultar y 3 XP por aprenderlo. Rechazar los tres fragmentos cuesta 2 XP.
 
-**PENDIENTE DE DISEÑAR:** catálogo de fragmentos, sus nombres, descripciones, efectos y posibles reglas de combinación/progresión. No inventar fragmentos ni sus efectos hasta que se diseñen y confirmen.
+**Catálogo y suministro aleatorio de fragmentos (definición provisional validada)**
+- Al inicio de la partida, todos los fragmentos disponibles del catálogo se mezclan para formar la pila principal de fragmentos. Cada fragmento aparece una sola vez en esta pila; no se crean duplicados artificiales.
+- Cuando el jugador confirma una consulta pagando 2 XP, se revelan hasta tres fragmentos de la pila principal. Las opciones de una misma consulta son distintas entre sí y permanecen fijas mientras el jugador las examina.
+- El jugador puede adquirir como máximo uno de los fragmentos mostrados, pagando 3 XP adicionales. El fragmento adquirido se equipa en el espacio libre más a la izquierda y queda retirado del suministro durante el resto de la partida.
+- Todos los fragmentos mostrados que no sean adquiridos pasan a la pila de descarte, tanto si el jugador adquiere uno como si rechaza los tres. El coste de consulta de 2 XP no se devuelve.
+- Cuando la pila principal se agota, se baraja la pila de descarte y se convierte en la nueva pila principal. Los fragmentos ya adquiridos nunca regresan a las pilas.
+- Si quedan menos de tres fragmentos disponibles en la pila principal, se muestran todos los que queden; no se repiten fragmentos para completar tres opciones.
+- El catálogo actual comprende once fragmentos con definiciones provisionales validadas individualmente. El catálogo puede ampliarse en futuras versiones; cualquier fragmento nuevo debe pasar por revisión y aprobación antes de incorporarse. Esta validación del catálogo no convierte automáticamente sus efectos provisionales en reglas definitivas.
 
 ### 25.5. Otras interacciones de la Cámara
 
-La Cámara del Juez también es el lugar al que se devuelve la reliquia del primer objetivo. La entrega debe actualizar el estado del objetivo y de la reliquia. Cualquier coste o requisito adicional de esa interacción que no esté confirmado permanece pendiente de precisión.
+La Cámara del Juez también es el lugar al que se devuelve la reliquia cuando la entrada de catálogo «Recuperar la Reliquia Perdida» está asignada y activa. La entrega debe actualizar el estado de esa entrada y de la reliquia. Cualquier coste o requisito adicional de esa interacción que no esté confirmado permanece pendiente de precisión.
 
 La Cámara debe permitir volver al menú principal de sus interacciones después de cerrar una consulta. Cada interacción debe estar disponible únicamente cuando corresponda al estado real de la partida.
 
@@ -2030,11 +2115,11 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ## 31. Pendientes de precisión
 
-1. (Resuelto en la sección 24.1) Primer objetivo: recuperar la reliquia en la Sala de los Presagios y devolverla a la Cámara del Juez.
+1. (Resuelto en la sección 24.1) Entrada de catálogo «Recuperar la Reliquia Perdida»: recuperar la reliquia en la sala asignada a su rol de etapa y devolverla a la Cámara del Juez.
 2. Diseñar los otros siete objetivos del catálogo inicial de diez, incluyendo sus condiciones, pasos, interacciones, recompensas y posibles guardianes/élites.
 3. (Parcialmente resuelto en la sección 25.6) Primera ficha de Juez: Met Atron. Quedan por diseñar los otros cinco Jueces del catálogo, con sus estadísticas, habilidades, reglas particulares y textos narrativos.
-4. Diseñar y aprobar el catálogo de fragmentos de destino y sus efectos. Se prevé que sean mejoras permanentes del personaje durante la partida (por ejemplo, HP, ataque, daño, movimiento, defensa, regeneración o robo de vida), pero la lista, valores, acumulación, límites y reglas concretas siguen pendientes. La arquitectura debe admitir efectos permanentes tipados y extensibles sin fijar todavía efectos ni estadísticas.
-5. (Resuelto) La Sala de Adivinación es la Sala de Objetivo vinculada al Objetivo 2 — El destino roto. El objetivo interactúa con esa sala para consultar y actualizar sus tres hitos.
+4. (Resuelto provisionalmente en la sección 25.4 y en el bloque de diseño del catálogo) Primera versión del catálogo de fragmentos: once fragmentos revisados individualmente, con efectos provisionales validados por el usuario. El catálogo puede ampliarse en futuras versiones. El sistema de consulta y adquisición, la selección aleatoria de hasta tres opciones, el descarte y la renovación de la pila están definidos en la sección 25.4. La implementación de estos efectos y del flujo de adquisición sigue pendiente; documentar una regla no implica que esté implementada. La arquitectura debe admitir efectos permanentes tipados y extensibles.
+5. (Resuelto) La entrada de catálogo «El destino roto» interactúa con la sala que corresponda a su rol de etapa: Sala de Presagios si ocupa el rol Objetivo I o Sala de Adivinación si ocupa el rol Objetivo II. La interacción consulta y actualiza sus tres hitos.
 6. (Diferido) Guardianes, élites y enemigos especiales quedan fuera del contenido implementado por ahora. Se incorporarán cuando existan objetivos que los generen. La arquitectura de enemigos debe admitir futuras categorías, perfiles, habilidades y fuentes de generación sin incluir actualmente fichas ni reglas inventadas.
 7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
 8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
@@ -2046,12 +2131,19 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ## 32. Por diseñar o confirmar
 
-- Detalles de interfaz y presentación que no cambien reglas.
+**Requisitos de aceptación de interfaz ya confirmados — no son reglas nuevas de juego:**
+- En una recompensa de objeto del Artesano, antes de elegir equipar o descartar, se presenta el objeto nuevo y el objeto actualmente equipado en la misma ranura, con sus propiedades completas y diferencias calculadas de forma legible. La comparación es informativa y no cambia el estado hasta que el jugador confirma una opción.
+- La vista de Objetivos conserva la descripción narrativa aprobada y presenta por separado el progreso, el plazo y el estado. Los saltos de línea se renderizan como párrafos reales; nunca se muestran secuencias literales `\\n`.
+- El registro de acontecimientos dispone de una acción visible para copiar el historial completo, en orden cronológico y desde la fuente real de eventos.
+- La selección de enemigos mantiene identidad de instancia entre peón, indicador de grupo, ficha y detalle, incluso cuando existen enemigos del mismo tipo.
+- La navegación flotante debe ser accesible, responsive y no ocultar controles esenciales. Los textos secundarios, opciones y estados seleccionados deben conservar contraste suficiente.
+
+- Los detalles puramente estéticos no especificados pueden ajustarse durante la implementación, pero deben respetar los requisitos confirmados de contraste, jerarquía, orientación, navegación y adaptación responsive de la sección 2.5.
 - **Implementación del guardado y la carga de partidas:** fuera del alcance de la primera versión. El modelo de estado que deberá conservarse en una futura aplicación queda descrito en `docs/PLAN_TECNICO_IMPLEMENTACION.md`, sección 3.2. La primera versión mantiene la partida solo en memoria durante la sesión y pierde el estado al cerrar o recargar; no debe incorporar persistencia local, perfiles ni carga de partidas.
 - Tratamiento de estados temporales y su duración exacta, cuando se definan.
 - Catálogo de contenido todavía no documentado.
 - Estilo visual de iconos: usar superficies claras detrás de cada icono, con una transparencia leve; mantener la silueta SVG opaca y nítida (negra por defecto, con colores específicos solo donde estén aprobados, como las variantes de esqueletos). El fondo del SVG debe permanecer transparente.
-- Arquitectura extensible de fragmentos: modelar las mejoras permanentes como efectos de dominio tipados y componibles, sin fijar todavía el catálogo ni sus valores.
+- Arquitectura extensible de fragmentos: el catálogo inicial de once fragmentos y sus efectos provisionales validados están definidos en la sección 25.4. La implementación debe aplicar esos efectos mediante operaciones de dominio tipadas y componibles; no se deben inventar efectos, valores ni fragmentos adicionales.
 - Arquitectura extensible de enemigos: admitir futuras familias y proveedores de generación para guardianes y élites vinculados a objetivos, sin implementarlos ni generar contenido provisional.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
 
@@ -2067,4 +2159,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 2.0**
+**Fin del documento maestro — versión de consolidación 2.1 (2027-01-01)**
