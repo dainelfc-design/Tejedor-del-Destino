@@ -3133,7 +3133,7 @@ function renderPendingRoomInteraction(panel){
    if(pendingEnemyCombat){const encounterEnemies=Enemies.getActiveAt(pendingEnemyCombat.roomPosition);if(!encounterEnemies.length){pendingEnemyCombat=null;dungeonMovementBlocked=false}else{pendingEnemyCombat={...pendingEnemyCombat,enemyIds:encounterEnemies.map(item=>item.id),defeatedThisTurn:true};dungeonMovementBlocked=true}}if(!remaining.length)pendingEnemyRoomPositions.delete(enemy.roomPosition);
    pendingEnemyReward={enemyId:enemy.id,enemyName:enemy.name,roomPosition:enemy.roomPosition,status:"choice"};
    EventLog.append("combate","Destino Mortal eliminó a "+enemy.name+" y agotó dos dados.");
-   renderDiceTurn();renderDungeonView();renderEnemyRewardWindow();
+   renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderDungeonView();renderEnemyRewardWindow();
   });
   addAction("Cancelar",cancel,true);
  }else if(state.kind==="force"){
