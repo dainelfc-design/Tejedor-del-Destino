@@ -41,6 +41,8 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
     window.FateweaverDev.show("dungeon");
     window.FateweaverDev.renderDungeonView();
   });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "test-results/dungeon-interface-review-mobile.png", fullPage: true });
 
   const geometry = await page.locator("#dungeon-grid .dungeon-room").evaluateAll(nodes =>
     nodes.map(node => {
@@ -98,6 +100,7 @@ test("Artesano reward inspection shows the new piece and equipped piece before t
   await expect(page.locator(".dwarf-item-comparison")).toContainText("Equipado");
   await expect(page.locator(".dwarf-item-comparison")).toContainText("Nueva");
   await expect(page.locator(".dwarf-stat-deltas")).toContainText("Qué ganas o pierdes");
+  await page.screenshot({ path: "test-results/artesano-equipment-comparison.png", fullPage: true });
 });
 
 test("the activity log offers a complete copy action", async ({ page }) => {
