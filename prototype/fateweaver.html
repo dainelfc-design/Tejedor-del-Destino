@@ -492,6 +492,10 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 
 .dungeon-enemy-card.enemy-token-focus{animation:enemy-token-focus .9s ease-in-out 3}
 @media(prefers-reduced-motion:reduce){.dungeon-enemy-card.enemy-token-focus{animation:none;outline:3px solid #fff;outline-offset:3px}}
+
+#dungeon-grid{transform-origin:center;transition:transform .28s ease}
+#dungeon-grid.is-rotated{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){#dungeon-grid{transition:none}}
 </style>
 
 
