@@ -235,6 +235,7 @@
         start:{x:start.x,y:start.y,position:start.position},
         piles:{top:top.map(card=>card.id),middle:middle.map(card=>card.id),lower:lower.map(card=>card.id)},
         beginMovement,
+        addMovementPoints,
         moveTo,
         getMovementState,
         clearMovementPoints,
