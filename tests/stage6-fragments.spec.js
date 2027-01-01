@@ -185,7 +185,7 @@ test("Inmortal revives once from lethal trap damage and remains equipped but ina
     turn.character.hp = 2;
     turn.character.hp = 2;
     const first = dev.applyPlayerDamage(3, "la prueba de integración");
-    const second = dev.applyPlayerDamage(3, "la segunda prueba");
+    const second = dev.applyPlayerDamage(6, "la segunda prueba");
     return {
       first,
       second,
