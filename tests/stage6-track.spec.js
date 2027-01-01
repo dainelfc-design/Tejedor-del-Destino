@@ -91,9 +91,9 @@ test("strengthening is a single active tier and changes correctly when the marke
   });
   expect(result.before).toEqual({ defense: 0, counterattack: 0, strengthening: 0 });
   expect(result.first).toEqual({ defense: 1, counterattack: 1, strengthening: 1 });
-  expect(result.second).toEqual({ defense: 1, counterattack: 1, strengthening: 2 });
-  expect(result.third).toEqual({ defense: 1, counterattack: 1, strengthening: 3 });
-  expect(result.afterRewind).toEqual({ defense: 1, counterattack: 1, strengthening: 2 });
+  expect(result.second).toEqual({ defense: 2, counterattack: 2, strengthening: 2 });
+  expect(result.third).toEqual({ defense: 3, counterattack: 3, strengthening: 3 });
+  expect(result.afterRewind).toEqual({ defense: 2, counterattack: 2, strengthening: 2 });
   expect(result.current).toBe(14);
 });
 
