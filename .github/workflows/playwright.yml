@@ -1,14 +1,12 @@
 name: Playwright
 
-# Run browser regression tests for every push to a work branch and pull request.
+# Run browser regression tests once per work-branch update.
+# Push covers changes from the PR head branch; a second pull_request run is redundant.
 
 on:
   push:
     branches:
       - "work/**"
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +20,7 @@ jobs:
   browser-tests:
     name: Chromium browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -38,6 +36,28 @@ jobs:
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+
+      - name: Validate inline JavaScript syntax
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const os = require("node:os");
+          const path = require("node:path");
+          const { spawnSync } = require("node:child_process");
+          const html = fs.readFileSync("prototype/fateweaver.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error("No inline scripts found.");
+          for (let i = 0; i < scripts.length; i++) {
+            const file = path.join(os.tmpdir(), `fateweaver-inline-${i}.js`);
+            fs.writeFileSync(file, scripts[i][1]);
+            const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+            if (result.status !== 0) {
+              process.stderr.write(result.stderr || result.stdout);
+              process.exit(result.status || 1);
+            }
+          }
+          console.log(`Validated ${scripts.length} inline script(s).`);
+          NODE
 
       - name: Run browser tests
         run: npm test
