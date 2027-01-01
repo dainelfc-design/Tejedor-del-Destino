@@ -2017,6 +2017,16 @@ const Combat=(()=>{
    }
    defenseResults.push({slot,itemId:id,dieId:die.id,defense,attackBonus});
   }
+  const berserkerBonus=(character.fragments||[]).includes("berserker")
+   ?Math.floor(Math.max(0,Number(character.maxHp||0)-Number(character.hp||0))/3)
+   :0;
+  if(berserkerBonus){
+   weaponResults.forEach(item=>{
+    if(item.mode==="magic")item.pure+=berserkerBonus;
+    else item.attack+=berserkerBonus;
+    item.damage=item.mode==="magic"?item.pure:item.attack;
+   });
+  }
   const hasPhysicalAttack=weaponResults.some(item=>item.mode!=="magic");
   const physicalAttack=weaponResults.filter(item=>item.mode!=="magic").reduce((sum,item)=>sum+item.attack,0);
   const armorAttackBonus=hasPhysicalAttack?defenseResults.reduce((sum,item)=>sum+item.attackBonus,0):0;
