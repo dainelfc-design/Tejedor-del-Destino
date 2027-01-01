@@ -1,0 +1,78 @@
+import { test, expect } from "@playwright/test";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
+
+async function startGame(page) {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption("light-sword");
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = [6, 4, 3, 2, 1][index % 5];
+    });
+    const dungeon = dev.getDungeon();
+    const movement = dungeon.getMovementState().position;
+    const adjacent = dungeon.getPublicMap().filter(cell =>
+      !cell.revealed && dungeon.validOrientations(cell.x, cell.y, movement.x, movement.y).length
+    );
+    adjacent.forEach((cell, index) => {
+      const orientations = dungeon.validOrientations(cell.x, cell.y, movement.x, movement.y);
+      dungeon.reveal(cell.x, cell.y, movement.x, movement.y, orientations[index % orientations.length]);
+      if (index === 0) dev.Enemies.generate(cell.position, "remote");
+    });
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+}
+
+test("the dungeon is the interactive board, with equal rooms and no permanent room viewer", async ({ page }) => {
+  await startGame(page);
+  await expect(page.locator("#dungeon-grid .dungeon-room")).toHaveCount(16);
+  await expect(page.locator("#dungeon-rotate-map")).toBeVisible();
+  await expect(page.locator("#dungeon-viewer-section")).toHaveCount(0);
+  await expect(page.locator("#dungeon-grid .dungeon-player-token")).toBeVisible();
+  await expect(page.locator("#dungeon-grid .dungeon-room-emblem").first()).toBeVisible();
+  await expect(page.locator("#dungeon-active-enemies .dungeon-enemy-card").first()).toBeVisible();
+
+  const geometry = await page.locator("#dungeon-grid .dungeon-room").evaluateAll(nodes =>
+    nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    })
+  );
+  const reference = geometry[0];
+  for (const room of geometry) {
+    expect(Math.abs(room.width - reference.width)).toBeLessThan(1);
+    expect(Math.abs(room.height - reference.height)).toBeLessThan(1);
+    expect(Math.abs(room.width - room.height)).toBeLessThan(1);
+  }
+
+  await page.screenshot({ path: "test-results/dungeon-board-mobile-desktop.png", fullPage: true });
+  await test.info().attach("dungeon-board-visual-check", {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png"
+  });
+});
+
+test("tapping the player pawn opens Objectives and tapping an enemy pawn locates its active card", async ({ page }) => {
+  await startGame(page);
+  await page.locator("#dungeon-grid .dungeon-player-token").click();
+  await expect(page.locator("#view-objectives")).toHaveClass(/active/);
+
+  await page.evaluate(() => window.FateweaverDev.show("dungeon"));
+  const enemyToken = page.locator("#dungeon-grid .dungeon-enemy-token").first();
+  await expect(enemyToken).toBeVisible();
+  await enemyToken.click();
+  await expect(page.locator("#dungeon-active-enemies .dungeon-enemy-card").first()).toHaveClass(/enemy-token-focus/);
+});
