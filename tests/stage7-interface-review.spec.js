@@ -216,10 +216,14 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
   });
   const token = page.locator("#dungeon-grid .dungeon-enemy-token").first();
   await expect(token).toBeVisible();
+  const enemyId = await token.getAttribute("data-enemy-id");
+  const enemyName = (await token.getAttribute("aria-label")).replace(/^Localizar\\s+/, "");
   await token.click();
   await expect(page.locator("#dungeon-grid .dungeon-enemy-token.enemy-token-focus")).toHaveCount(1);
   const enemyCard = page.locator("#dungeon-active-enemies [data-active-enemy-id]");
-  await expect(enemyCard).toContainText("Esqueleto");
+  await expect(enemyCard).toHaveCount(1);
+  await expect(enemyCard).toHaveAttribute("data-active-enemy-id", enemyId);
+  await expect(enemyCard).toContainText(enemyName);
   await expect(enemyCard).toHaveClass(/enemy-token-focus/);
 });
 
