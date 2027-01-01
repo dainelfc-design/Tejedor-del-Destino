@@ -1678,7 +1678,7 @@ function renderCharacterTab(){
  if(!entries.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No hay bonificaciones ni efectos activos en este momento.";effects.append(empty)}
  else entries.forEach(value=>{const item=document.createElement("div");item.className="effect-entry";item.textContent=value;effects.append(item)});
 }
-const OBJECTIVE_TRACK_EVENTS=Object.freeze(["—","✚","—","⚔","—","⬆","—","✚","—","⚔","—","⬆","♛","✚","⬆","⚔","✚","⚔","✚","⚔"]);
+const OBJECTIVE_TRACK_EVENTS=Object.freeze(Array.from({length:20},(_,index)=>{const event=Track.eventFor(index+1);return event==="generation"?"✚":event==="activation"?"⚔":event.startsWith("strengthening-")?"⬆":event==="judge-generation"?"♛":"—"}));
 function renderObjectivesTab(){
  const root=document.getElementById("objective-track");if(!root)return;root.replaceChildren();
  const stages=[{name:"Etapa I",start:1,end:6},{name:"Etapa II",start:7,end:12},{name:"Etapa III",start:13,end:18}];if(activeTrack?.timeExtended)stages.push({name:"Extensión del Tiempo",start:19,end:20});const labels={"—":"Sin evento","✚":"Generación","⚔":"Activación","⬆":"Fortalecimiento","♛":"Generación del Juez"};
