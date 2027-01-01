@@ -496,6 +496,7 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 #dungeon-grid{transform-origin:center;transition:transform .28s ease}
 #dungeon-grid.is-rotated{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){#dungeon-grid{transition:none}}
+.log-copy-quick{min-height:34px;padding:6px 9px;font-size:.78rem;white-space:nowrap;border-color:#8ba6c5;color:#eaf3ff}@media(max-width:520px){.log-copy-quick{font-size:.68rem;padding:5px 7px;min-height:30px}}
 </style>
 
 
@@ -519,7 +520,7 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
     <button type="button" class="theme-option" data-theme-choice="gold"><i class="theme-swatch swatch-gold"></i>Dorado</button>
    </div>
   </div>
-  <details class="log-control" id="event-log-panel"><summary>☷ Registro</summary><div class="log-menu"><div class="log-menu-title">Registro de interacciones</div><button id="copy-event-log" type="button" class="secondary log-copy-button">Copiar registro completo</button><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details>
+  <details class="log-control" id="event-log-panel"><summary>☷ Registro</summary><div class="log-menu"><div class="log-menu-title">Registro de interacciones</div><button id="copy-event-log" type="button" class="secondary log-copy-button">Copiar registro completo</button><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details><button id="copy-event-log-quick" type="button" class="secondary log-copy-quick" title="Copiar el registro completo para compartirlo">Copiar registro</button>
  </div>
 </header>
 <div class="window" id="setup-window"><div class="topbar"><div class="chapter" id="setup-chapter">LA PRUEBA · PREPARACIÓN</div><div class="progress" aria-label="Progreso de preparación"><span class="step active" data-progress-step="0" title="Introducción"></span><span class="step" data-progress-step="1" title="Raza"></span><span class="step" data-progress-step="2" title="Equipo"></span><span class="step" data-progress-step="3" title="Revisión"></span></div></div><div class="content" id="setup-views"><section id="view-intro" class="panel active" aria-hidden="false"><h2>La prueba del destino</h2><p>Todos los Fateweaver afrontan una prueba al alcanzar la mayoría de edad. Para desligarse de su destino y aspirar a una existencia superior, adoptan un cuerpo mortal y recorren una mazmorra donde otros vástagos se enfrentaron antes a su destino. Algunos superaron la prueba; otros quedaron atrapados en ella. Ahora ha llegado tu turno de tejer tu propia obra.</p><div class="actions"><button id="continue-intro">Continuar</button></div></section>
@@ -1911,7 +1912,7 @@ document.querySelectorAll("[data-dungeon-section]").forEach(button=>button.addEv
 let activeDungeon=null;let lastRenderedPlayerPosition=null;
 document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;activeTrack=Track.createState();pendingTrapActivation=null;disabledDungeonTraps=new Set();pendingRoomInteraction=null;pendingEnemyRoomPositions=new Set();pendingEnemyCombat=null;Enemies.reset();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;applyStartOfTurnMovementBonus(activeTurn);EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
-document.getElementById("copy-event-log")?.addEventListener("click",copyCompleteEventLog);
+document.getElementById("copy-event-log")?.addEventListener("click",copyCompleteEventLog);document.getElementById("copy-event-log-quick")?.addEventListener("click",copyCompleteEventLog);
 
 let activeTrack=Track.createState();let activeTurn=null;const selectedDiceForUI=new Set();let diceAnimationRunning=false;
 function animateDiceAction(diceIds,action){
