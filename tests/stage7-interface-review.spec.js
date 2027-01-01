@@ -33,6 +33,24 @@ test("confirming dice combinations enters the dungeon and keeps turn actions the
   expect(await page.locator("#turn-racial").evaluate(node => node.parentElement.id)).toBe("dungeon-turn-controls");
 });
 
+test("the dungeon view can be rotated without changing the logical map", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTurn().phase = "actions";
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  const grid = page.locator("#dungeon-grid");
+  const before = await grid.evaluate(node => getComputedStyle(node).transform);
+  await page.getByRole("button", { name: /Girar vista/ }).click();
+  await expect(grid).toHaveClass(/is-rotated/);
+  await expect(page.locator("#dungeon-rotate-map")).toHaveAttribute("aria-pressed", "true");
+  const after = await grid.evaluate(node => getComputedStyle(node).transform);
+  expect(after).not.toBe(before);
+  await expect(grid.locator(".dungeon-room")).toHaveCount(16);
+});
+
 test("dungeon grid cells have equal dimensions and revealed rooms show their oriented exits", async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => {
