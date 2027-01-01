@@ -1049,10 +1049,10 @@ const Dice=(()=>{
    const prepared=Equipment.prepareEquipmentChange(character,patch);
    if(prepared.decision_required){state.pendingDwarfEquipmentChange=prepared;state.pendingDwarfItem=itemId;state.pendingDwarfItemOptions=deckOptions;return prepared}
    if(!prepared.ok)return prepared;
-   if(source==="deck"){prepared.value.deck.splice(0,deckOptions.length);deckOptions.filter(id=>id!==itemId).forEach(id=>{if(!prepared.value.discard.includes(id))prepared.value.discard.push(id)})}
+   if(source==="deck"){prepared.value.deck=prepared.value.deck.filter(id=>!deckOptions.includes(id));deckOptions.filter(id=>id!==itemId).forEach(id=>{if(!prepared.value.discard.includes(id))prepared.value.discard.push(id)})}
    state.character=prepared.value;state.pendingRacialReward=false;return Result.ok({action:"equip",itemId,examined:deckOptions,character:state.character})
   },
-  confirmDwarfAccessoryDiscard(state,accessoryId){if(!state.pendingDwarfEquipmentChange)return Result.fail("NO_ACCESSORY_DECISION","No hay una decisión de accesorio pendiente.");const result=Equipment.confirmAccessoryDiscard(state.pendingDwarfEquipmentChange,accessoryId);if(!result.ok)return result;const options=state.pendingDwarfItemOptions||[],chosen=state.pendingDwarfItem;if(options.length){result.value.deck.splice(0,options.length);options.filter(id=>id!==chosen).forEach(id=>{if(!result.value.discard.includes(id))result.value.discard.push(id)})}state.character=result.value;state.pendingDwarfEquipmentChange=null;state.pendingDwarfItem=null;state.pendingDwarfItemOptions=null;state.pendingRacialReward=false;return Result.ok(state.character)},
+  confirmDwarfAccessoryDiscard(state,accessoryId){if(!state.pendingDwarfEquipmentChange)return Result.fail("NO_ACCESSORY_DECISION","No hay una decisión de accesorio pendiente.");const result=Equipment.confirmAccessoryDiscard(state.pendingDwarfEquipmentChange,accessoryId);if(!result.ok)return result;const options=state.pendingDwarfItemOptions||[],chosen=state.pendingDwarfItem;if(options.length){result.value.deck=result.value.deck.filter(id=>!options.includes(id));options.filter(id=>id!==chosen).forEach(id=>{if(!result.value.discard.includes(id))result.value.discard.push(id)})}state.character=result.value;state.pendingDwarfEquipmentChange=null;state.pendingDwarfItem=null;state.pendingDwarfItemOptions=null;state.pendingRacialReward=false;return Result.ok(state.character)},
 
   spend(state,ids){if(state.phase!=="actions")return Result.fail("INVALID_PHASE","No estás en la fase de acciones.");if(state.pendingRacialChoice||state.pendingRacialReward||state.pendingDwarfEquipmentChange||state.pendingGnomeDice.length)return Result.fail("RACIAL_RESOLUTION_PENDING","Resuelve primero la habilidad racial pendiente.");if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)return Result.fail("INVALID_DICE_SELECTION","Selecciona uno o más dados distintos.");const selected=ids.map(id=>state.dice.find(d=>d.id===id));if(selected.some(d=>!d||d.status!=="available"))return Result.fail("DICE_UNAVAILABLE","Todos los dados seleccionados deben estar disponibles.");selected.forEach(d=>d.status="exhausted");return Result.ok(selected.map(d=>d.id))}
  };
@@ -1191,10 +1191,10 @@ const Track=(()=>{
   }
   function resolveStageObjective(state,stage,character){
    if(!state||![1,2].includes(stage)||!character)return Result.fail("INVALID_OBJECTIVE_RESOLUTION","No se puede resolver el objetivo de esta etapa.");
-   const expectedTurn=stage===1?6:12,actualTurn=state.turnCounter??state.currentTurn;
-   if(actualTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se resuelve al finalizar el turno 6 o 12 de su etapa.");
    const previous=state.objectiveResults?.[stage];
    if(previous)return Result.ok({...previous,alreadyResolved:true,penaltyApplied:false});
+   const expectedTurn=stage===1?6:12,actualTurn=state.turnCounter??state.currentTurn;
+   if(actualTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se resuelve al finalizar el turno 6 o 12 de su etapa.");
    const objectiveId=objectiveIdForStage(state,stage),progress=state.objectiveProgress?.["stage"+stage];
    if(!progress)return Result.fail("INVALID_OBJECTIVE_PROGRESS","No existe el progreso de esta etapa.");
    let completed=false,experienceAwarded=0,relicConsumed=false;
@@ -1225,7 +1225,7 @@ const Track=(()=>{
    state.judgeSummoned=true;return Result.ok({alreadySummoned:false});
   }
   function markJudgeDefeated(state){if(!state.judgeSummoned)return Result.fail("JUDGE_NOT_SUMMONED","El Juez todavía no ha sido convocado.");if(state.judgeDefeated)return Result.ok({victory:true,alreadyDefeated:true});state.judgeDefeated=true;return Result.ok({victory:true,alreadyDefeated:false})}
-  function normalEnemyBonus(state){const active=strengtheningFor(state.currentTurn)>0;return{defense:active?1:0,counterattack:active?1:0,strengthening:strengtheningFor(state.currentTurn)}}
+  function normalEnemyBonus(state){const strengthening=strengtheningFor(state.currentTurn);return{defense:strengthening,counterattack:strengthening,strengthening}}
   return Object.freeze({objectiveCatalog,selectObjectives,createState,inspect,turnInfo,preparationSteps,eventFor,objectiveStageFor,strengtheningFor,advance,rewind,objectiveIdForStage,roomKindForStage,stageForRoomKind,isStageActive,recordRelicFound,recordRelicDelivered,recordObjective2Milestone,recordPredecessorRespects,recordObjective3Echo,deliverObjective3Echoes,recordObjective4RoomVisit,completeObjective4Journey,resolveStageObjective,summonJudge,markJudgeDefeated,normalEnemyBonus});
 })();
 function recordObjective2GameplayMilestone(milestone){
@@ -2309,6 +2309,7 @@ function resolveEnemyReward(choice,itemId=null,slot=null){
   const item=Catalogs.equipment[reward.itemId];if(!item)return Result.fail("UNKNOWN_EQUIPMENT","Pieza desconocida.");
   if(reward.source==="deck"&&Array.isArray(reward.itemOptions)){
    reward.itemOptions.filter(id=>id!==reward.itemId).forEach(id=>{if(!character.discard.includes(id))character.discard.push(id)});
+   if(!character.deck.includes(reward.itemId))character.deck.unshift(reward.itemId);
    reward.itemOptions=[reward.itemId];
   }
   let patch;
