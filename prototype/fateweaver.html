@@ -1070,15 +1070,15 @@ const Track=(()=>{
   function objectiveStageFor(turn){return turn<=6?1:turn<=12?2:3}
   function strengtheningFor(turn){let active=0;strengtheningTurns.forEach((at,index)=>{if(turn>=at)active=index+1});return active}
   function turnInfo(turn){return{turn,event:eventFor(turn),objectiveCheck:null,objectiveStage:objectiveStageFor(turn),strengthening:strengtheningFor(turn)}}
-  function preparationSteps(state){
-   if(!state||!Number.isInteger(state.currentTurn)||state.currentTurn<1||state.currentTurn>(state.timeExtended?20:18))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
-   const info=turnInfo(state.currentTurn),steps=[];
+  function preparationSteps(state,turnNumber=state?.currentTurn){
+   if(!state||!Number.isInteger(turnNumber)||turnNumber<1||turnNumber>(state.timeExtended?20:18))return Result.fail("INVALID_TRACK_STATE","El estado del track o el turno de preparación no es válido.");
+   const info=turnInfo(turnNumber),steps=[];
    steps.push({type:"announce-turn",turn:state.currentTurn,event:info.event});
    if(info.event==="generation")steps.push({type:"generate-enemy",turn:state.currentTurn});
    else if(info.event==="activation")steps.push({type:"activate-enemies",turn:state.currentTurn,includeNormal:true,includeJudge:Boolean(state.judgeSummoned&&!state.judgeDefeated&&(state.currentTurn>13||state.judgeActivationStarted))});
    else if(info.event.startsWith("strengthening-"))steps.push({type:"apply-strengthening",turn:state.currentTurn,level:info.strengthening});
    else if(info.event==="judge-generation"&&!state.judgeSummoned)steps.push({type:"summon-judge",turn:state.currentTurn});
-   const judgeActivationDue=Boolean(state.judgeSummoned&&!state.judgeDefeated&&(state.currentTurn>13||state.judgeActivationStarted));
+   const judgeActivationDue=Boolean(state.judgeSummoned&&!state.judgeDefeated&&(turnNumber>13||state.judgeActivationStarted));
    if(judgeActivationDue&&info.event!=="activation")steps.push({type:"activate-enemies",turn:state.currentTurn,includeNormal:false,includeJudge:true});
    return Result.ok(steps);
   }
@@ -1289,8 +1289,6 @@ const TurnFlow=(()=>{
   const nextTurn=Turn.beginNext(turn,turn.character);if(!nextTurn.ok)return nextTurn;
   const advanced=Track.advance(track);if(!advanced.ok)return advanced;
   track.turnCounter=turn.turnNumber+1;
-  const markerInfo=Track.turnInfo(track.currentTurn);
-  nextTurn.value.preparation={...markerInfo,objectiveCheck:false,objectiveStageCheck:false,externalPending:markerInfo.event!=="none",completedSteps:[],resolved:false,processing:false};
   if(nextTurn.value.turnNumber!==track.turnCounter)return Result.fail("TURN_FLOW_DESYNCHRONIZED","El contador de turnos reales no coincide con el siguiente turno.");
   return Result.ok({nextTurn:nextTurn.value,objectiveResolution,trackTurn:track.currentTurn,turnCounter:track.turnCounter});
  }
@@ -1303,7 +1301,7 @@ const TurnFlow=(()=>{
   if(preparation.processing)return Result.fail("PREPARATION_ALREADY_RUNNING","La preparación de este turno ya se está resolviendo.");
   preparation.processing=true;
   preparation.completedSteps=Array.isArray(preparation.completedSteps)?preparation.completedSteps:[];
-  const steps=Track.preparationSteps(track);if(!steps.ok){preparation.processing=false;return steps}
+  const steps=Track.preparationSteps(track,turn.turnNumber);if(!steps.ok){preparation.processing=false;return steps}
   try{
    for(const step of steps.value){
     if(preparation.completedSteps.includes(step.type))continue;
