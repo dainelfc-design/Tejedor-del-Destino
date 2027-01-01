@@ -155,6 +155,136 @@ test("Tejedor grants exactly one additional reroll at the start of each turn", a
   expect(result).toEqual({ first: 3, second: 3 });
 });
 
+test("Explorador prevents only the ambush HP loss and still creates the enemy encounter", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.fragments = ["explorador"];
+    const hp = turn.character.hp;
+    const room = { position: 2, card: { id: "room-07", kind: "enemy", name: "Sala de prueba" } };
+    dev.enterDungeonRoom(room, { newlyRevealed: true });
+    return {
+      hpBefore: hp,
+      hpAfter: turn.character.hp,
+      enemyCount: dev.Enemies.getActiveAt(2).length,
+      encounter: dev.getPendingEnemyCombat()?.roomPosition
+    };
+  });
+  expect(result).toEqual({ hpBefore: 10, hpAfter: 10, enemyCount: 1, encounter: 2 });
+});
+
+test("Inmortal revives once from lethal trap damage and remains equipped but inactive", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.fragments = ["inmortal"];
+    turn.character.hp = 2;
+    dev.enterDungeonRoom({ position: 2, card: { id: "room-10", kind: "trap" } });
+    turn.character.hp = 2;
+    dev.applyTestDamage?.(3);
+    return {
+      hp: turn.character.hp,
+      used: turn.character.inmortalUsed,
+      owned: turn.character.fragments,
+      phase: turn.phase
+    };
+  });
+  expect(result).toEqual({ hp: 2, used: false, owned: ["inmortal"], phase: "actions" });
+});
+
+test("Fragmento del Tiempo extends the real track through turn 20", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.getTurn().character;
+    character.fragments = ["tiempo"];
+    const track = dev.getTrackState();
+    track.currentTurn = 18;
+    track.judgeSummoned = true;
+    track.judgeDefeated = false;
+    const turn18 = dev.Turn.start(character, { turnNumber: 18 }).value;
+    turn18.phase = "ended";
+    const to19 = dev.TurnFlow.advance(track, turn18);
+    const prep19 = to19.ok ? dev.Track.preparationSteps(track) : null;
+    const turn19 = to19.ok ? to19.value.nextTurn : null;
+    if (turn19) turn19.phase = "ended";
+    const to20 = turn19 ? dev.TurnFlow.advance(track, turn19) : null;
+    const prep20 = to20?.ok ? dev.Track.preparationSteps(track) : null;
+    const turn20 = to20?.ok ? to20.value.nextTurn : null;
+    if (turn20) turn20.phase = "ended";
+    const final = turn20 ? dev.TurnFlow.advance(track, turn20) : null;
+    return {
+      to19: to19.ok,
+      turn19: turn19?.turnNumber,
+      event19: prep19?.value?.map(step => step.type),
+      to20: to20?.ok,
+      turn20: turn20?.turnNumber,
+      event20: prep20?.value?.map(step => step.type),
+      final: final?.value,
+      track: track.currentTurn
+    };
+  });
+  expect(result.to19).toBe(true);
+  expect(result.turn19).toBe(19);
+  expect(result.event19).toContain("generate-enemy");
+  expect(result.to20).toBe(true);
+  expect(result.turn20).toBe(20);
+  expect(result.event20).toContain("activate-enemies");
+  expect(result.final).toMatchObject({ gameOver: true, outcome: "defeat-time", trackTurn: 20 });
+  expect(result.track).toBe(20);
+});
+
+test("Smith examines up to two new equipment pieces and keeps at most one", async ({ page }) => {
+  await startGame(page);
+  const enemy = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.fragments = ["herrero"];
+    turn.character.deck = ["rapier", "short-bow", "wand"];
+    turn.character.discard = [];
+    const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
+    dev.Enemies.damage(target.id, target.hp - 1);
+    dev.openCombatWindow(target.id);
+    return target.id;
+  });
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.getByRole("button", { name: "Obtener equipo" }).click();
+  const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
+  expect(options).toBe(2);
+  await page.locator('[aria-label="Pieza de equipo de recompensa"]').selectOption("short-bow");
+  await page.locator('[aria-label="Ranura de equipo"]').selectOption("primary");
+  await page.getByRole("button", { name: "Equipar" }).click();
+  const result = await page.evaluate(() => {
+    const c = window.FateweaverDev.getTurn().character;
+    return { primary: c.equipment.primary, deck: c.deck, discard: c.discard };
+  });
+  expect(result).toEqual({ primary: "short-bow", deck: ["wand"], discard: ["rapier"] });
+});
+
+test("Smith and Dwarf Artisan examine three new pieces but may keep only one", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.raceId = "dwarf";
+    turn.character.fragments = ["herrero"];
+    turn.character.deck = ["rapier", "short-bow", "wand", "longbow"];
+    const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
+    dev.Enemies.damage(target.id, target.hp - 1);
+    dev.openCombatWindow(target.id);
+  });
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.getByRole("button", { name: "Obtener equipo" }).click();
+  const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
+  expect(options).toBe(3);
+});
+
 test("rejecting an offer discards all shown fragments and does not refund consultation XP", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
