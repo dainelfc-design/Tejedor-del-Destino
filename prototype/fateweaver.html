@@ -1289,6 +1289,8 @@ const TurnFlow=(()=>{
   const nextTurn=Turn.beginNext(turn,turn.character);if(!nextTurn.ok)return nextTurn;
   const advanced=Track.advance(track);if(!advanced.ok)return advanced;
   track.turnCounter=turn.turnNumber+1;
+  const markerInfo=Track.turnInfo(track.currentTurn);
+  nextTurn.value.preparation={...markerInfo,objectiveCheck:false,objectiveStageCheck:false,externalPending:markerInfo.event!=="none",completedSteps:[],resolved:false,processing:false};
   if(nextTurn.value.turnNumber!==track.turnCounter)return Result.fail("TURN_FLOW_DESYNCHRONIZED","El contador de turnos reales no coincide con el siguiente turno.");
   return Result.ok({nextTurn:nextTurn.value,objectiveResolution,trackTurn:track.currentTurn,turnCounter:track.turnCounter});
  }
@@ -1301,7 +1303,7 @@ const TurnFlow=(()=>{
   if(preparation.processing)return Result.fail("PREPARATION_ALREADY_RUNNING","La preparación de este turno ya se está resolviendo.");
   preparation.processing=true;
   preparation.completedSteps=Array.isArray(preparation.completedSteps)?preparation.completedSteps:[];
-  const steps=Track.preparationSteps(track,turn.turnNumber);if(!steps.ok){preparation.processing=false;return steps}
+  const steps=Track.preparationSteps(track);if(!steps.ok){preparation.processing=false;return steps}
   try{
    for(const step of steps.value){
     if(preparation.completedSteps.includes(step.type))continue;
