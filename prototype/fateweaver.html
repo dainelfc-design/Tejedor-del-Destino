@@ -1973,7 +1973,7 @@ function finishTurnEndUI(extraNotice=""){
  }
  if(preparation.value.defeat)return;
  if(preparation.value.steps.includes("generate-enemy"))message+=" El evento del track ha generado un enemigo en la Cámara del Juez.";
- if(preparation.value.steps.includes("summon-judge"))message+=" Met Atron ha sido convocado. No se moverá ni atacará durante este turno.";
+ if(preparation.value.steps.includes("summon-judge"))message+=" Met Atron ha sido convocado. No se moverá ni atacará durante este turno. «Puedes correr, esconderte y gritar todo lo que quieras... No saldrás de aquí.»";
  if(preparation.value.steps.includes("activate-enemies"))message+=" Las entidades hostiles activas han resuelto su activación.";
  if(preparation.value.steps.includes("apply-strengthening"))message+=" El fortalecimiento "+activeTurn.preparation.strengthening+" está activo.";
  document.getElementById("turn-notice").textContent=message;
