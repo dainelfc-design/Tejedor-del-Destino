@@ -779,6 +779,80 @@ test("turn 13 preparation summons Met Atron once and unlocks the initial roll", 
   expect(result.rolled).toBe(true);
 });
 
+test("Inmortal interrupts a lethal multi-enemy activation during turn preparation", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.fragments = ["inmortal"];
+    turn.character.hp = 1;
+    const track = dev.getTrackState();
+    track.currentTurn = 16;
+    track.turnCounter = 16;
+    track.judgeSummoned = true;
+    track.judgeActivationStarted = true;
+    dev.generateTrackJudge();
+    const position = dev.getDungeon().getMovementState().position.position;
+    dev.Enemies.generate(position, "remote");
+    dev.Enemies.generate(position, "remote");
+    Object.assign(turn, dev.Turn.start(turn.character, { turnNumber: 16 }).value);
+    turn.character.hp = 1;
+    const prepared = dev.TurnFlow.prepare(track, turn);
+    return {
+      ok: prepared.ok,
+      defeat: prepared.value?.defeat,
+      hp: turn.character.hp,
+      used: turn.character.inmortalUsed,
+      phase: turn.phase,
+      resolved: turn.preparation.resolved,
+      completed: turn.preparation.completedSteps
+    };
+  });
+  expect(result.ok).toBe(true);
+  expect(result.defeat).toBe(false);
+  expect(result.hp).toBe(5);
+  expect(result.used).toBe(true);
+  expect(result.phase).toBe("preparation");
+  expect(result.resolved).toBe(true);
+  expect(result.completed).toContain("activate-enemies");
+});
+
+test("lethal multi-enemy activation during preparation ends the game without Inmortal", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.fragments = [];
+    turn.character.hp = 1;
+    const track = dev.getTrackState();
+    track.currentTurn = 16;
+    track.turnCounter = 16;
+    track.judgeSummoned = true;
+    track.judgeActivationStarted = true;
+    dev.generateTrackJudge();
+    const position = dev.getDungeon().getMovementState().position.position;
+    dev.Enemies.generate(position, "remote");
+    dev.Enemies.generate(position, "remote");
+    Object.assign(turn, dev.Turn.start(turn.character, { turnNumber: 16 }).value);
+    turn.character.hp = 1;
+    const prepared = dev.TurnFlow.prepare(track, turn);
+    return {
+      ok: prepared.ok,
+      defeat: prepared.value?.defeat,
+      hp: turn.character.hp,
+      phase: turn.phase,
+      outcome: turn.outcome,
+      resolved: turn.preparation.resolved
+    };
+  });
+  expect(result.ok).toBe(true);
+  expect(result.defeat).toBe(true);
+  expect(result.hp).toBe(0);
+  expect(result.phase).toBe("ended");
+  expect(result.outcome).toBe("defeat");
+  expect(result.resolved).toBe(true);
+});
+
 test("rewind destinations repeat generation and strengthening while the Judge summon stays unique", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
