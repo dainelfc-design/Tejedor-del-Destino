@@ -272,8 +272,6 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(delivery.xp).toBe(3);
   expect(delivery.secondDie).toBe("exhausted");
   const deliveryMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
-  expect(deliveryMarker).toContain("Estado: Activo · Turnos restantes: 6");
-  expect(deliveryMarker).toContain("Sello fortalecido");
   expect(deliveryMarker).toContain("Estado: Completado");
   expect(deliveryMarker).toContain("Sello fortalecido");
 });

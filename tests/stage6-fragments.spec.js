@@ -275,7 +275,7 @@ test("Revertir el destino repeats a generation event at the destination space", 
   await page.getByRole("button", { name: "Confirmar Revertir el destino" }).click();
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
-    const chamber = dev.getDungeon().getPublicMap().find(cell=>cell.card.kind==="judge");
+    const chamber = dev.getDungeon().getPublicMap().find(cell=>cell.card?.kind==="judge");
     const enemies = dev.Enemies.getActive();
     return {
       marker: dev.getTrackState().currentTurn,
