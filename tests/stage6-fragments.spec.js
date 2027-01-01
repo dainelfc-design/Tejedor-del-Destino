@@ -239,6 +239,10 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
     const dev = window.FateweaverDev;
     const character = dev.getTurn().character;
     character.fragments = ["tiempo"];
+    dev.renderObjectivesTab();
+    const earlyVisibleTrackCells = document.querySelectorAll("#objective-track .objective-turn").length;
+    const earlyExtensionVisible = document.querySelector("#objective-track")?.textContent.includes("Extensión del Tiempo");
+    const earlyHeader = document.getElementById("objective-track-description")?.textContent || "";
     const track = dev.getTrackState();
     track.currentTurn = 18;
     track.judgeSummoned = true;
@@ -263,6 +267,9 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
       event19: prep19?.value?.map(step => step.type),
       visibleTrackCells,
       extensionVisible,
+      earlyVisibleTrackCells,
+      earlyExtensionVisible,
+      earlyHeader,
       to20: to20?.ok,
       turn20: turn20?.turnNumber,
       event20: prep20?.value?.map(step => step.type),
@@ -273,6 +280,9 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
   expect(result.to19).toBe(true);
   expect(result.turn19).toBe(19);
   expect(result.event19).toContain("generate-enemy");
+  expect(result.earlyVisibleTrackCells).toBe(20);
+  expect(result.earlyExtensionVisible).toBe(true);
+  expect(result.earlyHeader).toContain("20 turnos");
   expect(result.visibleTrackCells).toBe(20);
   expect(result.extensionVisible).toBe(true);
   expect(result.to20).toBe(true);

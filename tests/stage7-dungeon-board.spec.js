@@ -125,3 +125,40 @@ test("room context closes with Escape and restores focus to the opening room", a
   const focusedPosition = await page.evaluate(() => document.activeElement?.getAttribute("data-position"));
   expect(focusedPosition).toBe(position);
 });
+
+test("a connected revealed room can be consulted without confirming movement", async ({ page }) => {
+  await startGame(page);
+  const targetPosition = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const current = dev.getDungeon().getMovementState().position;
+    const target = dev.getDungeon().getPublicMap().find(cell =>
+      cell.revealed && cell.position !== current.position && dev.Enemies.getActiveAt(cell.position).length === 0
+    );
+    return target?.position ?? null;
+  });
+  expect(targetPosition).not.toBeNull();
+  const target = page.locator(`#dungeon-grid [data-position="${targetPosition}"]`);
+  await target.click();
+  await expect(page.locator("#dungeon-start-movement")).toContainText("Confirmar movimiento");
+  await target.click();
+  await expect(page.locator("#dungeon-room-context")).toBeVisible();
+  await expect(page.locator("#dungeon-room-details")).toContainText("Habitación seleccionada · Consulta");
+  await expect(page.locator("#dungeon-room-context button")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
+  await expect(page.locator("#dungeon-start-movement")).toContainText("Confirmar movimiento");
+});
+
+test("room surfaces keep centered radial gradients without texture layers or inset shading", async ({ page }) => {
+  await startGame(page);
+  const style = await page.locator("#dungeon-grid .current-room").evaluate(element => ({
+    background: getComputedStyle(element).backgroundImage,
+    shadow: getComputedStyle(element).boxShadow,
+    innerShadow: getComputedStyle(element, "::before").boxShadow
+  }));
+  expect(style.background).toContain("radial-gradient");
+  expect(style.background).not.toContain("repeating-linear-gradient");
+  expect(style.background).toContain("50% 50%");
+  expect(style.shadow).toBe("none");
+  expect(style.innerShadow).toBe("none");
+});

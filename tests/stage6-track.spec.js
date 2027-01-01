@@ -1295,7 +1295,7 @@ test("Path of Threads fails if the route is not completed at its deadline", asyn
 });
 
 
-test("Path of Threads adds movement only to red and blue dice without changing green armor rules", async ({ page }) => {
+test("Path of Threads adds one movement point to every die and preserves green armor reduction", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dungeon = window.FateweaverDev.getDungeon();
@@ -1309,7 +1309,26 @@ test("Path of Threads adds movement only to red and blue dice without changing g
     const reducedGreen = dungeon.beginMovement("green", { greenReduced: true, threadPathBonus: true });
     return { red: red.added, blue: blue.added, green: green.added, reducedGreen: reducedGreen.added };
   });
-  expect(result).toEqual({ red: 2, blue: 2, green: 2, reducedGreen: 1 });
+  expect(result).toEqual({ red: 2, blue: 2, green: 3, reducedGreen: 2 });
+});
+
+test("Path of Threads appears in the character effects and its movement note explains the green bonus", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev, turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice[0].status = "available";
+    turn.character.journeyMovementBonus = true;
+    dev.renderCharacterTab();
+    dev.renderDungeonView();
+    return {
+      effects: document.getElementById("character-effects")?.textContent || "",
+      note: document.getElementById("dungeon-movement-note")?.textContent || ""
+    };
+  });
+  expect(result.effects).toContain("Camino de los hilos");
+  expect(result.note).toContain("verde: 3");
+  expect(result.note).toContain("2 con armadura reductora");
 });
 
 
@@ -1366,20 +1385,52 @@ test("objectives III and IV also resolve correctly when assigned to stage two", 
 });
 
 
-test("turn preparation snapshots the dice available after the initial roll for the Echoes reward", async ({ page }) => {
+test("initial roll snapshot contains rolled dice but excludes dice exhausted before the roll", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    const turn = dev.Turn.start(character, { turnNumber: 1 }).value;
+    const preExhausted = turn.dice[0].id;
+    turn.dice[0].status = "exhausted";
+    turn.preparation.resolved = true;
+    const rolled = dev.Turn.completePreparation(turn);
+    return {
+      rolled: rolled.ok,
+      snapshot: turn.initialAvailableDiceIds,
+      unassigned: turn.dice.filter(die => die.status === "unassigned").map(die => die.id),
+      preExhausted,
+      preExhaustedStatus: turn.dice[0].status
+    };
+  });
+  expect(result.rolled).toBe(true);
+  expect(result.snapshot).toHaveLength(4);
+  expect(result.snapshot).toEqual(result.unassigned);
+  expect(result.snapshot).not.toContain(result.preExhausted);
+  expect(result.preExhaustedStatus).toBe("exhausted");
+});
+
+test("Echoes reward reactivates only dice exhausted after the initial roll", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const character = dev.Character.create("human").value;
     const turn = dev.Turn.start(character, { turnNumber: 1 }).value;
     turn.preparation.resolved = true;
-    const rolled = dev.Turn.completePreparation(turn);
+    dev.Turn.completePreparation(turn);
+    const eligible = turn.initialAvailableDiceIds[0];
+    turn.dice.find(die => die.id === eligible).status = "exhausted";
+    const preRollExcluded = turn.dice.find(die => !turn.initialAvailableDiceIds.includes(die.id));
+    if (preRollExcluded) preRollExcluded.status = "exhausted";
+    const restored = dev.Dice.reactivateInitialExhausted(turn);
     return {
-      rolled: rolled.ok,
-      snapshot: turn.initialAvailableDiceIds,
-      available: turn.dice.filter(die => die.status === "available").map(die => die.id)
+      eligible,
+      restored: restored.value,
+      eligibleStatus: turn.dice.find(die => die.id === eligible).status,
+      excludedStatus: preRollExcluded?.status
     };
   });
-  expect(result.rolled).toBe(true);
-  expect(result.snapshot).toEqual(result.available);
+  expect(result.restored).toEqual([result.eligible]);
+  expect(result.eligibleStatus).toBe("available");
+  if (result.excludedStatus) expect(result.excludedStatus).toBe("exhausted");
 });
