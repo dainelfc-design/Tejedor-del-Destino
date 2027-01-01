@@ -106,6 +106,41 @@ test("the Life fragment increases maximum HP without healing and cannot be acqui
   expect(result.denied).toEqual({ ok: false, hp: 0, maxHp: 12, xp: 3, owned: [] });
 });
 
+test("Caminante grants one movement point at the start of each turn and the pool expires", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    character.fragments = ["caminante"];
+    const firstTurn = dev.Turn.start(character, { turnNumber: 1 }).value;
+    const dungeon = dev.Dungeon.create();
+    const firstGrant = dungeon.addMovementPoints(firstTurn.startMovementBonus);
+    const afterGrant = dungeon.getMovementState().movementPoints;
+    dungeon.clearMovementPoints();
+    firstTurn.phase = "ended";
+    const secondTurn = dev.Turn.beginNext(firstTurn, character).value;
+    const secondGrant = dungeon.addMovementPoints(secondTurn.startMovementBonus);
+    return {
+      firstBonus: firstTurn.startMovementBonus,
+      firstGrant: firstGrant.added,
+      afterGrant,
+      expired: dungeon.getMovementState().movementPoints === 0,
+      secondBonus: secondTurn.startMovementBonus,
+      secondGrant: secondGrant.added,
+      secondTotal: dungeon.getMovementState().movementPoints
+    };
+  });
+  expect(result).toEqual({
+    firstBonus: 1,
+    firstGrant: 1,
+    afterGrant: 1,
+    expired: true,
+    secondBonus: 1,
+    secondGrant: 1,
+    secondTotal: 1
+  });
+});
+
 test("rejecting an offer discards all shown fragments and does not refund consultation XP", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
