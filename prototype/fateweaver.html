@@ -2149,7 +2149,7 @@ function renderDiceTurn(){
   });
  });
  if(activeTurn.phase==="rerolling"){const reroll=add("Relanzar seleccionados ("+selectedDiceForUI.size+")",()=>{const ids=[...selectedDiceForUI];animateDiceAction(ids,()=>{const r=Dice.reroll(activeTurn,ids);selectedDiceForUI.clear();document.getElementById("turn-notice").textContent=r.ok?(activeTurn.phase==="combinations"?"Has utilizado todos los relances. Elige tus combinaciones.":"Relance realizado.") :r.error.message})});reroll.disabled=selectedDiceForUI.size===0;add("Terminar relances",()=>{Dice.finishRerolls(activeTurn);selectedDiceForUI.clear();document.getElementById("turn-notice").textContent="Elige y confirma tus combinaciones.";renderDiceTurn()},true)}
- if(activeTurn.phase==="combinations")add("Confirmar combinaciones",()=>{const result=Dice.finishCombinations(activeTurn);if(!result.ok){document.getElementById("turn-notice").textContent=result.error.message;return}const effects=activeTurn.racialEffects;let msg="Las combinaciones quedan fijadas. Tu turno continúa en la mazmorra.";if(effects.trapOvercomeModifier)msg+=" Explorador: −1 al requisito para superar trampas.";if(effects.damageReduction)msg+=" Piel Gruesa: −2 al daño recibido.";if(effects.healed)msg+=" Regeneración: recuperas "+effects.healed+" HP.";if(activeTurn.pendingRacialChoice)msg+=" Adaptabilidad requiere elegir ataque o defensa.";if(activeTurn.pendingRacialReward)msg+=" Artesano: tienes una recompensa de equipo pendiente.";if(activeTurn.pendingGnomeDice.length)msg+=" Arcanista: debes modificar los valores de los cinco dados antes de actuar.";document.getElementById("turn-notice").textContent=msg;renderDiceTurn();show("dungeon");renderDungeonView()});
+ if(activeTurn.phase==="combinations")add("Confirmar combinaciones",()=>{const result=Dice.finishCombinations(activeTurn);if(!result.ok){document.getElementById("turn-notice").textContent=result.error.message;return}const effects=activeTurn.racialEffects;let msg="Las combinaciones quedan fijadas. Tu turno continúa en la mazmorra.";if(effects.artisanActivated)msg+=" Artesano activado este turno.";if(effects.trapOvercomeModifier)msg+=" Explorador: −1 al requisito para superar trampas.";if(effects.damageReduction)msg+=" Piel Gruesa: −2 al daño recibido.";if(effects.healed)msg+=" Regeneración: recuperas "+effects.healed+" HP.";if(activeTurn.pendingRacialChoice)msg+=" Adaptabilidad requiere elegir ataque o defensa.";if(activeTurn.pendingRacialReward)msg+=" Tienes una recompensa de equipo de Artesano pendiente.";if(activeTurn.pendingGnomeDice.length)msg+=" Arcanista: debes modificar los valores de los cinco dados antes de actuar.";document.getElementById("turn-notice").textContent=msg;renderDiceTurn();show("dungeon");renderDungeonView()});
  
  if(activeTurn.phase==="actions"){const endButton=add("Finalizar turno",()=>{
   const r=Turn.requestEnd(activeTurn,"voluntary");
@@ -2694,7 +2694,7 @@ function resolveEnemyReward(choice,itemId=null,slot=null){
   if(reward.status==="choice"){
    if(character.deck.length){
     const extra=(character.fragments||[]).includes("herrero")?1:0;
-    const racial=character.raceId==="dwarf"?1:0;
+    const racial=activeTurn.racialEffects?.artisanActivated?1:0;
     const count=Math.min(character.deck.length,1+extra+racial);
     reward.source="deck";reward.itemOptions=character.deck.splice(0,count);reward.itemId=reward.itemOptions[0];reward.status="equip";
    }else if(character.discard.length){reward.source="discard";reward.itemOptions=null;reward.status="equip";reward.itemId=itemId||character.discard[0]}

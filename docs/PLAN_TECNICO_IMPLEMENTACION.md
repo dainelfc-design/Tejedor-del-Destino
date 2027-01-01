@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 3.2 — condición de activación de Artesano del Enano aclarada y corregida en motor/pruebas; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 3.3 — corrección de Artesano en recompensas de enemigo y actualización de resultados CI; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -958,16 +958,20 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 - El bloque conjunto de correcciones de Etapas 6 y 7 está validado en el SHA `def5bbb7d69e312daf87cb8f37beb36aed819ae5`: 270 pruebas aprobadas, 0 fallidas y 0 inestables.
 - La CI confirma las regresiones añadidas para Revertir el destino y el calendario real de Met Atron, la bonificación de movimiento verde, la reactivación selectiva de dados, la extensión temprana del Fragmento del Tiempo, la consulta de habitaciones conectadas, la devolución del foco, el contorno del destino y el estilo radial plano.
-- **Etapa 6 no está cerrada:** queda pendiente la partida integral reproducible de 18–20 turnos y tres etapas, la auditoría final de finales de partida y la decisión normativa sobre la condición de la opción adicional de Artesano del Enano en recompensas de objeto.
+- **Etapa 6 no está cerrada:** queda pendiente la partida integral reproducible de 18–20 turnos y tres etapas y la auditoría final de finales de partida. La condición normativa de Artesano del Enano quedó resuelta por el usuario; falta completar la validación automatizada y funcional de todas las rutas de recompensa.
 - **Etapa 7 no está cerrada:** queda pendiente la inspección visual manual en móvil/escritorio, la revisión final de accesibilidad/tamaños táctiles y la confirmación del comportamiento del tablero durante la partida integral.
 - El sistema de Jueces es extensible para estadísticas y perfiles de activación/contraataque, pero el registro ejecutable de habilidades únicas sigue pendiente antes de incorporar un Juez futuro con habilidades propias.
 - La prueba de animación del peón pasó sin reintento en #851; se conserva como observación histórica, sin modificar su aserción.
 
 
+- La CI #852, correspondiente al SHA `fca87cb71bf728922a18508192c11135341b1e53`, terminó con conclusión **failure**: **269 pruebas aprobadas, 1 fallo reproducible y 2 pruebas inestables**. El fallo reproducible confirmó que la recompensa de enemigo aún concedía la opción racial adicional por ser Enano, sin consultar `artisanActivated`; las pruebas inestables de movimiento y recompensa de Artesano pasaron al reintentar. La sintaxis JavaScript y el resto de la suite finalizaron correctamente. [Workflow #852](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53199860781).
+- La corrección pendiente en `resolveEnemyReward` debe sumar la opción racial únicamente cuando `activeTurn.racialEffects.artisanActivated` sea verdadero. No basta con comprobar `raceId`.
+- La confirmación de combinaciones debe mostrar que Artesano está activado durante ese turno, incluso si la pila de objetos está agotada y no existe una recompensa racial inmediata; la marca también puede afectar una recompensa de enemigo posterior.
+
 ### 12.14. Corrección de Artesano del Enano
 
 - La marca `artisanActivated` es estado temporal del turno, se inicializa en falso y solo se establece al confirmar al menos dos combinaciones con el Enano.
-- Las recompensas de objeto posteriores consultan esa marca, no la raza por sí sola, para añadir la opción adicional de Artesano.
+- Tanto la recompensa racial propia como las recompensas de enemigo consultan esa marca, no la raza por sí sola, para añadir la opción adicional de Artesano.
 - La acumulación con Fragmento del Herrero conserva el máximo de tres objetos examinados cuando Artesano está activo y el máximo de dos cuando solo está activo Herrero.
-- La prueba cubre activación real desde combinaciones confirmadas, Enano sin activación y combinación Artesano + Herrero.
+- La cobertura debe comprobar activación real desde combinaciones confirmadas, Enano sin activación y combinación Artesano + Herrero en recompensas propias y de enemigo. El aviso de turno comunica la activación aunque no haya objetos disponibles.
 - Esta regla fue confirmada por el usuario y añadida al Reglamento Maestro Provisional; no es una interpretación nueva del implementador.

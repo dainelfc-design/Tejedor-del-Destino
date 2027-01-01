@@ -484,6 +484,23 @@ test("Confirming two combinations activates Dwarf Artisan for that turn", async 
   expect(result).toEqual({first:true,second:true,finished:true,activated:true,pending:true});
 });
 
+test("Confirming combinations shows that Dwarf Artisan is active for the turn", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.raceId = "dwarf";
+    turn.phase = "combinations";
+    turn.dice.forEach((die,index) => {
+      die.status = "unassigned";
+      die.value = [2,2,4,4,1][index];
+    });
+    dev.renderDiceTurn();
+  });
+  await page.getByRole("button", { name: "Confirmar combinaciones" }).click();
+  await expect(page.locator("#turn-notice")).toContainText("Artesano activado este turno");
+});
+
 test("Herrero stacks with Dwarf Artisan on the racial reward and permits only one choice", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
