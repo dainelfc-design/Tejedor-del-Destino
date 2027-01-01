@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 2.1 — sincronizada con el Reglamento Maestro 2.1 (2027-01-01).
+**Versión documental:** 2.2 — sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -443,7 +443,7 @@ Trabajo, en este orden de dependencia:
 **Base ya existente que se debe conservar y auditar, no reconstruir:**
 - Pantallas de introducción, selección de raza/equipo y revisión del personaje.
 - Tejido de dados, animaciones de tirada/relance y navegación principal.
-- Cuadrícula y visor de mazmorra, barra de estado modular, menú interno y movimiento del peón.
+- Tablero 4 × 4 con reversos uniformes, consulta contextual bajo demanda, barra de estado modular, listado de enemigos y navegación responsive. No existe visor permanente de habitación.
 - Temas visuales existentes y adaptación móvil inicial.
 - Ventanas de trampa, selección de enemigo y combate, junto con la gestión contextual ya implementada.
 - Vistas iniciales de Personaje, Objetivos, ayuda y espacios de fragmentos.
@@ -831,13 +831,16 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 1. Contraste legible para textos secundarios, opciones, controles y estados seleccionados, en todos los temas.
 2. Recompensa del Artesano: comparación lado a lado del objeto nuevo y el equipado en la ranura correspondiente, propiedades completas y diferencias correctas; equipar/descartar solo tras elección explícita.
 3. Objetivos: recuperar la descripción narrativa aprobada, jerarquizar progreso/plazo/estado y corregir saltos de línea literales.
-4. Mazmorra: eliminar el visor persistente redundante; integrar el detalle de habitación en el mapa como consulta contextual, sin permitir interacciones remotas.
-5. Rotación de la vista de mapa independiente de la orientación lógica de las habitaciones; conexiones, coordenadas y rutas deben permanecer invariantes. La rotación de una habitación al colocarla es una operación distinta.
-6. Dimensiones uniformes de las habitaciones en la cuadrícula y adaptación responsive.
-7. Transición de combinación a mazmorra controlada por el estado del flujo; no basta con ocultar botones para impedir volver a una fase consumida.
-8. Acción visible para copiar el registro completo de eventos cronológicos.
-9. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle.
-10. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
+4. Mazmorra: mantener el tablero como espacio central; abrir una ventana contextual solo al consultar una habitación revelada; no mantener visor, tarjeta de sala actual ni controles permanentes por casilla.
+5. La habitación ocupada muestra sus interacciones; otras habitaciones reveladas son de consulta y no permiten actuar desde ellas. La selección de un destino conectado solo lo fija: no mueve al personaje ni revela una habitación oculta antes de confirmar el movimiento y su orientación.
+6. Las habitaciones ocultas usan un reverso gris uniforme con símbolo de puerta y sin pistas sobre identidad o contenido. La cara solo aparece como vista previa provisional durante la colocación; cancelar devuelve el reverso y no resuelve eventos.
+7. Las habitaciones reveladas usan plantilla común, colores por tipo/estado y degradado radial claro en el centro y oscuro en los bordes, estilo plano sin texturas. Tamaño uniforme y desplazamiento horizontal y vertical en móvil; controles fuera del área desplazable.
+8. La rotación de la vista del mapa es independiente de la orientación lógica de las habitaciones; conexiones, coordenadas y rutas deben permanecer invariantes. La rotación de una habitación al colocarla es una operación distinta.
+9. Transición de combinación a mazmorra controlada por el estado del flujo; no basta con ocultar botones para impedir volver a una fase consumida.
+10. Acción visible para copiar el registro completo de eventos cronológicos.
+11. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle; la selección remota para combate solo es legal si el objetivo cumple las reglas de alcance y línea de visión.
+12. Ventanas contextuales accesibles: cierre explícito, clic exterior y Escape; foco devuelto al elemento que abrió la ventana.
+13. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
 
 ### 12.3. Estado de pruebas y consistencia
 
