@@ -251,7 +251,7 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
 
 test("Revertir el destino repeats a generation event at the destination space", async ({ page }) => {
   await startGame(page);
-  await page.evaluate(() => {
+  const position = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
     turn.phase = "actions";
@@ -309,7 +309,7 @@ test("Revertir from a strengthening space applies the previous level until the m
 
 test("Revertir el destino spends two 4+ dice, repeats the destination event and does not restart the turn", async ({ page }) => {
   await startGame(page);
-  await page.evaluate(() => {
+  const position = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
     turn.phase = "actions";
