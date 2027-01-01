@@ -1417,6 +1417,45 @@ test("race_cards_do_not_repeat_ability_name",()=>Object.values(Catalogs.races).f
  * ============================================================ */
 let selectedRaceForUI=null;
 let currentView="intro";
+function closeFragmentOfferWindow(){document.getElementById("fragment-offer-overlay")?.remove()}
+function renderFragmentOfferWindow(){
+ const character=activeTurn?.character,offer=character?.pendingFragmentOffer;
+ if(!character||!offer)return;
+ closeFragmentOfferWindow();
+ const overlay=document.createElement("div");overlay.id="fragment-offer-overlay";overlay.className="combat-overlay";
+ const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-labelledby","fragment-offer-title");
+ const title=document.createElement("h3");title.id="fragment-offer-title";title.textContent="Tus posibles destinos";box.append(title);
+ const warning=document.createElement("p");warning.textContent="Aquí los tienes, tus posibles destinos gloriosos. Una cosa, si escoges alguno será una desición irreversible y no podrás cambiarlo aunque quieras, así que escoge bien porque solo tendrás espacio para cuatro fragmentos antes de completar un destino completo.";box.append(warning);
+ const cards=document.createElement("div");cards.className="fragment-offer-cards";
+ offer.ids.forEach(id=>{
+  const definition=Catalogs.fragments[id];if(!definition)return;
+  const card=document.createElement("button");card.type="button";card.className="fragment-offer-card"+(offer.selectedId===id?" selected":"");card.setAttribute("aria-pressed",String(offer.selectedId===id));
+  const name=document.createElement("strong");name.textContent=definition.name;
+  const description=document.createElement("span");description.textContent=definition.description;
+  card.append(name,description);card.addEventListener("click",()=>{FragmentSystem.select(character,id);renderFragmentOfferWindow()});cards.append(card);
+ });
+ box.append(cards);
+ const cost=document.createElement("p");cost.textContent="Consulta: 2 XP ya pagados. Adquirir un fragmento cuesta 3 XP adicionales. XP disponible: "+character.xp+".";box.append(cost);
+ const actions=document.createElement("div");actions.className="actions";
+ const acquire=document.createElement("button");acquire.type="button";acquire.textContent="Adquirir fragmento";acquire.disabled=!offer.selectedId||character.xp<3;
+ acquire.addEventListener("click",()=>{const result=FragmentSystem.acquire(character);if(!result.ok){showInfoNotification("No se pudo adquirir el fragmento",result.error.message);return}EventLog.append("fragmento","Has adquirido "+result.value.fragment.name+" por 3 XP.");closeFragmentOfferWindow();renderCharacterTab();renderDiceTurn();renderDungeonView()});
+ const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Rechazar fragmentos";reject.addEventListener("click",()=>{const result=FragmentSystem.reject(character);if(!result.ok){showInfoNotification("No se pudo rechazar la consulta",result.error.message);return}EventLog.append("fragmento","Has rechazado los fragmentos ofrecidos. Los 2 XP de consulta no se devuelven.");closeFragmentOfferWindow();showInfoNotification("Consulta finalizada","No te voy a refundar los 2 de expriencia, te deseo mejor suerte la próxima vez.");renderCharacterTab();renderDungeonView()});
+ actions.append(acquire,reject);box.append(actions);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)renderFragmentOfferWindow()});
+ overlay.append(box);document.body.append(overlay);
+}
+function openFragmentConsultation(){
+ const character=activeTurn?.character;
+ if(!character)return;
+ if(character.xp<5){showInfoNotification("Mirar al destino","Lo siento, aún no cuentas con la experiencia necesaria para mirar o aprender alguno de tus destinos. regresa más tarde.");return}
+ if((character.fragments||[]).length>=4){showInfoNotification("Mirar al destino","Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.");return}
+ const confirmation="Ya veo que has conseguido experiencia y... estás seguro de querer mirar a tu destino? Esto te costará 2 de experiencias y te mostraré tres posibles destinos de los cuales, si pagas 3 de experiencia, podrás aprender uno. En caso de no querer ninguno, no te voy a devolver los dos de experiencia. Aún así quieres mirar el destino?";
+ if(!window.confirm(confirmation))return;
+ const result=FragmentSystem.consult(character);
+ if(!result.ok){showInfoNotification("No se pudo mirar al destino",result.error.message);return}
+ EventLog.append("fragmento","Has pagado 2 XP para consultar los posibles fragmentos de destino.");
+ renderFragmentOfferWindow();renderCharacterTab();renderDungeonView();
+}
 function updateGlobalNavigation(){
  const nav=document.getElementById("global-navigation"),menu=document.getElementById("global-nav-menu"),toggle=document.getElementById("global-nav-toggle");
  const visible=Boolean(activeTurn&&activeTurn.phase==="actions"&&["dungeon","character","objectives","help"].includes(currentView));
@@ -1430,7 +1469,7 @@ function renderCharacterTab(){
  root.innerHTML=summaryHTML(character);
  const fragments=document.getElementById("character-fragments");fragments.replaceChildren();
  const owned=Array.isArray(character.fragments)?character.fragments:[];
- for(let i=0;i<4;i++){const slot=document.createElement("div");slot.className="fragment-slot";slot.textContent=owned[i]?(Catalogs.fragments?.[owned[i]]?.name||String(owned[i])):"Espacio "+(i+1)+" · Vacío";fragments.append(slot)}
+ for(let i=0;i<4;i++){const slot=document.createElement("div");slot.className="fragment-slot";const definition=owned[i]?Catalogs.fragments?.[owned[i]]:null;slot.textContent=definition?definition.name:"Espacio "+(i+1)+" · Vacío";if(definition)slot.title=definition.description;fragments.append(slot)}
  const effects=document.getElementById("character-effects");effects.replaceChildren();
  const active=activeTurn?.racialEffects||{};
  const entries=Object.entries(active).filter(([,value])=>value!==null&&value!==undefined&&value!==false&&value!==0&&value!=="");
@@ -2842,7 +2881,7 @@ function renderDungeonRoomInteractions(){
    const fragments=Array.isArray(activeTurn.character.fragments)?activeTurn.character.fragments:[];
    if(activeTurn.character.xp<5){showInfoNotification("Mirar al destino","Lo siento, aún no cuentas con la experiencia necesaria para mirar o aprender alguno de tus destinos. regresa más tarde.");return}
    if(fragments.length>=4){showInfoNotification("Mirar al destino","Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.");return}
-   showInfoNotification("Mirar al destino","La consulta y sus costes están definidos, pero el catálogo de fragmentos y sus efectos todavía no se ha diseñado. Esta interacción aún no puede ofrecer opciones reales.");
+   openFragmentConsultation();
   });
   if(activeObjectiveId===3&&activeProgress){
    const echoes=[activeProgress.echoTrapRecovered,activeProgress.echoEnemyRecovered,activeProgress.echoPredecessorRecovered];
