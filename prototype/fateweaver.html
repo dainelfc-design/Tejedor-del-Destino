@@ -1541,7 +1541,7 @@ function finishTurnEndUI(extraNotice=""){
  }
  message+="Comienza el turno "+activeTurn.turnNumber+".";
  const preparation=TurnFlow.prepare(activeTrack,activeTurn);
- renderCharacterTab();renderDungeonView();renderDungeonTrapResolution();renderDiceTurn();
+ renderCharacterTab();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();renderDiceTurn();
  if(!preparation.ok){
   showInfoNotification("Preparación del turno bloqueada",message+" "+preparation.error.message);return;
  }
@@ -2066,7 +2066,7 @@ function renderPlayerVictory(){
  const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
  const title=document.createElement("h3");title.textContent="Has superado la prueba";box.append(title);
  const note=document.createElement("p");note.textContent="Met Atron ha sido derrotado. Has demostrado que puedes tejer tu propio destino. La partida termina con una victoria.";box.append(note);
- overlay.append(box);document.body.append(overlay);
+ overlay.append(box);document.body.append(overlay);renderObjectivesTab();
 }
 function renderPlayerDefeat(reason="health"){
  pendingEnemyCombat=null;pendingDungeonDestination=null;dungeonMovementBlocked=true;
@@ -2825,7 +2825,7 @@ function renderDungeonRoomInteractions(){
   if(primary.kind==="convert")button.disabled=activeTurn.character.hp<=2||!activeTurn.dice.some(d=>d.status==="exhausted"||d.status==="inactive");
   if(primary.kind==="force")button.disabled=activeTurn.character.xp<4||activeTurn.character.deck.length<2;
  }else if(room.card.id==="room-16"){
-  const eligible=Enemies.getActive(),dice=available.filter(die=>die.value>=4);
+  const eligible=Enemies.getActiveNormal(),dice=available.filter(die=>die.value>=4);
   const button=addInteractionButton(panel,"Destino Mortal · eliminar enemigo",()=>{pendingRoomInteraction={kind:"mortal"};renderDungeonRoomInteractions()});
   button.disabled=dice.length<2||eligible.length===0;
   const note=document.createElement("p");note.className="muted";note.textContent="Agota dos dados de valor 4 o más para eliminar un enemigo normal activo en cualquier habitación. Después recibes su recompensa.";panel.append(note);
@@ -2886,7 +2886,7 @@ function renderPendingRoomInteraction(panel){
   const die=interactionField(fields,"Dado que deseas relanzar",dice);
   addAction("Pagar 2 HP y relanzar",()=>resolveRoomConvert(die.value));
  }else if(state.kind==="mortal"){
-  const eligible=Enemies.getActive(),dice=available.filter(die=>die.value>=4);
+  const eligible=Enemies.getActiveNormal(),dice=available.filter(die=>die.value>=4);
   const dieSelect=interactionField(fields,"Primer dado (valor 4 o más)",dice.map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value})));
   const secondSelect=interactionField(fields,"Segundo dado (valor 4 o más)",dice.map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value})));
   const targetSelect=interactionField(fields,"Enemigo normal",eligible.map(enemy=>({value:enemy.id,label:enemy.name+" · Habitación "+enemy.roomPosition})));
