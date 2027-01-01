@@ -283,7 +283,17 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
       turnNumber: turn.turnNumber,
       spent: turn.dice.slice(0,2).map(die=>die.status),
       hp: turn.character.hp,
-      enemies: dev.Enemies.getActive().length
+      enemies: dev.Enemies.getActive().length,
+      next: (() => {
+        turn.phase = "ended";
+        const advanced = dev.TurnFlow.advance(track, turn);
+        return advanced.ok ? {
+          actualTurn: advanced.value.nextTurn.turnNumber,
+          marker: track.currentTurn,
+          counter: track.turnCounter,
+          nextEvent: advanced.value.nextTurn.preparation.event
+        } : { error: advanced.error.code };
+      })()
     };
   });
   expect(result.marker).toBe(4);
@@ -292,6 +302,7 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
   expect(result.spent).toEqual(["exhausted","exhausted"]);
   expect(result.hp).toBeLessThan(10);
   expect(result.enemies).toBe(2);
+  expect(result.next).toEqual({ actualTurn: 6, marker: 5, counter: 6, nextEvent: "strengthening-1" });
 });
 
 test("Smith examines up to two new equipment pieces and keeps at most one", async ({ page }) => {
