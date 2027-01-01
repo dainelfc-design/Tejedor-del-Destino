@@ -103,6 +103,50 @@ test("Artesano reward inspection shows the new piece and equipped piece before t
   await page.screenshot({ path: "test-results/artesano-equipment-comparison.png", fullPage: true });
 });
 
+test("character tab has five internal navigation sections and detailed equipped gear", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTurn().phase = "actions";
+    dev.show("character");
+  });
+  await expect(page.locator("#character-section-navigation")).toBeVisible();
+  expect(await page.locator("[data-character-section]").count()).toBe(5);
+  await page.getByRole("button", { name: /Equipo equipado/ }).click();
+  await expect(page.locator("#character-equipment")).toBeVisible();
+  await expect(page.locator("#character-equipment")).toContainText("Espada");
+});
+
+test("objective tab shows current and next conditions plus Judge base and live statistics", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.currentTurn = 1;
+    track.turnCounter = 1;
+    track.objectiveAssignments.stage1 = 1;
+    track.objectiveAssignments.stage2 = 3;
+    dev.getTurn().phase = "actions";
+    dev.show("objectives");
+  });
+  await expect(page.locator("#objective-current-detail")).toContainText("Reliquia encontrada");
+  await expect(page.locator("#objective-current-detail")).toContainText("Reliquia devuelta");
+  await expect(page.locator("#objective-next-detail")).toContainText("Eco de la trampa");
+  await expect(page.locator("#objective-next-detail")).toContainText("Tres ecos entregados");
+  await expect(page.locator("#objective-judge-detail")).toContainText("Defensa: 6");
+  await expect(page.locator("#objective-judge-detail")).toContainText("Daño de activación: 4");
+});
+
+test("the floating global settings control opens appearance options and closes after selection", async ({ page }) => {
+  await startGame(page);
+  await expect(page.locator("#theme-toggle")).toBeVisible();
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("#theme-menu")).toBeVisible();
+  await page.getByRole("button", { name: "Verde" }).click();
+  await expect(page.locator("#theme-menu")).toBeHidden();
+  await expect(page.locator("body")).toHaveAttribute("data-theme", "green");
+});
+
 test("objective consultation uses the approved narrative and correct remaining-turn count", async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => {
