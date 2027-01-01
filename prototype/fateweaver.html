@@ -2428,6 +2428,35 @@ function resolveEnemyReward(choice,itemId=null,slot=null){
  }
  return Result.fail("INVALID_REWARD","Opción de recompensa inválida.");
 }
+function appendEquipmentComparisonPreview(root,item,slot,character){
+ if(!root||!item||!character)return;
+ const section=document.createElement("section");section.className="dwarf-equipment-preview";section.setAttribute("aria-live","polite");
+ const title=document.createElement("h4");title.textContent="Examina la pieza antes de decidir";section.append(title);
+ const equipment=character.equipment||{},currentIds=slot==="accessories"?(equipment.accessories||[]):[equipment[slot]].filter(Boolean);
+ const currentNames=currentIds.map(id=>Catalogs.equipment[id]?.name||id);
+ const cards=document.createElement("div");cards.className="dwarf-item-comparison";
+ const createCard=(label,name,gear)=>{const card=document.createElement("div");card.className="dwarf-item-card";const strong=document.createElement("strong");strong.textContent=label+" · "+name;card.append(strong);if(gear){const props=[gear.type==="weapon"?(gear.mode==="melee"?"Cuerpo a cuerpo":gear.mode==="ranged"?"A distancia":gear.mode==="magic"?"Mágico":"Híbrido"):"",gear.hands===2?"Dos manos":gear.hands===1?"Una mano":"",gear.range>0?"Alcance "+gear.range:"",gear.maxDie>0?"Máximo por dado "+gear.maxDie:"",gear.maxSum>0?"Máximo de suma "+gear.maxSum:""].filter(Boolean);if(props.length){const p=document.createElement("p");p.textContent=props.join(" · ");card.append(p)}const effects=document.createElement("ul");(gear.effects||[]).forEach(effect=>{const li=document.createElement("li");li.textContent=effect.kind.replace(/-/g," ")+(effect.value===true?"":" · "+effect.value);effects.append(li)});if(effects.children.length)card.append(effects)}return card};
+ cards.append(createCard("Equipado",currentNames.length?currentNames.join(" + "):"Vacío",currentIds.length?Catalogs.equipment[currentIds[0]]:null),createCard("Nueva pieza",item.name,item));section.append(cards);
+ let patch=null;
+ if(item.type==="weapon")patch=item.hands===2?slot==="primary"?{primary:item.id,secondary:null}:null:slot==="primary"?{primary:item.id}:slot==="secondary"?{secondary:item.id}:null;
+ else if(item.type==="shield"&&slot==="secondary")patch={secondary:item.id};
+ else if(item.type==="armor"&&slot==="armor")patch={armor:item.id};
+ else if(item.type==="accessory"&&slot==="accessories")patch={accessories:[...(equipment.accessories||[]),item.id]};
+ const summary=document.createElement("div");summary.className="dwarf-stat-deltas";
+ const prepared=patch?Equipment.prepareEquipmentChange(character,patch):null;
+ if(prepared?.decision_required){summary.textContent="Esta pieza supera el límite de accesorios. Antes de equiparla tendrás que elegir cuál conservar."}
+ else if(!prepared?.ok){summary.textContent=prepared?.error?.message||"Selecciona una ranura compatible para comparar."}
+ else{
+  const before=Equipment.getDerived(character),after=Equipment.getDerived(prepared.value);
+  const stats=[["permanentDefense","Defensa permanente"],["bonuses.warriorAttack","Ataque del Guerrero"],["bonuses.warriorRedDie","Dados rojos del Guerrero"],["bonuses.thiefTrapDisable","Bonificación para desactivar trampas"],["bonuses.thiefGreenDie","Dados verdes del Ladrón"],["bonuses.mageAccessory","Espacio adicional de accesorio"],["bonuses.mageBlueDie","Dados azules del Mago"]];
+  const get=(object,path)=>path.split(".").reduce((value,key)=>value?.[key],object);
+  const deltas=stats.map(([path,label])=>({label,delta:Number(get(after,path)||0)-Number(get(before,path)||0)})).filter(item=>item.delta!==0);
+  const heading=document.createElement("strong");heading.textContent="Qué ganas o pierdes";summary.append(heading);
+  if(!deltas.length){const p=document.createElement("p");p.textContent="No cambia las bonificaciones generales. Compara arriba los requisitos y efectos propios de cada pieza.";summary.append(p)}
+  else{const list=document.createElement("ul");deltas.forEach(item=>{const li=document.createElement("li");li.textContent=item.label+": "+(item.delta>0?"+":"")+item.delta;li.className=item.delta>0?"delta-gain":"delta-loss";list.append(li)});summary.append(list)}
+ }
+ section.append(summary);root.append(section);
+}
 function renderEnemyRewardWindow(){
  if(!pendingEnemyReward)return;
  let overlay=document.getElementById("enemy-reward-overlay");if(!overlay){overlay=document.createElement("div");overlay.id="enemy-reward-overlay";overlay.className="combat-overlay";document.body.append(overlay)}
@@ -2456,6 +2485,8 @@ function renderEnemyRewardWindow(){
   const select=document.createElement("select");select.setAttribute("aria-label","Ranura de equipo");
   const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
   slots.forEach(slot=>select.append(new Option(labels[slot],slot)));if(slots.length)box.append(select);
+  appendEquipmentComparisonPreview(box,item,slots[0]||null,activeTurn.character);
+  select.addEventListener("change",()=>{box.querySelector(".dwarf-equipment-preview")?.remove();appendEquipmentComparisonPreview(box,item,select.value,activeTurn.character)});
   const equip=document.createElement("button");equip.type="button";equip.textContent="Equipar";equip.disabled=!slots.length;
   equip.addEventListener("click",()=>{const result=resolveEnemyReward("equipment",null,select.value);if(!result.ok){note.textContent=result.error.message}});actions.append(equip);
   const discard=document.createElement("button");discard.type="button";discard.className="secondary";discard.textContent="Descartar";discard.addEventListener("click",()=>resolveEnemyReward("discard"));actions.append(discard);
@@ -3060,15 +3091,15 @@ function renderDungeonRoomInteractions(){
  const stage=activeRelicObjectiveStage(room.card.kind),roomObjectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
  if(Track.roomKindForStage(stage)===room.card.kind&&roomObjectiveId===1&&progress){
-  if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
-  else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
+  if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="Conseguiste cumplir con el objetivo de esta etapa. Ahora deberás cumplir con el siguiente encargo.";panel.append(note)}
+  else if(progress.relicFound){const note=document.createElement("p");note.textContent="Has encontrado la reliquia, es hora de que fortalezcas este sello antes de que sea demasiado tarde para hacerlo, pero debes entregar parte de ti en el proceso... gasta un dado cualquiera con valor 4+ para colocar la reliquia en el sello.";panel.append(note)}
   else{const note=document.createElement("p");note.textContent="La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.";panel.append(note);const button=addInteractionButton(panel,"Recuperar la reliquia",()=>pickUpRelic(stage))}
   return;
  }
  if(Track.roomKindForStage(stage)===room.card.kind&&roomObjectiveId===2&&progress){
   const markers=document.createElement("p");markers.textContent=(progress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo · "+(progress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa · "+(progress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor";panel.append(markers);
   if(progress.respectsPaid){
-   const note=document.createElement("p");note.className="good";note.textContent="Tus respetos ya han sido entregados. Has completado este objetivo.";panel.append(note);
+   const note=document.createElement("p");note.className="good";note.textContent="Parece que al menos lo estás haciendo mejor que ese que fracasó antes que tú.";panel.append(note);
   }else if(!progress.enemyDefeated||!progress.trapDisabled){
    const note=document.createElement("p");note.textContent="Hasta que no completes las pruebas que debió superar el vástago no podrás rendir tus respetos.";panel.append(note);
   }else{
@@ -3106,6 +3137,7 @@ function renderDungeonRoomInteractions(){
    if(!activeStage||!activeObjectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
    const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-actualTurn+1);
    let details=objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
+   if(activeObjectiveId===1){const linkedKind=Track.roomKindForStage(activeStage),linkedRoom=activeDungeon.getPublicMap().find(cell=>cell.revealed&&cell.card.kind===linkedKind);details+="\\n\\nLa reliquia se encuentra oculta en la "+(linkedRoom?.card.name||(activeStage===1?"Sala de los Presagios":"Sala de Adivinación"))+"."}
    const steps=[];
    if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez!");
    if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
@@ -3123,7 +3155,7 @@ function renderDungeonRoomInteractions(){
   if(activeObjectiveId===3&&activeProgress){
    const echoes=[activeProgress.echoTrapRecovered,activeProgress.echoEnemyRecovered,activeProgress.echoPredecessorRecovered];
    const note=document.createElement("p");note.textContent="Ecos recuperados: "+echoes.filter(Boolean).length+"/3 · Trampa "+(echoes[0]?"✓":"○")+" · Enemigos "+(echoes[1]?"✓":"○")+" · Predecesor "+(echoes[2]?"✓":"○");panel.append(note);
-   if(activeProgress.echoesDelivered){const done=document.createElement("p");done.className="good";done.textContent="Los tres ecos ya fueron entregados.";panel.append(done)}
+   if(activeProgress.echoesDelivered){const done=document.createElement("p");done.className="good";done.textContent="Vaya, has conseguido escuchar lo que otros dejaron atrás. Espero que sus últimas palabras te sirvan de algo, porque tu propio destino todavía está lejos de escribirse.";panel.append(done)}
    else if(echoes.every(Boolean))addInteractionButton(panel,"Entregar los tres ecos",()=>deliverObjective3Echoes(activeStage));
    else{const reminder=document.createElement("p");reminder.textContent="Recupera los tres ecos en sus habitaciones y regresa aquí para entregarlos.";panel.append(reminder)}
   }
