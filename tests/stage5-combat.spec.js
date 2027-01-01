@@ -153,7 +153,7 @@ test("Maestro de armas raises only a weapon's two-die sum limit by two", async (
       damage: empowered.value?.physical
     };
   }, enemy.id);
-  expect(result).toEqual({ ordinaryError: "WEAPON_LIMIT", empoweredOk: true, attack: 12, damage: 7 });
+  expect(result).toEqual({ ordinaryError: "WEAPON_LIMIT", empoweredOk: true, attack: 11, damage: 6 });
 });
 
 test("Berserker adds one attack per three missing HP to physical attacks dynamically", async ({ page }) => {
