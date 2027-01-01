@@ -1,5 +1,7 @@
 name: Playwright
 
+# Run browser regression tests for every push to a work branch and pull request.
+
 on:
   push:
     branches:
