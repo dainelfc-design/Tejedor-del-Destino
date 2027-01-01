@@ -524,6 +524,92 @@ test("physical ranged attacks suffer minus one attack at range zero", async ({ p
   expect(result.physical).toBe(0);
 });
 
+test("Buscar is available in the Cámara de Recuperación", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-02");
+    dev.selectRevealedDungeonRoom(room);
+  });
+  await expect(page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" })).toBeEnabled();
+});
+
+test("Buscar is not available in other interaction-only rooms", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-04");
+    dev.selectRevealedDungeonRoom(room);
+  });
+  await expect(page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" })).toHaveCount(0);
+});
+
+test("Buscar is unavailable while an enemy remains active in its room", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-03");
+    dev.Random.setProvider(() => 0);
+    dev.Enemies.generate(room.position, "remote");
+    dev.selectRevealedDungeonRoom(room);
+  });
+  await expect(page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" })).toHaveCount(0);
+});
+
+test("a pending Buscar cannot resolve after the player leaves its authorized room", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-02");
+    dev.getTurn().character.discard.push("combat-mace");
+    dev.selectRevealedDungeonRoom(room);
+  });
+  await page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" }).click();
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), turn = dev.getTurn();
+    const origin = dungeon.getMovementState().position.position;
+    const target = dungeon.cells.find(cell => cell.position !== origin);
+    target.revealed = true;
+    target.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-04");
+    dungeon.teleportTo(target.position);
+    const die = turn.dice.find(item => item.status === "available");
+    dev.resolveRoomSearch("discard", die.id, "combat-mace");
+    return {
+      position: dungeon.getMovementState().position.position,
+      pending: dev.getPendingRoomInteraction(),
+      dieStatus: turn.dice.find(item => item.id === die.id).status,
+      discard: turn.character.discard
+    };
+  });
+  expect(result.position).not.toBe(result.pending.roomPosition);
+  expect(result.pending.kind).toBe("search");
+  expect(result.dieStatus).toBe("available");
+  expect(result.discard).toContain("combat-mace");
+});
+
+test("Buscar is disabled without a discarded item or an available die", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-02");
+    dev.selectRevealedDungeonRoom(room);
+  });
+  const search = page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" });
+  await expect(search).toBeDisabled();
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTurn().character.discard.push("combat-mace");
+    dev.getTurn().dice.forEach(die => { die.status = "exhausted"; });
+    dev.renderDungeonView();
+  });
+  await expect(page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" })).toBeDisabled();
+});
+
 test("Buscar becomes available after the final enemy in an enemy room is defeated and rewarded", async ({ page }) => {
   await startGame(page);
   const enemy = await page.evaluate(() => {

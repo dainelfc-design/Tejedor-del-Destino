@@ -3145,6 +3145,7 @@ function renderDungeonRoomDetails(){
  const enemies=Enemies.getActiveAt(room.position);
  if(enemies.length){const group=document.createElement("div");group.className="room-enemy-indicators";enemies.forEach(enemy=>{const token=document.createElement("button");token.type="button";token.className="dungeon-enemy-token "+enemyTokenColorClass(enemy)+(Enemies.getJudge()?.id===enemy.id?" judge-token":"");token.title=enemy.name||"Enemigo";token.setAttribute("aria-label","Localizar "+(enemy.name||"enemigo"));token.addEventListener("click",()=>focusDungeonEnemy(enemy,"map"));group.append(token)});if(enemies.length>1){const count=document.createElement("button");count.type="button";count.className="dungeon-enemy-count";count.textContent=String(enemies.length);count.addEventListener("click",()=>showInfoNotification("Enemigos en esta sala",enemies.map(enemy=>enemy.name).join("\n")));group.append(count)}root.append(group)}
 }
+const SEARCH_ENEMY_ROOM_IDS=new Set(["room-03","room-06","room-09","room-12","room-14","room-18"]);
 function roomInteractionAvailable(){
  return Boolean(activeTurn&&activeTurn.phase==="actions"&&!dungeonMovementBlocked&&!pendingTrapActivation&&
   !activeTurn.pendingRacialChoice&&!activeTurn.pendingRacialReward&&!activeTurn.pendingDwarfEquipmentChange&&!activeTurn.pendingGnomeDice?.length);
@@ -3471,7 +3472,7 @@ function renderDungeonRoomInteractions(){
     pendingRoomInteraction={kind:"force",offeredIds};
     EventLog.append("interacción","Forzar destino: pagaste 4 XP y revelaste "+offeredIds.map(id=>Catalogs.equipment[id]?.name||id).join(" y ")+".");
     renderCharacterTab();renderDungeonStatusBar();
-   }else pendingRoomInteraction={kind:primary.kind};
+   }else pendingRoomInteraction=primary.kind==="search"?{kind:primary.kind,roomPosition:room.position}:{kind:primary.kind};
    renderDungeonRoomInteractions();
   });
   if(primary.kind==="search")button.disabled=!activeTurn.character.discard.length||!available.length;
@@ -3490,10 +3491,10 @@ function renderDungeonRoomInteractions(){
   panel.append(note);
   const button=addInteractionButton(panel,"Revertir el destino",()=>{pendingRoomInteraction={kind:"rewind"};renderDungeonRoomInteractions()});
   button.disabled=activeTrack.currentTurn<=1||available.filter(die=>die.value>=4).length<2;
- }else if(room.card.kind==="enemy"){
+ }else if(room.card.kind==="enemy"&&SEARCH_ENEMY_ROOM_IDS.has(room.card.id)){
   const enemies=Enemies.getActiveAt(room.position);
   if(!enemies.length){
-   const button=addInteractionButton(panel,"Buscar",()=>{pendingRoomInteraction={kind:"search"};renderDungeonRoomInteractions()});
+   const button=addInteractionButton(panel,"Buscar",()=>{pendingRoomInteraction={kind:"search",roomPosition:room.position};renderDungeonRoomInteractions()});
    button.disabled=!activeTurn.character.discard.length||!available.length;
   }
  }else if(room.card.kind==="trap"){
@@ -3602,7 +3603,13 @@ function recordRemoteRoomReveal(room,source){
  }else EventLog.append("exploración","Se reveló a distancia "+room.card.name+" mediante "+source+".");
 }
 function resolveRoomSearch(action,dieId,itemId,slot){
- if(!pendingRoomInteraction||pendingRoomInteraction.kind!=="search"||!roomInteractionAvailable())return;
+ const state=pendingRoomInteraction,player=currentDungeonPosition();
+ const room=activeDungeon?.getPublicMap().find(cell=>cell.position===player?.position&&cell.revealed);
+ const permittedRoom=Boolean(room&&state?.roomPosition===room.position&&(
+  (room.card.id==="room-02"&&room.card.kind==="interaction")||
+  (SEARCH_ENEMY_ROOM_IDS.has(room.card.id)&&room.card.kind==="enemy"&&!Enemies.getActiveAt(room.position).length)
+ ));
+ if(!state||state.kind!=="search"||!permittedRoom||!roomInteractionAvailable()||pendingEnemyReward||pendingEnemyCombat||pendingTrapActivation)return;
  const character=activeTurn.character,item=Catalogs.equipment[itemId],die=activeTurn.dice.find(d=>d.id===dieId&&d.status==="available");
  if(!item||!character.discard.includes(itemId)||!die)return;
  if(action==="discard"){

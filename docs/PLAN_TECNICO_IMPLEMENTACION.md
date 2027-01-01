@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 2.3 — actualización de estado y secuencia de trabajo; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 2.4 — actualización de estado de CI, cierre de Buscar y secuencia de estabilización; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -850,8 +850,9 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 - En Stage 7 se detectó una expectativa de anchura incorrecta: el test exigía más de 985 px aunque el tablero está diseñado para conservar una anchura aproximada de 560–720 px y desplazarse en pantallas estrechas. **No se debe ampliar el tablero para satisfacer esa expectativa.**
 - Se corrigieron las pruebas afectadas para seguir el flujo real de apertura de vistas y contextos, usar selectores más precisos y comprobar propiedades visuales sin depender de un RGB rígido. También se añadió una comprobación de desplazamiento horizontal y vertical en móvil.
 - Estos ajustes quedaron agrupados en el commit `21c67a2487c37bf95d7a5f2bb089df03353a816d` (`Align dungeon UI tests with contextual room interactions`), en la rama `work/stage-0-foundation`.
-- La CI #840, correspondiente exactamente a ese commit, está **en curso** en el momento de esta actualización: [workflow #840](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53181053616). No hay todavía un resultado que permita considerar aprobados los ajustes.
-- **Bloqueo operativo:** no ejecutar pruebas locales, relanzar workflows ni crear commits que disparen otra CI mientras #840 siga en curso. Se permite revisar código y documentación sin ejecutar pruebas. Cuando termine, registrar su resultado y analizar primero los fallos reales antes de decidir cambios.
+- La CI #840 para ese commit terminó **cancelada**. La ejecución #842 (SHA `8b42e5fedef436a7b120304e0f81ef8733aebd87`) terminó con 257 pruebas aprobadas y un fallo en la expectativa de apertura contextual de Buscar. La corrección de esa expectativa quedó en el commit `96a88cefb67b43b41ad959c00bafd82a14a8275a`.
+- La CI #843, correspondiente exactamente a `96a88cefb67b43b41ad959c00bafd82a14a8275a`, terminó **correctamente: 258 pruebas aprobadas, 0 fallidas**. [Workflow #843](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53184587305). Este resultado valida solo ese SHA; no cubre cambios posteriores.
+- La suite verde no cierra la cobertura de Buscar: queda añadir validación defensiva de ubicación autorizada y pruebas de Cámara de Recuperación, habitaciones no autorizadas, enemigo activo y contexto obsoleto.
 - La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación, foco, orientación y ausencia de interacciones remotas ilegales en móvil y escritorio.
 
 ### 12.4. Estado real de integración de Etapa 6
@@ -864,7 +865,7 @@ La lista histórica de bloqueos de Etapa 6 se actualiza con el estado de impleme
 4. **Enemigos normales:** existen operaciones de generación y activación conectadas a la preparación. Falta validar que las interrupciones de combate siempre se resuelvan antes de habilitar la tirada, incluidos los casos límite.
 5. **Met Atron:** la definición extensible, instancia única, convocatoria en turno 13, activación desde turno 14, penalizaciones permanentes por objetivos fallidos, combate y condiciones de victoria/derrota están implementados en la rama. El Fragmento del Tiempo amplía el límite al turno 20 y conserva los eventos de los turnos 19/20. Sigue pendiente la revisión visual de su tarjeta y la validación integral de los finales.
 6. **Revertir el destino:** continúa pendiente una verificación integral frente a eventos repetibles, hitos ya resueltos, consecuencias persistentes y convocatoria única del Juez. No asumir que la existencia de operaciones aisladas demuestra que todo el ciclo es correcto.
-7. **Partida integral:** sigue pendiente una prueba reproducible de 18 turnos y tres etapas, incluyendo la extensión del Fragmento del Tiempo cuando corresponda. No ejecutar hasta que la CI #840 haya terminado y se autorice la siguiente ronda de pruebas.
+7. **Partida integral:** sigue pendiente una prueba reproducible de 18 turnos y tres etapas, incluyendo la extensión del Fragmento del Tiempo cuando corresponda. La CI #843 ya terminó; la siguiente ronda debe esperar a que se completen las correcciones estáticas agrupadas y a que no haya otro workflow activo.
 
 Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente ausentes: tienen implementación parcial o de dominio. Sus criterios de cierre siguen abiertos hasta validar integración, interfaz y comportamiento de extremo a extremo.
 
@@ -872,9 +873,9 @@ Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente 
 
 El orden de trabajo para retomar el proyecto es obligatorio:
 
-1. **Esperar a que termine la CI #840.** No ejecutar ninguna otra prueba ni iniciar otro workflow mientras esté activa.
-2. **Analizar el resultado de #840 por fallo concreto.** Distinguir entre defectos de implementación, errores de pruebas/selectores, problemas de sincronización y expectativas contrarias al diseño aprobado. No modificar el comportamiento del juego para satisfacer una prueba incorrecta.
-3. **Si hay fallos, corregirlos de forma agrupada y coherente.** Mantener el tablero dentro de las dimensiones aprobadas; corregir la prueba si su expectativa es errónea. Evitar commits pequeños sucesivos que disparen varias CI innecesarias.
+1. **Verificar el estado del workflow asociado al SHA actual antes de cada commit.** La CI #843 está completada y aprobada; nunca iniciar cambios mientras otra ejecución esté activa.
+2. **Corregir primero la implementación y su cobertura de Buscar**, respetando la lista exacta de habitaciones autorizadas del Reglamento. No modificar reglas para satisfacer pruebas incorrectas.
+3. **Agrupar las correcciones técnicas y documentales en un commit coherente.** Evitar commits pequeños sucesivos que disparen varias CI innecesarias.
 4. **Auditar Etapa 7 sin ejecutar pruebas:** revisar código y documentación archivo por archivo y clasificar cada requisito como implementado, parcial, pendiente o bloqueado. Comprobar la correspondencia con los criterios de 12.2 y con el Reglamento.
 5. **Completar los elementos funcionales aún pendientes de Etapa 6 y sus enlaces de interfaz**, en particular los flujos de objetivos, preparación/interrupciones, Revertir el destino y finales de partida. No ampliar contenido ni añadir sistemas nuevos durante esta estabilización.
 6. **Cuando la revisión de código y las correcciones estén listas**, ejecutar una sola ronda de validación agrupada, con pruebas por etapa y recorrido integral; registrar el SHA exacto validado y los resultados reales.
@@ -886,10 +887,10 @@ El orden de trabajo para retomar el proyecto es obligatorio:
 - No incorporar nuevos Jueces, objetivos, enemigos de élite/guardianes ni ampliaciones de catálogo mientras existan fallos de integración o criterios de salida pendientes.
 - No alterar reglas confirmadas o provisionalmente validadas para simplificar código, acomodar pruebas o acelerar el cierre. Ante contradicción, prevalece el Reglamento Maestro Provisional.
 - No declarar terminada una funcionalidad por tener funciones de dominio o pruebas unitarias: deben existir las conexiones reales de flujo e interfaz y comprobarse sus resultados.
-- No ejecutar pruebas antes de que termine la CI #840. La revisión estática de código y documentación sí puede continuar.
+- No iniciar una nueva ronda de pruebas mientras exista un workflow activo. La revisión estática de código y documentación puede continuar.
 - Mantener el trabajo en `work/stage-0-foundation`; `main` permanece intacta y PR #1 no se fusiona sin autorización expresa.
 
-### 12.5. Criterios para reanudar y cerrar
+### 12.7. Criterios para reanudar y cerrar
 
 - Primero se aísla el primer error de la suite y se consigue que los bloques iniciales arranquen de forma reproducible.
 - Después se ejecutan por separado los tests de cada etapa y se registra el resultado real con su commit.
