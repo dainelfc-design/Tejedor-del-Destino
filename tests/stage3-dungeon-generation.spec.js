@@ -507,8 +507,6 @@ test("dungeon screen renders a 4x4 map without exposing hidden room identities",
   await page.evaluate(() => {
     const turn=window.FateweaverDev.getTurn();
     turn.phase="actions";
-    // Este caso valida el coste de movimiento mediante dado, no el uso de puntos acumulados.
-    window.FateweaverDev.getDungeon().clearMovementPoints();
     turn.dice[0].status="available";
     window.FateweaverDev.show("dungeon");
   });
@@ -536,6 +534,8 @@ test("movement spends a die, asks for a valid room orientation and enters only a
   await page.evaluate(() => {
     const turn=window.FateweaverDev.getTurn();
     turn.phase="actions";
+    // Aísla el escenario que esta prueba verifica: pagar el movimiento con un dado.
+    window.FateweaverDev.getDungeon().clearMovementPoints();
     turn.dice[0].status="available";
     window.FateweaverDev.show("dungeon");
   });
