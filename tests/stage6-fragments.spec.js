@@ -297,12 +297,12 @@ test("Revertir from a strengthening space applies the previous level until the m
     const after = dev.Track.normalEnemyBonus(track);
     return { before, rewound: rewound.ok, markerDuring: 11, during, advanced: advanced.ok, markerAfter: track.currentTurn, after };
   });
-  expect(result.before).toEqual({ defense: 2, counterattack: 2 });
+  expect(result.before).toEqual({ defense: 2, counterattack: 2, strengthening: 2 });
   expect(result.rewound).toBe(true);
-  expect(result.during).toEqual({ defense: 1, counterattack: 1 });
+  expect(result.during).toEqual({ defense: 1, counterattack: 1, strengthening: 1 });
   expect(result.advanced).toBe(true);
   expect(result.markerAfter).toBe(12);
-  expect(result.after).toEqual({ defense: 2, counterattack: 2 });
+  expect(result.after).toEqual({ defense: 2, counterattack: 2, strengthening: 2 });
 });
 
 test("Revertir el destino spends two 4+ dice, repeats the destination event and does not restart the turn", async ({ page }) => {
