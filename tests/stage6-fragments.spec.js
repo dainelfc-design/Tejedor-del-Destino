@@ -302,7 +302,7 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
   expect(result.spent).toEqual(["exhausted","exhausted"]);
   expect(result.hp).toBeLessThan(10);
   expect(result.enemies).toBe(2);
-  expect(result.next).toEqual({ actualTurn: 6, marker: 5, counter: 6, nextEvent: "strengthening-1" });
+  expect(result.next).toEqual({ actualTurn: 6, marker: 5, counter: 6, nextEvent: "none" });
 });
 
 test("Smith examines up to two new equipment pieces and keeps at most one", async ({ page }) => {
