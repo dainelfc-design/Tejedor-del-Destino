@@ -277,8 +277,8 @@ Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a l
 
 - Al tocar el círculo blanco, la interfaz muestra los nombres de todos los enemigos presentes en esa habitación.
 - Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar directamente su peón se muestra el nombre de ese enemigo.
-- La interacción muestra únicamente los nombres de los enemigos, sin estadísticas ni información adicional, para evitar saturar visualmente el mapa y el visor.
-- Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos situado debajo del visor.
+- La consulta de un grupo muestra los nombres de los enemigos sin incrustar sus estadísticas completas en la cuadrícula; las fichas y estadísticas se consultan en el listado de enemigos activos o en su detalle contextual.
+- Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos de la misma pestaña Mazmorra, separado visualmente del tablero.
 - El indicador debe reflejar el número real y actualizado de enemigos presentes en la habitación. No debe confundirse con la cantidad de tipos de enemigo ni con el número total de enemigos de la partida.
 
 **Información contextual de habitación integrada en el mapa**
@@ -287,10 +287,10 @@ No debe existir una sección persistente ni un panel fijo independiente denomina
 
 - La habitación ocupada por el jugador se identifica claramente y presenta su nombre, orientación, salidas y las interacciones disponibles.
 - Al seleccionar otra habitación revelada, se muestran sus datos en modo de consulta. Las interacciones se identifican, pero no pueden ejecutarse a distancia.
-- La información contextual debe distinguir de forma inequívoca la habitación seleccionada de la habitación ocupada por el jugador.
+- La información contextual debe distinguir de forma inequívoca la habitación consultada de la habitación ocupada por el jugador. La selección de un destino conectado disponible se trata como selección de movimiento pendiente, no como consulta.
 - Un control de ubicación devuelve la selección a la habitación actual del jugador; tocar la casilla del peón también la selecciona.
 - La representación de peones e indicadores de cantidad de enemigos conserva las reglas de la cuadrícula.
-- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones que permanezcan ocultas.
+- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones ocultas antes de iniciar su procedimiento de colocación. Durante la colocación puede mostrarse una vista previa provisional conforme a las reglas de esta sección; cancelar la devuelve al reverso oculto.
 - El detalle contextual no debe reservar permanentemente una franja de pantalla ni reducir innecesariamente el área de la cuadrícula; en móvil puede presentarse como panel compacto superpuesto o desplegable, sin tapar controles esenciales.
 
 **Listado de enemigos activos**
