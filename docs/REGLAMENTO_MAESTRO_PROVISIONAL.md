@@ -351,7 +351,7 @@ La cuadrícula es el tablero central de la pestaña **Mazmorra**. No existe un v
 - La consulta de una habitación distinta de la ocupada es exclusivamente informativa: sus controles de interacción deben omitirse o aparecer deshabilitados con una explicación clara. No debe existir una vía para ejecutar una interacción de sala a distancia.
 - La selección remota de un enemigo para combatir es una excepción específica del sistema de combate, no una interacción general de habitación. Solo se permite si ese enemigo es un objetivo legal conforme al alcance, la línea de visión y las demás reglas de combate.
 - Los enemigos visibles pueden seleccionarse individualmente desde sus peones. La interfaz puede ofrecer acciones contextuales válidas, como combatir cuando el enemigo sea un objetivo legal o localizar su ficha en la lista de enemigos activos. La selección no altera por sí misma su posición ni su estado.
-- El peón del jugador identifica la habitación ocupada; tocarlo no cambia de pestaña ni modifica el estado de objetivos.
+- El peón verde del jugador es un control de navegación: al tocarlo se abre la pestaña **Personajes**. Esta acción no abre Objetivos ni modifica el estado de objetivos. Tocar la casilla ocupada fuera del peón mantiene la consulta contextual de la habitación.
 - No se colocan botones permanentes de interacción en todas las habitaciones. La cuadrícula mantiene su función espacial; la consulta y las acciones se muestran solo cuando el jugador selecciona el elemento correspondiente.
 
 **Presentación visual de habitaciones y tablero**
