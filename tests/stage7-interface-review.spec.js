@@ -1,0 +1,113 @@
+import { test, expect } from "@playwright/test";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
+
+async function startGame(page) {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption("light-sword");
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+}
+
+test("confirming dice combinations enters the dungeon and keeps turn actions there", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.phase = "combinations";
+    window.FateweaverDev.renderDiceTurn();
+  });
+
+  await page.getByRole("button", { name: "Confirmar combinaciones" }).click();
+
+  await expect(page.locator("#view-dungeon")).toBeVisible();
+  await expect(page.locator("#view-dice")).toBeHidden();
+  await expect(page.locator("#back-to-dice")).toHaveCount(0);
+  await expect(page.locator("#dice-controls")).toHaveAttribute("id", "dice-controls");
+  expect(await page.locator("#dice-controls").evaluate(node => node.parentElement.id)).toBe("dungeon-turn-controls");
+  expect(await page.locator("#turn-racial").evaluate(node => node.parentElement.id)).toBe("dungeon-turn-controls");
+});
+
+test("dungeon grid cells have equal dimensions and revealed rooms show their oriented exits", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.phase = "actions";
+    window.FateweaverDev.show("dungeon");
+    window.FateweaverDev.renderDungeonView();
+  });
+
+  const geometry = await page.locator("#dungeon-grid .dungeon-room").evaluateAll(nodes =>
+    nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { width: Math.round(rect.width * 100) / 100, height: Math.round(rect.height * 100) / 100 };
+    })
+  );
+  expect(geometry).toHaveLength(16);
+  expect(new Set(geometry.map(item => item.width)).size).toBe(1);
+  expect(new Set(geometry.map(item => item.height)).size).toBe(1);
+  await expect(page.locator(".dungeon-room--judge .room-door")).toHaveCount(4);
+  await expect(page.locator("#dungeon-room-details")).toContainText("Orientación: 0°");
+});
+
+test("room orientation can be inspected and turned directly on the dungeon tile", async ({ page }) => {
+  await startGame(page);
+  const prepared = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    const dungeon = dev.getDungeon();
+    const movement = dungeon.getMovementState();
+    const die = turn.dice.find(item => item.status === "unassigned" || item.status === "available");
+    if (die) die.status = "available";
+    dungeon.beginMovement("red", {});
+    const map = dungeon.getPublicMap();
+    const target = map.find(cell => !cell.revealed && dungeon.validOrientations(cell.x, cell.y, movement.position.x, movement.position.y).length > 0);
+    if (!target) return false;
+    dev.selectDungeonDestination(target);
+    dev.startDungeonMovement();
+    return true;
+  });
+  expect(prepared).toBe(true);
+  await expect(page.locator(".room-orientation-preview")).toHaveCount(1);
+  await expect(page.locator(".room-orientation-label")).toContainText(/0°|180°/);
+  await expect(page.locator(".dungeon-rotate-control")).toBeVisible();
+});
+
+test("Artesano reward inspection shows the new piece and equipped piece before the choice", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.raceId = "dwarf";
+    turn.pendingRacialReward = true;
+    dev.renderDiceTurn();
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  await expect(page.locator("#turn-racial")).toBeVisible();
+  await expect(page.locator(".dwarf-equipment-preview")).toBeVisible();
+  await expect(page.locator(".dwarf-item-comparison")).toContainText("Equipado");
+  await expect(page.locator(".dwarf-item-comparison")).toContainText("Nueva");
+  await expect(page.locator(".dwarf-stat-deltas")).toContainText("Qué ganas o pierdes");
+});
+
+test("the activity log offers a complete copy action", async ({ page }) => {
+  await startGame(page);
+  await expect(page.locator("#copy-event-log")).toBeVisible();
+  await page.evaluate(() => window.FateweaverDev.EventLog.append("prueba", "Evento de validación del registro."));
+  await page.locator("#event-log-panel summary").click();
+  await page.getByRole("button", { name: "Copiar registro completo" }).click();
+  const state = await page.evaluate(() => ({
+    copiedLabel: document.getElementById("copy-event-log")?.textContent,
+    exportText: document.getElementById("event-log-export")?.value || ""
+  }));
+  expect(state.copiedLabel).toMatch(/copiado|Selecciona/i);
+  if (state.exportText) expect(state.exportText).toContain("Evento de validación del registro.");
+});
