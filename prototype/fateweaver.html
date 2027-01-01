@@ -1041,7 +1041,7 @@ const Dice=(()=>{
  };
 })();
 const Track=(()=>{
-  const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation"};
+  const events={2:"generation",4:"activation",6:"strengthening-1",8:"generation",10:"activation",12:"strengthening-2",13:"judge-generation",14:"generation",15:"strengthening-3",16:"activation",17:"generation",18:"activation",19:"generation",20:"activation"};
   const objectiveCatalog=Object.freeze([
    Object.freeze({id:1,name:"Recuperar la Reliquia Perdida",enabled:true}),
    Object.freeze({id:2,name:"El destino roto",enabled:true}),
@@ -1054,7 +1054,7 @@ const Track=(()=>{
   function strengtheningFor(turn){let active=0;strengtheningTurns.forEach((at,index)=>{if(turn>=at)active=index+1});return active}
   function turnInfo(turn){return{turn,event:eventFor(turn),objectiveCheck:null,objectiveStage:objectiveStageFor(turn),strengthening:strengtheningFor(turn)}}
   function preparationSteps(state){
-   if(!state||!Number.isInteger(state.currentTurn)||state.currentTurn<1||state.currentTurn>18)return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
+   if(!state||!Number.isInteger(state.currentTurn)||state.currentTurn<1||state.currentTurn>(state.timeExtended?20:18))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    const info=turnInfo(state.currentTurn),steps=[];
    steps.push({type:"announce-turn",turn:state.currentTurn,event:info.event});
    if(info.event==="generation")steps.push({type:"generate-enemy",turn:state.currentTurn});
@@ -1075,7 +1075,7 @@ const Track=(()=>{
   }
   function createState(options={}){
    const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
-   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeActivationStarted:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
+   return{currentTurn:1,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeActivationStarted:false,judgeDefeated:false,judgePenaltyCount:0,timeExtended:false,eventHistory:[]}
   }
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
   function roomKindForStage(stage){return stage===1?"objective-1":stage===2?"objective-2":null}
@@ -1163,7 +1163,7 @@ const Track=(()=>{
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    if(state.currentTurn===6&&!state.objectiveResults?.[1])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","Debes resolver el Objetivo I antes de avanzar al turno 7.");
    if(state.currentTurn===12&&!state.objectiveResults?.[2])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","Debes resolver el Objetivo II antes de avanzar al turno 13.");
-   if(state.currentTurn>=18)return Result.fail("TRACK_COMPLETE","El turno 18 es el último turno de la partida.");
+   if(state.currentTurn>=(state.timeExtended?20:18))return Result.fail("TRACK_COMPLETE","El último turno de la partida ya ha terminado.");
    state.currentTurn++;return Result.ok(turnInfo(state.currentTurn));
   }
   function rewind(state){
@@ -1234,7 +1234,7 @@ function enemyDefinitionForTrack(enemyOrId){
  return{...base,defense:base.defense+bonus.defense,counterattack:Object.fromEntries(Object.entries(base.counterattack).map(([mode,value])=>[mode,value+bonus.counterattack]))};
 }
 const Turn={
- start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>18)return Result.fail("INVALID_TURN_NUMBER","El turno debe estar entre 1 y 18.");const extraRerolls=Number(options.extraRerolls||0)+((character.fragments||[]).includes("tejedor")?1:0);const state=Dice.createTurn(character,{...options,extraRerolls,turnNumber:requestedTurn});state.startMovementBonus=(character.fragments||[]).includes("caminante")?1:0;state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
+ start(character,options={}){const requestedTurn=options.turnNumber||1;if(!Number.isInteger(requestedTurn)||requestedTurn<1||requestedTurn>((character.fragments||[]).includes("tiempo")?20:18))return Result.fail("INVALID_TURN_NUMBER","El turno supera el límite disponible para este personaje.");const extraRerolls=Number(options.extraRerolls||0)+((character.fragments||[]).includes("tejedor")?1:0);const state=Dice.createTurn(character,{...options,extraRerolls,turnNumber:requestedTurn});state.startMovementBonus=(character.fragments||[]).includes("caminante")?1:0;state.phase="preparation";const info=Track.turnInfo(state.turnNumber),event=info.event,objectiveCheck=Boolean(info.objectiveCheck);state.preparation={...info,objectiveCheck,objectiveStageCheck:info.objectiveCheck,externalPending:event!=="none"||objectiveCheck,completedSteps:[],resolved:false,processing:false};return Result.ok(state)},
  completePreparation(state){if(state.phase!=="preparation")return Result.fail("INVALID_PHASE","La preparación ya se completó.");if(!state.preparation?.resolved)return Result.fail("PREPARATION_EVENT_PENDING","Debes resolver la preparación completa del turno antes de lanzar los dados.");state.phase="rolling";const rolled=Dice.rollInitial(state);if(rolled.ok)state.initialAvailableDiceIds=state.dice.filter(die=>die.status==="available").map(die=>die.id);return rolled},
  requestEnd(state,reason="voluntary"){
   if(state.phase==="ended")return Result.fail("TURN_ALREADY_ENDED","El turno ya terminó.");
@@ -1247,14 +1247,15 @@ const Turn={
   state.pendingEnd={reason,confirmationRequired:true,lostDice:available};return Result.ok({ended:false,confirmationRequired:true,lostDice:available})
  },
  resolveEnd(state,confirm){if(!state.pendingEnd)return Result.fail("NO_PENDING_END","No hay una finalización pendiente.");if(!confirm){if(state.pendingEnd.reason==="forced-after-combat")return Result.fail("CONFIRMATION_REQUIRED","Debes confirmar el final del turno.");state.pendingEnd=null;return Result.ok({cancelled:true})}state.dice.filter(d=>d.status==="available").forEach(d=>d.status="lost");state.phase="ended";state.endReason=state.pendingEnd.reason;state.pendingEnd=null;return Result.ok({ended:true})},
- beginNext(state,character=state.character){if(state.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual.");if(state.turnNumber>=18)return Result.fail("TURN_LIMIT_REACHED","El turno 18 es el último turno de la partida.");return this.start(character,{turnNumber:state.turnNumber+1})}
+ beginNext(state,character=state.character){if(state.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual.");if(state.turnNumber>=((character.fragments||[]).includes("tiempo")?20:18))return Result.fail("TURN_LIMIT_REACHED","El último turno de la partida ya ha terminado.");return this.start(character,{turnNumber:state.turnNumber+1})}
 };
 const TurnFlow=(()=>{
  function advance(track,turn){
   if(!track||!turn||!Number.isInteger(track.currentTurn)||!Number.isInteger(turn.turnNumber))return Result.fail("INVALID_TURN_FLOW_STATE","No se puede avanzar con un estado de turno o track inválido.");
   if(turn.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual antes de avanzar.");
   if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno activo no coinciden.");
-  if(track.currentTurn>=18){
+  if(turn.character?.fragments?.includes("tiempo"))track.timeExtended=true;
+  if(track.currentTurn>=(track.timeExtended?20:18)){
    if(track.judgeDefeated)return Result.ok({gameOver:true,outcome:"victory",objectiveResolution:null,trackTurn:18});
    if(track.judgeSummoned)return Result.ok({gameOver:true,outcome:"defeat-time",objectiveResolution:null,trackTurn:18});
    return Result.fail("JUDGE_NOT_SUMMONED","No se puede resolver el final por tiempo sin haber convocado al Juez.");
@@ -1645,9 +1646,9 @@ function finishTurnEndUI(extraNotice=""){
  }
  if(transition.value.gameOver){
   activeTurn.outcome=transition.value.outcome==="defeat-time"?"defeat":"victory";activeTurn.endReason=transition.value.outcome==="defeat-time"?"time":"victory";activeTurn.phase="ended";
-  if(transition.value.outcome==="defeat-time"){EventLog.append("partida","Derrota por tiempo: terminó el turno 18 y Met Atron sigue vivo.");renderPlayerDefeat("time")}
+  if(transition.value.outcome==="defeat-time"){EventLog.append("partida","Derrota por tiempo: terminó el turno "+(activeTrack?.timeExtended?20:18)+" y Met Atron sigue vivo.");renderPlayerDefeat("time")}
   else{EventLog.append("partida","Victoria: Met Atron ya había sido derrotado.");renderPlayerVictory()}
-  renderObjectivesTab();renderDiceTurn();showInfoNotification("Partida terminada",transition.value.outcome==="defeat-time"?"El turno 18 terminó y el Juez sigue vivo. Has perdido.":"Has derrotado al Juez. ¡Victoria!");return;
+  renderObjectivesTab();renderDiceTurn();showInfoNotification("Partida terminada",transition.value.outcome==="defeat-time"?"El turno "+(activeTrack?.timeExtended?20:18)+" terminó y el Juez sigue vivo. Has perdido.":"Has derrotado al Juez. ¡Victoria!");return;
  }
  activeTurn=transition.value.nextTurn;applyStartOfTurnMovementBonus(activeTurn);selectedDiceForUI.clear();
  renderCharacterTab();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
@@ -1801,8 +1802,9 @@ function enterDungeonRoom(room,options={}){
    const generated=Enemies.generate(room.position,"ambush");
    if(!generated.ok)return generated;
    pendingEnemyRoomPositions.add(room.position);
-   activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
-   EventLog.append("daño","La emboscada al descubrir "+room.card.name+" causa 1 HP de daño.");
+   const avoidsAmbushDamage=(activeTurn.character.fragments||[]).includes("explorador");
+   if(!avoidsAmbushDamage)activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+   EventLog.append(avoidsAmbushDamage?"fragmento":"daño",avoidsAmbushDamage?"El Fragmento del Explorador evita el 1 HP de daño de la emboscada al descubrir "+room.card.name+".":"La emboscada al descubrir "+room.card.name+" causa 1 HP de daño.");
    if(activeTurn.character.hp===0){
     activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
     pendingEnemyCombat=null;dungeonMovementBlocked=true;
@@ -1916,16 +1918,30 @@ const EnemyActivation=(()=>{
   const derived=Equipment.getDerived(activeTurn.character),racialDefense=Number(activeTurn.racialEffects?.adaptability?.defense||0),temporaryReduction=Number(activeTurn.racialEffects?.damageReduction||0);
   const defense=(derived.permanentDefense||0)+racialDefense+temporaryReduction;
   const damageReceived=Math.max(0,totalDamage-defense),hpBefore=activeTurn.character.hp;
-  activeTurn.character.hp=Math.max(0,hpBefore-damageReceived);
+  let appliedDamage=damageReceived,revived=false,defeated=false,executedAttacks=attacks.slice();
+  if((activeTurn.character.fragments||[]).includes("inmortal")&&!activeTurn.character.inmortalUsed){
+   appliedDamage=0;let defenseRemaining=defense;executedAttacks=[];
+   for(const attack of attacks){
+    const hit=Math.max(0,attack.damage-defenseRemaining);defenseRemaining=0;
+    const outcome=applyPlayerDamage(hit,"la activación enemiga");
+    appliedDamage+=outcome.damage;executedAttacks.push(attack);
+    if(outcome.revived){revived=true;break}
+    if(outcome.defeated){defeated=true;break}
+   }
+  }else{
+   const outcome=applyPlayerDamage(damageReceived,"la activación enemiga");
+   revived=outcome.revived;defeated=outcome.defeated;
+  }
   plans.filter(move=>move.to!==move.from).forEach(move=>EventLog.append("enemigo","El enemigo "+(Enemies.getById(move.enemyId)?.name||move.enemyId)+" se mueve de la habitación "+move.from+" a la "+move.to+"."));
-  attacks.forEach(attack=>EventLog.append("activación","El enemigo "+(Enemies.getById(attack.enemyId)?.name||attack.enemyId)+" ataca mediante "+(attack.sameRoomPenalty?"un ataque a distancia desde la misma habitación con −1 al daño.":attack.retreated?"una posición adyacente válida.":"su tipo de activación.")+" Daño: "+attack.damage+"."));
+  executedAttacks.forEach(attack=>EventLog.append("activación","El enemigo "+(Enemies.getById(attack.enemyId)?.name||attack.enemyId)+" ataca mediante "+(attack.sameRoomPenalty?"un ataque a distancia desde la misma habitación con −1 al daño.":attack.retreated?"una posición adyacente válida.":"su tipo de activación.")+" Daño: "+attack.damage+"."));
+  if(revived)EventLog.append("fragmento","El Fragmento del Inmortal interrumpe la activación: los ataques enemigos restantes se cancelan.");
   if(damageReceived)EventLog.append("daño","La activación conjunta causa "+totalDamage+" de daño; "+defense+" de defensa reduce el daño recibido a "+damageReceived+".");
-  if(activeTurn.character.hp===0){
+  if(defeated){
    activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
    pendingEnemyCombat=null;EventLog.append("partida","Derrota: la activación de enemigos redujo la salud del personaje a 0.");
    renderPlayerDefeat();
   }
-  return Result.ok({movements:plans.map(move=>({...move})),attacks:attacks.map(attack=>({...attack})),totalDamage,defense,damageReceived,hpBefore,hpAfter:activeTurn.character.hp,defeat:activeTurn.outcome==="defeat"});
+  return Result.ok({movements:plans.map(move=>({...move})),attacks:executedAttacks.map(attack=>({...attack})),totalDamage,defense,damageReceived:appliedDamage,hpBefore,hpAfter:activeTurn.character.hp,revived,defeat:activeTurn.outcome==="defeat"});
  }
  return Object.freeze({activate,shortestPaths,canAttack});
 })();
@@ -2079,6 +2095,17 @@ const Combat=(()=>{
   const spent=state.usedDice.length?Dice.spend(activeTurn,state.usedDice):Result.ok([]);
   if(!spent.ok)return spent;
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
+  if(applied.value.status==="defeated"){
+   const fragments=activeTurn.character.fragments||[];
+   if(fragments.includes("devorador")){
+    activeTurn.character.xp=Number(activeTurn.character.xp||0)+1;
+    EventLog.append("fragmento","El Fragmento del Devorador concede +1 XP por derrotar a "+applied.value.name+".");
+   }
+   if(fragments.includes("vampiro")&&activeTurn.character.hp<activeTurn.character.maxHp){
+    const before=activeTurn.character.hp;activeTurn.character.hp=Math.min(activeTurn.character.maxHp,before+1);
+    EventLog.append("fragmento","El Fragmento del Vampiro recupera 1 HP por derrotar a "+applied.value.name+".");
+   }
+  }
   if(applied.value.status==="defeated"&&isJudgeType(applied.value.typeId)){
    const victory=Track.markJudgeDefeated(activeTrack);if(!victory.ok)return victory;
    activeTurn.phase="ended";activeTurn.endReason="victory";activeTurn.outcome="victory";activeTurn.pendingEnd=null;
@@ -2098,17 +2125,17 @@ const Combat=(()=>{
    return Result.ok({...state,enemy:applied.value,remainingEnemies:remaining,defeated:true,turnMustEnd:false});
   }
   const damage=state.counterattack?.damage||0;
-  activeTurn.character.hp=Math.max(0,activeTurn.character.hp-damage);
-  if(activeTurn.character.hp===0){
+  const damageResult=applyPlayerDamage(damage,"un contraataque");
+  if(damageResult.defeated){
    activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
    pendingEnemyCombat=null;dungeonMovementBlocked=true;
    EventLog.append("partida","Derrota: el contraataque redujo la salud a 0.");
-  }else{
+  }else if(!damageResult.revived){
    activeTurn.pendingEnd={reason:"forced-after-combat",confirmationRequired:true,lostDice:activeTurn.dice.filter(die=>die.status==="available").length};
    activeTurn.phase="combat-end-confirmation";dungeonMovementBlocked=true;
-  }
+  }else{activeTurn.pendingEnd=null;activeTurn.phase="actions";dungeonMovementBlocked=false;}
   EventLog.append("contraataque",state.counterattack?applied.value.name+" sobrevive y contraataca mediante "+state.counterattack.mode+". Daño recibido: "+damage+".":applied.value.name+" sobrevive, pero no tiene línea de visión para devolver el ataque mágico.");
-  return Result.ok({...state,enemy:applied.value,defeated:false,damageReceived:damage,turnMustEnd:true,defeat:activeTurn.character.hp===0});
+  return Result.ok({...state,enemy:applied.value,defeated:false,damageReceived:damageResult.damage,revived:damageResult.revived,turnMustEnd:!damageResult.revived,defeat:damageResult.defeated});
  }
  return Object.freeze({getTargets,preview,resolve,targetModes,weaponCanReach});
 })();
@@ -2223,7 +2250,7 @@ function renderPlayerDefeat(reason="health"){
  const overlay=document.createElement("div");overlay.id="combat-defeat-overlay";overlay.className="combat-overlay";
  const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
  const title=document.createElement("h3");title.textContent="Has sido derrotado";box.append(title);
- const note=document.createElement("p");note.textContent=reason==="time"?"El turno 18 ha terminado y Met Atron sigue en pie. El tiempo se ha agotado y la prueba ha terminado en derrota.":"Tu salud ha llegado a 0. La partida termina inmediatamente.";box.append(note);
+ const note=document.createElement("p");note.textContent=reason==="time"?"El turno "+(activeTrack?.timeExtended?20:18)+" ha terminado y Met Atron sigue en pie. El tiempo se ha agotado y la prueba ha terminado en derrota.":"Tu salud ha llegado a 0. La partida termina inmediatamente.";box.append(note);
  overlay.append(box);document.body.append(overlay);
 }
 function finishEnemyReward(){
@@ -2318,11 +2345,23 @@ function renderEnemyCombatControls(panel,room,isCurrent){
  });
  return true;
 }
+function applyPlayerDamage(amount,source="damage"){
+ const character=activeTurn?.character;
+ if(!character)return{damage:0,revived:false,defeated:false,hpBefore:0,hpAfter:0};
+ const hpBefore=Number(character.hp||0),damage=Math.max(0,Number(amount)||0),next=Math.max(0,hpBefore-damage);
+ if(next===0&&(character.fragments||[]).includes("inmortal")&&!character.inmortalUsed){
+  character.hp=5;character.inmortalUsed=true;
+  EventLog.append("fragmento","El Fragmento del Inmortal se activa por "+source+". Revives inmediatamente con 5 HP; los ataques restantes de esta secuencia quedan cancelados.");
+  return{damage:hpBefore,revived:true,defeated:false,hpBefore,hpAfter:5};
+ }
+ character.hp=next;
+ return{damage:hpBefore-next,revived:false,defeated:next===0,hpBefore,hpAfter:next};
+}
 function applyTrapDamage(amount){
  const damage=TrapRules.damageAfterReduction(amount,activeTurn);
- activeTurn.character.hp=Math.max(0,activeTurn.character.hp-damage);
+ const damageResult=applyPlayerDamage(damage,"una trampa");
  EventLog.append("daño","La trampa causa "+damage+" de daño"+(damage!==amount?" (reducido desde "+amount+").":"."));
- if(activeTurn.character.hp===0){
+ if(damageResult.defeated){
   activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
   document.getElementById("turn-notice").textContent="Derrota: tu salud ha llegado a 0.";
   pendingTrapActivation.status="defeat";
