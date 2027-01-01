@@ -3,6 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
+**Versión documental:** 2.1 — sincronización de Reglamento y plan técnico, 2027-01-01  
 **Fecha de consolidación:** 2026-12-30  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
@@ -231,7 +232,7 @@ El acceso para cambiar entre las cuatro pestañas principales debe estar disponi
 - El menú se superpone temporalmente al contenido: no debe reservar una columna, desplazar el contenido ni alterar el tamaño o la distribución de la pestaña activa.
 - El botón y las opciones deben mantener contraste y tamaño táctil adecuados, adaptarse a pantallas móviles y evitar cubrir controles o información importantes. Su posición debe ser consistente y accesible en las cuatro pestañas.
 
-Este control global es distinto del menú flotante interno de la pestaña Mazmorra, que permite desplazarse entre Cuadrícula, Visor de habitación y Enemigos. Ambos controles cumplen funciones diferentes y no deben confundirse.
+Este control global es distinto del acceso flotante interno de la pestaña Mazmorra, que permite desplazarse entre la Cuadrícula y el listado de Enemigos. La consulta de una habitación no constituye una sección ni un visor permanente independiente: su información se presenta de forma contextual e integrada en la propia vista del mapa.
 
 **Barra superior fija de estado — exclusiva de Mazmorra**
 
@@ -268,11 +269,11 @@ No se deben sustituir los colores de los dados agotados o no asignados por negro
   - **Sala de objetivo:** tono azulado claro.
 - Estos colores pueden aplicarse al fondo de la habitación o, si no se utiliza un fondo ilustrado, al borde de la casilla. La diferencia de color debe seguir siendo visible y coherente.
 - El jugador se representa mediante un peón verde con un borde negro fino que facilite el contraste con la habitación.
-- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa, el visor y el listado de enemigos.
+- Los enemigos se representan mediante peones de distintos colores, cada uno con un borde rojo brillante. El color de cada peón debe coincidir con el color asignado a la ficha del enemigo correspondiente. La asignación de colores debe mantenerse consistente entre el mapa, el detalle contextual y el listado de enemigos.
 
 **Representación de varios enemigos en una misma habitación**
 
-Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación se represente en el visor ampliado.
+Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación aparezca seleccionada en el detalle contextual.
 
 - Al tocar el círculo blanco, la interfaz muestra los nombres de todos los enemigos presentes en esa habitación.
 - Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar directamente su peón se muestra el nombre de ese enemigo.
@@ -280,25 +281,28 @@ Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a l
 - Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos situado debajo del visor.
 - El indicador debe reflejar el número real y actualizado de enemigos presentes en la habitación. No debe confundirse con la cantidad de tipos de enemigo ni con el número total de enemigos de la partida.
 
-**Visor ampliado de habitación**
+**Información contextual de habitación integrada en el mapa**
 
-Debajo de la cuadrícula se muestra una representación ampliada de una habitación:
+No debe existir una sección persistente ni un panel fijo independiente denominado «Visor de habitación». La información de una habitación se integra en la propia vista de la cuadrícula y aparece como detalle contextual al seleccionar una habitación revelada:
 
-- Cuando el visor corresponde a la habitación ocupada por el jugador, muestra el nombre de la sala, sus salidas y los iconos de las interacciones que pueden realizarse en ella.
-- Al seleccionar otra habitación ya revelada de la cuadrícula, el visor muestra esa habitación ampliada en modo de consulta. Sus interacciones permanecen identificadas visualmente, pero bloqueadas: no se pueden ejecutar desde una habitación que el jugador no ocupa.
-- La representación de los peones enemigos y el indicador de cantidad de enemigos debe seguir las mismas reglas descritas para la cuadrícula.
-- Un botón de ubicación, con una representación visual similar a la de un control GPS, devuelve el visor a la habitación actual del jugador.
-- Tocar directamente la casilla donde se encuentra el peón del jugador también devuelve el visor a su habitación actual.
-- El visor no debe revelar información de habitaciones que todavía estén ocultas.
+- La habitación ocupada por el jugador se identifica claramente y presenta su nombre, orientación, salidas y las interacciones disponibles.
+- Al seleccionar otra habitación revelada, se muestran sus datos en modo de consulta. Las interacciones se identifican, pero no pueden ejecutarse a distancia.
+- La información contextual debe distinguir de forma inequívoca la habitación seleccionada de la habitación ocupada por el jugador.
+- Un control de ubicación devuelve la selección a la habitación actual del jugador; tocar la casilla del peón también la selecciona.
+- La representación de peones e indicadores de cantidad de enemigos conserva las reglas de la cuadrícula.
+- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones que permanezcan ocultas.
+- El detalle contextual no debe reservar permanentemente una franja de pantalla ni reducir innecesariamente el área de la cuadrícula; en móvil puede presentarse como panel compacto superpuesto o desplegable, sin tapar controles esenciales.
 
 **Listado de enemigos activos**
 
-Debajo del visor ampliado aparece una lista vertical de los enemigos activos:
+En la sección de Enemigos de la pestaña Mazmorra aparece una lista vertical de los enemigos activos:
 
 - Cada ficha muestra el nombre y las estadísticas del enemigo.
 - El fondo o tono de cada ficha debe corresponder al color asignado al peón de ese enemigo en la cuadrícula.
 - Al tocar una ficha de enemigo, la interfaz se desplaza hasta la cuadrícula de la mazmorra y el peón correspondiente parpadea para que el jugador pueda localizarlo visualmente.
 - La identificación debe corresponder al enemigo seleccionado, incluso si hay varios enemigos activos en la misma habitación o en habitaciones distintas.
+
+**Rotación de la vista del mapa — CONFIRMADO.** El jugador puede girar la presentación visual de la cuadrícula para facilitar su lectura. Esta operación solo transforma la vista: no modifica las coordenadas lógicas, la orientación registrada de las habitaciones, sus conexiones, sus salidas ni las rutas legales. La orientación de una habitación durante su colocación/revelación es una operación distinta y se resuelve conforme a las reglas de conexión. Las dimensiones de las casillas deben mantenerse uniformes al rotar y en todos los tamaños de pantalla.
 
 **Movimiento visual del peón del jugador**
 
@@ -318,7 +322,7 @@ La animación es una presentación visual del movimiento ya validado; no altera 
 
 Al terminar un turno, el marcador del track avanza conforme a las reglas temporales. Antes de permitir la tirada inicial de dados del turno siguiente, la pantalla principal debe presentar el nuevo turno y resolver visualmente, en el orden correspondiente, las comprobaciones y los eventos de inicio definidos en las reglas del track.
 
-1. En los turnos **7 y 13**, primero se comprueba el resultado del objetivo de la etapa anterior y se presenta la notificación correspondiente. Esta comprobación debe ocurrir antes del anuncio del nuevo turno y de cualquier evento de ese turno.
+1. Al finalizar los turnos **6 y 12**, se comprueba y resuelve el objetivo de la etapa que termina antes de iniciar el turno siguiente. La interfaz presenta la notificación correspondiente y no permite comenzar la tirada del siguiente turno hasta completar la resolución. El turno 13 comienza con ambos objetivos desactivados y, tras la transición, se invoca al Juez conforme a su ficha.
 2. Después se muestra una notificación que identifica el número del nuevo turno e indica si hay un evento programado.
 3. Si el turno no tiene evento, la notificación lo indica expresamente y no se reproduce ninguna animación de evento.
 4. Si hay evento, la pestaña Mazmorra presenta la animación correspondiente:
@@ -2127,12 +2131,19 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ## 32. Por diseñar o confirmar
 
-- Detalles de interfaz y presentación que no cambien reglas.
+**Requisitos de aceptación de interfaz ya confirmados — no son reglas nuevas de juego:**
+- En una recompensa de objeto del Artesano, antes de elegir equipar o descartar, se presenta el objeto nuevo y el objeto actualmente equipado en la misma ranura, con sus propiedades completas y diferencias calculadas de forma legible. La comparación es informativa y no cambia el estado hasta que el jugador confirma una opción.
+- La vista de Objetivos conserva la descripción narrativa aprobada y presenta por separado el progreso, el plazo y el estado. Los saltos de línea se renderizan como párrafos reales; nunca se muestran secuencias literales `\\n`.
+- El registro de acontecimientos dispone de una acción visible para copiar el historial completo, en orden cronológico y desde la fuente real de eventos.
+- La selección de enemigos mantiene identidad de instancia entre peón, indicador de grupo, ficha y detalle, incluso cuando existen enemigos del mismo tipo.
+- La navegación flotante debe ser accesible, responsive y no ocultar controles esenciales. Los textos secundarios, opciones y estados seleccionados deben conservar contraste suficiente.
+
+- Los detalles puramente estéticos no especificados pueden ajustarse durante la implementación, pero deben respetar los requisitos confirmados de contraste, jerarquía, orientación, navegación y adaptación responsive de la sección 2.5.
 - **Implementación del guardado y la carga de partidas:** fuera del alcance de la primera versión. El modelo de estado que deberá conservarse en una futura aplicación queda descrito en `docs/PLAN_TECNICO_IMPLEMENTACION.md`, sección 3.2. La primera versión mantiene la partida solo en memoria durante la sesión y pierde el estado al cerrar o recargar; no debe incorporar persistencia local, perfiles ni carga de partidas.
 - Tratamiento de estados temporales y su duración exacta, cuando se definan.
 - Catálogo de contenido todavía no documentado.
 - Estilo visual de iconos: usar superficies claras detrás de cada icono, con una transparencia leve; mantener la silueta SVG opaca y nítida (negra por defecto, con colores específicos solo donde estén aprobados, como las variantes de esqueletos). El fondo del SVG debe permanecer transparente.
-- Arquitectura extensible de fragmentos: modelar las mejoras permanentes como efectos de dominio tipados y componibles, sin fijar todavía el catálogo ni sus valores.
+- Arquitectura extensible de fragmentos: el catálogo inicial de once fragmentos y sus efectos provisionales validados están definidos en la sección 25.4. La implementación debe aplicar esos efectos mediante operaciones de dominio tipadas y componibles; no se deben inventar efectos, valores ni fragmentos adicionales.
 - Arquitectura extensible de enemigos: admitir futuras familias y proveedores de generación para guardianes y élites vinculados a objetivos, sin implementarlos ni generar contenido provisional.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
 
@@ -2148,4 +2159,4 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 
 ---
 
-**Fin del documento maestro — versión de consolidación 2.0**
+**Fin del documento maestro — versión de consolidación 2.1 (2027-01-01)**
