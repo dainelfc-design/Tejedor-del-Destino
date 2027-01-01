@@ -1272,7 +1272,7 @@ El daño de 1 HP solo corresponde al descubrimiento al entrar en una habitación
 
 ## 13. Daño de activación
 
-- Se usa el valor de contraataque correspondiente al tipo de ataque de activación.
+- Por regla general, se usa el valor de contraataque correspondiente al tipo de ataque de activación. Si la ficha de una entidad define un daño de activación independiente, prevalece ese valor. En particular, Met Atron utiliza su daño de activación propio (4 de base, más las penalizaciones por objetivos incumplidos), no su valor de contraataque a distancia.
 - El daño se aplica automáticamente al jugador.
 - El daño de activación se reduce por la defensa permanente del jugador y por los modificadores temporales de defensa que estén activos en ese momento. El daño efectivo nunca es inferior a 0, salvo que una regla especial indique expresamente otra cosa.
 - Los dados que se lanzarán durante el turno no pueden utilizarse para defenderse de una activación, porque todavía no están disponibles. La defensa aportada por dados asignados en una ventana de combate no se aplica a este daño.
