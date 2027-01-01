@@ -15,6 +15,40 @@ async function startGame(page) {
   await page.getByRole("button", { name: "Comenzar" }).click();
 }
 
+async function prepareRewindInteraction(page, { turnNumber, diceValues, seedEnemies = 0 }) {
+  return page.evaluate(({ turnNumber, diceValues, seedEnemies }) => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.turnNumber = turnNumber;
+    turn.dice.forEach((die, index) => {
+      die.status = "available";
+      die.value = diceValues[index] ?? 2;
+    });
+    const track = dev.getTrackState();
+    track.currentTurn = turnNumber;
+    track.turnCounter = turnNumber;
+
+    const dungeon = dev.getDungeon();
+    const room = dungeon.cells.find(cell => cell.card.id === "room-20") ||
+      dungeon.cells.find(cell => !["judge", "objective-1", "objective-2"].includes(cell.card.kind));
+    if (!room) throw new Error("No hay una habitación disponible para preparar el Santuario del Retorno.");
+    room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-20");
+    room.revealed = true;
+    dungeon.teleportTo(room.position);
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === room.position));
+
+    for (let index = 0; index < seedEnemies; index++) {
+      const generated = dev.Enemies.generate(room.position, "remote");
+      if (!generated.ok) throw new Error(generated.error.message);
+    }
+
+    dev.show("dungeon");
+    dev.renderDungeonView();
+    return room.position;
+  }, { turnNumber, diceValues, seedEnemies });
+}
+
 test("the eleven validated fragments form a unique initial supply", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
@@ -251,22 +285,9 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
 
 test("Revertir el destino repeats a generation event at the destination space", async ({ page }) => {
   await startGame(page);
-  const position = await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const turn = dev.getTurn();
-    turn.phase = "actions";
-    turn.turnNumber = 3;
-    turn.dice.forEach((die,index)=>{die.status="available";die.value=index<2?4:2});
-    const track = dev.getTrackState();
-    track.currentTurn = 3;
-    track.turnCounter = 3;
-    const player = dev.getDungeon().getMovementState().position;
-    const cell = dev.getDungeon().getCell(player.x,player.y);
-    cell.card = { ...cell.card, id: "room-20", name: "Santuario del Retorno", kind: "interaction" };
-    cell.revealed = true;
-    dev.show("dungeon");
-    dev.renderDungeonView();
-    return player.position;
+  const position = await prepareRewindInteraction(page, {
+    turnNumber: 3,
+    diceValues: [4, 4, 2, 2, 2]
   });
   await page.locator(`.dungeon-room[data-position="${position}"]`).click();
   await page.getByRole("button", { name: "Revertir el destino" }).click();
@@ -279,11 +300,12 @@ test("Revertir el destino repeats a generation event at the destination space", 
     const enemies = dev.Enemies.getActive();
     return {
       marker: dev.getTrackState().currentTurn,
+      chamberFound: Boolean(chamber),
       count: enemies.length,
-      inChamber: enemies.every(enemy=>enemy.roomPosition===chamber.position)
+      inChamber: Boolean(chamber) && enemies.every(enemy=>enemy.roomPosition===chamber.position)
     };
   });
-  expect(result).toEqual({ marker: 2, count: 1, inChamber: true });
+  expect(result).toEqual({ marker: 2, chamberFound: true, count: 1, inChamber: true });
 });
 
 test("Revertir from a strengthening space applies the previous level until the marker advances again", async ({ page }) => {
@@ -310,24 +332,10 @@ test("Revertir from a strengthening space applies the previous level until the m
 
 test("Revertir el destino spends two 4+ dice, repeats the destination event and does not restart the turn", async ({ page }) => {
   await startGame(page);
-  const position = await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const turn = dev.getTurn();
-    turn.phase = "actions";
-    turn.turnNumber = 5;
-    turn.dice.forEach((die,index)=>{die.status="available";die.value=index===0?4:index===1?5:2});
-    const track = dev.getTrackState();
-    track.currentTurn = 5;
-    track.turnCounter = 5;
-    const player = dev.getDungeon().getMovementState().position;
-    const cell = dev.getDungeon().getCell(player.x,player.y);
-    cell.card = { ...cell.card, id: "room-20", name: "Santuario del Retorno", kind: "interaction" };
-    cell.revealed = true;
-    dev.Enemies.generate(player.position,"remote");
-    dev.Enemies.generate(player.position,"remote");
-    dev.show("dungeon");
-    dev.renderDungeonView();
-    return player.position;
+  const position = await prepareRewindInteraction(page, {
+    turnNumber: 5,
+    diceValues: [4, 5, 2, 2, 2],
+    seedEnemies: 2
   });
   await page.locator(`.dungeon-room[data-position="${position}"]`).click();
   await page.getByRole("button", { name: "Revertir el destino" }).click();
@@ -344,6 +352,7 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
       marker: track.currentTurn,
       actualTurn: track.turnCounter,
       turnNumber: turn.turnNumber,
+      chamberFound: Boolean(dev.getDungeon().getPublicMap().find(cell=>cell.card?.kind==="judge")),
       spent: turn.dice.slice(0,2).map(die=>die.status),
       hp: turn.character.hp,
       enemies: dev.Enemies.getActive().length,
@@ -362,6 +371,7 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
   expect(result.marker).toBe(4);
   expect(result.actualTurn).toBe(5);
   expect(result.turnNumber).toBe(5);
+  expect(result.chamberFound).toBe(true);
   expect(result.spent).toEqual(["exhausted","exhausted"]);
   expect(result.hp).toBeLessThan(10);
   expect(result.enemies).toBe(2);
