@@ -42,7 +42,15 @@ test("the dungeon is the interactive board, with equal rooms and no permanent ro
   await expect(page.locator("#dungeon-rotate-map")).toBeVisible();
   await expect(page.locator("#dungeon-viewer-section")).toHaveCount(0);
   await expect(page.locator("#dungeon-room-viewer")).toHaveCount(0);
+  await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
+  await expect(page.locator("#dungeon-map-viewport")).toBeVisible();
+  await expect(page.locator("#dungeon-locate-player")).toBeVisible();
+  await page.locator("#dungeon-grid .current-room").click();
   await expect(page.locator("#dungeon-room-context")).toBeVisible();
+  await expect(page.locator("#dungeon-room-context")).toHaveAttribute("role", "dialog");
+  await expect(page.locator("#dungeon-room-details")).toContainText(/Cámara|Sala|Habitación/);
+  await page.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
   await expect(page.locator("#dungeon-section-menu button")).toHaveCount(2);
   await expect(page.locator("#dungeon-grid .dungeon-player-token")).toBeVisible();
   await expect(page.locator("#dungeon-grid .dungeon-room-emblem").first()).toBeVisible();
@@ -60,6 +68,10 @@ test("the dungeon is the interactive board, with equal rooms and no permanent ro
     expect(Math.abs(room.height - reference.height)).toBeLessThan(1);
     expect(Math.abs(room.width - room.height)).toBeLessThan(1);
   }
+
+  const viewport = page.locator("#dungeon-map-viewport");
+  expect(await viewport.evaluate(node => getComputedStyle(node).overflowX)).toMatch(/auto|scroll/);
+  expect(await page.locator("#dungeon-grid").evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(await viewport.evaluate(node => node.clientWidth));
 
   await page.screenshot({ path: "test-results/dungeon-board-mobile-desktop.png", fullPage: true });
   await test.info().attach("dungeon-board-visual-check", {

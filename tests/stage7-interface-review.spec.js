@@ -42,12 +42,15 @@ test("the dungeon view can be rotated without changing the logical map", async (
     dev.renderDungeonView();
   });
   const grid = page.locator("#dungeon-grid");
+  const logicalBefore = await page.evaluate(() => ({ map: window.FateweaverDev.getDungeon().getPublicMap().map(cell => ({ position: cell.position, x: cell.x, y: cell.y, revealed: cell.revealed, rotation: cell.card?.rotation, openings: cell.card?.openings })), connections: window.FateweaverDev.getDungeon().getConnections() }));
   const before = await grid.evaluate(node => getComputedStyle(node).transform);
   await page.getByRole("button", { name: /Girar vista/ }).click();
   await expect(grid).toHaveClass(/is-rotated/);
   await expect(page.locator("#dungeon-rotate-map")).toHaveAttribute("aria-pressed", "true");
   const after = await grid.evaluate(node => getComputedStyle(node).transform);
   expect(after).not.toBe(before);
+  const logicalAfter = await page.evaluate(() => ({ map: window.FateweaverDev.getDungeon().getPublicMap().map(cell => ({ position: cell.position, x: cell.x, y: cell.y, revealed: cell.revealed, rotation: cell.card?.rotation, openings: cell.card?.openings })), connections: window.FateweaverDev.getDungeon().getConnections() }));
+  expect(logicalAfter).toEqual(logicalBefore);
   await expect(grid.locator(".dungeon-room")).toHaveCount(16);
 });
 
@@ -60,6 +63,8 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
     window.FateweaverDev.renderDungeonView();
   });
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("#dungeon-map-viewport")).toBeVisible();
+  expect(await page.locator("#dungeon-grid").evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(await page.locator("#dungeon-map-viewport").evaluate(node => node.clientWidth));
   await page.screenshot({ path: "test-results/dungeon-interface-review-mobile.png", fullPage: true });
 
   const geometry = await page.locator("#dungeon-grid .dungeon-room").evaluateAll(nodes =>
