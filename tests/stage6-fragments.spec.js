@@ -239,7 +239,7 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
     const dev = window.FateweaverDev;
     const character = dev.getTurn().character;
     character.fragments = ["tiempo"];
-    dev.renderObjectivesTab();
+    dev.show("objectives");
     const earlyVisibleTrackCells = document.querySelectorAll("#objective-track .objective-turn").length;
     const earlyExtensionVisible = document.querySelector("#objective-track")?.textContent.includes("Extensión del Tiempo");
     const earlyHeader = document.getElementById("objective-track-description")?.textContent || "";
@@ -251,7 +251,7 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
     turn18.phase = "ended";
     const to19 = dev.TurnFlow.advance(track, turn18);
     const prep19 = to19.ok ? dev.Track.preparationSteps(track) : null;
-    dev.renderObjectivesTab();
+    dev.show("objectives");
     const visibleTrackCells = document.querySelectorAll("#objective-track .objective-turn").length;
     const extensionVisible = document.querySelector("#objective-track")?.textContent.includes("Extensión del Tiempo");
     const turn19 = to19.ok ? to19.value.nextTurn : null;

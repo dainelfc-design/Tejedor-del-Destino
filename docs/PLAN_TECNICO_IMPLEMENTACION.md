@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 2.7 — resultado de CI #847 y auditoría ampliada de Etapas 6–7; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 2.8 — resultados de CI #847–#848 y correcciones de integración de Etapas 6–7; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -855,7 +855,8 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 - La CI #844 (`cdd52deec4007b042c1b70174d7876ba6ca6c555`) falló por una precondición ausente en el test de Buscar: no preparaba una pieza en el descarte. No se modificó la regla ni la implementación; se corrigió el escenario de prueba.
 - La CI #845, correspondiente exactamente a `2cc9c841cca327a4c00ef84c758dd8188e458013`, terminó con conclusión **success**: **262 pruebas aprobadas, 0 fallos definitivos y 1 prueba inestable (*flaky*)**. La prueba inestable fue `the player token animates from its old room only after a confirmed move` (`tests/stage3-dungeon-generation.spec.js:871`): el primer intento encontró el peón oculto en el DOM; el reintento pasó. El fallo no está explicado todavía y no debe considerarse resuelto por el estado verde. [Workflow #845](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53187723564).
 - La CI #846, correspondiente exactamente a `bdd8476a3fe9ba8f496f58b7e5f390f5a6d36d44`, terminó con conclusión **success**: **263 pruebas aprobadas, 0 fallidas y 0 inestables**. La comprobación de sintaxis JavaScript y el job Chromium finalizaron correctamente. Este resultado valida únicamente ese SHA y no demuestra por sí solo que la intermitencia de animación de #845 esté corregida. [Workflow #846](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53189540346).
-- La CI #847, correspondiente exactamente a `4546e6d6616e2b1bc58e38fa32cd530c9efe012b`, terminó con conclusión **failure**: **265 pruebas aprobadas y 1 fallida**. La falla fue la prueba nueva de foco al cerrar el contexto de habitación: el clic no había enfocado la casilla antes de abrir la ventana, por lo que el retorno de foco no tenía un destino válido. La corrección de foco explícito se incorpora en el siguiente bloque. La prueba de animación del peón pasó sin reintentos en esta ejecución. [Workflow #847](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53192197749).
+- La CI #847, correspondiente exactamente a `4546e6d6616e2b1bc58e38fa32cd530c9efe012b`, terminó con conclusión **failure**: **265 pruebas aprobadas y 1 fallida**. La falla fue la prueba nueva de foco al cerrar el contexto de habitación: el clic no había enfocado la casilla antes de abrir la ventana, por lo que el retorno de foco no tenía un destino válido. La corrección de foco explícito se incorpora en el bloque siguiente. La prueba de animación del peón pasó sin reintentos en esta ejecución. [Workflow #847](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53192197749).
+- La CI #848, correspondiente exactamente a `ab8eb4914401ba5a04ab564544004cc36417bd3d`, terminó con conclusión **failure** antes de ejecutar las pruebas de navegador: el chequeo de sintaxis detectó una declaración duplicada de `description` en `renderObjectivesTab`. La suite Chromium no llegó a ejecutarse. Se renombra la variable local y se corrigen dos pruebas que llamaban directamente a funciones de interfaz no expuestas por `FateweaverDev`. [Workflow #848](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53194574987).
 - La cobertura defensiva de Buscar quedó añadida en el commit `cdd52deec4007b042c1b70174d7876ba6ca6c555`; el test de Cámara de Recuperación fue corregido después para preparar un descarte recuperable y un dado disponible. La CI #845 incluye esa cobertura y terminó con éxito.
 - La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación, foco, orientación y ausencia de interacciones remotas ilegales en móvil y escritorio.
 
@@ -929,3 +930,11 @@ La revisión de Etapas 6 y 7 se realiza como una sola integración porque la pre
 6. **Accesibilidad:** la casilla que abre el contexto recibe foco explícito antes de abrirlo; las rutas de «Mi ubicación» y cancelación devuelven el foco a la habitación actual.
 7. **Estilo del tablero:** se eliminan capas CSS heredadas de texturas/rejillas y sombreado interior. Se conservan degradados radiales planos centrados, con centro luminoso y bordes oscuros.
 8. **Cobertura:** se añaden pruebas para reactivación selectiva de dados, extensión temprana del track, movimiento verde, consulta remota, foco y estilo plano. Se ejecutarán juntas después de completar este bloque.
+
+
+### 12.10. Correcciones de integración después de CI #848
+
+1. Se corrige la colisión de nombre local en `renderObjectivesTab` que impedía analizar el JavaScript.
+2. Las pruebas de interfaz utilizan `FateweaverDev.show("character")` y `show("objectives")`, que sí forman parte de la API pública de pruebas, en lugar de invocar funciones internas no expuestas.
+3. Se refuerza el caso de los ecos para incluir un dado agotado antes de la tirada inicial y comprobar que permanece excluido de la reactivación.
+4. Se mantiene la regla de no modificar el Reglamento para adaptar expectativas de pruebas. La siguiente CI debe validar conjuntamente los cambios de movimiento, dados elegibles, extensión del track, accesibilidad y estilo del tablero.

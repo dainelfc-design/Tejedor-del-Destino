@@ -1319,8 +1319,8 @@ test("Path of Threads appears in the character effects and its movement note exp
     turn.phase = "actions";
     turn.dice[0].status = "available";
     turn.character.journeyMovementBonus = true;
-    dev.renderCharacterTab();
-    dev.renderDungeonView();
+    dev.show("character");
+    dev.show("dungeon");
     return {
       effects: document.getElementById("character-effects")?.textContent || "",
       note: document.getElementById("dungeon-movement-note")?.textContent || ""
@@ -1416,12 +1416,12 @@ test("Echoes reward reactivates only dice exhausted after the initial roll", asy
     const dev = window.FateweaverDev;
     const character = dev.Character.create("human").value;
     const turn = dev.Turn.start(character, { turnNumber: 1 }).value;
+    turn.dice[0].status = "exhausted";
     turn.preparation.resolved = true;
     dev.Turn.completePreparation(turn);
     const eligible = turn.initialAvailableDiceIds[0];
     turn.dice.find(die => die.id === eligible).status = "exhausted";
     const preRollExcluded = turn.dice.find(die => !turn.initialAvailableDiceIds.includes(die.id));
-    if (preRollExcluded) preRollExcluded.status = "exhausted";
     const restored = dev.Dice.reactivateInitialExhausted(turn);
     return {
       eligible,
