@@ -1743,18 +1743,18 @@ function renderObjectivesTab(){
  const penaltyHistory=document.createElement("ul");penaltyHistory.className="judge-penalty-history";
  [1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result&&!result.completed){const li=document.createElement("li");li.textContent="Etapa "+(stage===1?"I":"II")+" · "+objectiveName(result.objectiveId)+" fallido: +1 daño de activación, +1 defensa y +1 a cada contraataque.";penaltyHistory.append(li)}});
  if(penaltyHistory.children.length)judgeDetail.append(penaltyHistory);
- const judgeCard=document.querySelector("#view-objectives .objective-card:nth-child(3)");judgeCard?.classList.toggle("objective-card--primary",actualTurn>=13);judgeCard?.classList.toggle("objective-card--muted",actualTurn<13);
- const currentCard=document.querySelector("#view-objectives .objective-card:nth-child(1)");currentCard?.classList.toggle("objective-card--primary",actualTurn<=12);currentCard?.classList.toggle("objective-card--muted",actualTurn>12);
- const nextCard=document.querySelector("#view-objectives .objective-card:nth-child(2)");nextCard?.classList.add("objective-card--muted");
+ const judgeCard=document.getElementById("objective-judge-summary")?.closest(".objective-card");judgeCard?.classList.toggle("objective-card--primary",actualTurn>=13);judgeCard?.classList.toggle("objective-card--muted",actualTurn<13);
+ const currentCard=document.getElementById("objective-current-summary")?.closest(".objective-card");currentCard?.classList.toggle("objective-card--primary",actualTurn<=12);currentCard?.classList.toggle("objective-card--muted",actualTurn>12);
+ const nextCard=document.getElementById("objective-next-summary")?.closest(".objective-card");nextCard?.classList.add("objective-card--muted");
  const history=[];[1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result)history.push("Objetivo "+(stage===1?"I":"II")+" · "+(result.completed?"Completado":"Fallado"))});
  document.getElementById("objective-history-summary").textContent=history.length?history.join(" · "):"Todavía no se ha resuelto ningún objetivo.";
  const historyDetail=document.getElementById("objective-history-detail");historyDetail.replaceChildren();
  [1,2].forEach(stage=>{const result=activeTrack?.objectiveResults?.[stage];if(result){const item=document.createElement("section");item.className="objective-history-entry";const title=document.createElement("strong");title.textContent="Objetivo "+(stage===1?"I":"II")+" · "+objectiveName(result.objectiveId)+" · "+(result.completed?"Completado":"Fallido");const description=document.createElement("p");description.textContent=descriptions[result.objectiveId]||"";item.append(title,description);historyDetail.append(item)}});
- const cards=document.querySelector(".objective-cards"),currentCard=cards?.children[0],nextCard=cards?.children[1],judgeCardNode=cards?.children[2],historyCard=cards?.children[3];
- if(cards&&currentCard&&nextCard&&judgeCardNode&&historyCard){
-  if(actualTurn<=6){cards.append(currentCard,nextCard,judgeCardNode,historyCard);currentCard.hidden=false;nextCard.hidden=false;judgeCardNode.hidden=false;historyCard.hidden=false;historyCard.classList.toggle("objective-card--muted",true)}
-  else if(actualTurn<=12){cards.append(currentCard,judgeCardNode,historyCard,nextCard);currentCard.hidden=false;judgeCardNode.hidden=false;historyCard.hidden=false;nextCard.hidden=true;historyCard.classList.add("objective-card--muted")}
-  else{cards.append(judgeCardNode,historyCard,currentCard,nextCard);judgeCardNode.hidden=false;historyCard.hidden=false;currentCard.hidden=true;nextCard.hidden=true;historyCard.classList.add("objective-card--muted")}
+ const cards=document.querySelector(".objective-cards"),historyCard=document.getElementById("objective-history-summary")?.closest(".objective-card");
+ if(cards&&currentCard&&nextCard&&judgeCard&&historyCard){
+  if(actualTurn<=6){cards.append(currentCard,nextCard,judgeCard,historyCard);currentCard.hidden=false;nextCard.hidden=false;judgeCard.hidden=false;historyCard.hidden=false;historyCard.classList.add("objective-card--muted")}
+  else if(actualTurn<=12){cards.append(currentCard,judgeCard,historyCard,nextCard);currentCard.hidden=false;judgeCard.hidden=false;historyCard.hidden=false;nextCard.hidden=true;historyCard.classList.add("objective-card--muted")}
+  else{cards.append(judgeCard,historyCard,currentCard,nextCard);judgeCard.hidden=false;historyCard.hidden=false;currentCard.hidden=true;nextCard.hidden=true;historyCard.classList.add("objective-card--muted")}
  }
  document.querySelectorAll("#view-objectives .objective-card").forEach(card=>card.classList.remove("pending"));
 }
