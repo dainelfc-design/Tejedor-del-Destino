@@ -1952,7 +1952,7 @@ const Combat=(()=>{
   return [...new Set(modes)];
  }
  function getTargets(character=activeTurn?.character){return character?Enemies.getActive().filter(enemy=>targetModes(character,enemy).length).map(enemy=>({...enemy,modes:targetModes(character,enemy)})):[]}
- function validateSlot(item,ids,dice,mode){
+ function validateSlot(item,ids,dice,mode,character=activeTurn?.character){
   if(!Array.isArray(ids)||new Set(ids).size!==ids.length)return fail("DUPLICATE_DIE","Un dado no puede asignarse más de una vez.");
   const selected=ids.map(id=>dice.find(die=>die.id===id));
   if(selected.some(die=>!die||die.status!=="available"))return fail("DICE_UNAVAILABLE","Todos los dados asignados deben estar disponibles.");
@@ -1985,7 +1985,7 @@ const Combat=(()=>{
    const ids=assignments[slot]||[];if(!ids.length)continue;
    const mode=assignments.modes?.[slot]||(item.mode==="dual"?"melee":item.mode);
    if(!weaponCanReach(item,mode,character,enemy))return fail("OUT_OF_RANGE","La modalidad "+mode+" de "+item.name+" no puede alcanzar al enemigo.");
-   const valid=validateSlot(item,ids,activeTurn.dice,mode);if(!valid.ok)return valid;
+   const valid=validateSlot(item,ids,activeTurn.dice,mode,character);if(!valid.ok)return valid;
    const selected=valid.value;if(selected.some(die=>used.includes(die.id)))return fail("DUPLICATE_DIE","Un dado no puede ocupar más de un espacio.");
    used.push(...ids);
    const effects=item.effects||[];
