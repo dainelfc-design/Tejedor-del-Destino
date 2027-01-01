@@ -1,11 +1,11 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 2.2 — sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 2.3 — actualización de estado y secuencia de trabajo; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Estado:** Propuesta técnica de trabajo; no modifica ni completa reglas de juego.  
-**Fecha:** 2026-12-30
+**Fecha:** 2027-01-01
 
 ---
 
@@ -844,24 +844,50 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 
 ### 12.3. Estado de pruebas y consistencia
 
-- El workflow Playwright #829, ejecutado sobre el commit `90d57857bf5976ed8800b43d10721821e80ce536`, terminó con **257 pruebas aprobadas, 0 fallidas y 0 inestables**. Este resultado valida ese commit; no debe presentarse como validación de cambios posteriores.
-- El resultado #829 corrigió la inestabilidad del escenario de movimiento aislando el coste pagado con dado y evitando que heredara puntos de movimiento de una habilidad válida.
-- La revisión de Etapa 7 encontró que la prueba del visor consultaba `#dungeon-room-viewer`, aunque el HTML utilizaba otro identificador. La prueba se corrigió para comprobar que el diálogo contextual no existe hasta que se solicita.
-- La nueva prueba de rotación compara el mapa público y las conexiones antes y después del giro; el cambio CSS por sí solo no se considera suficiente.
-- La revisión responsive comprueba que el tablero conserva un tamaño útil y que su contenedor permite desplazamiento cuando la pantalla es más estrecha.
-- La prueba visual verifica que el degradado de las habitaciones se aplique realmente pese a la especificidad de los estilos globales de tema.
-- El bloque de consulta contextual, el control «Mi ubicación» y los ajustes visuales/móviles ya están implementados en la rama de trabajo, pero permanecen **pendientes de la siguiente ejecución CI y de revisión visual real**. No se consideran aprobados por el mero hecho de estar en el código.
-- La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación y ausencia de interacciones remotas en móvil y escritorio.
+- El workflow Playwright #829, ejecutado sobre el commit `90d57857bf5976ed8800b43d10721821e80ce536`, terminó con **257 pruebas aprobadas, 0 fallidas y 0 inestables**. Ese resultado valida exclusivamente ese commit.
+- La CI #836, anterior a los ajustes más recientes, terminó con **235 pruebas aprobadas y 22 fallidas**. La preparación, instalación de dependencias, Chromium y comprobación de sintaxis finalizaron correctamente. Los fallos se distribuyeron entre etapas 3–6 y algunos escenarios de interfaz tuvieron timeouts.
+- La auditoría de #836 identificó problemas de sincronización entre pruebas y la interacción contextual real: varias pruebas buscaban controles de habitación sin abrir antes su contexto, abrían el contexto antes de mostrar la vista correspondiente o dejaban el diálogo superpuesto. También había selectores ambiguos y expectativas visuales demasiado rígidas.
+- En Stage 7 se detectó una expectativa de anchura incorrecta: el test exigía más de 985 px aunque el tablero está diseñado para conservar una anchura aproximada de 560–720 px y desplazarse en pantallas estrechas. **No se debe ampliar el tablero para satisfacer esa expectativa.**
+- Se corrigieron las pruebas afectadas para seguir el flujo real de apertura de vistas y contextos, usar selectores más precisos y comprobar propiedades visuales sin depender de un RGB rígido. También se añadió una comprobación de desplazamiento horizontal y vertical en móvil.
+- Estos ajustes quedaron agrupados en el commit `21c67a2487c37bf95d7a5f2bb089df03353a816d` (`Align dungeon UI tests with contextual room interactions`), en la rama `work/stage-0-foundation`.
+- La CI #840, correspondiente exactamente a ese commit, está **en curso** en el momento de esta actualización: [workflow #840](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53181053616). No hay todavía un resultado que permita considerar aprobados los ajustes.
+- **Bloqueo operativo:** no ejecutar pruebas locales, relanzar workflows ni crear commits que disparen otra CI mientras #840 siga en curso. Se permite revisar código y documentación sin ejecutar pruebas. Cuando termine, registrar su resultado y analizar primero los fallos reales antes de decidir cambios.
+- La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación, foco, orientación y ausencia de interacciones remotas ilegales en móvil y escritorio.
 
-### 12.4. Bloqueos de Etapa 6 que siguen abiertos
+### 12.4. Estado real de integración de Etapa 6
 
-1. Orquestar el ciclo completo de cierre de turno, avance del track y preparación del siguiente turno.
-2. Resolver los objetivos al finalizar turnos 6 y 12, limpiar su progreso operativo y conservar solo Completado/Fallado.
-3. Ejecutar los eventos de track en orden y bloquear la tirada mientras haya una preparación o resolución externa pendiente.
-4. Integrar generación/activación de enemigos normales y resolver interrupciones de combate antes de permitir la tirada.
-5. Instanciar y conectar Met Atron en turno 13, con ataque desde su habitación si ya puede atacar, penalizaciones permanentes por objetivos fallidos y condiciones de victoria/derrota.
-6. Verificar Revertir el destino frente a eventos repetibles, hitos ya resueltos, consecuencias persistentes y convocatoria única del Juez.
-7. Añadir una prueba de partida integral de 18 turnos y tres etapas. Las pruebas de subsistemas no la sustituyen.
+La lista histórica de bloqueos de Etapa 6 se actualiza con el estado de implementación conocido a 2027-01-01. «Implementado en dominio» no significa «integrado y validado de extremo a extremo».
+
+1. **Ciclo de turnos:** primera integración implementada. `TurnFlow.advance()` se invoca desde el cierre real, resuelve objetivos en los límites 6/12, avanza el track y prepara el siguiente turno. `TurnFlow.prepare()` procesa pasos ordenados y registra los ya ejecutados. Falta confirmar la integración completa mediante CI y recorrido integral.
+2. **Objetivos 1–4:** sus definiciones y operaciones de dominio están implementadas, incluida la resolución y limpieza del progreso operativo. Objetivos 3 y 4 están conectados al cierre de etapa y aplican penalización por fracaso. Debe verificarse que todos los flujos de interfaz, mensajes, recompensas y estados persistentes coincidan con el Reglamento.
+3. **Eventos de track y bloqueo de tirada:** existe orquestación inicial de preparación y bloqueo ante resoluciones/interrupciones pendientes. Falta verificar la secuencia completa y todos los caminos de interrupción en la CI y en la partida integral.
+4. **Enemigos normales:** existen operaciones de generación y activación conectadas a la preparación. Falta validar que las interrupciones de combate siempre se resuelvan antes de habilitar la tirada, incluidos los casos límite.
+5. **Met Atron:** la definición extensible, instancia única, convocatoria en turno 13, activación desde turno 14, penalizaciones permanentes por objetivos fallidos, combate y condiciones de victoria/derrota están implementados en la rama. El Fragmento del Tiempo amplía el límite al turno 20 y conserva los eventos de los turnos 19/20. Sigue pendiente la revisión visual de su tarjeta y la validación integral de los finales.
+6. **Revertir el destino:** continúa pendiente una verificación integral frente a eventos repetibles, hitos ya resueltos, consecuencias persistentes y convocatoria única del Juez. No asumir que la existencia de operaciones aisladas demuestra que todo el ciclo es correcto.
+7. **Partida integral:** sigue pendiente una prueba reproducible de 18 turnos y tres etapas, incluyendo la extensión del Fragmento del Tiempo cuando corresponda. No ejecutar hasta que la CI #840 haya terminado y se autorice la siguiente ronda de pruebas.
+
+Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente ausentes: tienen implementación parcial o de dominio. Sus criterios de cierre siguen abiertos hasta validar integración, interfaz y comportamiento de extremo a extremo.
+
+### 12.5. Secuencia de trabajo inmediata
+
+El orden de trabajo para retomar el proyecto es obligatorio:
+
+1. **Esperar a que termine la CI #840.** No ejecutar ninguna otra prueba ni iniciar otro workflow mientras esté activa.
+2. **Analizar el resultado de #840 por fallo concreto.** Distinguir entre defectos de implementación, errores de pruebas/selectores, problemas de sincronización y expectativas contrarias al diseño aprobado. No modificar el comportamiento del juego para satisfacer una prueba incorrecta.
+3. **Si hay fallos, corregirlos de forma agrupada y coherente.** Mantener el tablero dentro de las dimensiones aprobadas; corregir la prueba si su expectativa es errónea. Evitar commits pequeños sucesivos que disparen varias CI innecesarias.
+4. **Auditar Etapa 7 sin ejecutar pruebas:** revisar código y documentación archivo por archivo y clasificar cada requisito como implementado, parcial, pendiente o bloqueado. Comprobar la correspondencia con los criterios de 12.2 y con el Reglamento.
+5. **Completar los elementos funcionales aún pendientes de Etapa 6 y sus enlaces de interfaz**, en particular los flujos de objetivos, preparación/interrupciones, Revertir el destino y finales de partida. No ampliar contenido ni añadir sistemas nuevos durante esta estabilización.
+6. **Cuando la revisión de código y las correcciones estén listas**, ejecutar una sola ronda de validación agrupada, con pruebas por etapa y recorrido integral; registrar el SHA exacto validado y los resultados reales.
+7. **Realizar revisión visual y de accesibilidad** en escritorio y móvil, además de teclado/foco cuando proceda. La CI verde por sí sola no cierra Etapa 7.
+8. **Pasar a Etapa 8** solo cuando los criterios de salida de Etapas 6 y 7 estén satisfechos. Estabilizar, documentar defectos conocidos y preparar una candidata offline. No fusionar PR #1 ni modificar `main` sin autorización explícita.
+
+### 12.6. Límites de alcance durante la estabilización
+
+- No incorporar nuevos Jueces, objetivos, enemigos de élite/guardianes ni ampliaciones de catálogo mientras existan fallos de integración o criterios de salida pendientes.
+- No alterar reglas confirmadas o provisionalmente validadas para simplificar código, acomodar pruebas o acelerar el cierre. Ante contradicción, prevalece el Reglamento Maestro Provisional.
+- No declarar terminada una funcionalidad por tener funciones de dominio o pruebas unitarias: deben existir las conexiones reales de flujo e interfaz y comprobarse sus resultados.
+- No ejecutar pruebas antes de que termine la CI #840. La revisión estática de código y documentación sí puede continuar.
+- Mantener el trabajo en `work/stage-0-foundation`; `main` permanece intacta y PR #1 no se fusiona sin autorización expresa.
 
 ### 12.5. Criterios para reanudar y cerrar
 
