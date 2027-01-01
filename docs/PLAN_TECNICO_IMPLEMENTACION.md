@@ -819,8 +819,8 @@ Si una futura etapa descubre que una decisión tomada en Etapa 6 impide una inte
 
 ### 12.1. Fuente normativa y control de versiones
 
-- El Reglamento Maestro 2.1 es la única fuente normativa. Este plan 2.1 define secuencia, arquitectura, pruebas y estado de implementación; no puede reinterpretar ni sustituir reglas del Reglamento.
-- Las copias de ambos documentos deben tener el mismo contenido y número de versión en las ramas de trabajo y en la rama propuesta para `main`. No se deben mantener copias divergentes con reglas distintas.
+- El Reglamento Maestro Provisional 2.2 (`docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`) es la única fuente normativa disponible en este repositorio. Este plan 2.2 define secuencia, arquitectura, pruebas y estado de implementación; no puede reinterpretar ni sustituir reglas del Reglamento.
+- Cada documento debe conservar su propio contenido y versión, pero sus copias respectivas deben estar sincronizadas entre ramas cuando se proponga su integración en `main`. No se deben mantener versiones divergentes del mismo documento.
 - La sincronización documental no implica fusionar ramas ni declarar aprobada la implementación. La integración a `main` requiere revisión del PR.
 - El estado de una regla (confirmada, provisionalmente validada o pendiente) y el estado de su implementación (no iniciada, parcial, implementada, probada) deben documentarse por separado.
 
