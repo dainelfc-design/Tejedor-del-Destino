@@ -183,17 +183,21 @@ test("Inmortal revives once from lethal trap damage and remains equipped but ina
     turn.phase = "actions";
     turn.character.fragments = ["inmortal"];
     turn.character.hp = 2;
-    dev.enterDungeonRoom({ position: 2, card: { id: "room-10", kind: "trap" } });
     turn.character.hp = 2;
-    dev.applyTestDamage?.(3);
+    const first = dev.applyPlayerDamage(3, "la prueba de integración");
+    const second = dev.applyPlayerDamage(3, "la segunda prueba");
     return {
+      first,
+      second,
       hp: turn.character.hp,
       used: turn.character.inmortalUsed,
       owned: turn.character.fragments,
       phase: turn.phase
     };
   });
-  expect(result).toEqual({ hp: 2, used: false, owned: ["inmortal"], phase: "actions" });
+  expect(result.first).toMatchObject({ revived: true, defeated: false, hpAfter: 5 });
+  expect(result.second).toMatchObject({ revived: false, defeated: true, hpAfter: 0 });
+  expect(result).toMatchObject({ hp: 0, used: true, owned: ["inmortal"], phase: "actions" });
 });
 
 test("Fragmento del Tiempo extends the real track through turn 20", async ({ page }) => {
@@ -244,14 +248,17 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
     turn.phase = "actions";
+    turn.dice.forEach((die,index)=>{die.status="available";die.value=[6,4,3,2,1][index%5]});
     turn.character.fragments = ["herrero"];
     turn.character.deck = ["rapier", "short-bow", "wand"];
     turn.character.discard = [];
     const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
     dev.Enemies.damage(target.id, target.hp - 1);
     dev.openCombatWindow(target.id);
-    return target.id;
+    return {id:target.id,die:turn.dice.find(die=>die.color==="red").id};
   });
+  const setup = await page.evaluate(() => ({ die: window.FateweaverDev.getTurn().dice.find(die=>die.color==="red").id }));
+  await page.locator("#combat-overlay select").first().selectOption(setup.die);
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
@@ -272,6 +279,7 @@ test("Smith and Dwarf Artisan examine three new pieces but may keep only one", a
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
     turn.phase = "actions";
+    turn.dice.forEach((die,index)=>{die.status="available";die.value=[6,4,3,2,1][index%5]});
     turn.character.raceId = "dwarf";
     turn.character.fragments = ["herrero"];
     turn.character.deck = ["rapier", "short-bow", "wand", "longbow"];
@@ -279,6 +287,8 @@ test("Smith and Dwarf Artisan examine three new pieces but may keep only one", a
     dev.Enemies.damage(target.id, target.hp - 1);
     dev.openCombatWindow(target.id);
   });
+  const die = await page.evaluate(() => window.FateweaverDev.getTurn().dice.find(item=>item.color==="red").id);
+  await page.locator("#combat-overlay select").first().selectOption(die);
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
