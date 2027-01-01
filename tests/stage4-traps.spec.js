@@ -285,7 +285,7 @@ test("an active trap triggers again on re-entry if it was not disabled", async (
   await startGameInActions(page);
   await page.evaluate(() => {
     const turn = window.FateweaverDev.getTurn();
-    turn.dice.find(die => die.color === "green").status = "exhausted";
+    turn.dice.forEach(die => { die.status = "exhausted"; });
     window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
   });
   expect(await page.evaluate(() => window.FateweaverDev.getPendingTrapActivation().status)).toBe("result");
