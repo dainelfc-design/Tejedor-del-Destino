@@ -57,7 +57,7 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   await expect(page.locator("#dungeon-room-details")).toContainText("Orientación: 0°");
 });
 
-test("room orientation can be inspected and turned directly on the dungeon tile", async ({ page }) => {
+test("room orientation can be inspected and changed from the map section", async ({ page }) => {
   await startGame(page);
   const prepared = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -135,6 +135,22 @@ test("objective tab shows current and next conditions plus Judge base and live s
   await expect(page.locator("#objective-next-detail")).toContainText("Tres ecos entregados");
   await expect(page.locator("#objective-judge-detail")).toContainText("Defensa: 6");
   await expect(page.locator("#objective-judge-detail")).toContainText("Daño de activación: 4");
+});
+
+test("the Judge card becomes the primary objective card at turn 13", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.currentTurn = 13;
+    track.turnCounter = 13;
+    track.judgeSummoned = true;
+    dev.getTurn().phase = "actions";
+    dev.show("objectives");
+  });
+  await expect(page.locator(".objective-cards > .objective-card:first-child #objective-judge-summary")).toContainText("Met Atron");
+  await expect(page.locator("#objective-current-summary").closest(".objective-card")).toBeHidden();
+  await expect(page.locator("#objective-history-summary").closest(".objective-card")).toBeVisible();
 });
 
 test("the floating global settings control opens appearance options and closes after selection", async ({ page }) => {
