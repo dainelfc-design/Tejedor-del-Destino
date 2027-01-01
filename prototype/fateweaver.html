@@ -1662,7 +1662,11 @@ function selectedLoadoutFromUI(){const mode=document.getElementById("loadout-mod
 function renderEventLog(){const list=document.getElementById("event-log");if(!list)return;list.replaceChildren();const entries=EventLog.list().slice().reverse();if(!entries.length){const empty=document.createElement("li");empty.className="log-empty";empty.textContent="Todavía no hay interacciones.";list.append(empty);return}entries.forEach(entry=>{const li=document.createElement("li"),time=document.createElement("time");time.dateTime=entry.at;time.textContent=new Date(entry.at).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"});const message=document.createElement("span");message.textContent=entry.type+" · "+entry.message;li.append(time,message);list.append(li)})}
 async function copyCompleteEventLog(){
  const entries=EventLog.list();
- const lines=["TEJEDOR DEL DESTINO — REGISTRO DE PARTIDA","Fecha de exportación: "+new Date().toISOString(),"Eventos registrados: "+entries.length,"","--- HISTORIAL CRONOLÓGICO ---",...entries.map(entry=>"["+entry.at+"] "+entry.type+" · "+entry.message)];
+ const turn=activeTurn,position=activeDungeon?.getMovementState?.().position,character=turn?.character||{};
+ const equipment=character.equipment||{},equipmentNames=Object.entries(equipment).map(([slot,value])=>slot+": "+(Array.isArray(value)?value:value||"Vacío")).join(" | ");
+ const dice=(turn?.dice||[]).map(die=>die.color+" "+die.value+" ["+die.status+"]").join(", ");
+ const enemies=typeof Enemies!=="undefined"?Enemies.getActive().map(enemy=>enemy.name+" · HP "+enemy.hp+" · sala "+enemy.roomPosition).join("; "):"";
+ const lines=["TEJEDOR DEL DESTINO — REGISTRO DE PARTIDA","Fecha de exportación: "+new Date().toISOString(),"Eventos registrados: "+entries.length,"","--- ESTADO ACTUAL ---","Turno: "+(turn?.turnNumber??"—")+" · Fase: "+(turn?.phase??"—"),"HP: "+(character.hp??"—")+"/"+(character.maxHp??"—")+" · XP: "+(character.xp??"—"),"Posición: "+(position?.position??"—")+" · Movimiento: "+(activeDungeon?.getMovementState?.().movementPoints??"—"),"Equipo: "+equipmentNames,"Dados: "+(dice||"—"),"Enemigos activos: "+(enemies||"ninguno"),"","--- HISTORIAL CRONOLÓGICO ---",...entries.map(entry=>"["+entry.at+"] "+entry.type+" · "+entry.message+(entry.details?" · Detalles: "+JSON.stringify(entry.details):""))];
  const text=lines.join("\n"),button=document.getElementById("copy-event-log");
  try{
   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
@@ -3139,7 +3143,7 @@ function renderDungeonRoomInteractions(){
    let details=objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
    if(activeObjectiveId===1){const linkedKind=Track.roomKindForStage(activeStage),linkedRoom=activeDungeon.getPublicMap().find(cell=>cell.revealed&&cell.card.kind===linkedKind);details+="\\n\\nLa reliquia se encuentra oculta en la "+(linkedRoom?.card.name||(activeStage===1?"Sala de los Presagios":"Sala de Adivinación"))+"."}
    const steps=[];
-   if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez!");
+   if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia Encontrada!",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez!");
    if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
    if(activeObjectiveId===3&&activeProgress)steps.push((activeProgress.echoTrapRecovered?"✓ ":"○ ")+"Eco de la trampa",(activeProgress.echoEnemyRecovered?"✓ ":"○ ")+"Eco de los enemigos",(activeProgress.echoPredecessorRecovered?"✓ ":"○ ")+"Eco del predecesor",(activeProgress.echoesDelivered?"✓ ":"○ ")+"Entregar los tres ecos");
    if(activeObjectiveId===4&&activeProgress)steps.push(...Array.from({length:5},(_,index)=>(index<(activeProgress.visitedRoomPositions||[]).length?"✓ ":"○ ")+(index+1)+"ª sala visitada"),(activeProgress.journeyCompleted?"✓ ":"○ ")+"Recorrido completado");
