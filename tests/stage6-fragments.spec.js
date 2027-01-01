@@ -142,6 +142,19 @@ test("Caminante grants one movement point at the start of each turn and the pool
   });
 });
 
+test("Tejedor grants exactly one additional reroll at the start of each turn", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const character = dev.Character.create("human").value;
+    character.fragments = ["tejedor"];
+    const first = dev.Turn.start(character, { turnNumber: 1 }).value;
+    const second = dev.Turn.start(character, { turnNumber: 2 }).value;
+    return { first: first.rerollsRemaining, second: second.rerollsRemaining };
+  });
+  expect(result).toEqual({ first: 3, second: 3 });
+});
+
 test("rejecting an offer discards all shown fragments and does not refund consultation XP", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
