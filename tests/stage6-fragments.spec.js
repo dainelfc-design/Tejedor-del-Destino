@@ -270,7 +270,10 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
     const c = window.FateweaverDev.getTurn().character;
     return { primary: c.equipment.primary, deck: c.deck, discard: c.discard };
   });
-  expect(result).toEqual({ primary: "shortbow", deck: ["wand"], discard: ["rapier"] });
+  expect(result.primary).toBe("shortbow");
+  expect(result.deck).toEqual(["wand"]);
+  expect(result.discard).toContain("rapier");
+  expect(result.discard).toContain("light-sword");
 });
 
 test("Smith and Dwarf Artisan examine three new pieces but may keep only one", async ({ page }) => {
@@ -293,6 +296,36 @@ test("Smith and Dwarf Artisan examine three new pieces but may keep only one", a
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
   expect(options).toBe(3);
+});
+
+test("Herrero stacks with Dwarf Artisan on the racial reward and permits only one choice", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.raceId = "dwarf";
+    turn.character.fragments = ["herrero"];
+    turn.character.deck = ["rapier", "shortbow", "wand", "longbow"];
+    turn.character.discard = [];
+    turn.pendingRacialReward = true;
+    const resolved = dev.Dice.resolveDwarfReward(turn, {
+      source: "deck", itemId: "wand", action: "equip", slot: "primary"
+    });
+    return {
+      ok: resolved.ok,
+      primary: turn.character.equipment.primary,
+      deck: turn.character.deck,
+      discard: turn.character.discard,
+      pending: turn.pendingRacialReward
+    };
+  });
+  expect(result.ok).toBe(true);
+  expect(result.primary).toBe("wand");
+  expect(result.deck).toEqual(["longbow"]);
+  expect(result.discard).toContain("rapier");
+  expect(result.discard).toContain("shortbow");
+  expect(result.pending).toBe(false);
 });
 
 test("rejecting an offer discards all shown fragments and does not refund consultation XP", async ({ page }) => {
