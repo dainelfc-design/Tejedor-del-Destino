@@ -278,6 +278,8 @@ test("Inmortal interrupts a lethal counterattack once and the next lethal attack
     turn.character.hp = 1;
     const first = dev.Combat.resolve(id, {});
     const afterFirst = { hp: turn.character.hp, used: turn.character.inmortalUsed, phase: turn.phase, pendingEnd: turn.pendingEnd };
+    turn.phase = "actions";
+    turn.pendingEnd = null;
     turn.character.hp = 1;
     const second = dev.Combat.resolve(id, {});
     return {
@@ -288,7 +290,7 @@ test("Inmortal interrupts a lethal counterattack once and the next lethal attack
     };
   }, enemy.id);
   expect(result.first).toEqual({ ok: true, revived: true, defeated: false });
-  expect(result.afterFirst).toMatchObject({ hp: 5, used: true, phase: "actions", pendingEnd: null });
+  expect(result.afterFirst).toMatchObject({ hp: 5, used: true, phase: "combat-end-confirmation", pendingEnd: { reason: "forced-after-combat" } });
   expect(result.second).toEqual({ ok: true, defeat: true });
   expect(result.afterSecond).toMatchObject({ hp: 0, used: true, phase: "ended", outcome: "defeat" });
 });
