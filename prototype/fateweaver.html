@@ -2727,7 +2727,8 @@ function interactionField(root,labelText,options,selectedValue=null){
 }
 
 function activeRelicObjectiveStage(roomKind=null){
- const stage=roomKind?Track.stageForRoomKind(roomKind):((activeTrack?.currentTurn||activeTurn?.turnNumber||1)<=6?1:(activeTrack?.currentTurn||activeTurn?.turnNumber||1)<=12?2:null);
+ const actualTurn=activeTrack?.turnCounter??activeTrack?.currentTurn??activeTurn?.turnNumber??1;
+ const stage=roomKind?Track.stageForRoomKind(roomKind):(actualTurn<=6?1:actualTurn<=12?2:null);
  return stage&&Track.isStageActive(activeTrack,stage)?stage:null;
 }
 function showInfoNotification(titleText,message,buttonText="Continuar",onClose=null){
@@ -2929,10 +2930,11 @@ function renderDungeonRoomInteractions(){
   }
  }
  const roomRole=Track.stageForRoomKind(room.card.kind);
- if(roomRole===1&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)>6&&activeObjectiveId!==4){
+ const actualTurn=activeTrack?.turnCounter??activeTrack?.currentTurn??activeTurn?.turnNumber??1;
+ if(roomRole===1&&actualTurn>6&&activeObjectiveId!==4){
   const note=document.createElement("p");note.className="muted";note.textContent="Aún quedan remanentes de energía del destino, pero ya no puedes manipularla.";panel.append(note);return;
  }
- if(roomRole===2&&(activeTrack?.currentTurn||activeTurn?.turnNumber||1)<7&&activeObjectiveId!==4){
+ if(roomRole===2&&actualTurn<7&&activeObjectiveId!==4){
   const note=document.createElement("p");note.className="muted";note.textContent="Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.";panel.append(note);return;
  }
  const available=activeTurn.dice.filter(d=>d.status==="available");
@@ -2970,7 +2972,8 @@ function renderDungeonRoomInteractions(){
   return;
  }
  if(room.card.kind==="judge"){
-  const activeStage=activeTrack?.currentTurn>=1&&activeTrack.currentTurn<=6?1:activeTrack?.currentTurn>=7&&activeTrack.currentTurn<=12?2:null;
+  const actualTurn=activeTrack?.turnCounter??activeTrack?.currentTurn??1;
+  const activeStage=actualTurn>=1&&actualTurn<=6?1:actualTurn>=7&&actualTurn<=12?2:null;
   const activeObjectiveId=activeStage?Track.objectiveIdForStage(activeTrack,activeStage):null;
   const activeProgress=activeStage?activeTrack.objectiveProgress?.["stage"+activeStage]:null;
   const objectiveNames={1:"Recuperar la Reliquia Perdida",2:"El destino roto",3:"Los ecos del destino",4:"El camino de los hilos"};
@@ -2982,7 +2985,7 @@ function renderDungeonRoomInteractions(){
   };
   addInteractionButton(panel,"Consulta del Objetivo",()=>{
    if(!activeStage||!activeObjectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
-   const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-activeTrack.currentTurn);
+   const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-actualTurn);
    let details=objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
    const steps=[];
    if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia encontrada",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez");
