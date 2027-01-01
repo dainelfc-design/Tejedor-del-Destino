@@ -543,9 +543,12 @@ test("objective rooms show dormant and expired messages outside their active sta
     const track = dev.getTrackState();
     const turn = dev.getTurn();
     turn.phase = "actions";
+    // Fijar asignaciones que no sean Objetivo 4: este test verifica los mensajes
+    // contextuales de las salas, no la excepción normativa del recorrido.
+    track.objectiveAssignments = { stage1: 1, stage2: 2 };
     const dungeon = dev.getDungeon();
-    const presages = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
-    const divination = dungeon.cells.find(cell => cell.card?.kind === "objective-2");
+    const presages = dungeon.cells.find(cell => cell.card?.kind === dev.Track.roomKindForStage(1));
+    const divination = dungeon.cells.find(cell => cell.card?.kind === dev.Track.roomKindForStage(2));
     presages.revealed = true;
     divination.revealed = true;
     track.currentTurn = 6;
