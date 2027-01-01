@@ -779,6 +779,46 @@ test("turn 13 preparation summons Met Atron once and unlocks the initial roll", 
   expect(result.rolled).toBe(true);
 });
 
+test("rewind destinations repeat generation and strengthening while the Judge summon stays unique", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const generation = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    generation.currentTurn = 3;
+    generation.turnCounter = 3;
+    dev.Track.rewind(generation);
+    const generationSteps = dev.Track.preparationSteps(generation).value.map(step => step.type);
+
+    const strengthening = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    strengthening.currentTurn = 7;
+    strengthening.turnCounter = 7;
+    dev.Track.rewind(strengthening);
+    const strengtheningSteps = dev.Track.preparationSteps(strengthening).value.map(step => step.type);
+
+    const judge = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    judge.currentTurn = 14;
+    judge.turnCounter = 14;
+    judge.judgeSummoned = true;
+    judge.judgeActivationStarted = true;
+    dev.Track.rewind(judge);
+    const judgeSteps = dev.Track.preparationSteps(judge).value;
+    return {
+      generation: generationSteps,
+      strengthening: strengtheningSteps,
+      judge: judgeSteps.map(step => step.type),
+      judgeActivation: judgeSteps.find(step => step.type === "activate-enemies")?.includeJudge,
+      summonCount: judgeSteps.filter(step => step.type === "summon-judge").length,
+      summoned: judge.judgeSummoned
+    };
+  });
+  expect(result.generation).toContain("generate-enemy");
+  expect(result.strengthening).toContain("apply-strengthening");
+  expect(result.judge).toContain("activate-enemies");
+  expect(result.judgeActivation).toBe(true);
+  expect(result.summonCount).toBe(0);
+  expect(result.summoned).toBe(true);
+});
+
 test("rewinding the visible marker does not roll back actual turn or reactivate an expired objective", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
