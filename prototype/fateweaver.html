@@ -3543,8 +3543,9 @@ function renderDungeonOrientation(){
  });
  const selected=document.createElement("p");selected.className="dungeon-orientation-selected";selected.textContent="Orientación elegida: "+(pendingDungeonReveal.selected===180?"180° · girada":"0° · original");
  const actions=document.createElement("div");actions.className="actions";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",cancelDungeonOrientation);
  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar orientación y entrar";confirm.disabled=pendingDungeonReveal.selected===null;confirm.addEventListener("click",confirmDungeonOrientation);
- actions.append(confirm);panel.append(preview,controls,selected,actions);
+ actions.append(cancel,confirm);panel.append(preview,controls,selected,actions);
 }
 function confirmDungeonOrientation(){
  if(!pendingDungeonReveal||pendingDungeonReveal.selected===null)return;
