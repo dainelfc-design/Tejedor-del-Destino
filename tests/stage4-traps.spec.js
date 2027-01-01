@@ -154,7 +154,14 @@ test("Instability lets the player exhaust any two available dice instead of taki
 
 test("failing Derrumbe immediately advances to the next turn after ending the current one", async ({ page }) => {
   await startGameInActions(page);
-  await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-07", kind: "trap" } }));
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    // Force the automatic-failure branch: all available dice are below 4.
+    // Objective III is excluded because it can offer optional Echo recovery.
+    dev.getTrackState().objectiveAssignments.stage1 = 1;
+    dev.getTurn().dice.forEach(die => { die.value = 1; });
+    dev.enterDungeonRoom({ position: 2, card: { id: "room-07", kind: "trap" } });
+  });
   const result = await page.evaluate(() => ({
     phase: window.FateweaverDev.getTurn().phase,
     turnNumber: window.FateweaverDev.getTurn().turnNumber,
