@@ -942,6 +942,61 @@ test("rewinding the visible marker does not roll back actual turn or reactivate 
   expect(result.rewindOk).toBe(true);
 });
 
+test("the complete 18-turn track resolves both objectives and ends in a time defeat if Met Atron survives", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.Random.setProvider(() => 0);
+    const track = dev.getTrackState();
+    const turn = dev.getTurn();
+    turn.character.maxHp = 100;
+    turn.character.hp = 100;
+    let preparationErrors = [];
+    let objectiveResults = [];
+    for (let actual = 1; actual <= 18; actual++) {
+      if (turn.turnNumber !== actual) return { error: "turn-desync", actual, got: turn.turnNumber };
+      const prepared = dev.TurnFlow.prepare(track, turn);
+      if (!prepared.ok) preparationErrors.push(prepared.error.code);
+      if (prepared.value?.defeat) return { error: "unexpected-preparation-defeat", actual };
+      turn.phase = "ended";
+      const advanced = dev.TurnFlow.advance(track, turn);
+      if (!advanced.ok) return { error: advanced.error.code, actual };
+      if (advanced.value.objectiveResolution) objectiveResults.push(advanced.value.objectiveResolution);
+      if (actual === 18) {
+        return {
+          gameOver: advanced.value.gameOver,
+          outcome: advanced.value.outcome,
+          trackTurn: track.currentTurn,
+          actualTurn: track.turnCounter,
+          judgeSummoned: track.judgeSummoned,
+          judgeDefeated: track.judgeDefeated,
+          judgePenaltyCount: track.judgePenaltyCount,
+          judgeInstances: dev.Enemies.getActive().filter(enemy => enemy.typeId === "met-atron").length,
+          judgeActivationStarted: track.judgeActivationStarted,
+          objectiveResults,
+          preparationErrors
+        };
+      }
+      Object.assign(turn, advanced.value.nextTurn);
+    }
+    return { error: "loop-ended-without-final-turn" };
+  });
+  expect(result).toMatchObject({
+    gameOver: true,
+    outcome: "defeat-time",
+    trackTurn: 18,
+    actualTurn: 18,
+    judgeSummoned: true,
+    judgeDefeated: false,
+    judgePenaltyCount: 2,
+    judgeInstances: 1,
+    judgeActivationStarted: true,
+    preparationErrors: []
+  });
+  expect(result.objectiveResults).toHaveLength(2);
+  expect(result.objectiveResults.every(item => item.completed === false)).toBe(true);
+});
+
 test("the real turn flow resolves stage two at turn 12 and summons Met Atron in turn 13", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
