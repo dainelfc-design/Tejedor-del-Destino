@@ -1678,7 +1678,7 @@ function renderObjectivesTab(){
  currentDetail.replaceChildren();nextDetail.replaceChildren();
  const fillDetail=(root,id,progress,stage,isActive)=>{
   if(!id){root.textContent="No hay un objetivo asignado.";return}
-  const description=document.createElement("p");description.textContent=descriptions[id]||"";root.append(description);
+  const description=document.createElement("p");description.textContent=id===1?(descriptions[id]||"").replace("sala vinculada a esta etapa",stage===1?"Sala de los Presagios":"Sala de Adivinación"):(descriptions[id]||"");root.append(description);
   const steps=[];
   if(id===1)steps.push([Boolean(progress?.relicFound),"Reliquia encontrada"],[Boolean(progress?.relicDelivered),"Reliquia devuelta a la Cámara del Juez"]);
   if(id===2)steps.push([Boolean(progress?.enemyDefeated),"Enemigo derrotado"],[Boolean(progress?.trapDisabled),"Trampa desactivada"],[Boolean(progress?.respectsPaid),"Respetos rendidos al predecesor"]);
