@@ -133,6 +133,47 @@ test("an enemy that survives counterattacks once and forces turn-end confirmatio
   expect(result.pendingEnd).toEqual({ reason: "forced-after-combat", confirmationRequired: true, lostDice: 5 });
 });
 
+test("Berserker adds one attack per three missing HP to physical attacks dynamically", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const character = dev.getTurn().character;
+    character.fragments = ["berserker"];
+    character.hp = 4;
+    character.maxHp = 10;
+    const die = dev.getTurn().dice.find(item => item.color === "red" && item.value === 6);
+    const injured = dev.Combat.preview(id, { primary: [die.id] });
+    character.hp = 8;
+    const healed = dev.Combat.preview(id, { primary: [die.id] });
+    return {
+      injuredAttack: injured.value?.attackTotal,
+      injuredDamage: injured.value?.physical,
+      healedAttack: healed.value?.attackTotal,
+      healedDamage: healed.value?.physical
+    };
+  }, enemy.id);
+  expect(result).toEqual({ injuredAttack: 8, injuredDamage: 3, healedAttack: 6, healedDamage: 1 });
+});
+
+test("Berserker also adds its dynamic bonus to magical attacks", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const character = dev.getTurn().character;
+    character.equipment.primary = "wand";
+    character.equipment.secondary = null;
+    character.fragments = ["berserker"];
+    character.hp = 4;
+    character.maxHp = 10;
+    const blue = dev.getTurn().dice.filter(die => die.color === "blue").slice(0, 2);
+    const preview = dev.Combat.preview(id, { primary: blue.map(die => die.id) });
+    return { ok: preview.ok, magic: preview.value?.magic, totalDamage: preview.value?.totalDamage };
+  }, enemy.id);
+  expect(result).toEqual({ ok: true, magic: 3, totalDamage: 3 });
+});
+
 test("magic damage is pure and is not reduced by enemy defense", async ({ page }) => {
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
