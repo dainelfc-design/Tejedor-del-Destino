@@ -74,6 +74,38 @@ test("consultation costs 2 XP and acquisition costs 3 more, discarding unchosen 
   expect(result.pending).toBeNull();
 });
 
+test("the Life fragment increases maximum HP without healing and cannot be acquired at 0 HP", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const base = dev.getTurn().character;
+    const cases = [12, 8, 5].map(hp => {
+      const character = structuredClone(base);
+      character.maxHp = 12;
+      character.hp = hp;
+      character.xp = 3;
+      character.fragments = [];
+      character.pendingFragmentOffer = { ids: ["vida"], selectedId: "vida" };
+      const acquired = dev.FragmentSystem.acquire(character);
+      return { ok: acquired.ok, hp: character.hp, maxHp: character.maxHp, xp: character.xp, owned: character.fragments };
+    });
+    const defeated = structuredClone(base);
+    defeated.maxHp = 12;
+    defeated.hp = 0;
+    defeated.xp = 3;
+    defeated.fragments = [];
+    defeated.pendingFragmentOffer = { ids: ["vida"], selectedId: "vida" };
+    const denied = dev.FragmentSystem.acquire(defeated);
+    return { cases, denied: { ok: denied.ok, hp: defeated.hp, maxHp: defeated.maxHp, xp: defeated.xp, owned: defeated.fragments } };
+  });
+  expect(result.cases).toEqual([
+    { ok: true, hp: 16, maxHp: 16, xp: 0, owned: ["vida"] },
+    { ok: true, hp: 12, maxHp: 16, xp: 0, owned: ["vida"] },
+    { ok: true, hp: 9, maxHp: 16, xp: 0, owned: ["vida"] }
+  ]);
+  expect(result.denied).toEqual({ ok: false, hp: 0, maxHp: 12, xp: 3, owned: [] });
+});
+
 test("rejecting an offer discards all shown fragments and does not refund consultation XP", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
