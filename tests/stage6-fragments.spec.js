@@ -214,6 +214,9 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
     turn18.phase = "ended";
     const to19 = dev.TurnFlow.advance(track, turn18);
     const prep19 = to19.ok ? dev.Track.preparationSteps(track) : null;
+    dev.renderObjectivesTab();
+    const visibleTrackCells = document.querySelectorAll("#objective-track .objective-turn").length;
+    const extensionVisible = document.querySelector("#objective-track")?.textContent.includes("Extensión del Tiempo");
     const turn19 = to19.ok ? to19.value.nextTurn : null;
     if (turn19) turn19.phase = "ended";
     const to20 = turn19 ? dev.TurnFlow.advance(track, turn19) : null;
@@ -225,6 +228,8 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
       to19: to19.ok,
       turn19: turn19?.turnNumber,
       event19: prep19?.value?.map(step => step.type),
+      visibleTrackCells,
+      extensionVisible,
       to20: to20?.ok,
       turn20: turn20?.turnNumber,
       event20: prep20?.value?.map(step => step.type),
@@ -235,6 +240,8 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
   expect(result.to19).toBe(true);
   expect(result.turn19).toBe(19);
   expect(result.event19).toContain("generate-enemy");
+  expect(result.visibleTrackCells).toBe(20);
+  expect(result.extensionVisible).toBe(true);
   expect(result.to20).toBe(true);
   expect(result.turn20).toBe(20);
   expect(result.event20).toContain("activate-enemies");
