@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 3.4 — correcciones de pruebas e interfaz de copia tras CI #853; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 3.5 — corrección de sintaxis de exportación del registro tras CI #854; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -984,3 +984,10 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - La prueba de copia del registro leía la etiqueta inmediatamente después de iniciar una operación asíncrona de portapapeles, lo que produjo una carrera y pasó al reintentar. Se hace determinista simulando `navigator.clipboard.writeText`, esperando la confirmación visible y comprobando el texto enviado.
 - La interfaz de copia se ajusta para que el botón realmente pulsado —incluido el acceso rápido— muestre su propio estado de confirmación y recupere su etiqueta original. Si el portapapeles no está disponible, el panel del registro se abre para mostrar el área de texto seleccionable.
 - Estas correcciones quedan pendientes de validación conjunta en la siguiente ejecución Playwright. No se consideran aprobadas hasta inspeccionar sus resultados y logs.
+
+
+### 12.16. Corrección de sintaxis tras CI #854
+
+- La CI #854, ejecutada sobre el SHA `727a00cd2eee21a22bfb2c328433d84b9b5a0db6`, terminó con **failure antes de iniciar Playwright**. La validación estática del JavaScript detectó `Identifier 'button' has already been declared` dentro de `copyCompleteEventLog`; la suite de navegador quedó omitida, por lo que esta ejecución no aporta resultados nuevos de pruebas funcionales. [Workflow #854](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53202351886).
+- La causa fue una redeclaración local: la función ya recibe el botón pulsado como parámetro, pero volvía a declarar `button` al construir el texto del registro. Se elimina únicamente esa segunda declaración y se conserva el parámetro, de modo que el feedback siga apareciendo en el botón normal o en el acceso rápido que originó la acción.
+- No se modifican el motor, las reglas, el Reglamento Maestro ni las pruebas. La corrección queda pendiente de validación en la siguiente CI; no se considera validada hasta inspeccionar sus logs y resultados.
