@@ -2144,9 +2144,12 @@ const Combat=(()=>{
   }else if(!damageResult.revived){
    activeTurn.pendingEnd={reason:"forced-after-combat",confirmationRequired:true,lostDice:activeTurn.dice.filter(die=>die.status==="available").length};
    activeTurn.phase="combat-end-confirmation";dungeonMovementBlocked=true;
-  }else{activeTurn.pendingEnd=null;activeTurn.phase="actions";dungeonMovementBlocked=false;}
-  EventLog.append("contraataque",state.counterattack?applied.value.name+" sobrevive y contraataca mediante "+state.counterattack.mode+". Daño recibido: "+damage+".":applied.value.name+" sobrevive, pero no tiene línea de visión para devolver el ataque mágico.");
-  return Result.ok({...state,enemy:applied.value,defeated:false,damageReceived:damageResult.damage,revived:damageResult.revived,turnMustEnd:!damageResult.revived,defeat:damageResult.defeated});
+  }else{
+   activeTurn.pendingEnd={reason:"forced-after-combat",confirmationRequired:true,lostDice:activeTurn.dice.filter(die=>die.status==="available").length};
+   activeTurn.phase="combat-end-confirmation";dungeonMovementBlocked=true;
+  }
+  EventLog.append("contraataque",state.counterattack?applied.value.name+" sobrevive y contraataca mediante "+state.counterattack.mode+". Daño recibido: "+damage+(damageResult.revived?". El Fragmento del Inmortal canceló los ataques pendientes y te devolvió 5 HP.":"."):applied.value.name+" sobrevive, pero no tiene línea de visión para devolver el ataque mágico.");
+  return Result.ok({...state,enemy:applied.value,defeated:false,damageReceived:damageResult.damage,revived:damageResult.revived,turnMustEnd:true,defeat:damageResult.defeated});
  }
  return Object.freeze({getTargets,preview,resolve,targetModes,weaponCanReach});
 })();
@@ -2240,7 +2243,7 @@ function renderForcedCombatEnd(result){
  overlay.replaceChildren();
  const box=document.createElement("section");box.className="combat-window";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");
  const title=document.createElement("h3");title.textContent="El enemigo ha sobrevivido";box.append(title);
- const textNode=document.createElement("p");textNode.textContent=result?.counterattack?"El enemigo contraatacó mediante "+result.counterattack.mode+" y causó "+result.damageReceived+" de daño. Debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.":"El enemigo sobrevivió, pero no pudo devolver el ataque mágico por falta de línea de visión. Debes finalizar el turno y perderás los dados disponibles y el movimiento acumulado.";box.append(textNode);
+ const textNode=document.createElement("p");textNode.textContent=result?.revived?"El Fragmento del Inmortal te devolvió 5 HP y canceló los ataques pendientes. El enemigo sobrevivió, por lo que debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.":result?.counterattack?"El enemigo contraatacó mediante "+result.counterattack.mode+" y causó "+result.damageReceived+" de daño. Debes finalizar el turno; perderás "+activeTurn.dice.filter(die=>die.status==="available").length+" dados disponibles y todo el movimiento acumulado.":"El enemigo sobrevivió, pero no pudo devolver el ataque mágico por falta de línea de visión. Debes finalizar el turno y perderás los dados disponibles y el movimiento acumulado.";box.append(textNode);
  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="Confirmar finalización del turno";confirm.addEventListener("click",()=>{
   if(activeTurn.pendingEnd){const ended=Turn.resolveEnd(activeTurn,true);if(ended.ok)EventLog.append("turno","El turno terminó obligatoriamente después del contraataque.");}
   overlay.remove();finishTurnEndUI();
