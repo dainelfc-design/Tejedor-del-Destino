@@ -1961,7 +1961,8 @@ function renderEquipmentPickers(){
 }
 function selectedLoadoutFromUI(){const mode=document.getElementById("loadout-mode").value;return{primary:document.getElementById("pick-primary")?.value||"",secondary:mode==="two-hand"?null:(document.getElementById("pick-secondary")?.value||""),armor:"light-armor",accessories:[]}}
 function renderEventLog(){const list=document.getElementById("event-log");if(!list)return;list.replaceChildren();const entries=EventLog.list().slice().reverse();if(!entries.length){const empty=document.createElement("li");empty.className="log-empty";empty.textContent="Todavía no hay interacciones.";list.append(empty);return}entries.forEach(entry=>{const li=document.createElement("li"),time=document.createElement("time");time.dateTime=entry.at;time.textContent=new Date(entry.at).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"});const message=document.createElement("span");message.textContent=entry.type+" · "+entry.message;li.append(time,message);list.append(li)})}
-async function copyCompleteEventLog(){
+async function copyCompleteEventLog(button=document.getElementById("copy-event-log")){
+ const originalLabel=button?.textContent||"Copiar registro completo";
  const entries=EventLog.list();
  const turn=activeTurn,position=activeDungeon?.getMovementState?.().position,character=turn?.character||{};
  const equipment=character.equipment||{},equipmentNames=Object.entries(equipment).map(([slot,value])=>slot+": "+(Array.isArray(value)?value:value||"Vacío")).join(" | ");
@@ -1972,9 +1973,10 @@ async function copyCompleteEventLog(){
  try{
   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
   else throw new Error("Clipboard API no disponible");
-  if(button){button.textContent="Registro copiado";button.disabled=true;window.setTimeout(()=>{button.textContent="Copiar registro completo";button.disabled=false},1800)}
+  if(button){button.textContent="Registro copiado";button.disabled=true;window.setTimeout(()=>{button.textContent=originalLabel;button.disabled=false},1800)}
  }catch(error){
   let area=document.getElementById("event-log-export");if(!area){area=document.createElement("textarea");area.id="event-log-export";area.className="log-export";area.readOnly=true;document.querySelector(".log-menu")?.prepend(area)}
+  const panel=document.getElementById("event-log-panel");if(panel)panel.open=true;
   area.value=text;area.hidden=false;area.focus();area.select();
   let copied=false;try{copied=document.execCommand("copy")}catch(_){}
   if(button)button.textContent=copied?"Registro copiado":"Selecciona y copia el texto";
@@ -2019,7 +2021,7 @@ document.querySelectorAll("[data-dungeon-section]").forEach(button=>button.addEv
 let activeDungeon=null;let lastRenderedPlayerPosition=null;
 document.getElementById("start-game").addEventListener("click",()=>{let dungeon;try{dungeon=Dungeon.create()}catch(error){document.getElementById("equipment-error").textContent="No se pudo generar la mazmorra: "+error.message;return}const result=Setup.confirm();if(!result.ok)return;activeDungeon=dungeon;lastRenderedPlayerPosition=null;activeTrack=Track.createState();pendingTrapActivation=null;disabledDungeonTraps=new Set();pendingRoomInteraction=null;pendingEnemyRoomPositions=new Set();pendingEnemyCombat=null;Enemies.reset();dungeonMovementBlocked=false;activeTurn=Turn.start(result.value.character,{turnNumber:1});selectedDiceForUI.clear();if(!activeTurn.ok){activeDungeon=null;document.getElementById("equipment-error").textContent=activeTurn.error.message;return}activeTurn=activeTurn.value;applyStartOfTurnMovementBonus(activeTurn);EventLog.append("setup","Personaje confirmado; mazmorra generada en segundo plano. Comienza el tejido de dados del turno 1.");show("dice");document.getElementById("turn-notice").textContent="Los dados esperan tu voluntad.";renderDiceTurn()});
 document.querySelectorAll("[data-back]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.back==="intro"?"intro":"race")));
-document.getElementById("copy-event-log")?.addEventListener("click",copyCompleteEventLog);document.getElementById("copy-event-log-quick")?.addEventListener("click",copyCompleteEventLog);
+document.getElementById("copy-event-log")?.addEventListener("click",event=>copyCompleteEventLog(event.currentTarget));document.getElementById("copy-event-log-quick")?.addEventListener("click",event=>copyCompleteEventLog(event.currentTarget));
 
 let activeTrack=Track.createState();let activeTurn=null;const selectedDiceForUI=new Set();let diceAnimationRunning=false;
 function animateDiceAction(diceIds,action){

@@ -486,7 +486,7 @@ test("Confirming two combinations activates Dwarf Artisan for that turn", async 
 
 test("Confirming combinations shows that Dwarf Artisan is active for the turn", async ({ page }) => {
   await startGame(page);
-  await page.evaluate(() => {
+  const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
     turn.character.raceId = "dwarf";
@@ -495,8 +495,12 @@ test("Confirming combinations shows that Dwarf Artisan is active for the turn", 
       die.status = "unassigned";
       die.value = [2,2,4,4,1][index];
     });
+    const first = dev.Dice.selectCombination(turn, {type:"pair",diceIds:[turn.dice[0].id,turn.dice[1].id]});
+    const second = dev.Dice.selectCombination(turn, {type:"pair",diceIds:[turn.dice[2].id,turn.dice[3].id]});
     dev.renderDiceTurn();
+    return {first:first.ok,second:second.ok};
   });
+  expect(result).toEqual({first:true,second:true});
   await page.getByRole("button", { name: "Confirmar combinaciones" }).click();
   await expect(page.locator("#turn-notice")).toContainText("Artesano activado este turno");
 });

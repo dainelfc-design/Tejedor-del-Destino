@@ -237,13 +237,17 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
 
 test("the activity log offers a complete copy action", async ({ page }) => {
   await startGame(page);
-  await expect(page.locator("#copy-event-log-quick")).toBeVisible();
-  await page.evaluate(() => window.FateweaverDev.EventLog.append("prueba", "Evento de validación del registro."));
-  await page.locator("#copy-event-log-quick").click();
-  const state = await page.evaluate(() => ({
-    copiedLabel: document.getElementById("copy-event-log")?.textContent,
-    exportText: document.getElementById("event-log-export")?.value || ""
-  }));
-  expect(state.copiedLabel).toMatch(/copiado|Selecciona/i);
-  if (state.exportText) expect(state.exportText).toContain("Evento de validación del registro.");
+  const quickCopy = page.locator("#copy-event-log-quick");
+  await expect(quickCopy).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async text => { window.__copiedEventLogText = text; } }
+    });
+    window.FateweaverDev.EventLog.append("prueba", "Evento de validación del registro.");
+  });
+  await quickCopy.click();
+  await expect(quickCopy).toHaveText("Registro copiado");
+  const copiedText = await page.evaluate(() => window.__copiedEventLogText || "");
+  expect(copiedText).toContain("Evento de validación del registro.");
 });

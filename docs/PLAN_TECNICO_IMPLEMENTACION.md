@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 3.3 — corrección de Artesano en recompensas de enemigo y actualización de resultados CI; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 3.4 — correcciones de pruebas e interfaz de copia tras CI #853; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -965,8 +965,8 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 
 - La CI #852, correspondiente al SHA `fca87cb71bf728922a18508192c11135341b1e53`, terminó con conclusión **failure**: **269 pruebas aprobadas, 1 fallo reproducible y 2 pruebas inestables**. El fallo reproducible confirmó que la recompensa de enemigo aún concedía la opción racial adicional por ser Enano, sin consultar `artisanActivated`; las pruebas inestables de movimiento y recompensa de Artesano pasaron al reintentar. La sintaxis JavaScript y el resto de la suite finalizaron correctamente. [Workflow #852](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53199860781).
-- La corrección pendiente en `resolveEnemyReward` debe sumar la opción racial únicamente cuando `activeTurn.racialEffects.artisanActivated` sea verdadero. No basta con comprobar `raceId`.
-- La confirmación de combinaciones debe mostrar que Artesano está activado durante ese turno, incluso si la pila de objetos está agotada y no existe una recompensa racial inmediata; la marca también puede afectar una recompensa de enemigo posterior.
+- La corrección de `resolveEnemyReward` quedó incorporada en el commit `0c8e2b340b348e644b0a94f3740ff84208cd231d`: la opción racial adicional consulta `activeTurn.racialEffects.artisanActivated`, no `raceId`. La cobertura correspondiente pasó en CI #853.
+- La confirmación de combinaciones muestra que Artesano está activado durante ese turno, incluso si la pila de objetos está agotada y no existe una recompensa racial inmediata; la marca también puede afectar una recompensa de enemigo posterior. La prueba visual anterior no seleccionaba realmente las dos combinaciones, por lo que se corrigió su precondición para validar la regla real.
 
 ### 12.14. Corrección de Artesano del Enano
 
@@ -975,3 +975,12 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - La acumulación con Fragmento del Herrero conserva el máximo de tres objetos examinados cuando Artesano está activo y el máximo de dos cuando solo está activo Herrero.
 - La cobertura debe comprobar activación real desde combinaciones confirmadas, Enano sin activación y combinación Artesano + Herrero en recompensas propias y de enemigo. El aviso de turno comunica la activación aunque no haya objetos disponibles.
 - Esta regla fue confirmada por el usuario y añadida al Reglamento Maestro Provisional; no es una interpretación nueva del implementador.
+
+
+### 12.15. Diagnóstico y correcciones tras CI #853
+
+- La CI #853, ejecutada sobre el SHA `0c8e2b340b348e644b0a94f3740ff84208cd231d`, terminó con **failure**: **271 pruebas aprobadas, 1 fallo y 1 prueba inestable**. La comprobación de sintaxis JavaScript, instalación y Chromium finalizaron correctamente. [Workflow #853](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53200711083).
+- El fallo de `Confirming combinations shows that Dwarf Artisan is active for the turn` procedía de una precondición incompleta: la prueba asignaba valores a los dados, pero no seleccionaba las dos combinaciones. El motor, correctamente, no activaba Artesano sin combinaciones confirmadas. Se corrige la prueba seleccionando dos parejas válidas antes de confirmar; no se modifica la regla ni el motor.
+- La prueba de copia del registro leía la etiqueta inmediatamente después de iniciar una operación asíncrona de portapapeles, lo que produjo una carrera y pasó al reintentar. Se hace determinista simulando `navigator.clipboard.writeText`, esperando la confirmación visible y comprobando el texto enviado.
+- La interfaz de copia se ajusta para que el botón realmente pulsado —incluido el acceso rápido— muestre su propio estado de confirmación y recupere su etiqueta original. Si el portapapeles no está disponible, el panel del registro se abre para mostrar el área de texto seleccionable.
+- Estas correcciones quedan pendientes de validación conjunta en la siguiente ejecución Playwright. No se consideran aprobadas hasta inspeccionar sus resultados y logs.
