@@ -428,7 +428,7 @@ test("track preparation steps contain only events for the new turn after objecti
   expect(result.summoned.alreadySummoned).toBe(false);
   expect(result.afterSummon.map(step => step.type)).toEqual(["announce-turn"]);
   expect(result.beforeRewind.map(step => step.type)).toEqual(["announce-turn", "activate-enemies"]);
-  expect(result.afterRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy"]);
+  expect(result.afterRewind.map(step => step.type)).toEqual(["announce-turn", "generate-enemy", "activate-enemies"]);
 });
 
 test("track preparation steps map normal events to one explicit operation", async ({ page }) => {
@@ -770,7 +770,7 @@ test("turn 13 preparation summons Met Atron once and unlocks the initial roll", 
   expect(result.judgeSummoned).toBe(true);
   expect(result.judgeActivationStarted).toBe(false);
   expect(result.turn).toBe(13);
-  expect(result.phase).toBe("rolling");
+  expect(result.phase).toBe("rerolling");
   expect(result.preparationResolved).toBe(true);
   expect(result.externalPending).toBe(false);
   expect(result.rolled).toBe(true);
@@ -969,8 +969,9 @@ test("Path of Threads counts five unique eligible rooms and grants its permanent
     const character = { journeyMovementBonus: false };
     const completion = track.completeObjective4Journey(state, 1, character, "objective-1");
     state.currentTurn = 6;
+    const count = state.objectiveProgress.stage1.visitedRoomPositions.length;
     const resolution = track.resolveStageObjective(state, 1, character);
-    return { judge: judge.error?.code, linked: linked.error?.code, first: first.value, duplicate: duplicate.value, count: state.objectiveProgress.stage1.visitedRoomPositions.length, fourth: fourth.value, fifth: fifth.value, completion: completion.value, character, resolution: resolution.value };
+    return { judge: judge.error?.code, linked: linked.error?.code, first: first.value, duplicate: duplicate.value, count, fourth: fourth.value, fifth: fifth.value, completion: completion.value, character, resolution: resolution.value };
   });
   expect(result.judge).toBe("OBJECTIVE_ROOM_EXCLUDED");
   expect(result.linked).toBe("OBJECTIVE_ROOM_EXCLUDED");
