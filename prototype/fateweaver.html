@@ -3229,14 +3229,14 @@ function renderDungeonRoomInteractions(){
   addInteractionButton(panel,"Consulta del Objetivo",()=>{
    if(!activeStage||!activeObjectiveId){showInfoNotification("Consulta del Objetivo","No hay un objetivo de etapa activo en este momento.");return}
    const deadline=activeStage===1?6:12,remaining=Math.max(0,deadline-actualTurn+1);
-   let details=activeObjectiveId===1&&activeStage===1?"Recuperar una reliquia oculta en la Sala de los Presagios y devolverla a la Cámara del Juez antes de que se acabe el tiempo establecido del primer acto.":objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
-   if(activeObjectiveId===1){const linkedKind=Track.roomKindForStage(activeStage),linkedRoom=activeDungeon.getPublicMap().find(cell=>cell.revealed&&cell.card.kind===linkedKind);details+="\n\nLa reliquia se encuentra oculta en la "+(linkedRoom?.card.name||(activeStage===1?"Sala de los Presagios":"Sala de Adivinación"))+"."}
+   let details=activeObjectiveId===1?"Recuperar una reliquia oculta en la "+(activeStage===1?"Sala de los Presagios":"Sala de Adivinación")+" y devolverla a la Cámara del Juez antes de que se acabe el tiempo establecido del "+(activeStage===1?"primer":"segundo")+" acto.":objectiveDescriptions[activeObjectiveId]||"Consulta los pasos del objetivo activo.";
+   
    const steps=[];
    if(activeObjectiveId===1&&activeProgress)steps.push((activeProgress.relicFound?"✓ ":"○ ")+"Reliquia Encontrada!",(activeProgress.relicDelivered?"✓ ":"○ ")+"Reliquia devuelta a la Cámara del Juez!");
    if(activeObjectiveId===2&&activeProgress)steps.push((activeProgress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo",(activeProgress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa",(activeProgress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor");
    if(activeObjectiveId===3&&activeProgress)steps.push((activeProgress.echoTrapRecovered?"✓ ":"○ ")+"Eco de la trampa",(activeProgress.echoEnemyRecovered?"✓ ":"○ ")+"Eco de los enemigos",(activeProgress.echoPredecessorRecovered?"✓ ":"○ ")+"Eco del predecesor",(activeProgress.echoesDelivered?"✓ ":"○ ")+"Entregar los tres ecos");
    if(activeObjectiveId===4&&activeProgress)steps.push(...Array.from({length:5},(_,index)=>(index<(activeProgress.visitedRoomPositions||[]).length?"✓ ":"○ ")+(index+1)+"ª sala visitada"),(activeProgress.journeyCompleted?"✓ ":"○ ")+"Recorrido completado");
-   const body=objectiveNames[activeObjectiveId]+".\n\n"+details+"\n\nTurnos restantes: "+remaining+(steps.length?"\n\n"+steps.join("\n"):"");
+   const body=objectiveNames[activeObjectiveId]+".\n\n"+details+"\n\nTe quedan "+remaining+" turno"+(remaining===1?"":"s")+" para completar este objetivo."+(steps.length?"\n\n"+steps.join("\n"):"");
    showInfoNotification("Consulta del Objetivo",body);
   });
   addInteractionButton(panel,"Mirar al destino",()=>{
