@@ -2591,7 +2591,8 @@ function appendEquipmentComparisonPreview(root,item,slot,character){
  else if(item.type==="armor"&&slot==="armor")patch={armor:item.id};
  else if(item.type==="accessory"&&slot==="accessories")patch={accessories:[...(equipment.accessories||[]),item.id]};
  const summary=document.createElement("div");summary.className="dwarf-stat-deltas";
- const effectText=effect=>effect.kind.replace(/-/g," ")+(effect.value===true?"":" · "+effect.value);
+ const effectLabels={"red-attack-per-die":"Ataque adicional por cada dado rojo","green-attack-per-die":"Ataque adicional por cada dado verde","permanent-defense":"Defensa permanente","red-attack":"Ataque rojo","green-defense":"Defensa verde","blue-defense":"Defensa azul","magic":"Daño mágico","magic-pure":"Daño mágico puro","green-no-move":"El dado verde no concede movimiento adicional","red-defense":"Defensa roja","blue-five-each-pure":"Daño mágico puro por cada cinco de Intelecto","blue-five-if-any-pure":"Daño mágico puro al usar cinco de Intelecto"};
+ const effectText=effect=>(effectLabels[effect.kind]||effect.kind.replace(/-/g," "))+(effect.value===true?"":" · "+effect.value);
  const oldEffects=currentIds.flatMap(id=>Catalogs.equipment[id]?.effects||[]),newEffects=item.effects||[];
  const oldKeys=oldEffects.map(effect=>effect.kind+":"+effect.value),newKeys=newEffects.map(effect=>effect.kind+":"+effect.value);
  const gained=newEffects.filter((effect,index)=>{const key=effect.kind+":"+effect.value;return newKeys.slice(0,index).filter(value=>value===key).length>=oldKeys.filter(value=>value===key).length});
