@@ -36,8 +36,6 @@ async function prepareRewindInteraction(page, { turnNumber, diceValues, seedEnem
     room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-20");
     room.revealed = true;
     dungeon.teleportTo(room.position);
-    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === room.position));
-
     for (let index = 0; index < seedEnemies; index++) {
       const generated = dev.Enemies.generate(room.position, "remote");
       if (!generated.ok) throw new Error(generated.error.message);
@@ -45,6 +43,7 @@ async function prepareRewindInteraction(page, { turnNumber, diceValues, seedEnem
 
     dev.show("dungeon");
     dev.renderDungeonView();
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === room.position));
     return room.position;
   }, { turnNumber, diceValues, seedEnemies });
 }

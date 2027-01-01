@@ -470,7 +470,11 @@ test("Destiny Mortal consumes two dice of value four or more and grants the defe
   });
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
+    dev.show("dungeon");
     dev.renderDungeonView();
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
   });
   await page.getByRole("button", { name: "Destino Mortal · eliminar enemigo" }).click();
   await page.getByLabel("Primer dado (valor 4 o más)").selectOption({ index: 1 });

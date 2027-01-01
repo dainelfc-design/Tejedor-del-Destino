@@ -37,6 +37,7 @@ async function placeCurrentRoom(page, roomId) {
     dungeon.teleportTo(cell.position);
     dev.getTurn().phase = "actions";
     dev.renderDungeonView();
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(candidate => candidate.position === cell.position));
     return cell.position;
   }, roomId);
 }

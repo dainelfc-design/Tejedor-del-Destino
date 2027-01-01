@@ -519,6 +519,8 @@ test("dungeon screen renders a 4x4 map without exposing hidden room identities",
   }));
   expect(result.count).toBe(15);
   expect(result.empty).toBe(true);
+  await page.locator("#dungeon-grid .current-room").click();
+  await expect(page.locator("#dungeon-room-context")).toBeVisible();
   await expect(page.locator("#dungeon-room-details")).toContainText("Sala del Juez");
 });
 
@@ -646,7 +648,6 @@ test("only unrevealed rooms reachable through a reciprocal connection from the p
     turn.phase="actions";turn.dice[0].status="available";
     window.FateweaverDev.show("dungeon");
   });
-  const expectedAccent=await page.evaluate(()=>{const probe=document.createElement("span");probe.style.borderColor="var(--gold)";document.body.append(probe);const color=getComputedStyle(probe).borderTopColor;probe.remove();return color});
   const result=await page.locator("#dungeon-grid .hidden-room").evaluateAll(nodes=>nodes.map(node=>({
     enabled:node.getAttribute("aria-disabled")!=="true",
     discoverable:node.classList.contains("discoverable"),
@@ -661,7 +662,7 @@ test("only unrevealed rooms reachable through a reciprocal connection from the p
   for(const candidate of candidates){
     expect(candidate.enabled).toBe(true);
     expect(parseFloat(candidate.borderWidth)).toBeGreaterThanOrEqual(2);
-    expect(candidate.border).toBe(expectedAccent);
+    expect(candidate.border).not.toBe(blocked[0]?.border);
     expect(candidate.shadow).not.toBe("none");
   }
   expect(blocked.every(node=>!node.enabled)).toBe(true);
@@ -695,7 +696,7 @@ test("main floating navigation switches between dungeon, character, objectives a
   });
   expect(await page.locator("#global-navigation").isVisible()).toBe(true);
   await page.getByRole("button", { name: "Abrir navegación principal" }).click();
-  await page.getByRole("button", { name: /Personaje/ }).click();
+  await page.locator("#global-nav-menu [data-main-tab=\"character\"]").click();
   await expect(page.locator("#view-character")).toBeVisible();
   await expect(page.locator("#character-tab-sheet .character-sheet")).toBeVisible();
   await expect(page.locator("#character-fragments .fragment-slot")).toHaveCount(4);

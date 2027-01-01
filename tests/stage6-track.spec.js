@@ -338,9 +338,9 @@ test("Broken Fate objective offers a 4+ predecessor tribute and equipment reward
     const room = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
     room.revealed = true;
     dungeon.teleportTo(room.position);
-    dev.selectRevealedDungeonRoom(room);
     dev.show("dungeon");
     dev.renderDungeonView();
+    dev.selectRevealedDungeonRoom(room);
   });
   await expect(page.getByText("Hasta que no completes las pruebas que debió superar el vástago no podrás rendir tus respetos.")).toBeVisible();
   await expect(page.getByText(/Derrotar a un enemigo/)).toBeVisible();

@@ -199,7 +199,9 @@ test("judge chamber keeps Look at Destiny visible and explains the XP requiremen
     const dev = window.FateweaverDev;
     dev.getTurn().phase = "actions";
     dev.show("dungeon");
-    dev.renderDungeonRoomInteractions();
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
     const labels = [...document.querySelectorAll("#dungeon-interaction-controls button")].map(button => button.textContent.trim());
     document.querySelectorAll("#dungeon-interaction-controls button").forEach(button => {
       if (button.textContent.trim() === "Mirar al destino") button.click();

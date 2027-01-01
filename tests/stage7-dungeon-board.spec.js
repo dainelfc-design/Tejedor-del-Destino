@@ -72,13 +72,33 @@ test("the dungeon is the interactive board, with equal rooms and no permanent ro
 
   const viewport = page.locator("#dungeon-map-viewport");
   expect(await viewport.evaluate(node => getComputedStyle(node).overflowX)).toMatch(/auto|scroll/);
-  expect(await page.locator("#dungeon-grid").evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(await viewport.evaluate(node => node.clientWidth));
+  const gridWidth = await page.locator("#dungeon-grid").evaluate(node => node.getBoundingClientRect().width);
+  expect(gridWidth).toBeGreaterThanOrEqual(560);
+  expect(gridWidth).toBeLessThanOrEqual(720);
 
   await page.screenshot({ path: "test-results/dungeon-board-mobile-desktop.png", fullPage: true });
   await test.info().attach("dungeon-board-visual-check", {
     body: await page.screenshot({ fullPage: true }),
     contentType: "image/png"
   });
+});
+
+
+test("mobile dungeon map can scroll horizontally and vertically without moving its controls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await startGame(page);
+  const viewport = page.locator("#dungeon-map-viewport");
+  const dimensions = await viewport.evaluate(node => ({
+    clientWidth: node.clientWidth, scrollWidth: node.scrollWidth,
+    clientHeight: node.clientHeight, scrollHeight: node.scrollHeight
+  }));
+  expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+  expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
+  await viewport.evaluate(node => { node.scrollLeft = 120; node.scrollTop = 120; });
+  const position = await viewport.evaluate(node => ({ left: node.scrollLeft, top: node.scrollTop }));
+  expect(position.left).toBeGreaterThan(0);
+  expect(position.top).toBeGreaterThan(0);
+  await expect(page.locator("#dungeon-locate-player")).toBeVisible();
 });
 
 test("tapping the player pawn opens Characters and tapping an enemy pawn locates its active card", async ({ page }) => {
