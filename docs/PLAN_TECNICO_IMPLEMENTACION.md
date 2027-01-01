@@ -841,13 +841,14 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 
 ### 12.3. Estado de pruebas y consistencia
 
-- El workflow Playwright #808 inició 257 pruebas con 2 workers. El trabajo terminó cancelado antes del resumen final; no hay una cifra válida de pruebas aprobadas ni fallidas.
-- En los logs se observan fallos de smoke, Etapas 2 y 3 y pruebas de Etapa 4 iniciadas. No se debe atribuirlos a una única causa hasta inspeccionar el reporte Playwright y reproducir el primer fallo.
-- El primer bloque de fallos aparece antes de los escenarios de Etapa 6. La estabilidad de la ejecución y la carga de la aplicación es prioridad inmediata, antes de sacar conclusiones sobre reglas avanzadas.
-- Existe una contradicción que debe resolverse en código y tests: `#dungeon-room-viewer` es exigido como ausente por la prueba de tablero, mientras el HTML aún contiene el bloque persistente. El Reglamento 2.1 especifica ahora detalle contextual integrado en el mapa.
-- El test de rotación debe comprobar invariancia del grafo lógico, no solo el cambio visual de transformación.
-- Las pruebas de copia de registro deben comparar el texto copiado con el historial completo, no limitarse a comprobar el cambio de etiqueta del botón.
-- Las pruebas del Artesano deben comprobar datos comparados, no solo la presencia de dos tarjetas.
+- El workflow Playwright #829, ejecutado sobre el commit `90d57857bf5976ed8800b43d10721821e80ce536`, terminó con **257 pruebas aprobadas, 0 fallidas y 0 inestables**. Este resultado valida ese commit; no debe presentarse como validación de cambios posteriores.
+- El resultado #829 corrigió la inestabilidad del escenario de movimiento aislando el coste pagado con dado y evitando que heredara puntos de movimiento de una habilidad válida.
+- La revisión de Etapa 7 encontró que la prueba del visor consultaba `#dungeon-room-viewer`, aunque el HTML utilizaba otro identificador. La prueba se corrigió para comprobar que el diálogo contextual no existe hasta que se solicita.
+- La nueva prueba de rotación compara el mapa público y las conexiones antes y después del giro; el cambio CSS por sí solo no se considera suficiente.
+- La revisión responsive comprueba que el tablero conserva un tamaño útil y que su contenedor permite desplazamiento cuando la pantalla es más estrecha.
+- La prueba visual verifica que el degradado de las habitaciones se aplique realmente pese a la especificidad de los estilos globales de tema.
+- El bloque de consulta contextual, el control «Mi ubicación» y los ajustes visuales/móviles ya están implementados en la rama de trabajo, pero permanecen **pendientes de la siguiente ejecución CI y de revisión visual real**. No se consideran aprobados por el mero hecho de estar en el código.
+- La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación y ausencia de interacciones remotas en móvil y escritorio.
 
 ### 12.4. Bloqueos de Etapa 6 que siguen abiertos
 

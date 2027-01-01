@@ -65,6 +65,9 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#dungeon-map-viewport")).toBeVisible();
   expect(await page.locator("#dungeon-grid").evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(await page.locator("#dungeon-map-viewport").evaluate(node => node.clientWidth));
+  const judgeBackground = await page.locator("#dungeon-grid .dungeon-room--judge").evaluate(node => getComputedStyle(node).backgroundImage);
+  expect(judgeBackground).toContain("radial-gradient");
+  expect(judgeBackground).not.toContain("repeating-linear-gradient");
   await page.screenshot({ path: "test-results/dungeon-interface-review-mobile.png", fullPage: true });
 
   const geometry = await page.locator("#dungeon-grid .dungeon-room").evaluateAll(nodes =>
