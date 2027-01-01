@@ -897,6 +897,14 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 - **Fragmento del Tiempo (definición provisional validada):** amplía el track de destino completo hasta el turno 20 para el jugador que lo equipa, en lugar del límite habitual del turno 18. El turno 19 conserva el evento de generación que corresponde al track y el turno 20 conserva el evento de activación correspondiente; no son turnos gratuitos ni omiten las fases/eventos normales. El Juez sigue siendo una amenaza durante la extensión. Si el jugador lo derrota antes de terminar el turno 20, obtiene la victoria inmediatamente; si termina el turno 20 y el Juez continúa vivo, pierde la partida. La ampliación afecta al track completo de ese jugador, no solo a la condición final de derrota.
 - **Fragmento de la Vida (definición provisional validada):** al equiparlo, aumenta la salud máxima del personaje en 4 HP y conserva exactamente la cantidad de HP perdidos antes de adquirirlo; no recupera HP adicionales. Por ejemplo, 12/12 pasa a 16/16, 12/8 pasa a 16/12 y 12/5 pasa a 16/9. Un personaje con 0 HP ya está derrotado y no puede adquirirlo.
 
+**Fragmento del Explorador (definición provisional validada):** evita exclusivamente el punto de daño de HP que una emboscada causaría al entrar en una habitación recién revelada que contiene enemigos. No cancela la emboscada, no evita otros efectos que esta pueda producir y no evita el combate contra los enemigos de la habitación.
+
+**Fragmento del Berserker (definición provisional validada):** concede +1 al ataque por cada 3 HP que el personaje haya perdido respecto a su salud máxima. Solo cuentan grupos completos de 3 HP perdidos: con 0–2 HP perdidos no concede bonificación; con 3–5 concede +1; con 6–8 concede +2, y así sucesivamente. Se aplica a todos los tipos de ataque del personaje: cuerpo a cuerpo, a distancia y mágico. La bonificación se calcula dinámicamente a partir de la salud actual y la salud máxima, por lo que puede aumentar al perder HP y disminuir al recuperar HP.
+
+**Fragmento del Tejedor (definición provisional validada):** concede 1 relance adicional por turno. Este relance se suma a los relances que el personaje tenga por otras fuentes. Si no se utiliza durante el turno en curso, se pierde al finalizar ese turno; no se acumula ni se conserva para turnos posteriores.
+
+**Fragmento del Maestro de armas (definición provisional validada):** aumenta en 2 el límite máximo de la suma de los valores de dos dados exigida por un arma que tenga definido un límite numérico de suma. No modifica el límite individual de valor de cada dado ni afecta a armas mágicas que no utilicen un límite de suma de dos dados.
+
 ### 6.5. Acción básica: Moverse
 
 **CONFIRMADO.** Para iniciar un movimiento, el jugador debe gastar un dado disponible. El color determina los puntos de movimiento:
