@@ -1256,8 +1256,8 @@ const TurnFlow=(()=>{
   if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno activo no coinciden.");
   if(turn.character?.fragments?.includes("tiempo"))track.timeExtended=true;
   if(track.currentTurn>=(track.timeExtended?20:18)){
-   if(track.judgeDefeated)return Result.ok({gameOver:true,outcome:"victory",objectiveResolution:null,trackTurn:18});
-   if(track.judgeSummoned)return Result.ok({gameOver:true,outcome:"defeat-time",objectiveResolution:null,trackTurn:18});
+   if(track.judgeDefeated)return Result.ok({gameOver:true,outcome:"victory",objectiveResolution:null,trackTurn:track.currentTurn});
+   if(track.judgeSummoned)return Result.ok({gameOver:true,outcome:"defeat-time",objectiveResolution:null,trackTurn:track.currentTurn});
    return Result.fail("JUDGE_NOT_SUMMONED","No se puede resolver el final por tiempo sin haber convocado al Juez.");
   }
   if(!turn.character||!Catalogs.races[turn.character.raceId])return Result.fail("INVALID_TURN_CHARACTER","No se puede preparar el turno siguiente sin un personaje válido.");
@@ -1803,9 +1803,9 @@ function enterDungeonRoom(room,options={}){
    if(!generated.ok)return generated;
    pendingEnemyRoomPositions.add(room.position);
    const avoidsAmbushDamage=(activeTurn.character.fragments||[]).includes("explorador");
-   if(!avoidsAmbushDamage)activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+   const ambushDamage=avoidsAmbushDamage?{defeated:false,revived:false}:applyPlayerDamage(1,"la emboscada");
    EventLog.append(avoidsAmbushDamage?"fragmento":"daño",avoidsAmbushDamage?"El Fragmento del Explorador evita el 1 HP de daño de la emboscada al descubrir "+room.card.name+".":"La emboscada al descubrir "+room.card.name+" causa 1 HP de daño.");
-   if(activeTurn.character.hp===0){
+   if(ambushDamage.defeated){
     activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";
     pendingEnemyCombat=null;dungeonMovementBlocked=true;
     EventLog.append("partida","Derrota: la emboscada redujo la salud del personaje a 0.");
