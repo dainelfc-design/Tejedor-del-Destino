@@ -2719,15 +2719,15 @@ function renderDungeonRoomInteractions(){
   const note=document.createElement("p");note.className="muted";note.textContent="Sientes una energía del destino fuerte en este lugar, pero aún no puedes comprenderla.";panel.append(note);return;
  }
  const available=activeTurn.dice.filter(d=>d.status==="available");
- const stage=activeRelicObjectiveStage(room.card.kind),objectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
+ const stage=activeRelicObjectiveStage(room.card.kind),roomObjectiveId=stage?Track.objectiveIdForStage(activeTrack,stage):null;
  const progress=stage?activeTrack.objectiveProgress?.["stage"+stage]:null;
- if(Track.roomKindForStage(stage)===room.card.kind&&objectiveId===1&&progress){
+ if(Track.roomKindForStage(stage)===room.card.kind&&roomObjectiveId===1&&progress){
   if(progress.relicDelivered){const note=document.createElement("p");note.className="good";note.textContent="La reliquia ya fue entregada. El sello está fortalecido.";panel.append(note)}
   else if(progress.relicFound){const note=document.createElement("p");note.textContent="Ya llevas la reliquia contigo. Regresa a la Cámara del Juez antes de que termine esta etapa.";panel.append(note)}
   else{const note=document.createElement("p");note.textContent="La reliquia está oculta en esta sala. Necesitas un dado disponible de valor 4 o superior para recuperarla.";panel.append(note);const button=addInteractionButton(panel,"Recuperar la reliquia",()=>pickUpRelic(stage))}
   return;
  }
- if(Track.roomKindForStage(stage)===room.card.kind&&objectiveId===2&&progress){
+ if(Track.roomKindForStage(stage)===room.card.kind&&roomObjectiveId===2&&progress){
   const markers=document.createElement("p");markers.textContent=(progress.enemyDefeated?"✓ ":"○ ")+"Derrotar a un enemigo · "+(progress.trapDisabled?"✓ ":"○ ")+"Desactivar una trampa · "+(progress.respectsPaid?"✓ ":"○ ")+"Rendir respetos al predecesor";panel.append(markers);
   if(progress.respectsPaid){
    const note=document.createElement("p");note.className="good";note.textContent="Tus respetos ya han sido entregados. Has completado este objetivo.";panel.append(note);
