@@ -1665,7 +1665,7 @@ async function copyCompleteEventLog(){
  const turn=activeTurn,position=activeDungeon?.getMovementState?.().position,character=turn?.character||{};
  const equipment=character.equipment||{},equipmentNames=Object.entries(equipment).map(([slot,value])=>slot+": "+(Array.isArray(value)?value:value||"Vacío")).join(" | ");
  const dice=(turn?.dice||[]).map(die=>die.color+" "+die.value+" ["+die.status+"]").join(", ");
- const enemies=typeof Enemies!=="undefined"?Enemies.getActive().map(enemy=>enemy.name+" · HP "+enemy.hp+" · sala "+enemy.roomPosition).join("; "):"";
+ const enemies=typeof Enemies!=="undefined"&&activeDungeon?activeDungeon.getPublicMap().flatMap(cell=>Enemies.getActiveAt(cell.position)).map(enemy=>enemy.name+" · HP "+enemy.hp+" · sala "+enemy.roomPosition).join("; "):"";
  const lines=["TEJEDOR DEL DESTINO — REGISTRO DE PARTIDA","Fecha de exportación: "+new Date().toISOString(),"Eventos registrados: "+entries.length,"","--- ESTADO ACTUAL ---","Turno: "+(turn?.turnNumber??"—")+" · Fase: "+(turn?.phase??"—"),"HP: "+(character.hp??"—")+"/"+(character.maxHp??"—")+" · XP: "+(character.xp??"—"),"Posición: "+(position?.position??"—")+" · Movimiento: "+(activeDungeon?.getMovementState?.().movementPoints??"—"),"Equipo: "+equipmentNames,"Dados: "+(dice||"—"),"Enemigos activos: "+(enemies||"ninguno"),"","--- HISTORIAL CRONOLÓGICO ---",...entries.map(entry=>"["+entry.at+"] "+entry.type+" · "+entry.message+(entry.details?" · Detalles: "+JSON.stringify(entry.details):""))];
  const text=lines.join("\n"),button=document.getElementById("copy-event-log");
  try{
