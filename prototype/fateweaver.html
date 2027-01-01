@@ -489,6 +489,9 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 #view-dice .combo-card.combo-selected,#view-dice .combo-card.racial-match{background:#403722!important;color:#fff2cf!important;border-color:#d7b46a!important}
 #view-dice .combo-card.combo-selected .combo-card-meta,#view-dice .combo-card.racial-match .combo-card-meta{color:#fff0bf!important}
 .dungeon-enemy-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px}.dungeon-enemy-card-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.dungeon-enemy-card-actions button{flex:1;min-width:120px}
+
+.dungeon-enemy-card.enemy-token-focus{animation:enemy-token-focus .9s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.dungeon-enemy-card.enemy-token-focus{animation:none;outline:3px solid #fff;outline-offset:3px}}
 </style>
 
 
