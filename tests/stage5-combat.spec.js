@@ -540,7 +540,12 @@ test("Buscar becomes available after the final enemy in an enemy room is defeate
   await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "+2 XP" }).click();
-  await expect(page.getByRole("button", { name: "Buscar" })).toBeEnabled();
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon();
+    const room = dungeon.getPublicMap().find(cell => cell.position === dungeon.getMovementState().position.position);
+    dev.selectRevealedDungeonRoom(room);
+  });
+  await expect(page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" })).toBeEnabled();
 });
 
 test("equipment reward uses contextual slot management and discards the replaced piece", async ({ page }) => {
