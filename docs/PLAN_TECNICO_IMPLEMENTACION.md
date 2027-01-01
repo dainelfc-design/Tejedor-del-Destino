@@ -515,3 +515,60 @@ La revisión no se considera terminada hasta que:
 - El registro copiado coincide con el historial cronológico íntegro.
 - La etapa requiere pruebas unitarias, integración, visuales y regresión; no basta con las unitarias.
 
+---
+
+## 14. Auditoría de divergencia documental y de implementación (2027-01-01)
+
+**Estado:** auditoría realizada; bloqueante para fusionar implementación o cerrar la revisión visual.  
+**Fuente normativa:** el Reglamento Maestro aprobado por el usuario. La rama `main` se usa como referencia de comparación del repositorio, pero no se declara automáticamente superior a otra copia del Reglamento cuando hay divergencias no reconciliadas. Ninguna de las diferencias siguientes se resuelve por inferencia.
+
+### 14.1. Divergencia entre ramas
+
+La comparación GitHub entre `main` y `work/stage-0-foundation` devuelve estado `diverged`: la rama de trabajo está 862 commits por delante y 7 por detrás. No se debe fusionar, rebasar ni copiar el árbol completo de una rama sobre la otra sin una reconciliación explícita.
+
+Los documentos normativos tampoco son idénticos:
+- `main`: Reglamento Maestro, blob `e160cd841f21196c44bb747ee5ee875e97e4c405`, 177 183 caracteres.
+- `work/stage-0-foundation`: Reglamento Maestro, blob `8483414986281de869e3dabc01f5f33b27e715df`, 197 388 caracteres.
+
+Diferencias de contenido detectadas que requieren cotejo y decisión:
+1. **Selección de raza:** `main` describe una lista vertical con fichas desplegables; la rama de trabajo describe seis tarjetas comparativas simultáneas. Es una contradicción directa de presentación.
+2. **Objetivos y límites de etapa:** las copias no describen igual el momento de evaluación de Objetivo I/II, la transición entre etapas y la invocación del Juez. La versión de trabajo contiene una secuencia más detallada de resolución al cerrar turnos 6 y 12; no se debe sustituir la redacción de `main` sin comprobar su procedencia y aprobación.
+3. **Catálogo de fragmentos:** `main` conserva un bloque que marca el catálogo como pendiente de diseñar; la rama de trabajo contiene definiciones provisionales validadas de once fragmentos y el sistema de suministro. No se puede borrar ni elevar ese contenido a definitivo sin cotejar decisiones aprobadas.
+4. **Presentación del tablero:** la rama de trabajo incorpora requisitos detallados de tablero interactivo, peones, interacciones contextuales y giro visual que no están expresados de igual forma en la copia de `main`.
+5. **Configuración global:** la rama de trabajo añade la sección 2.8 y separa configuración global, navegación y registro; debe cotejarse con la arquitectura vigente.
+
+**Acción obligatoria:** crear una tabla de reconciliación por sección con: texto exacto de ambas ramas, fecha/commit de origen, conversación/decisión aprobatoria si existe, estado (vigente/sustituido/pendiente) y resolución. Hasta completar esa tabla, no modificar el Reglamento Maestro ni fusionar la rama de código.
+
+### 14.2. Auditoría del HTML y de las pruebas de Etapa 7
+
+La inspección del archivo `prototype/fateweaver.html` en `work/stage-0-foundation` confirma que ya hay trabajo de interfaz, pero también una contradicción entre implementación y pruebas:
+- El HTML todavía contiene `#dungeon-room-viewer` como sección dentro del mapa, con cabecera «Sala seleccionada» y contenedores de detalles/interacciones. El CSS la aplana visualmente para integrarla, pero el componente sigue siendo una sección persistente. Esto no equivale a la interacción contextual superpuesta o puntual descrita en el Reglamento de trabajo y en la revisión solicitada.
+- `tests/stage7-dungeon-board.spec.js` exige que `#dungeon-room-viewer` no exista (`toHaveCount(0)`), mientras `tests/stage7-interface-review.spec.js` consulta su contenido/flujo y espera que exista el contexto de interacción. Las expectativas son incompatibles entre sí; deben unificarse según el Reglamento Maestro reconciliado, no modificando la regla para hacer pasar la prueba.
+- La rotación de mapa, el control de orientación durante la colocación, las dimensiones uniformes, la comparación de Artesano, la copia del registro y la consulta narrativa tienen pruebas añadidas. La existencia de estas pruebas no demuestra por sí sola que la presentación visual sea correcta.
+- El archivo HTML conserva CSS específico para contraste, comparación de objetos y adaptación móvil; falta validación objetiva de contraste y de solapamientos del menú flotante en capturas.
+
+### 14.3. Auditoría de flujo y navegación
+
+- La prueba de interfaz verifica que al confirmar combinaciones se muestra Mazmorra y se oculta la vista de dados, y que no existe el selector `#back-to-dice`.
+- Esa comprobación de DOM no demuestra por sí sola que el coordinador impida una transición inválida si se invoca por otra vía. Añadir pruebas de dominio para transiciones no autorizadas y para re-render/restauración de estado.
+- Verificar navegación del dispositivo/navegador, historial, enlaces internos, modales y accesos flotantes. Ocultar un botón no es criterio suficiente.
+- El panel de habitación debe distinguir claramente entre selección/consulta contextual y cambio real de habitación; consultar no debe revelar ni activar eventos.
+
+### 14.4. Estado de validación automatizada y visual
+
+- El workflow Playwright consultado durante esta auditoría estaba en ejecución; no se registra como aprobado ni fallido hasta que GitHub publique su conclusión.
+- El workflow ejecuta Chromium y carga artefactos de `playwright-report/` y `test-results/` cuando termina. En la consulta realizada aún no había artefactos publicados.
+- No se ha podido inspeccionar una captura de navegador generada por ese workflow en esta auditoría. Por tanto, no afirmar que la interfaz actual haya sido verificada visualmente.
+- La validación visual debe incluir capturas legibles de móvil y escritorio, no solo assertions de selectores. Revisar contraste, recortes, textos largos, controles flotantes, diálogos y la experiencia completa de los turnos.
+
+### 14.5. Secuencia de desbloqueo
+
+1. Reconciliar las dos copias del Reglamento Maestro con evidencia de decisiones aprobadas.
+2. Resolver la contradicción de visor/contexto en HTML y pruebas; no conservar expectativas opuestas.
+3. Revisar el coordinador para garantizar la irreversibilidad de fases consumidas, sin impedir excepciones reglamentarias legítimas.
+4. Corregir/terminar comparación de Artesano, consulta narrativa y registro conforme al catálogo y estado central.
+5. Validar contraste, responsive y superposiciones con capturas reales.
+6. Ejecutar suite completa; diagnosticar cada fallo/time-out por causa.
+7. Solo después, preparar una rama de implementación derivada de una base documental reconciliada y abrir PR separado.
+
+**Prohibición de cierre:** no marcar Etapa 6 ni Etapa 7 como terminadas, no fusionar la rama de código y no afirmar validación visual mientras haya divergencia normativa, pruebas contradictorias o capturas sin revisar.
