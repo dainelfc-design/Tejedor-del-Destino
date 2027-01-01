@@ -149,8 +149,8 @@ test("the Judge card becomes the primary objective card at turn 13", async ({ pa
     dev.show("objectives");
   });
   await expect(page.locator(".objective-cards > .objective-card:first-child #objective-judge-summary")).toContainText("Met Atron");
-  await expect(page.locator("#objective-current-summary").closest(".objective-card")).toBeHidden();
-  await expect(page.locator("#objective-history-summary").closest(".objective-card")).toBeVisible();
+  expect(await page.locator("#objective-current-summary").evaluate(node => node.closest(".objective-card").hidden)).toBe(true);
+  expect(await page.locator("#objective-history-summary").evaluate(node => !node.closest(".objective-card").hidden)).toBe(true);
 });
 
 test("the floating global settings control opens appearance options and closes after selection", async ({ page }) => {
