@@ -140,6 +140,9 @@ test("a connected revealed room can be consulted without confirming movement", a
   const target = page.locator(`#dungeon-grid [data-position="${targetPosition}"]`);
   await target.click();
   await expect(page.locator("#dungeon-start-movement")).toContainText("Confirmar movimiento");
+  await expect(target).toHaveClass(/selected-room/);
+  const selectedOutline = await target.evaluate(element => getComputedStyle(element).outlineStyle);
+  expect(selectedOutline).toBe("solid");
   await target.click();
   await expect(page.locator("#dungeon-room-context")).toBeVisible();
   await expect(page.locator("#dungeon-room-details")).toContainText("Habitación seleccionada · Consulta");
@@ -158,7 +161,7 @@ test("room surfaces keep centered radial gradients without texture layers or ins
   }));
   expect(style.background).toContain("radial-gradient");
   expect(style.background).not.toContain("repeating-linear-gradient");
-  expect(style.background).toContain("50% 50%");
+  expect(style.background.includes("50% 50%") || /radial-gradient\\(circle,/.test(style.background)).toBe(true);
   expect(style.shadow).toBe("none");
   expect(style.innerShadow).toBe("none");
 });

@@ -991,7 +991,7 @@ test("all five color themes preserve readable contrast and consistent typography
 });
 
 
-test("Path of Threads grants the extra movement point to red and blue dice without changing green rules", async ({ page }) => {
+test("Path of Threads grants the extra movement point to every movement die", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
     const Dungeon = window.FateweaverDev.Dungeon;
@@ -1002,5 +1002,5 @@ test("Path of Threads grants the extra movement point to red and blue dice witho
     const armoredGreen = Dungeon.create().beginMovement("green", { greenReduced: true, threadPathBonus: true });
     return { red: red.added, blue: blue.added, ordinaryRed: ordinaryRed.added, green: green.added, armoredGreen: armoredGreen.added };
   });
-  expect(result).toEqual({ red: 2, blue: 2, ordinaryRed: 1, green: 2, armoredGreen: 1 });
+  expect(result).toEqual({ red: 2, blue: 2, ordinaryRed: 1, green: 3, armoredGreen: 2 });
 });

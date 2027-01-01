@@ -493,6 +493,8 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.hidden-r
 #view-dice .combo-card-meta{color:#f4f8ff!important;font-weight:750;text-shadow:0 1px 2px #101b2c}.combo-card:not(.combo-selected) .combo-card-meta{color:#f4f8ff!important}.combo-card.combo-selected .combo-card-meta{color:#fff0bd!important}
 
 #dungeon-grid .dungeon-room::before{content:"";position:absolute;inset:5px;border:1px solid #ffffff16;border-radius:6px;pointer-events:none;box-shadow:none}
+#dungeon-grid .dungeon-room.selected-room:not(.current-room){outline:2px solid #e5c477!important;outline-offset:-4px}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected-room:not(.current-room){outline-color:var(--gold2)!important}
 #dungeon-grid .dungeon-room-emblem{z-index:4;display:grid;place-items:center;width:clamp(28px,5.6vw,43px);height:clamp(28px,5.6vw,43px);padding:0;border:0;background:transparent;color:#e8f2ff;font-size:clamp(1.25rem,4vw,2.1rem);font-weight:900;line-height:1;text-shadow:0 2px 4px #000,0 0 8px #ffffff55;cursor:pointer}
 #dungeon-grid .emblem-judge{color:#ffe3a3;text-shadow:0 2px 4px #3a1d08,0 0 12px #f5bd61}
 #dungeon-grid .emblem-enemy{color:#ffb2b8;text-shadow:0 2px 4px #350d17,0 0 12px #e34c61}
@@ -1342,7 +1344,7 @@ const Track=(()=>{
   }
   function createState(options={}){
    const selected=selectObjectives(options);if(!selected.ok)throw new Error(selected.error.message);
-   return{currentTurn:1,timeExtended:false,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeActivationStarted:false,judgeDefeated:false,judgePenaltyCount:0,timeExtended:false,eventHistory:[]}
+   return{currentTurn:1,timeExtended:false,objectiveAssignments:selected.value,objectiveChecks:{1:null,2:null},objectiveResults:{1:null,2:null},objectiveProgress:{stage1:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false},stage2:{relicFound:false,relicDelivered:false,enemyDefeated:false,trapDisabled:false,respectsPaid:false,echoTrapRecovered:false,echoEnemyRecovered:false,echoPredecessorRecovered:false,echoesDelivered:false,visitedRoomPositions:[],journeyCompleted:false}},judgeSummoned:false,judgeActivationStarted:false,judgeDefeated:false,judgePenaltyCount:0,eventHistory:[]}
   }
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
   function roomKindForStage(stage){return stage===1?"objective-1":stage===2?"objective-2":null}
@@ -3094,7 +3096,7 @@ function openDungeonContext(position){
  selectedDungeonPosition=position;
  let overlay=document.getElementById("dungeon-room-context");
  if(!overlay){
-  overlay=document.createElement("section");overlay.id="dungeon-room-context";overlay.className="dungeon-context-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","dungeon-room-context-title");overlay._returnFocus=document.activeElement;overlay.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();closeDungeonContext()}});
+  overlay=document.createElement("section");overlay.id="dungeon-room-context";overlay.className="dungeon-context-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","dungeon-room-context-title");overlay._returnFocus=document.activeElement;overlay.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();closeDungeonContext()}});
   const card=document.createElement("div");card.className="dungeon-context-card";
   const close=document.createElement("button");close.type="button";close.className="secondary dungeon-context-close";close.textContent="Cerrar";close.addEventListener("click",closeDungeonContext);
   const title=document.createElement("h3");title.id="dungeon-room-context-title";title.textContent="Habitación";
@@ -3908,7 +3910,7 @@ window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,Enem
   if(!event.target.closest(".theme-control")){menu.hidden=true;toggle.setAttribute("aria-expanded","false")}
  });
  document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"){menu.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.focus()}
+  if(event.key==="Escape"&&!menu.hidden){event.preventDefault();menu.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.focus()}
  });
 })();
 </script>
