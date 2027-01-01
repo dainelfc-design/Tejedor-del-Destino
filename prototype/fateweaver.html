@@ -1444,17 +1444,33 @@ function renderFragmentOfferWindow(){
  overlay.addEventListener("click",event=>{if(event.target===overlay)renderFragmentOfferWindow()});
  overlay.append(box);document.body.append(overlay);
 }
+function showConfirmationDialog(titleText,message,confirmText="Confirmar",cancelText="Cancelar",onConfirm=null){
+ document.getElementById("fateweaver-confirmation-dialog")?.remove();
+ const overlay=document.createElement("div");overlay.id="fateweaver-confirmation-dialog";overlay.className="modal-backdrop";
+ const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","fateweaver-confirmation-title");
+ const title=document.createElement("h2");title.id="fateweaver-confirmation-title";title.textContent=titleText;
+ const body=document.createElement("p");body.textContent=message;
+ const actions=document.createElement("div");actions.className="actions";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent=cancelText;
+ const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;
+ const dismiss=()=>overlay.remove();
+ cancel.addEventListener("click",dismiss);
+ confirm.addEventListener("click",()=>{dismiss();if(typeof onConfirm==="function")onConfirm()});
+ overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss()});
+ panel.append(title,body);actions.append(cancel,confirm);panel.append(actions);overlay.append(panel);document.body.append(overlay);cancel.focus();
+}
 function openFragmentConsultation(){
  const character=activeTurn?.character;
  if(!character)return;
  if(character.xp<5){showInfoNotification("Mirar al destino","Lo siento, aún no cuentas con la experiencia necesaria para mirar o aprender alguno de tus destinos. regresa más tarde.");return}
  if((character.fragments||[]).length>=4){showInfoNotification("Mirar al destino","Ya tienes todos los fragmentos que puedes equipar, así que no regreses más a preguntar por otro.");return}
  const confirmation="Ya veo que has conseguido experiencia y... estás seguro de querer mirar a tu destino? Esto te costará 2 de experiencias y te mostraré tres posibles destinos de los cuales, si pagas 3 de experiencia, podrás aprender uno. En caso de no querer ninguno, no te voy a devolver los dos de experiencia. Aún así quieres mirar el destino?";
- if(!window.confirm(confirmation))return;
- const result=FragmentSystem.consult(character);
- if(!result.ok){showInfoNotification("No se pudo mirar al destino",result.error.message);return}
- EventLog.append("fragmento","Has pagado 2 XP para consultar los posibles fragmentos de destino.");
- renderFragmentOfferWindow();renderCharacterTab();renderDungeonView();
+ showConfirmationDialog("Mirar al destino",confirmation,"Consultar","Cancelar",()=>{
+  const result=FragmentSystem.consult(character);
+  if(!result.ok){showInfoNotification("No se pudo mirar al destino",result.error.message);return}
+  EventLog.append("fragmento","Has pagado 2 XP para consultar los posibles fragmentos de destino.");
+  renderFragmentOfferWindow();renderCharacterTab();renderDungeonView();
+ });
 }
 function updateGlobalNavigation(){
  const nav=document.getElementById("global-navigation"),menu=document.getElementById("global-nav-menu"),toggle=document.getElementById("global-nav-toggle");
