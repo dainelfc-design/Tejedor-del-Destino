@@ -163,8 +163,8 @@ test("normal enemy defense and counterattacks follow the active strengthening on
 
   expect(result.before).toEqual({ defense: 5, counterattack: { melee: 2, ranged: 1, magic: 1 } });
   expect(result.first).toEqual({ defense: 6, counterattack: { melee: 3, ranged: 2, magic: 2 } });
-  expect(result.second).toEqual(result.first);
-  expect(result.third).toEqual(result.first);
+  expect(result.second).toEqual({ defense: 7, counterattack: { melee: 4, ranged: 3, magic: 3 } });
+  expect(result.third).toEqual({ defense: 8, counterattack: { melee: 5, ranged: 4, magic: 4 } });
   expect(result.afterRewind).toEqual(result.before);
   expect(result.catalog.defense).toBe(5);
   expect(result.catalog.counterattack).toEqual({ melee: 2, ranged: 1, magic: 1 });
