@@ -215,6 +215,54 @@ test("Berserker also adds its dynamic bonus to magical attacks", async ({ page }
   expect(result).toEqual({ ok: true, magic: 3, totalDamage: 3 });
 });
 
+test("Devorador grants XP and Vampiro heals independently when an enemy is defeated", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.fragments = ["devorador", "vampiro"];
+    turn.character.hp = 7;
+    const target = dev.Enemies.getById(id);
+    dev.Enemies.damage(id, target.hp - 1);
+    const die = turn.dice.find(item => item.color === "red" && item.value === 6);
+    const resolved = dev.Combat.resolve(id, { primary: [die.id] });
+    return {
+      ok: resolved.ok,
+      defeated: resolved.value?.defeated,
+      xp: turn.character.xp,
+      hp: turn.character.hp,
+      enemyStatus: dev.Enemies.getById(id).status
+    };
+  }, enemy.id);
+  expect(result).toEqual({ ok: true, defeated: true, xp: 1, hp: 8, enemyStatus: "defeated" });
+});
+
+test("Inmortal interrupts a lethal counterattack once and the next lethal attack defeats the player", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.fragments = ["inmortal"];
+    turn.character.hp = 1;
+    const first = dev.Combat.resolve(id, {});
+    const afterFirst = { hp: turn.character.hp, used: turn.character.inmortalUsed, phase: turn.phase, pendingEnd: turn.pendingEnd };
+    turn.character.hp = 1;
+    const second = dev.Combat.resolve(id, {});
+    return {
+      first: { ok: first.ok, revived: first.value?.revived, defeated: first.value?.defeat },
+      afterFirst,
+      second: { ok: second.ok, defeat: second.value?.defeat },
+      afterSecond: { hp: turn.character.hp, used: turn.character.inmortalUsed, phase: turn.phase, outcome: turn.outcome }
+    };
+  }, enemy.id);
+  expect(result.first).toEqual({ ok: true, revived: true, defeated: false });
+  expect(result.afterFirst).toMatchObject({ hp: 5, used: true, phase: "actions", pendingEnd: null });
+  expect(result.second).toEqual({ ok: true, defeat: true });
+  expect(result.afterSecond).toMatchObject({ hp: 0, used: true, phase: "ended", outcome: "defeat" });
+});
+
 test("magic damage is pure and is not reduced by enemy defense", async ({ page }) => {
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
