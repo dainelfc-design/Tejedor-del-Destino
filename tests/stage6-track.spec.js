@@ -779,6 +779,40 @@ test("turn 13 preparation summons Met Atron once and unlocks the initial roll", 
   expect(result.rolled).toBe(true);
 });
 
+test("the real turn flow resolves stage two at turn 12 and summons Met Atron in turn 13", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.Track.createState({ objectiveIds: [1, 3], random: () => 0.999999 });
+    track.objectiveAssignments = { stage1: 1, stage2: 3 };
+    track.currentTurn = 12;
+    const turn12 = dev.Turn.start(dev.getTurn().character, { turnNumber: 12 }).value;
+    turn12.phase = "ended";
+    const advanced = dev.TurnFlow.advance(track, turn12);
+    if (!advanced.ok) return { advanceError: advanced.error.code };
+    const prepared = dev.TurnFlow.prepare(track, advanced.value.nextTurn);
+    const judge = dev.Enemies.getJudge();
+    return {
+      advanceError: null,
+      trackTurn: track.currentTurn,
+      nextTurn: advanced.value.nextTurn.turnNumber,
+      objective: advanced.value.objectiveResolution,
+      penalty: track.judgePenaltyCount,
+      preparation: prepared.ok ? prepared.value.steps : prepared.error.code,
+      summoned: track.judgeSummoned,
+      judge: judge && { typeId: judge.typeId, hp: judge.hp }
+    };
+  });
+  expect(result.advanceError).toBeNull();
+  expect(result.trackTurn).toBe(13);
+  expect(result.nextTurn).toBe(13);
+  expect(result.objective).toMatchObject({ stage: 2, objectiveId: 3, completed: false, penaltyApplied: true });
+  expect(result.penalty).toBe(1);
+  expect(result.preparation).toEqual(["announce-turn", "summon-judge"]);
+  expect(result.summoned).toBe(true);
+  expect(result.judge).toMatchObject({ typeId: "met-atron", hp: 16 });
+});
+
 test("stage objective resolution records a single result, applies the relic carry reward once, and clears operational progress", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
