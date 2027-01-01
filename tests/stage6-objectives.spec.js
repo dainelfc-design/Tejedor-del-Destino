@@ -135,7 +135,7 @@ test("objective checks resolve at the previous stage boundary and turn thirteen 
     turn7Pending: false,
     turn7Prepared: true,
     turn7Rolled: true,
-    turn13PreparationCode: "JUDGE_ENCOUNTER_NOT_IMPLEMENTED",
+    turn13PreparationCode: "OBJECTIVE_STAGE_UNRESOLVED",
     turn13RollCode: "PREPARATION_EVENT_PENDING",
     turn13Phase: "preparation"
   });
