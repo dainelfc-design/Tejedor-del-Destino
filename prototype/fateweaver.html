@@ -777,7 +777,19 @@ const Enemies=(()=>{
   const enemy=instances.find(item=>item.id===id&&item.status==="active");
   if(!enemy)return Result.fail("ENEMY_NOT_ACTIVE","El enemigo no está activo.");
   if(!Number.isInteger(amount)||amount<0)return Result.fail("INVALID_DAMAGE","El daño debe ser un entero no negativo.");
-  enemy.hp=Math.max(0,enemy.hp-amount);if(enemy.hp===0)enemy.status="defeated";
+  enemy.hp=Math.max(0,enemy.hp-amount);
+  if(enemy.hp===0){
+   enemy.status="defeated";
+   const character=activeTurn?.character,fragments=character?.fragments||[];
+   if(character&&fragments.includes("devorador")){
+    character.xp=Number(character.xp||0)+1;
+    EventLog.append("fragmento","El Fragmento del Devorador concede +1 XP por derrotar a "+enemy.name+".");
+   }
+   if(character&&fragments.includes("vampiro")&&character.hp<character.maxHp){
+    character.hp=Math.min(character.maxHp,character.hp+1);
+    EventLog.append("fragmento","El Fragmento del Vampiro recupera 1 HP por derrotar a "+enemy.name+".");
+   }
+  }
   return Result.ok(copy(enemy));
  }
  function move(id,roomPosition){
@@ -2096,17 +2108,6 @@ const Combat=(()=>{
   const spent=state.usedDice.length?Dice.spend(activeTurn,state.usedDice):Result.ok([]);
   if(!spent.ok)return spent;
   const applied=Enemies.damage(enemyId,state.totalDamage);if(!applied.ok)return applied;
-  if(applied.value.status==="defeated"){
-   const fragments=activeTurn.character.fragments||[];
-   if(fragments.includes("devorador")){
-    activeTurn.character.xp=Number(activeTurn.character.xp||0)+1;
-    EventLog.append("fragmento","El Fragmento del Devorador concede +1 XP por derrotar a "+applied.value.name+".");
-   }
-   if(fragments.includes("vampiro")&&activeTurn.character.hp<activeTurn.character.maxHp){
-    const before=activeTurn.character.hp;activeTurn.character.hp=Math.min(activeTurn.character.maxHp,before+1);
-    EventLog.append("fragmento","El Fragmento del Vampiro recupera 1 HP por derrotar a "+applied.value.name+".");
-   }
-  }
   if(applied.value.status==="defeated"&&isJudgeType(applied.value.typeId)){
    const victory=Track.markJudgeDefeated(activeTrack);if(!victory.ok)return victory;
    activeTurn.phase="ended";activeTurn.endReason="victory";activeTurn.outcome="victory";activeTurn.pendingEnd=null;
@@ -2761,10 +2762,10 @@ function recoverObjective3Echo(stage,echo,room){
  if(echo==="enemy"){
   if(room.card.kind!=="enemy"||Enemies.getActiveAt(room.position).length||activeTurn.character.hp<=0)return;
   const saved=record();if(!saved.ok||saved.value.alreadyRecorded)return;
-  activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+  const payment=applyPlayerDamage(1,"el coste del Eco de los enemigos");
   EventLog.append("objetivo","Recuperaste el Eco de los enemigos y pagaste 1 HP.");
   renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();
-  if(activeTurn.character.hp===0){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
+  if(payment.defeated){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
   return;
  }
  const title=echo==="trap"?"Recuperar el Eco de la trampa":"Recuperar el Eco del predecesor";
@@ -2772,10 +2773,10 @@ function recoverObjective3Echo(stage,echo,room){
  showAvailableDieSelection(title,description,"Recuperar eco",die=>{
   const spent=Dice.spend(activeTurn,[die.id]);if(!spent.ok){showInfoNotification("No se pudo recuperar el eco",spent.error.message);return false}
   const saved=record();if(!saved.ok){showInfoNotification("No se pudo registrar el eco",saved.error.message);return false}
-  if(echo==="predecessor")activeTurn.character.hp=Math.max(0,activeTurn.character.hp-1);
+  const payment=echo==="predecessor"?applyPlayerDamage(1,"el coste del Eco del predecesor"):{defeated:false};
   EventLog.append("objetivo","Recuperaste el Eco de "+(echo==="trap"?"la trampa":"tu predecesor")+" y agotaste un dado de valor "+die.value+(echo==="predecessor"?" y pagaste 1 HP.":"."));
   renderDiceTurn();renderCharacterTab();renderDungeonStatusBar();renderObjectivesTab();renderDungeonView();renderDungeonTrapResolution();
-  if(activeTurn.character.hp===0){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
+  if(payment.defeated){activeTurn.phase="ended";activeTurn.endReason="defeat";activeTurn.outcome="defeat";renderPlayerDefeat()}
  });
 }
 function deliverObjective3Echoes(stage){
