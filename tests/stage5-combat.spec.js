@@ -524,12 +524,13 @@ test("physical ranged attacks suffer minus one attack at range zero", async ({ p
   expect(result.physical).toBe(0);
 });
 
-test("Buscar is available in the Cámara de Recuperación", async ({ page }) => {
+test("Buscar is available in the Cámara de Recuperación when the discard and a die are available", async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => {
     const dev = window.FateweaverDev, dungeon = dev.getDungeon();
     const room = dungeon.cells.find(cell => cell.position === dungeon.getMovementState().position.position);
     room.card = window.FateweaverDungeon.rooms.find(item => item.id === "room-02");
+    dev.getTurn().character.discard.push("combat-mace");
     dev.selectRevealedDungeonRoom(room);
   });
   await expect(page.locator("#dungeon-room-context").getByRole("button", { name: "Buscar" })).toBeEnabled();
