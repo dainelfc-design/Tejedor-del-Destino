@@ -113,3 +113,15 @@ test("tapping the player pawn opens Characters and tapping an enemy pawn locates
   await enemyToken.click();
   await expect(page.locator("#dungeon-active-enemies .dungeon-enemy-card").first()).toHaveClass(/enemy-token-focus/);
 });
+
+test("room context closes with Escape and restores focus to the opening room", async ({ page }) => {
+  await startGame(page);
+  const currentRoom = page.locator("#dungeon-grid .current-room");
+  const position = await currentRoom.getAttribute("data-position");
+  await currentRoom.click();
+  await expect(page.locator("#dungeon-room-context")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
+  const focusedPosition = await page.evaluate(() => document.activeElement?.getAttribute("data-position"));
+  expect(focusedPosition).toBe(position);
+});

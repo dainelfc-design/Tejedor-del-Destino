@@ -894,6 +894,49 @@ test("the player token animates from its old room only after a confirmed move", 
   await expect(page.locator("#dungeon-grid .current-room .dungeon-player-token")).toBeVisible();
 });
 
+test("cancelling provisional placement and Mi ubicación restore the hidden room back", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev, turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice[0].status = "available";
+    turn.dice[0].value = 5;
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  const currentPosition = await page.evaluate(() => window.FateweaverDev.getDungeon().getMovementState().position.position);
+  await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-start-movement")).not.toContainText("Confirmar movimiento");
+  await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", String(currentPosition));
+
+  await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
+  await page.getByRole("button", { name: "Mi ubicación" }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", String(currentPosition));
+  const finalState = await page.evaluate(() => ({
+    pendingReveal: window.FateweaverDev.getPendingDungeonReveal(),
+    hiddenRoomCount: document.querySelectorAll("#dungeon-grid .hidden-room").length,
+    currentPosition: window.FateweaverDev.getDungeon().getMovementState().position.position
+  }));
+  expect(finalState.pendingReveal).toBeNull();
+  expect(finalState.hiddenRoomCount).toBeGreaterThan(0);
+  expect(finalState.currentPosition).toBe(currentPosition);
+});
+
 test("player movement skips token animation when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.addInitScript(()=>{window.__playerAnimations=[];Element.prototype.animate=function(keyframes,options){window.__playerAnimations.push({keyframes,options});return{cancel(){},finish(){},play(){},pause(){}}}});

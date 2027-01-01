@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 2.5 — resultado de CI #845 y auditoría estática preliminar; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 2.6 — resultado de CI #846 y auditoría integrada de Etapas 6–7; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -854,6 +854,7 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 - La CI #843, correspondiente exactamente a `96a88cefb67b43b41ad959c00bafd82a14a8275a`, terminó **correctamente: 258 pruebas aprobadas, 0 fallidas**. [Workflow #843](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53184587305). Este resultado valida solo ese SHA; no cubre cambios posteriores.
 - La CI #844 (`cdd52deec4007b042c1b70174d7876ba6ca6c555`) falló por una precondición ausente en el test de Buscar: no preparaba una pieza en el descarte. No se modificó la regla ni la implementación; se corrigió el escenario de prueba.
 - La CI #845, correspondiente exactamente a `2cc9c841cca327a4c00ef84c758dd8188e458013`, terminó con conclusión **success**: **262 pruebas aprobadas, 0 fallos definitivos y 1 prueba inestable (*flaky*)**. La prueba inestable fue `the player token animates from its old room only after a confirmed move` (`tests/stage3-dungeon-generation.spec.js:871`): el primer intento encontró el peón oculto en el DOM; el reintento pasó. El fallo no está explicado todavía y no debe considerarse resuelto por el estado verde. [Workflow #845](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53187723564).
+- La CI #846, correspondiente exactamente a `bdd8476a3fe9ba8f496f58b7e5f390f5a6d36d44`, terminó con conclusión **success**: **263 pruebas aprobadas, 0 fallidas y 0 inestables**. La comprobación de sintaxis JavaScript y el job Chromium finalizaron correctamente. Este resultado valida únicamente ese SHA y no demuestra por sí solo que la intermitencia de animación de #845 esté corregida. [Workflow #846](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53189540346).
 - La cobertura defensiva de Buscar quedó añadida en el commit `cdd52deec4007b042c1b70174d7876ba6ca6c555`; el test de Cámara de Recuperación fue corregido después para preparar un descarte recuperable y un dado disponible. La CI #845 incluye esa cobertura y terminó con éxito.
 - La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación, foco, orientación y ausencia de interacciones remotas ilegales en móvil y escritorio.
 
@@ -866,8 +867,8 @@ La lista histórica de bloqueos de Etapa 6 se actualiza con el estado de impleme
 3. **Eventos de track y bloqueo de tirada:** existe orquestación inicial de preparación y bloqueo ante resoluciones/interrupciones pendientes. Falta verificar la secuencia completa y todos los caminos de interrupción en la CI y en la partida integral.
 4. **Enemigos normales:** existen operaciones de generación y activación conectadas a la preparación. Falta validar que las interrupciones de combate siempre se resuelvan antes de habilitar la tirada, incluidos los casos límite.
 5. **Met Atron:** la definición extensible, instancia única, convocatoria en turno 13, activación desde turno 14, penalizaciones permanentes por objetivos fallidos, combate y condiciones de victoria/derrota están implementados en la rama. El Fragmento del Tiempo amplía el límite al turno 20 y conserva los eventos de los turnos 19/20. Sigue pendiente la revisión visual de su tarjeta y la validación integral de los finales.
-6. **Revertir el destino:** continúa pendiente una verificación integral frente a eventos repetibles, hitos ya resueltos, consecuencias persistentes y convocatoria única del Juez. No asumir que la existencia de operaciones aisladas demuestra que todo el ciclo es correcto.
-7. **Partida integral:** sigue pendiente una prueba reproducible de 18 turnos y tres etapas, incluyendo la extensión del Fragmento del Tiempo cuando corresponda. La CI #845 valida regresión automatizada, pero no sustituye ese recorrido ni la revisión visual. La auditoría estática iniciada el 2027-01-01 ha confirmado preliminarmente la correspondencia del motor canónico de mazmorra con las reglas de generación, espiral, orientación y conexiones; la revisión de track, objetivos, enemigos, combate e interfaz continúa abierta.
+6. **Revertir el destino:** la auditoría estática encontró que la preparación reutilizada por la interacción de retroceso podía volver a activar a Met Atron en el mismo turno real, y que la convocatoria dependía del marcador visible en lugar del contador real. La corrección de código y la cobertura específica se incorporan en el bloque actual; queda pendiente validarlas en CI y en el recorrido integral.
+7. **Partida integral:** sigue pendiente una prueba reproducible de 18 turnos y tres etapas, incluyendo la extensión del Fragmento del Tiempo cuando corresponda. La CI #846 valida regresión automatizada, pero no sustituye ese recorrido ni la revisión visual. La auditoría ha confirmado la correspondencia del motor canónico de mazmorra con las reglas de generación, espiral, orientación y conexiones; la revisión de track, objetivos, enemigos, combate e interfaz continúa abierta.
 8. **Animación del peón:** la prueba inestable de CI #845 requiere diagnóstico específico antes de cerrar la revisión de Etapa 7. No se debe alterar el comportamiento de animación ni debilitar la prueba sin identificar primero si el ocultamiento procede de la implementación, de la transición de vistas o de la sincronización del test.
 
 Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente ausentes: tienen implementación parcial o de dominio. Sus criterios de cierre siguen abiertos hasta validar integración, interfaz y comportamiento de extremo a extremo.
@@ -876,10 +877,10 @@ Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente 
 
 El orden de trabajo para retomar el proyecto es obligatorio:
 
-1. **Verificar el estado del workflow asociado al SHA actual antes de cada commit.** La CI #845 está completada con éxito en `2cc9c841cca327a4c00ef84c758dd8188e458013`; no hay una ejecución activa asociada a ese SHA.
+1. **Verificar el estado del workflow asociado al SHA actual antes de cada commit.** La CI #846 está completada con éxito en `bdd8476a3fe9ba8f496f58b7e5f390f5a6d36d44`; no hay una ejecución activa asociada a ese SHA.
 2. **Mantener la corrección de Buscar cerrada provisionalmente.** La implementación defensiva y sus precondiciones de prueba ya están cubiertas por CI #845. No reabrir esta mecánica sin un hallazgo normativo o funcional concreto.
-3. **Completar la auditoría estática antes de lanzar otra ronda de pruebas.** Trazar cada regla prioritaria del Reglamento hacia dominio, interfaz y pruebas; clasificarla como cumple, parcial, pendiente, contradictoria o sin cobertura. No cambiar reglas para acomodar tests.
-4. **Diagnosticar la prueba inestable del peón** (`tests/stage3-dungeon-generation.spec.js:871`). Revisar el estado de la vista, el DOM y la secuencia de renderizado. No quitar la aserción ni cambiar la animación hasta identificar la causa.
+3. **Completar la auditoría estática conjunta de Etapas 6 y 7 para el bloque que se vaya a corregir antes de lanzar cada ronda de pruebas.** Trazar las reglas afectadas hacia dominio, interfaz y pruebas; clasificar cada una como cumple, parcial, pendiente, contradictoria o sin cobertura. No cambiar reglas para acomodar tests.
+4. **Mantener bajo observación la prueba inestable del peón** (`tests/stage3-dungeon-generation.spec.js:871`). La CI #846 pasó sin reintentos, pero no se ha demostrado una causa raíz ni una corrección específica. No quitar la aserción ni cambiar la animación sin evidencia.
 5. **Completar la revisión de Etapas 6 y 7**, especialmente el flujo de preparación/interrupciones, los objetivos 1–4, Revertir el destino, los finales de partida, la interfaz contextual y la accesibilidad móvil/escritorio.
 6. **Actualizar este plan con la matriz de trazabilidad y los defectos concretos** una vez terminada la auditoría estática. Agrupar las correcciones técnicas y documentales en un commit coherente; no crear commits parciales que disparen CI innecesarias.
 7. **Cuando la auditoría y las correcciones estén listas**, ejecutar una sola ronda de validación agrupada: pruebas por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas, incluyendo el Fragmento del Tiempo. Registrar SHA y resultados reales.
@@ -901,3 +902,17 @@ El orden de trabajo para retomar el proyecto es obligatorio:
 - No se cierra Etapa 6 hasta pasar la integración completa y la regresión de Etapas 0–5.
 - Etapa 7 no se da por terminada hasta validar visual y funcionalmente los diez criterios de 12.2 en escritorio y móvil.
 - No se fusiona PR ni se modifica `main` directamente sin autorización explícita.
+
+
+### 12.8. Hallazgos de auditoría conjunta y correcciones incorporadas
+
+La revisión de Etapas 6 y 7 se realiza como una sola integración porque la preparación del turno, el track visible, los objetivos y la interfaz contextual comparten estado.
+
+1. **Separación entre turno real y marcador visible:** el Reglamento mantiene el contador real de turnos independiente del marcador que puede retroceder. La implementación ya conservaba ambos valores, pero la preparación del track y la convocatoria/activación del Juez consultaban el marcador en algunos caminos.
+2. **Convocatoria de Met Atron:** se ajusta para producirse en el turno real 13 después de resolver el Objetivo II, incluso si el marcador visible fue retrocedido. La primera activación corresponde al turno real siguiente. La convocatoria permanece única.
+3. **Revertir el destino:** se separa la repetición del evento del marcador de la activación ordinaria del Juez. Al volver a un espacio con evento se repite la generación, activación de enemigos normales o fortalecimiento que corresponda, sin volver a activar al Juez en el mismo turno real ni generar una segunda copia.
+4. **Fortalecimientos:** la consulta del estado del track informa el nivel activo derivado del marcador actual, coherente con `normalEnemyBonus`.
+5. **Colocación provisional de habitaciones:** cancelar la orientación borra tanto la vista previa como el destino pendiente. «Mi ubicación» cancela ambas referencias provisionales, cierra el contexto y vuelve a la habitación ocupada. La ruta de error de colocación también restaura la selección a la posición real.
+6. **Accesibilidad contextual:** se añade cobertura para Escape y devolución del foco al elemento que abrió el contexto de habitación.
+7. **Pruebas:** se sustituyen las expectativas que permitían una segunda activación del Juez por pruebas que distinguen turno real y marcador, y se añaden regresiones para cancelar/abandonar una colocación provisional. Se ejecutarán junto con la suite completa cuando termine este bloque de ajustes.
+8. **Límites y pendientes:** no se amplía el catálogo de objetivos 5–10 ni el de Jueces; siguen pendientes de diseño conforme al Reglamento. La partida integral de 18–20 turnos, la revisión visual final y el diagnóstico de la intermitencia de animación del peón siguen abiertos.

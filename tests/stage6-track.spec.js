@@ -87,13 +87,15 @@ test("strengthening is a single active tier and changes correctly when the marke
     const third = track.normalEnemyBonus(state);
     track.rewind(state);
     const afterRewind = track.normalEnemyBonus(state);
-    return { before, first, second, third, afterRewind, current: state.currentTurn };
+    const inspectedAfterRewind = track.inspect(state).normalEnemyBonus;
+    return { before, first, second, third, afterRewind, inspectedAfterRewind, current: state.currentTurn };
   });
   expect(result.before).toEqual({ defense: 0, counterattack: 0, strengthening: 0 });
   expect(result.first).toEqual({ defense: 1, counterattack: 1, strengthening: 1 });
   expect(result.second).toEqual({ defense: 2, counterattack: 2, strengthening: 2 });
   expect(result.third).toEqual({ defense: 3, counterattack: 3, strengthening: 3 });
   expect(result.afterRewind).toEqual({ defense: 2, counterattack: 2, strengthening: 2 });
+  expect(result.inspectedAfterRewind).toBe(2);
   expect(result.current).toBe(14);
 });
 
@@ -886,7 +888,7 @@ test("objective summaries and milestones remain on the actual stage after rewind
   expect(result.stageTwoActive).toBe(true);
 });
 
-test("rewind destinations repeat generation and strengthening while the Judge summon stays unique", async ({ page }) => {
+test("rewind repeats marker events without activating the Judge twice in the same real turn", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -894,36 +896,62 @@ test("rewind destinations repeat generation and strengthening while the Judge su
     generation.currentTurn = 3;
     generation.turnCounter = 3;
     dev.Track.rewind(generation);
-    const generationSteps = dev.Track.preparationSteps(generation).value.map(step => step.type);
+    const generationSteps = dev.Track.rewindSteps(generation).value;
 
     const strengthening = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
     strengthening.currentTurn = 7;
     strengthening.turnCounter = 7;
     dev.Track.rewind(strengthening);
-    const strengtheningSteps = dev.Track.preparationSteps(strengthening).value.map(step => step.type);
+    const strengtheningSteps = dev.Track.rewindSteps(strengthening).value;
 
-    const judge = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
-    judge.currentTurn = 14;
-    judge.turnCounter = 14;
-    judge.judgeSummoned = true;
-    judge.judgeActivationStarted = true;
-    dev.Track.rewind(judge);
-    const judgeSteps = dev.Track.preparationSteps(judge).value;
-    return {
-      generation: generationSteps,
-      strengthening: strengtheningSteps,
-      judge: judgeSteps.map(step => step.type),
-      judgeActivation: judgeSteps.find(step => step.type === "activate-enemies")?.includeJudge,
-      summonCount: judgeSteps.filter(step => step.type === "summon-judge").length,
-      summoned: judge.judgeSummoned
-    };
+    const judgeGeneration = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    judgeGeneration.currentTurn = 14;
+    judgeGeneration.turnCounter = 14;
+    judgeGeneration.judgeSummoned = true;
+    judgeGeneration.judgeActivationStarted = true;
+    dev.Track.rewind(judgeGeneration);
+    const judgeGenerationSteps = dev.Track.rewindSteps(judgeGeneration).value;
+
+    const judgeActivation = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    judgeActivation.currentTurn = 17;
+    judgeActivation.turnCounter = 17;
+    judgeActivation.judgeSummoned = true;
+    judgeActivation.judgeActivationStarted = true;
+    dev.Track.rewind(judgeActivation);
+    const judgeActivationSteps = dev.Track.rewindSteps(judgeActivation).value;
+    return { generation: generationSteps.map(step => step.type), strengthening: strengtheningSteps.map(step => step.type), judgeGeneration: judgeGenerationSteps, judgeActivation: judgeActivationSteps };
   });
   expect(result.generation).toContain("generate-enemy");
   expect(result.strengthening).toContain("apply-strengthening");
-  expect(result.judge).toContain("activate-enemies");
-  expect(result.judgeActivation).toBe(true);
-  expect(result.summonCount).toBe(0);
-  expect(result.summoned).toBe(true);
+  expect(result.judgeGeneration).toEqual([]);
+  expect(result.judgeActivation).toHaveLength(1);
+  expect(result.judgeActivation[0]).toMatchObject({ type: "activate-enemies", includeNormal: true, includeJudge: false });
+});
+
+test("Judge summon and scheduled activation follow the actual turn when the marker has been rewound", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn13 = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    turn13.currentTurn = 12;
+    turn13.turnCounter = 13;
+    turn13.objectiveResults[2] = { stage: 2, objectiveId: 2, completed: true, penaltyApplied: false };
+    const summonSteps = dev.Track.preparationSteps(turn13).value;
+
+    const turn14 = dev.Track.createState({ objectiveIds: [1, 2], random: () => 0.9 });
+    turn14.currentTurn = 12;
+    turn14.turnCounter = 14;
+    turn14.judgeSummoned = true;
+    turn14.judgeActivationStarted = false;
+    const activationSteps = dev.Track.preparationSteps(turn14).value;
+    const actual13Summon = dev.Track.summonJudge(turn13);
+    return { summonSteps: summonSteps.map(step => step.type), summonStepTurn: summonSteps.find(step => step.type === "summon-judge")?.turn, activationSteps, actual13Summon: actual13Summon.value };
+  });
+  expect(result.summonSteps).toContain("summon-judge");
+  expect(result.summonStepTurn).toBe(13);
+  expect(result.activationSteps.filter(step => step.type === "activate-enemies")).toHaveLength(1);
+  expect(result.activationSteps.find(step => step.type === "activate-enemies")).toMatchObject({ turn: 14, includeNormal: false, includeJudge: true });
+  expect(result.actual13Summon.alreadySummoned).toBe(false);
 });
 
 test("rewinding the visible marker does not roll back actual turn or reactivate an expired objective", async ({ page }) => {
