@@ -161,7 +161,7 @@ test("room surfaces keep centered radial gradients without texture layers or ins
   }));
   expect(style.background).toContain("radial-gradient");
   expect(style.background).not.toContain("repeating-linear-gradient");
-  expect(style.background.includes("50% 50%") || /radial-gradient\\(circle,/.test(style.background)).toBe(true);
+  expect(style.background.includes("50% 50%") || style.background.includes("radial-gradient(circle,")).toBe(true);
   expect(style.shadow).toBe("none");
   expect(style.innerShadow).toBe("none");
 });
