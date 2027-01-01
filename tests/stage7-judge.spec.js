@@ -195,3 +195,41 @@ test("ending turn 18 with Met Atron alive declares defeat by time", async ({ pag
   });
   expect(result).toEqual({ ok: true, gameOver: true, outcome: "defeat-time", turn: 18 });
 });
+
+test("judge definitions are resolved through an extensible registry with per-judge failure modifiers", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const definition = dev.getJudgeDefinition("met-atron");
+    const unknown = dev.getJudgeDefinition("not-defined");
+    const track = dev.getTrackState();
+    track.judgePenaltyCount = 2;
+    const derived = dev.enemyDefinitionForTrack({ typeId: "met-atron" });
+    return {
+      catalogIds: dev.JudgeCatalog.map(item => item.id),
+      definition: {
+        id: definition?.id,
+        abilities: definition?.abilities,
+        failurePenalty: definition?.failurePenalty
+      },
+      unknown,
+      derived: {
+        defense: derived.defense,
+        activationDamage: derived.activationDamage,
+        counterattack: derived.counterattack
+      }
+    };
+  });
+  expect(result.catalogIds).toEqual(["met-atron"]);
+  expect(result.definition).toEqual({
+    id: "met-atron",
+    abilities: [],
+    failurePenalty: { defense: 1, activationDamage: 1, counterattack: 1 }
+  });
+  expect(result.unknown).toBeNull();
+  expect(result.derived).toEqual({
+    defense: 8,
+    activationDamage: 6,
+    counterattack: { melee: 5, ranged: 6, magic: 4 }
+  });
+});
