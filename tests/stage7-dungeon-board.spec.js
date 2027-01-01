@@ -81,10 +81,11 @@ test("the dungeon is the interactive board, with equal rooms and no permanent ro
   });
 });
 
-test("tapping the player pawn opens Objectives and tapping an enemy pawn locates its active card", async ({ page }) => {
+test("tapping the player pawn opens Characters and tapping an enemy pawn locates its active card", async ({ page }) => {
   await startGame(page);
   await page.locator("#dungeon-grid .dungeon-player-token").click();
-  await expect(page.locator("#view-objectives")).toHaveClass(/active/);
+  await expect(page.locator("#view-character")).toHaveClass(/active/);
+  await expect(page.locator("#view-objectives")).not.toHaveClass(/active/);
 
   await page.evaluate(() => window.FateweaverDev.show("dungeon"));
   const enemyToken = page.locator("#dungeon-grid .dungeon-enemy-token").first();
