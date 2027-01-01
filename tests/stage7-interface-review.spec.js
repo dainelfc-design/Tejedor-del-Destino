@@ -228,10 +228,9 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
 
 test("the activity log offers a complete copy action", async ({ page }) => {
   await startGame(page);
-  await expect(page.locator("#copy-event-log")).toBeVisible();
+  await expect(page.locator("#copy-event-log-quick")).toBeVisible();
   await page.evaluate(() => window.FateweaverDev.EventLog.append("prueba", "Evento de validación del registro."));
-  await page.locator("#event-log-panel summary").click();
-  await page.getByRole("button", { name: "Copiar registro completo" }).click();
+  await page.locator("#copy-event-log-quick").click();
   const state = await page.evaluate(() => ({
     copiedLabel: document.getElementById("copy-event-log")?.textContent,
     exportText: document.getElementById("event-log-export")?.value || ""
