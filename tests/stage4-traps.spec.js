@@ -117,9 +117,13 @@ test("entering a trap requires and consumes one valid die before movement resume
 test("failing Darts activation applies damage automatically without spending an invalid die", async ({ page }) => {
   await startGameInActions(page);
   await page.evaluate(() => {
-    const turn = window.FateweaverDev.getTurn();
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    // Keep this test independent of the randomly assigned objective.
+    // Objective III can offer optional Echo recovery instead of automatic damage.
+    dev.getTrackState().objectiveAssignments.stage1 = 1;
     turn.dice.find(d => d.color === "green").status = "exhausted";
-    window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
+    dev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
   });
   const result = await page.evaluate(() => ({
     hp: window.FateweaverDev.getTurn().character.hp,
