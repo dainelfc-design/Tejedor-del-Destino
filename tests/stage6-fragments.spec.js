@@ -175,7 +175,7 @@ test("Explorador prevents only the ambush HP loss and still creates the enemy en
   expect(result).toEqual({ hpBefore: 10, hpAfter: 10, enemyCount: 1, encounter: 2 });
 });
 
-test("Inmortal revives once from lethal trap damage and remains equipped but inactive", async ({ page }) => {
+test("Inmortal revives once from lethal damage and remains equipped but inactive", async ({ page }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -250,7 +250,7 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
     turn.phase = "actions";
     turn.dice.forEach((die,index)=>{die.status="available";die.value=[6,4,3,2,1][index%5]});
     turn.character.fragments = ["herrero"];
-    turn.character.deck = ["rapier", "short-bow", "wand"];
+    turn.character.deck = ["rapier", "shortbow", "wand"];
     turn.character.discard = [];
     const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
     dev.Enemies.damage(target.id, target.hp - 1);
@@ -263,14 +263,14 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
   expect(options).toBe(2);
-  await page.locator('[aria-label="Pieza de equipo de recompensa"]').selectOption("short-bow");
+  await page.locator('[aria-label="Pieza de equipo de recompensa"]').selectOption("shortbow");
   await page.locator('[aria-label="Ranura de equipo"]').selectOption("primary");
   await page.getByRole("button", { name: "Equipar" }).click();
   const result = await page.evaluate(() => {
     const c = window.FateweaverDev.getTurn().character;
     return { primary: c.equipment.primary, deck: c.deck, discard: c.discard };
   });
-  expect(result).toEqual({ primary: "short-bow", deck: ["wand"], discard: ["rapier"] });
+  expect(result).toEqual({ primary: "shortbow", deck: ["wand"], discard: ["rapier"] });
 });
 
 test("Smith and Dwarf Artisan examine three new pieces but may keep only one", async ({ page }) => {
@@ -282,7 +282,7 @@ test("Smith and Dwarf Artisan examine three new pieces but may keep only one", a
     turn.dice.forEach((die,index)=>{die.status="available";die.value=[6,4,3,2,1][index%5]});
     turn.character.raceId = "dwarf";
     turn.character.fragments = ["herrero"];
-    turn.character.deck = ["rapier", "short-bow", "wand", "longbow"];
+    turn.character.deck = ["rapier", "shortbow", "wand", "longbow"];
     const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
     dev.Enemies.damage(target.id, target.hp - 1);
     dev.openCombatWindow(target.id);
