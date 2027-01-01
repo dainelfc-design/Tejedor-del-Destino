@@ -103,6 +103,43 @@ test("Artesano reward inspection shows the new piece and equipped piece before t
   await page.screenshot({ path: "test-results/artesano-equipment-comparison.png", fullPage: true });
 });
 
+test("objective consultation uses the approved narrative and correct remaining-turn count", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.currentTurn = 1;
+    track.turnCounter = 1;
+    track.objectiveAssignments.stage1 = 1;
+    dev.getTurn().phase = "actions";
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
+  const body = await page.locator(".modal-card p").innerText();
+  expect(body).toContain("Recuperar una reliquia oculta en la Sala de los Presagios");
+  expect(body).toContain("Turnos restantes: 6");
+  expect(body).toContain("Reliquia Encontrada!");
+  expect(body).not.toContain("\\n");
+});
+
+test("selecting an enemy token locates and highlights that enemy", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const position = dev.getDungeon().getMovementState().position.position;
+    dev.Enemies.generate(position, "track");
+    dev.getTurn().phase = "actions";
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  const token = page.locator("#dungeon-grid .dungeon-enemy-token").first();
+  await expect(token).toBeVisible();
+  await token.click();
+  await expect(page.locator("#dungeon-grid .dungeon-enemy-token.enemy-token-focus")).toHaveCount(1);
+  await expect(page.locator(".modal-card")).toContainText("Esqueleto");
+});
+
 test("the activity log offers a complete copy action", async ({ page }) => {
   await startGame(page);
   await expect(page.locator("#copy-event-log")).toBeVisible();
