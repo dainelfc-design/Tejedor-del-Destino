@@ -45,7 +45,7 @@ jobs:
           const path = require("node:path");
           const { spawnSync } = require("node:child_process");
           const html = fs.readFileSync("prototype/fateweaver.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
           if (!scripts.length) throw new Error("No inline scripts found.");
           for (let i = 0; i < scripts.length; i++) {
             const file = path.join(os.tmpdir(), `fateweaver-inline-${i}.js`);
