@@ -2523,8 +2523,8 @@ function appendEquipmentComparisonPreview(root,item,slot,character){
  const effectText=effect=>effect.kind.replace(/-/g," ")+(effect.value===true?"":" · "+effect.value);
  const oldEffects=currentIds.flatMap(id=>Catalogs.equipment[id]?.effects||[]),newEffects=item.effects||[];
  const oldKeys=oldEffects.map(effect=>effect.kind+":"+effect.value),newKeys=newEffects.map(effect=>effect.kind+":"+effect.value);
- const gained=newEffects.filter((effect,index)=>newKeys.indexOf(effect.kind+":"+effect.value)>=oldKeys.filter(key=>key===effect.kind+":"+effect.value).length+newKeys.slice(0,index).filter(key=>key===effect.kind+":"+effect.value).length);
- const lost=oldEffects.filter((effect,index)=>oldKeys.indexOf(effect.kind+":"+effect.value)>=newKeys.filter(key=>key===effect.kind+":"+effect.value).length+oldKeys.slice(0,index).filter(key=>key===effect.kind+":"+effect.value).length);
+ const gained=newEffects.filter((effect,index)=>{const key=effect.kind+":"+effect.value;return newKeys.slice(0,index).filter(value=>value===key).length>=oldKeys.filter(value=>value===key).length});
+ const lost=oldEffects.filter((effect,index)=>{const key=effect.kind+":"+effect.value;return oldKeys.slice(0,index).filter(value=>value===key).length>=newKeys.filter(value=>value===key).length});
  if(gained.length||lost.length){const effectChanges=document.createElement("ul");effectChanges.className="equipment-effect-deltas";gained.forEach(effect=>{const li=document.createElement("li");li.className="delta-gain";li.textContent="Ganas: "+effectText(effect);effectChanges.append(li)});lost.forEach(effect=>{const li=document.createElement("li");li.className="delta-loss";li.textContent="Pierdes: "+effectText(effect);effectChanges.append(li)});summary.append(effectChanges)}
  const prepared=patch?Equipment.prepareEquipmentChange(character,patch):null;
  if(prepared?.decision_required){summary.textContent="Esta pieza supera el límite de accesorios. Antes de equiparla tendrás que elegir cuál conservar."}
