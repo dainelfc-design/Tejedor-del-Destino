@@ -1999,6 +1999,8 @@ const Combat=(()=>{
    if(item.mode==="dual"&&!["magic","melee"].includes(mode))return fail("INVALID_MODE","Modalidad de arma inválida.");
    if(magic){
     if(ids.length!==2||selected.some(die=>die.color!=="blue"))return fail("INVALID_WEAPON_DICE","El ataque mágico requiere exactamente dos dados azules.");
+    const maxSum=maxSumEligible(item)?item.maxSum+((character.fragments||[]).includes("maestro-armas")?2:0):null;
+    if(maxSum>0&&selected.reduce((sum,die)=>sum+die.value,0)>maxSum)return fail("WEAPON_LIMIT","Los dados superan el límite combinado del arma.");
    }else{
     if(item.mode==="dual"&&ids.length!==2)return fail("INVALID_WEAPON_DICE","El ataque cuerpo a cuerpo del Báculo Arcano requiere dos dados.");
     if(item.mode!=="dual"&&(ids.length<1||ids.length>2))return fail("INVALID_WEAPON_DICE","Un arma física admite uno o dos dados.");
@@ -2201,7 +2203,7 @@ function renderCombatWindow(message=""){
    const select=document.createElement("select");select.setAttribute("aria-label",item.name+" · dado "+(index+1));
    select.append(new Option(index===0?"Sin dado":"Segundo dado (opcional)",""));
    const current=state[slot]?.[index]||"";
-   allDice.filter(die=>{if(usedByOther(slot,index).includes(die.id)&&die.id!==current)return false;const otherId=state[slot]?.[index===0?1:0],otherDie=activeTurn.dice.find(candidate=>candidate.id===otherId);const maxSum=item.mode==="dual"||!(Number(item.maxSum)>0)?null:item.maxSum+((character.fragments||[]).includes("maestro-armas")?2:0);if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&maxSum>0&&otherDie&&die.value+otherDie.value>maxSum)return false;return true}).forEach(die=>{
+   allDice.filter(die=>{if(usedByOther(slot,index).includes(die.id)&&die.id!==current)return false;const otherId=state[slot]?.[index===0?1:0],otherDie=activeTurn.dice.find(candidate=>candidate.id===otherId);const maxSum=item.mode==="dual"||!(Number(item.maxSum)>0)?null:item.maxSum+((character.fragments||[]).includes("maestro-armas")?2:0);if(kind==="weapon"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&maxSum>0&&otherDie&&die.value+otherDie.value>maxSum)return false;return true}).forEach(die=>{
     if(kind==="weapon"&&(item.mode==="magic"||item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.color!=="blue")return;
     if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.value>(item.mode==="dual"?6:item.maxDie))return;
     if(kind==="defense"&&die.value>item.maxDie)return;
