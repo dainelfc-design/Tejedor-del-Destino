@@ -584,3 +584,93 @@ La consulta del historial de decisiones del usuario aporta contexto normativo qu
 - No se encontró en el contexto recuperado una aprobación inequívoca que permita elegir entre la lista vertical de razas y las seis tarjetas comparativas simultáneas. Mantener ese punto como pendiente de reconciliación, sin convertir una propuesta o implementación en regla aprobada.
 
 **Consecuencia:** usar las decisiones aprobadas del usuario para identificar texto obsoleto y actualizar la copia normativa mediante cambios trazables. No usar `main` como excusa para revertir decisiones posteriores ya aprobadas; tampoco copiar todo el Reglamento de la rama de trabajo sin revisión sección por sección.
+
+---
+
+## 15. Estado verificable de Etapa 6 y puerta de entrada a Etapa 7 (2027-01-01)
+
+**Objetivo de esta sección:** corregir el resumen impreciso anterior y registrar qué está realmente implementado, qué está probado de forma aislada y qué sigue sin integración de extremo a extremo. Esta sección es una auditoría del repositorio `work/stage-0-foundation`, no una declaración de cierre ni una modificación normativa.
+
+### 15.1. Alcance y evidencia examinada
+
+Se inspeccionaron:
+- `docs/PLAN_TECNICO_IMPLEMENTACION.md`, apartados 11 y 7.5, en `work/stage-0-foundation`.
+- `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`, especialmente Partes VIII–X y las reglas de objetivos, Cámara del Juez, Met Atron y fragmentos.
+- `tests/stage6-track.spec.js`, `tests/stage6-objectives.spec.js`, `tests/stage6-fragments.spec.js`.
+- `tests/stage7-judge.spec.js`, `tests/stage7-interface-review.spec.js` y `tests/stage7-dungeon-board.spec.js`.
+- `prototype/fateweaver.html`, `prototype/dungeon.js`, configuración Playwright y workflow de GitHub Actions.
+
+Los resultados de tests existentes acreditan contratos o recorridos específicos; no equivalen por sí solos a validación visual ni a una partida integrada completa.
+
+### 15.2. Etapa 6: componentes implementados o cubiertos por pruebas
+
+1. **Track de 18 turnos:** existe el modelo de track y pruebas para secuencia de eventos, avance, límites, retroceso del marcador, fortalecimientos y persistencia de resultados. El turno real de juego no debe confundirse con la posición visual del marcador cuando se usa Revertir el destino.
+2. **Objetivos I y II:** existe selección de dos entradas diferentes sin reemplazo, asignación por rol de etapa, registro de hitos y resolución de varios objetivos. Las pruebas cubren Reliquia Perdida, Destino Roto, Ecos del Destino y Camino de los Hilos, incluidos sus resultados y limpieza del progreso operativo.
+3. **Objetivo 1 — Reliquia Perdida:** están implementadas las interacciones de recoger y entregar, los requisitos de dados, los avisos y la recompensa de entrega; existe resolución de deadline con reliquia entregada, encontrada pero no entregada, o no encontrada.
+4. **Objetivo 2 — Destino Roto:** existe interacción con tributo 4+, hitos de enemigos y trampas, recompensa y fallo temporal.
+5. **Objetivos 3 y 4:** existen estados, interacciones y pruebas de entrega de tres Ecos y recorrido de cinco salas, con resolución de éxito/fallo y recompensas correspondientes.
+6. **Fortalecimiento de enemigos normales:** la definición efectiva aplica el nivel vigente de defensa y contraataque conforme al track; las pruebas contemplan turnos y retroceso.
+7. **Coordinación de preparación:** existe `Track.preparationSteps(state)` como planificador puro del orden de pasos, y pruebas de persistencia de comprobaciones y convocatoria al retroceder.
+8. **Fragmentos:** el repositorio contiene suministro y pruebas para once fragmentos validados, además de adquisición/consulta, efectos de Vida, Caminante, Tejedor, Explorador, Inmortal y Tiempo; las pruebas también cubren Revertir el destino y acumulación de Herrero con Artesano.
+
+**Importante:** que exista una prueba o función para una operación no demuestra que todos los puntos de entrada reales de la interfaz estén conectados a ella ni que la presentación cumpla los requisitos visuales.
+
+### 15.3. Bloqueos reales que impiden cerrar Etapa 6
+
+1. **Ciclo real de turnos incompleto:** el plan de trabajo de la rama documenta que el cierre de turno de interfaz terminaba el turno actual sin llamar de forma completa a `Turn.beginNext`, avanzar el track y consumir/ejecutar `Track.preparationSteps`. Antes de aceptar esta auditoría como estado actual definitivo, comprobar el HTML y los módulos de la cabeza vigente: commits posteriores pueden haber avanzado este punto. El criterio de cierre es un ciclo de extremo a extremo, no la mera existencia de APIs.
+2. **Orden de eventos:** la orquestación debe ejecutar resolución del objetivo al cerrar turnos 6 y 12, transición de etapa y activación del objetivo siguiente, eventos de track, generación/activación de enemigos y desbloqueo de la tirada en el orden normativo. Un evento externo pendiente debe bloquear la tirada inicial.
+3. **Met Atron:** la ficha base está definida en el Reglamento; el pendiente no es inventar su diseño. Se requiere comprobar que la implementación vigente crea una instancia única en el turno 13, la presenta sin activarla en ese turno, la activa según la secuencia de turnos, aplica los modificadores permanentes por objetivos fallidos, usa sus estadísticas propias y permite resolver victoria/derrota. La arquitectura de jueces debe permitir futuros perfiles con estadísticas y efectos diferentes.
+4. **Revertir el destino:** hay pruebas de retroceso del marcador y repetición de eventos de destino, pero la integración completa debe verificar que no revierte turnos reales, resultados históricos de objetivos ni la convocatoria única del Juez. También debe verificarse que sus costes y efectos se ejecutan una sola vez y que no hay bloqueo temporal.
+5. **Regresión y estabilidad:** ejecutar la suite completa sobre un commit identificado; diagnosticar cada fallo, especialmente timeouts de Revertir el destino, en vez de relajar expectativas reglamentarias. No declarar validado un bloque usando ejecuciones canceladas.
+6. **Partida completa:** demostrar una partida de 18 turnos con ambos objetivos, preparación, eventos, Juez, estados terminales y excepciones de Revertir el destino. Las pruebas unitarias/por subsistema no sustituyen este recorrido.
+
+### 15.4. Revisión visual: alcance separado, obligatoria antes de declarar la experiencia integrada
+
+Las capturas aportadas por el usuario son evidencia de defectos de presentación en la versión probada. Deben reproducirse en una ejecución actual y compararse con capturas nuevas. Los siguientes puntos se convierten en criterios verificables:
+
+- **Lanzar → Combinar → Actuar:** al confirmar combinaciones, entrar directamente a la mazmorra; no ofrecer un regreso a una fase consumida. El estado central debe impedir transiciones inválidas, no limitarse a ocultar botones.
+- **Combinaciones:** texto, opciones y estados seleccionados con contraste suficiente; el estado seleccionado debe distinguirse claramente sin depender solo de texto desaturado.
+- **Artesano:** antes de equipar o descartar, mostrar la pieza nueva completa y la pieza equipada en la ranura correspondiente, sus propiedades y deltas positivos/negativos de atributos, ataque, defensa y demás efectos aplicables. Respetar el límite de piezas que permiten examinar Artesano y Fragmento del Herrero, y permitir conservar como máximo una según las reglas aprobadas.
+- **Consulta del Objetivo:** presentar el texto narrativo aprobado con párrafos y saltos reales; nunca mostrar secuencias literales `\\n`. Separar narración, progreso, turnos restantes y estado mecánico con jerarquía legible.
+- **Mazmorra:** integrar la información de habitación en el mapa mediante contexto puntual; mantener dimensiones uniformes; mostrar salidas/orientación; distinguir rotar la vista del mapa de girar una habitación durante su colocación. Girar la vista no cambia coordenadas ni orientación lógica.
+- **Enemigos y peones:** seleccionar una ficha o peón debe identificar y resaltar el mismo enemigo en ambos lugares, sin revelar contenido de habitaciones ocultas ni sustituir la interacción de combate.
+- **Registro:** acceso visible para copiar el registro completo, no solo abrir un panel.
+- **Navegación flotante:** no tapar controles, textos, mapa, diálogos ni acciones en móvil; comprobar foco, apertura/cierre y áreas seguras.
+- **Responsive y accesibilidad:** probar móvil estrecho y escritorio, contraste medido, zoom, textos largos, foco de teclado, etiquetas y diálogos.
+
+El requisito de «no visor persistente» debe interpretarse según la regla normativa reconciliada: eliminar la tarjeta redundante no autoriza a eliminar la consulta contextual necesaria. Las pruebas no pueden exigir simultáneamente que el visor exista y que no exista. Definir un único contrato de UI y alinear HTML, pruebas y Reglamento con él antes de tocar código.
+
+### 15.5. Orden de trabajo y criterios de salida
+
+**Bloque A — Reconciliación normativa y estado de rama**
+- Identificar la cabeza de trabajo que contiene los commits más recientes de Etapa 6 y 7.
+- Comparar las copias del Reglamento por sección y cotejar decisiones posteriores aprobadas por el usuario.
+- No fusionar `main`, `work/stage-0-foundation` ni ramas de revisión mientras existan contradicciones sin resolución.
+- No editar el Reglamento para satisfacer pruebas.
+
+**Bloque B — Cierre funcional de Etapa 6**
+- Auditar el coordinador actual y conectar el ciclo real de turno.
+- Conectar límites 6/12, eventos de track, generación/activación y preparación.
+- Completar la instancia y el ciclo de Met Atron.
+- Resolver timeouts y ejecutar pruebas de regresión y partida completa.
+- Salida: suite verde en un SHA concreto, sin skips que oculten reglas críticas y con trazabilidad de cada requisito.
+
+**Bloque C — Integración visual**
+- Resolver el contrato del contexto de habitación y unificar pruebas contradictorias.
+- Corregir las seis áreas visuales anteriores y navegación/registro.
+- Salida: capturas actuales de móvil y escritorio para preparación, combinaciones, mazmorra, consulta de objetivo, recompensa de Artesano y Juez; revisar manualmente las capturas y asociarlas al commit probado.
+
+**Bloque D — Cierre**
+- No marcar Etapa 6 como terminada hasta cumplir Bloque B.
+- No marcar Etapa 7 como terminada hasta cumplir Bloque C.
+- No fusionar PR ni cambiar la rama base sin autorización expresa del usuario.
+
+### 15.6. Estado CI consultado el 2027-01-01
+
+La ejecución Playwright `53142828025` corresponde al commit `64d8928cdba9173c55a2ab9a44896fb6d1e7ee09` de `work/stage-7-visual-review-plan`. En la consulta, instalación de Node, dependencias y Chromium había terminado correctamente, pero el paso `Run browser tests` seguía `in_progress`; no había artefactos publicados. Por tanto, el resultado era **pendiente**, no aprobado ni fallido.
+
+Las ejecuciones anteriores canceladas por `concurrency.cancel-in-progress` no cuentan como regresión aprobada. La ejecución debe consultarse de nuevo y sus artefactos inspeccionarse cuando termine.
+
+### 15.7. Nota de corrección respecto a resúmenes previos
+
+No usar resúmenes conversacionales anteriores que afirmaban, sin evidencia del estado de rama, que «Met Atron estaba pendiente de diseño» o que «los objetivos 2–4 no tenían resolutores». La inspección de la rama `work/stage-0-foundation` muestra ficha reglamentaria de Met Atron, cuatro objetivos definidos y pruebas de varios recorridos. Los pendientes correctos son principalmente de integración, orquestación, validación y experiencia visual. La cabeza más reciente debe volver a auditarse antes de convertir este snapshot en estado final.
