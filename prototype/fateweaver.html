@@ -378,6 +378,10 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 .dungeon-orientation-options{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .dungeon-orientation-choice[aria-pressed="true"]{border-color:var(--gold);background:#59472a;color:#fff}
 .dungeon-orientation-selected{text-align:center;color:var(--gold2);font-weight:700}
+
+.dungeon-enemy-token.enemy-token-focus{animation:enemy-token-focus .9s ease-in-out 3;z-index:9}
+@keyframes enemy-token-focus{0%,100%{filter:brightness(1);box-shadow:0 0 0 1px #260b10}25%,75%{filter:brightness(2.2);box-shadow:0 0 0 4px #fff,0 0 15px 7px #ffe08a}}
+@media(prefers-reduced-motion:reduce){.dungeon-enemy-token.enemy-token-focus{animation:none;outline:3px solid #fff;outline-offset:3px}}
 </style>
 
 
@@ -2804,6 +2808,12 @@ function renderDungeonStatusBar(){
  (activeTurn.dice||[]).forEach((d,i)=>{const item=document.createElement("span");item.className="status-die "+d.color+" "+d.status;item.textContent=d.value??"·";item.title=(d.color||"Dado")+" · "+(d.status||"sin estado");item.setAttribute("aria-label","Dado "+(i+1)+", "+d.color+", "+d.status);root.append(item)});
 }
 function updateDungeonSectionNavigation(){const nav=document.getElementById("dungeon-section-navigation"),menu=document.getElementById("dungeon-section-menu"),toggle=document.getElementById("dungeon-section-toggle");const visible=currentView==="dungeon";if(nav)nav.hidden=!visible;if(!visible&&menu&&toggle){menu.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Abrir navegación de mazmorra")}}
+function focusDungeonEnemy(enemy){
+ if(!enemy)return;
+ const grid=document.getElementById("dungeon-grid"),cell=grid?.querySelector('[data-position="'+String(enemy.roomPosition)+'"]');
+ if(cell){cell.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center",inline:"nearest"});const token=cell.querySelector('[data-enemy-id="'+String(enemy.id)+'"]');if(token){token.classList.remove("enemy-token-focus");void token.offsetWidth;token.classList.add("enemy-token-focus")}}
+ showInfoNotification("Enemigo",enemy.name||"Enemigo");
+}
 function renderDungeonView(){
  if(!activeDungeon)return;
  renderDungeonStatusBar();
@@ -2842,7 +2852,7 @@ function renderDungeonView(){
    const activeEnemies=Enemies.getActiveAt(cell.position);
    if(activeEnemies.length){
     const tokens=document.createElement("span");tokens.className="dungeon-enemy-tokens";
-    activeEnemies.forEach(enemy=>{const token=document.createElement("i");const isJudge=Enemies.getJudge()?.id===enemy.id;token.className="dungeon-enemy-token"+(isJudge?" judge-token":"")+" enemy-"+String(enemy.typeId||"unknown").replace(/[^a-z0-9-]/gi,"");token.title=enemy.name||"Enemigo";token.setAttribute("aria-label",enemy.name||"Enemigo");token.addEventListener("click",event=>{event.stopPropagation();if(activeEnemies.length===1)showInfoNotification("Enemigo",enemy.name||"Enemigo")});tokens.append(token)});
+    activeEnemies.forEach(enemy=>{const token=document.createElement("i");const isJudge=Enemies.getJudge()?.id===enemy.id;token.className="dungeon-enemy-token"+(isJudge?" judge-token":"")+" enemy-"+String(enemy.typeId||"unknown").replace(/[^a-z0-9-]/gi,"");token.title=enemy.name||"Enemigo";token.dataset.enemyId=String(enemy.id);token.setAttribute("aria-label",enemy.name||"Enemigo");token.addEventListener("click",event=>{event.stopPropagation();focusDungeonEnemy(enemy)});tokens.append(token)});
     button.append(tokens);
     if(activeEnemies.length>1){const count=document.createElement("span");count.className="dungeon-enemy-count";count.textContent=String(activeEnemies.length);count.setAttribute("role","button");count.setAttribute("tabindex","0");count.setAttribute("aria-label","Mostrar nombres de los "+activeEnemies.length+" enemigos");const showNames=event=>{event.stopPropagation();showInfoNotification("Enemigos en esta sala",activeEnemies.map(enemy=>enemy.name).join("\n"))};count.addEventListener("click",showNames);count.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showNames(event)}});button.append(count)}
    }
@@ -2870,7 +2880,7 @@ function renderDungeonRoomDetails(){
  const type=document.createElement("p");type.textContent="Tipo: "+({judge:"Cámara del Juez",enemy:"Sala de enemigos",trap:"Sala de trampas","objective-1":"Sala de objetivo","objective-2":"Sala de objetivo",interaction:"Sala de interacción"})[room.card.kind];box.append(type);
  const exits=document.createElement("p");exits.className="room-exits";exits.textContent="Orientación: "+(room.card.rotation===180?"180° · girada":"0° · original")+" · Salidas: "+(room.card.openings.length?room.card.openings.join(" · "):"Ninguna");box.append(exits);
  if(!isCurrent){const note=document.createElement("p");note.className="muted";note.textContent="Modo de consulta. Las interacciones de esta habitación no están disponibles desde aquí.";box.append(note)}
- const roomEnemies=Enemies.getActiveAt(room.position);if(roomEnemies.length){const group=document.createElement("div");group.className="room-enemy-indicators";roomEnemies.forEach(enemy=>{const token=document.createElement("span"),isJudge=Enemies.getJudge()?.id===enemy.id;token.className="dungeon-enemy-token"+(isJudge?" judge-token":"")+" enemy-"+String(enemy.typeId||"unknown").replace(/[^a-z0-9-]/gi,"");token.title=enemy.name||"Enemigo";token.setAttribute("aria-label",enemy.name||"Enemigo");token.addEventListener("click",()=>{if(roomEnemies.length===1)showInfoNotification("Enemigo",enemy.name||"Enemigo")});group.append(token)});if(roomEnemies.length>1){const count=document.createElement("button");count.type="button";count.className="dungeon-enemy-count";count.textContent=String(roomEnemies.length);count.addEventListener("click",()=>showInfoNotification("Enemigos en esta sala",roomEnemies.map(enemy=>enemy.name).join("\n")));group.append(count)}box.append(group)}
+ const roomEnemies=Enemies.getActiveAt(room.position);if(roomEnemies.length){const group=document.createElement("div");group.className="room-enemy-indicators";roomEnemies.forEach(enemy=>{const token=document.createElement("span"),isJudge=Enemies.getJudge()?.id===enemy.id;token.className="dungeon-enemy-token"+(isJudge?" judge-token":"")+" enemy-"+String(enemy.typeId||"unknown").replace(/[^a-z0-9-]/gi,"");token.title=enemy.name||"Enemigo";token.dataset.enemyId=String(enemy.id);token.setAttribute("aria-label",enemy.name||"Enemigo");token.addEventListener("click",()=>focusDungeonEnemy(enemy));group.append(token)});if(roomEnemies.length>1){const count=document.createElement("button");count.type="button";count.className="dungeon-enemy-count";count.textContent=String(roomEnemies.length);count.addEventListener("click",()=>showInfoNotification("Enemigos en esta sala",roomEnemies.map(enemy=>enemy.name).join("\n")));group.append(count)}box.append(group)}
  if(isCurrent&&room.card.kind==="trap"){const disabled=disabledDungeonTraps.has(room.card.id),note=document.createElement("p");note.className=disabled?"good":"muted";note.textContent=disabled?"Trampa desactivada: no volverá a activarse ni ofrecerá otra recompensa.":pendingTrapActivation?.roomId===room.card.id?"Trampa activa: debes resolver su prueba de activación antes de continuar.":"Trampa activa: su prueba de entrada ya se resolvió. Puedes intentar desactivarla mediante Interactuar.";box.append(note)}
  renderDungeonRoomInteractions();
 }
