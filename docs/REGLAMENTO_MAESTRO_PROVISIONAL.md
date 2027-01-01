@@ -3,7 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
-**Versión documental:** 2.1 — sincronización de Reglamento y plan técnico, 2027-01-01  
+**Versión documental:** 2.2 — consolidación de tablero y consulta contextual de mazmorra, 2027-01-01  
 **Fecha de consolidación:** 2026-12-30  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
@@ -333,52 +333,83 @@ Al terminar un turno, el marcador del track avanza conforme a las reglas tempora
 
 Estas animaciones comunican visualmente los cambios de estado que ya se han resuelto mediante las reglas del juego. No modifican resultados, orden de activación, movimiento, daño, estadísticas ni efectos mecánicos. La secuencia debe impedir que el jugador inicie la tirada o realice acciones mientras se están presentando las notificaciones y animaciones de inicio de turno.
 
-**Interacciones de la habitación**
+**Consulta contextual de habitaciones — definición vigente**
 
-Las interacciones propias de la habitación ocupada por el jugador se realizan desde el visor ampliado situado debajo de la cuadrícula. No se colocan botones ni controles de interacción dentro de las casillas de la cuadrícula. Esta separación mantiene la cuadrícula despejada y reservada a la representación espacial de la mazmorra, sus habitaciones, conexiones y peones; el visor ampliado concentra la información y los controles necesarios para interactuar con la habitación actual. Cuando se consulta otra habitación revelada, sus interacciones se muestran identificadas, pero permanecen bloqueadas y no pueden ejecutarse desde esa vista.
+La cuadrícula es el tablero central de la pestaña **Mazmorra**. No existe un visor de habitación permanente, una tarjeta fija de habitación actual ni una sección independiente para consultar habitaciones. La información de una habitación se presenta en una ventana contextual que solo se crea cuando el jugador solicita consultar una habitación revelada.
 
-**Navegación flotante entre secciones de la pestaña Mazmorra**
+- Al seleccionar la habitación ocupada por el jugador, se abre la ventana contextual con su nombre, orientación, conexiones/salidas visibles, estado y las interacciones que correspondan.
+- Al seleccionar una habitación revelada que no está ocupada, se abre una ventana de consulta. Esta puede mostrar su información conocida, pero sus interacciones no se pueden ejecutar desde allí.
+- Una habitación conectada que puede ser destino de movimiento se trata como una selección de destino, no como una consulta: queda resaltada en el tablero, pero el peón no se mueve y la habitación no se revela por el mero hecho de seleccionarla. El movimiento solo se completa mediante el procedimiento de confirmación definido en las reglas de movimiento.
+- Si una habitación revelada no puede ser destino legal en el estado actual, su selección sirve para consultarla; no concede movimiento ni permite actuar desde ella.
+- La ventana contextual se cierra mediante su control de cierre, al pulsar fuera de ella o con la tecla Escape. Al cerrarla, el foco vuelve al elemento que la abrió cuando siga disponible.
+- El control **Mi ubicación** cierra la ventana contextual, cancela cualquier destino pendiente, devuelve la selección a la habitación ocupada y desplaza el tablero hasta ella. Tocar la habitación ocupada también permite consultarla.
+- La ventana contextual no debe reservar espacio permanente ni reducir el área del tablero. Debe presentarse como una capa superpuesta, legible y adaptable a escritorio y móvil.
 
-La pestaña Mazmorra incorpora un control compacto de navegación flotante, situado en el lateral derecho de la interfaz y superpuesto al contenido:
+**Reglas de interacción y límites de selección**
 
-- En su estado inicial permanece cerrado y muestra únicamente un botón pequeño.
-- Al tocar ese botón, se despliega un conjunto vertical de tres botones de acceso rápido: **Cuadrícula**, **Visor de habitación** y **Enemigos**.
-- Al seleccionar uno de los accesos, la pantalla se desplaza suavemente hasta la sección correspondiente y el menú vuelve a cerrarse.
-- El jugador también puede cerrar el menú tocando de nuevo el botón principal.
-- El control flotante no reserva una columna ni espacio permanente en el diseño: cuando está cerrado, el contenido aprovecha todo el ancho disponible. Cuando se despliega, los botones se superponen temporalmente a la interfaz.
-- Los botones deben conservar contraste y tamaño táctil adecuados, adaptarse a pantallas móviles y evitar, en la medida de lo posible, cubrir información o controles importantes. El despliegue no debe alterar la distribución ni el tamaño de las secciones.
-- El acceso rápido a la cuadrícula no sustituye el botón de ubicación del visor de habitación: el primero navega hasta la cuadrícula; el segundo devuelve el visor a la habitación actual del jugador.
+- Las interacciones propias de una habitación solo pueden ejecutarse cuando el personaje ocupa esa habitación y se cumplen las condiciones mecánicas de la acción.
+- La consulta de una habitación distinta de la ocupada es exclusivamente informativa: sus controles de interacción deben omitirse o aparecer deshabilitados con una explicación clara. No debe existir una vía para ejecutar una interacción de sala a distancia.
+- La selección remota de un enemigo para combatir es una excepción específica del sistema de combate, no una interacción general de habitación. Solo se permite si ese enemigo es un objetivo legal conforme al alcance, la línea de visión y las demás reglas de combate.
+- Los enemigos visibles pueden seleccionarse individualmente desde sus peones. La interfaz puede ofrecer acciones contextuales válidas, como combatir cuando el enemigo sea un objetivo legal o localizar su ficha en la lista de enemigos activos. La selección no altera por sí misma su posición ni su estado.
+- El peón del jugador identifica la habitación ocupada; tocarlo no cambia de pestaña ni modifica el estado de objetivos.
+- No se colocan botones permanentes de interacción en todas las habitaciones. La cuadrícula mantiene su función espacial; la consulta y las acciones se muestran solo cuando el jugador selecciona el elemento correspondiente.
+
+**Presentación visual de habitaciones y tablero**
+
+- El tablero conserva una cuadrícula lógica de **4 × 4** con casillas uniformes y conexiones representadas únicamente cuando son válidas según el estado real del mapa.
+- Las habitaciones ocultas muestran un reverso uniforme gris con un símbolo de puerta. No muestran nombre, tipo, número, icono de contenido, orientación, salidas ni ninguna otra pista que permita deducir su identidad.
+- La cara de una habitación oculta solo puede aparecer como vista previa provisional después de iniciar el procedimiento de colocación/orientación de un destino oculto. Esa vista previa no revela la habitación ni activa sus efectos: la habitación solo queda revelada cuando se confirma una orientación válida y se completa la entrada conforme a las reglas.
+- Las habitaciones reveladas usan una plantilla visual común, con el tipo de sala identificable mediante su color y elementos gráficos. La paleta confirmada es: Cámara del Juez en naranja; sala de enemigos en rojo; trampa activa en verde; trampa desactivada en un verde más claro y apagado; sala de objetivo en azul claro; sala de interacción en un tono gris azulado.
+- Los fondos de las habitaciones utilizan un degradado radial suave, más luminoso hacia el centro y más oscuro hacia los bordes. El estilo es plano y limpio, sin texturas ni patrones que compitan con la información.
+- La diferencia entre una trampa activa y una desactivada debe ser perceptible sin depender exclusivamente del color; el estado debe conservar una señal visual coherente cuando se consulte la habitación.
+- La habitación ocupada por el jugador se destaca con un borde claramente visible, sin ocultar el color ni el contenido de la sala.
+- Los pasillos muestran solo conexiones recíprocas confirmadas por el motor. Las conexiones junto a la posición del jugador pueden recibir mayor iluminación para facilitar la lectura, sin sugerir conexiones inexistentes.
+- Los colores de habitación describen el tipo o estado conocido de la sala; nunca deben revelar contenido de habitaciones ocultas.
+
+**Reverso y vista previa de habitaciones ocultas**
+
+El reverso de todas las habitaciones ocultas debe ser visualmente uniforme. No se permite variar el reverso según el contenido real de la carta. Cuando el jugador selecciona un destino oculto y comienza el procedimiento de colocación, la vista previa puede mostrar temporalmente el nombre, tipo, salidas y orientación de esa carta para que el jugador compruebe la conexión. Mientras la vista previa esté activa, la habitación continúa siendo provisional: no cuenta como revelada, visitada ni ocupada y no resuelve enemigos, trampas, objetivos ni interacciones. Cancelar la colocación devuelve la casilla al reverso uniforme y conserva intacto el estado lógico anterior.
+
+**Movimiento, orientación y rotación de la vista**
+
+- Seleccionar una habitación conectada fija un destino pendiente; no mueve al personaje por sí solo.
+- El jugador sigue el procedimiento mecánico de movimiento: dispone de puntos de movimiento o consume el dado que corresponda, y confirma la acción. Si el destino está oculto, debe elegir una orientación legal de 0° o 180° que conecte correctamente las entradas y salidas antes de confirmar la entrada.
+- La orientación física de la carta durante su colocación determina sus conexiones y se rige por la sección 5.1. No se permiten giros de 90°.
+- La rotación de la vista completa del tablero es una preferencia visual independiente. No cambia coordenadas lógicas, orientación física de las cartas, conexiones, salidas, distancias, rutas legales ni posición del personaje.
+- El control **Mi ubicación** facilita regresar visualmente a la habitación ocupada; no concede movimiento ni cambia la posición lógica del personaje.
+- Las animaciones de desplazamiento, cuando estén implementadas, son exclusivamente visuales y no sustituyen la confirmación ni alteran costes, puntos de movimiento o resolución de la habitación.
+
+**Desplazamiento y adaptación a pantallas**
+
+- El tamaño de las habitaciones debe ser uniforme y suficientemente amplio para distinguir nombre, tipo, peones y conexiones sin saturar cada casilla.
+- En pantallas estrechas, el tablero conserva un tamaño legible y se presenta dentro de un contenedor desplazable tanto horizontal como verticalmente. No se debe comprimir la cuadrícula hasta volver ilegibles las habitaciones.
+- Los controles de movimiento, orientación, rotación y ubicación permanecen fuera del área desplazable del tablero, de modo que no desaparezcan al desplazarse por la cuadrícula.
+- Los controles deben disponer de áreas táctiles cómodas, mantener contraste suficiente y no cubrir información esencial. La ventana contextual debe ajustarse al ancho disponible y permitir consultar su contenido sin perder el acceso al cierre.
+- El desplazamiento automático hasta la habitación ocupada o una ficha de enemigo es una ayuda de navegación visual; no modifica el estado de la partida.
+
+**Listado de enemigos activos**
+
+La lista de enemigos activos permanece disponible dentro de la pestaña Mazmorra, separada del tablero. Cada ficha muestra el nombre y las estadísticas correspondientes al estado real del enemigo, así como las acciones que sean legales en ese momento. Al localizar un enemigo desde la lista, la interfaz desplaza el tablero hasta su habitación y destaca el peón correspondiente. Al seleccionarlo desde el tablero, puede localizarse su ficha. La identidad de cada instancia debe conservarse aunque existan enemigos del mismo tipo o varios enemigos en una misma habitación.
+
+Cuando haya más de un enemigo en una habitación, se conserva un indicador numérico con la cantidad real de enemigos presentes. Al consultarlo, se pueden mostrar sus nombres. Cuando solo haya uno, no se necesita el indicador de grupo. La lista, los peones y el indicador deben permanecer sincronizados.
+
+**Presentación visual de eventos al comenzar cada turno**
+
+Al terminar un turno, el marcador del track avanza conforme a las reglas temporales. Antes de permitir la tirada inicial de dados del turno siguiente, la pantalla principal puede presentar las notificaciones y animaciones secuenciales de los eventos de inicio definidos en las reglas del track:
+
+1. Al finalizar los turnos **6 y 12**, se comprueba y resuelve el objetivo de la etapa que termina antes de iniciar el turno siguiente. El turno 13 comienza con ambos objetivos desactivados y, tras la transición, se invoca al Juez conforme a su ficha.
+2. Se muestra una notificación que identifica el número del nuevo turno e indica si hay un evento programado.
+3. Si el turno no tiene evento, la notificación lo indica y no se reproduce una animación de evento.
+4. Si hay evento, la pestaña Mazmorra puede representar visualmente la generación de enemigos, la activación/movimiento de enemigos y el fortalecimiento conforme a la secuencia ya resuelta por el motor. Las animaciones no cambian el orden, los resultados, el movimiento, el daño ni las estadísticas.
+5. La tirada del turno siguiente solo queda disponible cuando se han completado las resoluciones obligatorias y sus notificaciones.
 
 **Límite de alcance y coherencia**
 
-- Esta sección define la organización visual y los comportamientos de interfaz confirmados para la pantalla principal; no reemplaza las reglas mecánicas de las secciones de personaje, mapa, movimiento, enemigos, combate, trampas u objetivos.
-- Las fichas, estadísticas, cantidades y estados mostrados deben proceder de los datos reales del estado de la partida. La interfaz no debe mantener copias independientes que puedan quedar desactualizadas.
-- Los controles de interacción deben estar disponibles únicamente cuando correspondan a la habitación ocupada, al estado del personaje y a las reglas aplicables.
-- Las animaciones de inicio de turno son visualizaciones secuenciales de los eventos resueltos por las reglas del track y no una implementación alternativa de dichas reglas.
-- Los detalles de diseño gráfico, dimensiones, ilustraciones, tipografía, distribución exacta de cada control y contenido completo del menú de ayuda permanecen abiertos mientras no se definan expresamente.
-
-
-**ACTUALIZACIÓN CONFIRMADA DE PRESENTACIÓN — MAZMORRA COMO TABLERO INTERACTIVO**
-
-Esta actualización sustituye, para la interfaz, las instrucciones anteriores de esta sección que exigen un visor ampliado permanente de habitación y que prohíben controles interactivos dentro de las casillas. No modifica ninguna regla mecánica del mapa, movimiento, combate, enemigos, trampas ni objetivos.
-
-- La cuadrícula de 4 × 4 es el tablero central y el espacio principal de interacción. Todas las casillas mantienen dimensiones uniformes.
-- La identidad visual de las salas se representa en el propio tablero mediante superficies diferenciadas, conexiones visibles, orientación y símbolos. Las habitaciones ocultas que aún no han sido seleccionadas no muestran contenido ni identificadores. Cuando el jugador fija una de ellas como destino e inicia su colocación, su cara se muestra como vista previa provisional en la casilla correspondiente.
-- El jugador se representa con un peón verde interactivo. Al tocarlo se abre la pestaña **Objetivos**.
-- Cada enemigo visible se representa con un peón individual e interactivo. Al tocarlo, la interfaz desplaza la vista hasta su ficha en la lista de enemigos activos y destaca el peón correspondiente. Cada ficha presenta sus estadísticas y las acciones válidas, incluido el control para combatir cuando el enemigo sea un objetivo legal. Desde la ficha también se puede localizar de nuevo al enemigo en el mapa.
-- Si hay varios enemigos en una habitación, se conserva el indicador numérico de cantidad y la posibilidad de consultar sus nombres.
-- Las trampas visibles muestran un símbolo interactivo. Al tocarlo, la interfaz presenta la prueba de activación si está pendiente por la entrada a la sala, o las opciones de interacción que correspondan al estado real de la trampa. La activación automática al entrar sigue siendo automática; no se convierte en una acción opcional.
-- Los símbolos de las demás interacciones de una habitación permiten abrir sus opciones desde el mapa. Las acciones solo se ejecutan si el jugador ocupa esa habitación y se cumplen las condiciones mecánicas.
-- Se elimina el visor ampliado permanente y la tarjeta redundante de habitación actual. La información contextual aparece solo cuando el jugador toca una sala o un símbolo, como una capa contextual sobre la experiencia de la mazmorra; no constituye una segunda pantalla de exploración.
-- Al seleccionar una habitación conectada para moverse, el destino queda fijado en el tablero. Si está oculta, al iniciar la colocación se muestra la cara de la habitación como vista previa provisional en su casilla. El jugador puede alternar entre orientación original (0°) y giro de 180°, comprobar visualmente las salidas y la conexión, y confirmar la entrada. La vista previa no activa eventos ni equivale a haber entrado: la habitación solo pasa al estado revelado y el movimiento se completa cuando se confirma la colocación válida. Si cancela la colocación, la habitación vuelve a mostrarse como oculta.
-- Tras confirmar, el peón del jugador se desplaza desde la casilla anterior hasta la nueva mediante una animación breve. Se bloquean las acciones que puedan interferir durante el desplazamiento.
-- Se incorpora un control para girar 180° la vista completa del tablero. Este giro es exclusivamente visual: no cambia coordenadas, conexiones, salidas, orientación de las cartas ni reglas de movimiento.
-- La navegación interna de Mazmorra se limita a **Mazmorra** y **Enemigos**. No existe una sección independiente de visor de habitación.
-
-La interfaz debe mantener el estado de cada símbolo y acción sincronizado con los sistemas reales del juego. Ningún control puede permitir una interacción remota ni saltarse costes, pruebas, requisitos o consecuencias definidos en el Reglamento.
-
----
-
+- Esta sección define presentación, consulta y navegación. No modifica las reglas mecánicas de construcción del mapa, revelación, movimiento, orientación, combate, enemigos, trampas ni objetivos.
+- El motor de dominio es la única fuente de verdad para posiciones, identidades, conexiones, estados, estadísticas, costes, objetivos legales y disponibilidad de interacciones.
+- La interfaz no debe mantener copias independientes de esos datos ni permitir acciones que omitan costes, requisitos, pruebas o consecuencias.
+- Las decisiones visuales aquí confirmadas no autorizan a revelar información de habitaciones ocultas ni a cambiar las reglas de exploración.
+- Los detalles gráficos no especificados pueden evolucionar durante la implementación siempre que respeten estas condiciones y no introduzcan información mecánica nueva.
 
 ### 2.6. Pestaña Personaje
 
