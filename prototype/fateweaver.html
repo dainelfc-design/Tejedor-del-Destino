@@ -1097,7 +1097,7 @@ const Track=(()=>{
   function objectiveIdForStage(state,stage){return stage===1?state?.objectiveAssignments?.stage1:stage===2?state?.objectiveAssignments?.stage2:null}
   function roomKindForStage(stage){return stage===1?"objective-1":stage===2?"objective-2":null}
   function stageForRoomKind(kind){return kind==="objective-1"?1:kind==="objective-2"?2:null}
-  function isStageActive(state,stage){return Boolean(state&&Number.isInteger(state.currentTurn)&&(stage===1?state.currentTurn>=1&&state.currentTurn<=6:stage===2?state.currentTurn>=7&&state.currentTurn<=12:false))}
+  function isStageActive(state,stage){const actualTurn=state?.turnCounter??state?.currentTurn;return Boolean(Number.isInteger(actualTurn)&&(stage===1?actualTurn>=1&&actualTurn<=6:stage===2?actualTurn>=7&&actualTurn<=12:false))}
   function recordRelicFound(state,stage){
    if(![1,2].includes(stage))return Result.fail("INVALID_OBJECTIVE_STAGE","Etapa de objetivo no válida.");
    if(objectiveIdForStage(state,stage)!==1)return Result.fail("RELIC_OBJECTIVE_NOT_ASSIGNED","La reliquia no pertenece al objetivo activo de esta etapa.");
@@ -1175,7 +1175,7 @@ const Track=(()=>{
    progress.journeyCompleted=true;character.journeyMovementBonus=true;
    return Result.ok({alreadyCompleted:false,completed:true,movementBonusGranted:true});
   }
-  function inspect(state){return{...turnInfo(state.currentTurn),judgeSummoned:state.judgeSummoned,judgeActivationStarted:Boolean(state.judgeActivationStarted),judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
+  function inspect(state){return{...turnInfo(state.currentTurn),turnCounter:state.turnCounter??state.currentTurn,judgeSummoned:state.judgeSummoned,judgeActivationStarted:Boolean(state.judgeActivationStarted),judgeDefeated:state.judgeDefeated,objectiveAssignments:{...state.objectiveAssignments},objectiveChecks:{...state.objectiveChecks},objectiveResults:structuredClone(state.objectiveResults||{}),objectiveProgress:structuredClone(state.objectiveProgress||{}),judgePenaltyCount:state.judgePenaltyCount,normalEnemyBonus:state.currentTurn>=6?1:0}}
   function advance(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    if(state.currentTurn===6&&!state.objectiveResults?.[1])return Result.fail("OBJECTIVE_STAGE_UNRESOLVED","Debes resolver el Objetivo I antes de avanzar al turno 7.");
@@ -1186,12 +1186,13 @@ const Track=(()=>{
   function rewind(state){
    if(!state||!Number.isInteger(state.currentTurn))return Result.fail("INVALID_TRACK_STATE","El estado del track no es válido.");
    if(state.currentTurn<=1)return Result.fail("TRACK_START_REACHED","El marcador no puede retroceder más allá del turno 1.");
+   if(!Number.isInteger(state.turnCounter))state.turnCounter=state.currentTurn;
    state.currentTurn--;return Result.ok({...turnInfo(state.currentTurn),objectiveChecks:{...state.objectiveChecks},judgeSummoned:state.judgeSummoned});
   }
   function resolveStageObjective(state,stage,character){
    if(!state||![1,2].includes(stage)||!character)return Result.fail("INVALID_OBJECTIVE_RESOLUTION","No se puede resolver el objetivo de esta etapa.");
-   const expectedTurn=stage===1?6:12;
-   if(state.currentTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se resuelve al finalizar el turno 6 o 12 de su etapa.");
+   const expectedTurn=stage===1?6:12,actualTurn=state.turnCounter??state.currentTurn;
+   if(actualTurn!==expectedTurn)return Result.fail("INVALID_OBJECTIVE_TURN","El objetivo solo se resuelve al finalizar el turno 6 o 12 de su etapa.");
    const previous=state.objectiveResults?.[stage];
    if(previous)return Result.ok({...previous,alreadyResolved:true,penaltyApplied:false});
    const objectiveId=objectiveIdForStage(state,stage),progress=state.objectiveProgress?.["stage"+stage];
@@ -1270,7 +1271,7 @@ const TurnFlow=(()=>{
  function advance(track,turn){
   if(!track||!turn||!Number.isInteger(track.currentTurn)||!Number.isInteger(turn.turnNumber))return Result.fail("INVALID_TURN_FLOW_STATE","No se puede avanzar con un estado de turno o track inválido.");
   if(turn.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual antes de avanzar.");
-  if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno activo no coinciden.");
+  if((track.turnCounter??track.currentTurn)!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El contador de turnos reales y el turno activo no coinciden.");
   if(turn.character?.fragments?.includes("tiempo"))track.timeExtended=true;
   if(track.currentTurn>=(track.timeExtended?20:18)){
    if(track.judgeDefeated)return Result.ok({gameOver:true,outcome:"victory",objectiveResolution:null,trackTurn:track.currentTurn});
@@ -1279,20 +1280,23 @@ const TurnFlow=(()=>{
   }
   if(!turn.character||!Catalogs.races[turn.character.raceId])return Result.fail("INVALID_TURN_CHARACTER","No se puede preparar el turno siguiente sin un personaje válido.");
   let objectiveResolution=null;
-  if(track.currentTurn===6||track.currentTurn===12){
-   const stage=track.currentTurn===6?1:2;
+  if(turn.turnNumber===6||turn.turnNumber===12){
+   const stage=turn.turnNumber===6?1:2;
    const resolved=Track.resolveStageObjective(track,stage,turn.character);
    if(!resolved.ok)return resolved;
    objectiveResolution=resolved.value;
   }
   const nextTurn=Turn.beginNext(turn,turn.character);if(!nextTurn.ok)return nextTurn;
   const advanced=Track.advance(track);if(!advanced.ok)return advanced;
-  if(nextTurn.value.turnNumber!==track.currentTurn)return Result.fail("TURN_FLOW_DESYNCHRONIZED","El turno creado no coincide con la posición avanzada del track.");
-  return Result.ok({nextTurn:nextTurn.value,objectiveResolution,trackTurn:track.currentTurn});
+  track.turnCounter=turn.turnNumber+1;
+  const markerInfo=Track.turnInfo(track.currentTurn);
+  nextTurn.value.preparation={...markerInfo,objectiveCheck:false,objectiveStageCheck:false,externalPending:markerInfo.event!=="none",completedSteps:[],resolved:false,processing:false};
+  if(nextTurn.value.turnNumber!==track.turnCounter)return Result.fail("TURN_FLOW_DESYNCHRONIZED","El contador de turnos reales no coincide con el siguiente turno.");
+  return Result.ok({nextTurn:nextTurn.value,objectiveResolution,trackTurn:track.currentTurn,turnCounter:track.turnCounter});
  }
  function prepare(track,turn){
   if(!track||!turn||turn.phase!=="preparation")return Result.fail("INVALID_PREPARATION_STATE","Solo se puede resolver la preparación de un turno nuevo.");
-  if(track.currentTurn!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El marcador del track y el turno en preparación no coinciden.");
+  if((track.turnCounter??track.currentTurn)!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El contador de turnos reales y el turno en preparación no coinciden.");
   const preparation=turn.preparation;
   if(!preparation)return Result.fail("MISSING_PREPARATION_STATE","El turno no contiene un estado de preparación.");
   if(preparation.resolved)return Result.ok({alreadyResolved:true,defeat:false,steps:preparation.completedSteps||[]});
