@@ -1273,7 +1273,7 @@ const TurnFlow=(()=>{
   if(turn.phase!=="ended")return Result.fail("TURN_NOT_ENDED","Debes terminar el turno actual antes de avanzar.");
   if((track.turnCounter??track.currentTurn)!==turn.turnNumber)return Result.fail("TRACK_TURN_MISMATCH","El contador de turnos reales y el turno activo no coinciden.");
   if(turn.character?.fragments?.includes("tiempo"))track.timeExtended=true;
-  if(track.currentTurn>=(track.timeExtended?20:18)){
+  if(turn.turnNumber>=(track.timeExtended?20:18)){
    if(track.judgeDefeated)return Result.ok({gameOver:true,outcome:"victory",objectiveResolution:null,trackTurn:track.currentTurn});
    if(track.judgeSummoned)return Result.ok({gameOver:true,outcome:"defeat-time",objectiveResolution:null,trackTurn:track.currentTurn});
    return Result.fail("JUDGE_NOT_SUMMONED","No se puede resolver el final por tiempo sin haber convocado al Juez.");
@@ -3042,8 +3042,10 @@ function renderDungeonRoomInteractions(){
   button.disabled=dice.length<2||eligible.length===0;
   const note=document.createElement("p");note.className="muted";note.textContent="Agota dos dados de valor 4 o más para eliminar un enemigo normal activo en cualquier habitación. Después recibes su recompensa.";panel.append(note);
  }else if(room.card.id==="room-20"){
-  const note=document.createElement("p");note.className="muted";note.textContent="Revertir el destino requiere el estado persistente del track, pendiente de integración.";
+  const note=document.createElement("p");note.className="muted";note.textContent="Agota dos dados disponibles de valor 4 o más para retroceder un espacio el marcador visible del track. El turno actual y tus demás estados no se reinician.";
   panel.append(note);
+  const button=addInteractionButton(panel,"Revertir el destino",()=>{pendingRoomInteraction={kind:"rewind"};renderDungeonRoomInteractions()});
+  button.disabled=activeTrack.currentTurn<=1||available.filter(die=>die.value>=4).length<2;
  }else if(room.card.kind==="enemy"){
   const enemies=Enemies.getActiveAt(room.position);
   if(!enemies.length){
@@ -3097,6 +3099,11 @@ function renderPendingRoomInteraction(panel){
   const dice=activeTurn.dice.filter(d=>d.status==="exhausted"||d.status==="inactive").map(d=>({value:d.id,label:(d.color==="red"?"Fuerza":d.color==="green"?"Destreza":"Intelecto")+" · "+(d.value??"—")+(d.status==="inactive"?" · sin combinación":" · agotado")}));
   const die=interactionField(fields,"Dado que deseas relanzar",dice);
   addAction("Pagar 2 HP y relanzar",()=>resolveRoomConvert(die.value));
+ }else if(state.kind==="rewind"){
+  const dice=available.filter(die=>die.value>=4).map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value}));
+  const first=interactionField(fields,"Primer dado (valor 4 o más)",dice);
+  const second=interactionField(fields,"Segundo dado (valor 4 o más)",dice);
+  addAction("Confirmar Revertir el destino",()=>resolveRoomRewind(first.value,second.value));
  }else if(state.kind==="mortal"){
   const eligible=Enemies.getActiveNormal(),dice=available.filter(die=>die.value>=4);
   const dieSelect=interactionField(fields,"Primer dado (valor 4 o más)",dice.map(die=>({value:die.id,label:(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value})));
@@ -3204,6 +3211,32 @@ function resolveRoomForesight(kind,dieIds,positionValue,rotationValue){
  pendingRoomInteraction=null;selectedDungeonPosition=player.position;
  recordRemoteRoomReveal(revealed,kind==="foresight"?"Previsión":"Previsión Lejana");
  renderDiceTurn();renderDungeonView();
+}
+function resolveRoomRewind(firstDieId,secondDieId){
+ if(!pendingRoomInteraction||pendingRoomInteraction.kind!=="rewind"||!roomInteractionAvailable())return Result.fail("NO_PENDING_REWIND","No hay una reversión del destino pendiente.");
+ if(firstDieId===secondDieId)return Result.fail("DUPLICATE_DIE","Debes seleccionar dos dados distintos.");
+ if(activeTrack.currentTurn<=1)return Result.fail("TRACK_START_REACHED","El marcador no puede retroceder más allá del turno 1.");
+ const ids=[firstDieId,secondDieId],selected=ids.map(id=>activeTurn.dice.find(die=>die.id===id&&die.status==="available"&&die.value>=4));
+ if(selected.some(die=>!die))return Result.fail("INVALID_REWIND_DICE","Debes seleccionar dos dados disponibles de valor 4 o más.");
+ const spent=Dice.spend(activeTurn,ids);if(!spent.ok)return spent;
+ const rewound=Track.rewind(activeTrack);if(!rewound.ok)return rewound;
+ pendingRoomInteraction=null;
+ const steps=Track.preparationSteps(activeTrack);
+ if(!steps.ok){showInfoNotification("No se pudo resolver el retroceso",steps.error.message);return steps}
+ for(const step of steps.value){
+  let result=null;
+  if(step.type==="generate-enemy")result=generateTrackEnemy();
+  else if(step.type==="activate-enemies")result=activateDungeonEnemies({includeNormal:step.includeNormal!==false,includeJudge:Boolean(step.includeJudge)});
+  else if(step.type==="apply-strengthening")EventLog.append("track","Al retroceder, vuelve a estar activo el Fortalecimiento "+step.level+" para los enemigos normales.");
+  else if(step.type==="summon-judge"&&activeTrack.judgeSummoned)continue;
+  if(result&&!result.ok){showInfoNotification("Evento del retroceso no resuelto",result.error.message);return result}
+  if(result?.value?.defeat)break;
+ }
+ EventLog.append("track","Revertiste el destino: el marcador retrocedió al espacio "+activeTrack.currentTurn+". El turno actual no se reinició.");
+ renderDiceTurn();renderObjectivesTab();renderDungeonStatusBar();renderDungeonView();renderDungeonRoomDetails();
+ if(activeTurn.outcome==="defeat")renderPlayerDefeat();
+ else showInfoNotification("El destino ha retrocedido","El marcador ahora está en el espacio "+activeTrack.currentTurn+". Los eventos repetibles de ese espacio se han resuelto; los objetivos y la convocatoria del Juez conservan su estado.");
+ return Result.ok({trackTurn:activeTrack.currentTurn,turnNumber:activeTurn.turnNumber,steps:steps.value.map(step=>step.type)});
 }
 function resolveRoomConvert(dieId){
  if(!pendingRoomInteraction||pendingRoomInteraction.kind!=="convert"||!roomInteractionAvailable()||activeTurn.character.hp<=2)return;
@@ -3374,7 +3407,7 @@ document.getElementById("dungeon-cancel-orientation").addEventListener("click",c
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
 const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
-window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,EnemyCatalog,JudgeCatalog,JudgeDefinition,getJudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],applyPlayerDamage,pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
+window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,EnemyCatalog,JudgeCatalog,JudgeDefinition,getJudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,confirmDungeonOrientation,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomRewind,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],applyPlayerDamage,pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
 })();
 
 (()=>{
