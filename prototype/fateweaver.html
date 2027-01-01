@@ -2926,7 +2926,7 @@ function updateDungeonSectionNavigation(){const nav=document.getElementById("dun
 function openDungeonContext(position){
  const room=activeDungeon?.getPublicMap().find(cell=>cell.position===position&&cell.revealed);if(!room)return;selectedDungeonPosition=position;let overlay=document.getElementById("dungeon-context-overlay");
  if(!overlay){overlay=document.createElement("div");overlay.id="dungeon-context-overlay";overlay.className="dungeon-context-overlay";overlay.hidden=true;overlay.innerHTML='<section class="dungeon-context-card" role="dialog" aria-modal="true" aria-labelledby="dungeon-context-title"><button type="button" class="secondary dungeon-context-close" aria-label="Cerrar">✕</button><h3 id="dungeon-context-title"></h3><div id="dungeon-room-details"></div><div id="dungeon-interaction-controls" class="dungeon-interaction-panel" aria-live="polite"></div></section>';document.body.append(overlay);overlay.querySelector(".dungeon-context-close").addEventListener("click",()=>overlay.hidden=true);overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.hidden=true})}
- const title=overlay.querySelector("#dungeon-context-title");title.textContent=room.card.name+(position===currentDungeonPosition().position?" · Habitación actual":" · Consulta");const details=overlay.querySelector("#dungeon-room-details");details.replaceChildren();const exits=document.createElement("p");exits.className="room-exits";exits.textContent="Orientación: "+(room.card.rotation===180?"180° · girada":"0° · original")+" · Salidas: "+(room.card.openings||[]).join(" · ");details.append(exits);const active=Enemies.getActiveAt(position);if(active.length){const p=document.createElement("p");p.textContent=active.length===1?active[0].name:active.length+" enemigos presentes";details.append(p)}renderDungeonRoomInteractions();overlay.hidden=false;overlay.querySelector(".dungeon-context-close").focus();
+ const title=overlay.querySelector("#dungeon-context-title");title.textContent=room.card.name+(position===currentDungeonPosition().position?" · Habitación actual":" · Consulta");const details=overlay.querySelector("#dungeon-room-details");details.replaceChildren();const exits=document.createElement("p");exits.className="room-exits";exits.textContent="Orientación: "+(room.card.rotation===180?"180° · girada":"0° · original")+" · Salidas: "+(room.card.openings||[]).join(" · ");details.append(exits);const active=Enemies.getActiveAt(position);if(active.length){const p=document.createElement("p");p.textContent=active.length===1?active[0].name:active.length+" enemigos presentes";details.append(p)}renderDungeonRoomInteractions();const trapResolution=document.getElementById("dungeon-trap-resolution");if(trapResolution&&pendingTrapActivation&&pendingTrapActivation.roomId===room.card.id){overlay.querySelector(".dungeon-context-card").append(trapResolution);renderDungeonTrapResolution()}overlay.hidden=false;overlay.querySelector(".dungeon-context-close").focus();
 }
 function openEnemyTokenMenu(enemy){
  if(!enemy)return;selectedDungeonPosition=enemy.roomPosition;let overlay=document.getElementById("enemy-token-actions");
@@ -3608,9 +3608,10 @@ function renderDungeonOrientation(){
  const heading=document.createElement("h4");heading.textContent="Orientación de la nueva habitación";panel.append(heading);
  const movement=activeDungeon.getMovementState(),dx=movement.position.x-pendingDungeonReveal.x,dy=movement.position.y-pendingDungeonReveal.y;
  const entry=dy===-1?"N":dx===1?"E":dy===1?"S":"W",entryLabel={N:"Norte",E:"Este",S:"Sur",W:"Oeste"}[entry],baseEntry=pendingDungeonReveal.selected===180?({N:"S",E:"W",S:"N",W:"E"}[entry]):entry;
+ const previewCell=activeDungeon.getCell(pendingDungeonReveal.x,pendingDungeonReveal.y),previewCard=previewCell?.card;
  const note=document.createElement("p");note.textContent="Nueva sala: "+(previewCard?.name||"Habitación")+". Conecta por el lado "+entryLabel+". Puedes revisar su orientación antes de entrar.";panel.append(note);
  const preview=document.createElement("div");preview.className="dungeon-orientation-preview";
- const previewCell=activeDungeon.getCell(pendingDungeonReveal.x,pendingDungeonReveal.y),previewCard=previewCell?.card;const tile=document.createElement("div");tile.className="dungeon-orientation-tile"+(pendingDungeonReveal.selected===180?" is-rotated":"");tile.textContent=previewCard?.name||"Nueva sala";
+ const tile=document.createElement("div");tile.className="dungeon-orientation-tile"+(pendingDungeonReveal.selected===180?" is-rotated":"");tile.textContent=previewCard?.name||"Nueva sala";
  const marker=document.createElement("span");marker.className="dungeon-orientation-entry entry-"+baseEntry.toLowerCase();marker.textContent="↗";marker.setAttribute("aria-label","Entrada por el lado "+entryLabel);tile.append(marker);preview.append(tile);
  const controls=document.createElement("div");controls.className="dungeon-orientation-options";
  pendingDungeonReveal.rotations.forEach(rotation=>{
@@ -3656,22 +3657,13 @@ function renderEnemySelectionWindow(roomPosition){
 }
 function selectRevealedDungeonRoom(cell){
  const activeHere=Enemies.getActiveAt(cell.position);
- if(dungeonMovementBlocked){
-  if(pendingEnemyCombat&&activeHere.length){selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();renderEnemySelectionWindow(cell.position);return}
-  document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return;
- }
+ if(dungeonMovementBlocked){document.getElementById("dungeon-status").textContent=pendingEnemyCombat?"Estás en combate. No puedes moverte.":"Debes resolver la interacción pendiente antes de moverte.";return}
  const movement=activeDungeon.getMovementState(),player=movement.position;
- if(cell.position===player.position){
-  selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();
-  if(activeHere.length)renderEnemySelectionWindow(cell.position);
-  return;
- }
+ if(cell.position===player.position){pendingDungeonDestination=null;selectedDungeonPosition=cell.position;openDungeonContext(cell.position);return}
  const source=activeDungeon.getCell(player.x,player.y),target=activeDungeon.getCell(cell.x,cell.y);
  if(activeTurn?.phase==="actions"&&activeDungeon.isConnected(source,target)&&(movement.movementPoints>0||activeTurn.dice.some(die=>die.status==="available"))){
-  pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};selectedDungeonPosition=cell.position;
- }else{selectedDungeonPosition=cell.position;pendingDungeonDestination=null}
- renderDungeonView();
- if(activeHere.length)renderEnemySelectionWindow(cell.position);
+  pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};selectedDungeonPosition=cell.position;renderDungeonView();
+ }else{selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();openDungeonContext(cell.position)}
 }
 function cancelDungeonOrientation(){pendingDungeonReveal=null;renderDungeonView()}
 // No existe navegación de regreso a la fase de dados después de confirmarla.
