@@ -264,6 +264,7 @@ test("Revertir el destino repeats a generation event at the destination space", 
     const cell = dev.getDungeon().getCell(player.x,player.y);
     cell.card = { ...cell.card, id: "room-20", name: "Santuario del Retorno", kind: "interaction" };
     cell.revealed = true;
+    dev.show("dungeon");
     dev.renderDungeonView();
     return player.position;
   });
@@ -324,6 +325,7 @@ test("Revertir el destino spends two 4+ dice, repeats the destination event and 
     cell.revealed = true;
     dev.Enemies.generate(player.position,"remote");
     dev.Enemies.generate(player.position,"remote");
+    dev.show("dungeon");
     dev.renderDungeonView();
     return player.position;
   });

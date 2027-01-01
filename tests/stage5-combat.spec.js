@@ -435,7 +435,7 @@ test("multiple enemies remain independent and the player may end the turn after 
     redDice.forEach(die => { die.value = 6; die.status = "available"; });
     const firstResult = dev.Combat.resolve(first.id, { primary: [redDice[0].id] });
     dev.renderDiceTurn();
-    dev.show("dice");
+    dev.show("dungeon");
     return { first: firstResult.value, pending: dev.getPendingEnemyCombat(), firstEnemy: dev.Enemies.getById(first.id), secondEnemy: dev.Enemies.getById(second.id), secondId: second.id };
   });
   expect(result.first.defeated).toBe(true);
@@ -693,9 +693,10 @@ test("selecting an enemy room opens a choice and only the chosen enemy becomes t
     dev.Random.setProvider(() => 0);
     const first = dev.Enemies.generate(room.position, "remote").value;
     const second = dev.Enemies.generate(room.position, "remote").value;
-    dev.selectRevealedDungeonRoom(room);
+    dev.renderDungeonView();
     return { first, second };
   });
+  await page.locator("#dungeon-grid .dungeon-enemy-count").click();
   const selection = page.getByRole("dialog", { name: "Seleccionar enemigo" });
   await expect(selection.getByRole("button", { name: "Combatir: " + enemies.first.name })).toBeEnabled();
   await expect(selection.getByRole("button", { name: "Combatir: " + enemies.second.name })).toBeEnabled();
@@ -711,7 +712,7 @@ test("voluntary turn end clears accumulated movement", async ({ page }) => {
     const dev = window.FateweaverDev;
     dev.getDungeon().beginMovement("green");
     dev.renderDiceTurn();
-    dev.show("dice");
+    dev.show("dungeon");
   });
   await page.getByRole("button", { name: "Finalizar turno" }).click();
   await page.getByRole("dialog", { name: "Finalizar turno" }).getByRole("button", { name: "Finalizar turno" }).click();
@@ -731,7 +732,7 @@ test("a pending enemy encounter cannot be bypassed with voluntary turn end", asy
     dev.Enemies.generate(room.position, "remote");
     dev.enterDungeonRoom(room);
     dev.renderDiceTurn();
-    dev.show("dice");
+    dev.show("dungeon");
   });
   await expect(page.getByRole("button", { name: "Finalizar turno" })).toBeDisabled();
 });

@@ -42,6 +42,8 @@ test("the dungeon is the interactive board, with equal rooms and no permanent ro
   await expect(page.locator("#dungeon-rotate-map")).toBeVisible();
   await expect(page.locator("#dungeon-viewer-section")).toHaveCount(0);
   await expect(page.locator("#dungeon-room-viewer")).toHaveCount(0);
+  await expect(page.locator("#dungeon-room-context")).toBeVisible();
+  await expect(page.locator("#dungeon-section-menu button")).toHaveCount(2);
   await expect(page.locator("#dungeon-grid .dungeon-player-token")).toBeVisible();
   await expect(page.locator("#dungeon-grid .dungeon-room-emblem").first()).toBeVisible();
   await expect(page.locator("#dungeon-active-enemies .dungeon-enemy-card").first()).toBeVisible();

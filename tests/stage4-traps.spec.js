@@ -193,7 +193,7 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
   await page.locator('#dungeon-grid .discoverable[data-position="' + targetPosition + '"]').click();
   await page.locator("#dungeon-movement-die").selectOption({ value: await page.evaluate(() => window.__trapMovementDie) });
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
   await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
   const interrupted = await page.evaluate(() => ({

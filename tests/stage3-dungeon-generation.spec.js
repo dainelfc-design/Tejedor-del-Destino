@@ -541,14 +541,14 @@ test("movement spends a die, asks for a valid room orientation and enters only a
   await expect(page.locator("#dungeon-movement-note")).toContainText("Destino seleccionado");
   await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-orientation")).toBeVisible();
+  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await expect(page.locator("#dungeon-grid button:not(:disabled)")).toHaveCount(0);
   await expect(page.locator("#dungeon-start-movement")).toBeDisabled();
-  const options=page.locator("#dungeon-orientation-options button");
+  const options=page.locator("#dungeon-map-orientation .dungeon-orientation-choice");
   const validOrientations=await page.evaluate(()=>window.FateweaverDev.getPendingDungeonReveal().rotations.length);
   await expect(options).toHaveCount(validOrientations);
   await options.first().click();
-  await expect(page.locator("#dungeon-confirm-orientation")).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Confirmar orientación y entrar" })).toBeEnabled();
   await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
   const result=await page.evaluate(() => {
     const dungeon=window.FateweaverDev.getDungeon(),turn=window.FateweaverDev.getTurn();
@@ -646,7 +646,7 @@ test("only unrevealed rooms reachable through a reciprocal connection from the p
   });
   const expectedAccent=await page.evaluate(()=>{const probe=document.createElement("span");probe.style.borderColor="var(--gold)";document.body.append(probe);const color=getComputedStyle(probe).borderTopColor;probe.remove();return color});
   const result=await page.locator("#dungeon-grid .hidden-room").evaluateAll(nodes=>nodes.map(node=>({
-    enabled:!node.disabled,
+    enabled:node.getAttribute("aria-disabled")!=="true",
     discoverable:node.classList.contains("discoverable"),
     border:getComputedStyle(node).borderTopColor,
     borderWidth:getComputedStyle(node).borderTopWidth,
@@ -758,7 +758,7 @@ test("mobile global navigation overlays the active view and keeps every option c
   await expect(menu).toBeHidden();
 });
 
-test("help tab does not advertise interactions or combat before those systems are implemented", async ({ page }) => {
+test("help tab describes implemented actions and limits room interactions to the occupied room", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator('#race-list .race[data-race-id="human"]').click();
@@ -772,8 +772,9 @@ test("help tab does not advertise interactions or combat before those systems ar
     window.FateweaverDev.show("help");
   });
   const actionsHelp = await page.locator("#view-help .help-card").filter({ has: page.getByRole("heading", { name: "Acciones" }) }).innerText();
-  expect(actionsHelp).toContain("todavía no están integradas");
-  expect(actionsHelp).not.toMatch(/puedes .*combatir/i);
+  expect(actionsHelp).toContain("Puedes explorar, moverte, combatir, resolver trampas");
+  expect(actionsHelp).toContain("Las interacciones solo pueden realizarse desde la habitación ocupada.");
+  expect(actionsHelp).not.toContain("todavía no están integradas");
 });
 
 
@@ -806,7 +807,7 @@ test("dungeon status bar reflects live turn, health and individual die states", 
   await expect(page.locator("#status-dice .status-die").nth(1)).toHaveClass(/exhausted/);
   await expect(page.locator("#status-dice .status-die").nth(2)).toHaveClass(/unassigned/);
 });
-test("dungeon internal floating navigation scrolls to its three sections and closes", async ({ page }) => {
+test("dungeon internal floating navigation scrolls to its two sections and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click(); await page.locator('#race-list .race[data-race-id="human"]').click();
   await page.getByRole("button", { name: "Confirmar raza" }).click(); await page.locator("#pick-primary").selectOption({ index: 1 });
@@ -815,10 +816,10 @@ test("dungeon internal floating navigation scrolls to its three sections and clo
   await page.evaluate(() => { window.FateweaverDev.getTurn().phase = "actions"; window.FateweaverDev.show("dungeon"); });
   const nav=page.locator("#dungeon-section-navigation"); await expect(nav).toBeVisible();
   await page.getByRole("button", { name: "Abrir navegación de mazmorra" }).click();
-  const menu=page.locator("#dungeon-section-menu"); await expect(menu).toBeVisible(); await expect(menu.locator("button")).toHaveCount(3);
+  const menu=page.locator("#dungeon-section-menu"); await expect(menu).toBeVisible(); await expect(menu.locator("button")).toHaveCount(2);
   const box=await menu.locator("button").first().boundingBox(); expect(box.height).toBeGreaterThanOrEqual(44);
-  await menu.getByRole("button", { name: "Visor de habitación" }).click(); await expect(menu).toBeHidden();
-  await expect(page.locator("#dungeon-viewer-section")).toBeInViewport();
+  await menu.getByRole("button", { name: /Enemigos/ }).click(); await expect(menu).toBeHidden();
+  await expect(page.locator("#dungeon-enemies-section")).toBeInViewport();
 });
 
 
@@ -879,7 +880,7 @@ test("the player token animates from its old room only after a confirmed move", 
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
   await page.locator("#dungeon-movement-die").selectOption({index:0});
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
   const animation=await page.evaluate(()=>window.__playerAnimations);
   expect(animation).toHaveLength(1);
@@ -905,7 +906,7 @@ test("player movement skips token animation when reduced motion is requested", a
   await page.locator("#dungeon-grid .discoverable").first().click();
   await page.locator("#dungeon-movement-die").selectOption({index:0});
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await page.locator("#dungeon-orientation-options button").first().click();
+  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
 });

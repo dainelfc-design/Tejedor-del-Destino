@@ -73,36 +73,31 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   expect(new Set(geometry.map(item => item.height)).size).toBe(1);
   await expect(page.locator(".dungeon-room--judge .room-door")).toHaveCount(4);
   await expect(page.locator(".dungeon-room--judge")).toHaveAttribute("aria-label", /Orientación: 0°/);
-  expect(await page.locator("#dungeon-grid .dungeon-room-emblem").evaluateAll(nodes => nodes.every(node => node.tagName === "BUTTON"))).toBe(true);
+  expect(await page.locator("#dungeon-grid .dungeon-room-emblem").evaluateAll(nodes => nodes.every(node => node.tagName === "SPAN" && node.getAttribute("aria-hidden") === "true"))).toBe(true);
   expect(await page.locator("#dungeon-grid .dungeon-player-token").evaluate(node => node.tagName)).toBe("BUTTON");
 });
 
 test("room orientation can be inspected and changed from the map section", async ({ page }) => {
   await startGame(page);
-  const prepared = await page.evaluate(() => {
+  await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
     turn.phase = "actions";
-    const dungeon = dev.getDungeon();
-    const movement = dungeon.getMovementState();
-    const die = turn.dice.find(item => item.status === "unassigned" || item.status === "available");
-    if (die) die.status = "available";
-    dungeon.beginMovement("red", {});
-    const map = dungeon.getPublicMap();
-    const target = map.find(cell => !cell.revealed && dungeon.validOrientations(cell.x, cell.y, movement.position.x, movement.position.y).length > 0);
-    if (!target) return false;
-    dev.selectDungeonDestination(target);
-    dev.startDungeonMovement();
-    return true;
+    turn.dice.forEach(die => { die.status = "available"; die.value = 4; });
+    dev.show("dungeon");
+    dev.renderDiceTurn();
+    dev.renderDungeonView();
   });
-  expect(prepared).toBe(true);
+  await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await expect(page.locator(".dungeon-orientation-tile")).toBeVisible();
   expect(await page.locator(".dungeon-orientation-choice").count()).toBeGreaterThan(0);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Original|Girar/);
   await expect(page.locator("#dungeon-grid .dungeon-rotate-control")).toHaveCount(0);
   await expect(page.locator("#dungeon-grid .room-orientation-preview")).not.toContainText("?");
-  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText(/Vista previa|Sala|Cámara/);
+  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText(/Sala|Cámara|Enemigos|Trampa/);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Coloca la nueva habitación/);
 });
 
@@ -135,6 +130,7 @@ test("character tab has five internal navigation sections and detailed equipped 
   });
   await expect(page.locator("#character-section-navigation")).toBeVisible();
   expect(await page.locator("[data-character-section]").count()).toBe(5);
+  await page.getByRole("button", { name: "Abrir navegación del personaje" }).click();
   await page.getByRole("button", { name: /Equipo equipado/ }).click();
   await expect(page.locator("#character-equipment")).toBeVisible();
   await expect(page.locator("#character-equipment")).toContainText("Espada");
@@ -200,7 +196,7 @@ test("objective consultation uses the approved narrative and correct remaining-t
   });
   await page.locator("#dungeon-grid .current-room").click();
   await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
-  const body = await page.locator(".modal-card p").innerText();
+  const body = await page.locator("#fateweaver-info-notification .notification-body").innerText();
   expect(body).toContain("Recuperar una reliquia oculta en la Sala de los Presagios");
   expect(body).toContain("Te quedan 6 turnos");
   expect(body).toContain("Reliquia Encontrada!");

@@ -251,7 +251,8 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(pickup.xp).toBe(0);
   expect(pickup.firstDie).toBe("exhausted");
   const pickupMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
-  expect(pickupMarker).toContain("Estado: Reliquia encontrada · en tu poder");
+  expect(pickupMarker).toContain("Estado: Activo · Turnos restantes: 6");
+  expect(pickupMarker).toContain("Reliquia encontrada");
   await page.locator("#fateweaver-info-notification button").click();
 
   await page.evaluate(() => window.FateweaverDev.deliverRelic());
@@ -271,7 +272,8 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   expect(delivery.xp).toBe(3);
   expect(delivery.secondDie).toBe("exhausted");
   const deliveryMarker = await page.evaluate(() => { window.FateweaverDev.renderObjectivesTab(); return document.querySelector("#objective-current-summary").textContent; });
-  expect(deliveryMarker).toContain("Estado: Sello fortalecido");
+  expect(deliveryMarker).toContain("Estado: Activo · Turnos restantes: 6");
+  expect(deliveryMarker).toContain("Sello fortalecido");
   expect(deliveryMarker).toContain("Estado: Sello fortalecido");
 });
 
@@ -290,7 +292,7 @@ test("relic interaction explains when no die meets the 4+ requirement", async ({
 });
 
 
-test("Judge chamber explains the relic delivery requirement without revealing its physical room", async ({ page }) => {
+test("Judge chamber explains the relic delivery requirement without revealing its map position", async ({ page }) => {
   await loadGame(page);
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -307,8 +309,8 @@ test("Judge chamber explains the relic delivery requirement without revealing it
   });
   await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
   await expect(page.getByRole("heading", { name: "Consulta del Objetivo" })).toBeVisible();
-  await expect(page.getByText(/sala vinculada al rol de este objetivo/)).toBeVisible();
-  await expect(page.getByText(/Sala de los Presagios/)).toHaveCount(0);
+  await expect(page.getByText(/Sala de los Presagios/)).toBeVisible();
+  await expect(page.locator("#fateweaver-info-notification .notification-body")).not.toContainText(/coordenadas|posición física|casilla \\d+/i);
   await page.locator("#fateweaver-info-notification button").click();
 
   await page.evaluate(() => {
@@ -628,6 +630,7 @@ test("finishing turn one advances the track and resolves turn two generation exa
     turn.phase = "actions";
     turn.dice.forEach(die => { die.status = "exhausted"; });
     dev.renderDiceTurn();
+    dev.show("dungeon");
   });
   await page.getByRole("button", { name: "Finalizar turno" }).click();
   await expect(page.getByRole("heading", { name: "Turno 2 · Dados" })).toBeVisible();

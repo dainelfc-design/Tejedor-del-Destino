@@ -67,7 +67,7 @@ test("combination option labels have readable contrast", async ({ page }) => {
     document.querySelector("#combo-candidates").append(meta);
     return getComputedStyle(meta).color;
   });
-  expect(color).toBe("rgb(215, 228, 244)");
+  expect(color).toBe("rgb(244, 248, 255)");
 });
 
 test("the selected equipment preview places its icon beside the item name", async ({ page }) => {
@@ -162,7 +162,7 @@ test("dice keep their attribute colors and controls sit directly below a 3+2/3+3
       sixTop: six.slice(0, 3).every(d => Math.abs(d.y - six[0].y) < 1),
       sixBottom: six.slice(3).every(d => Math.abs(d.y - six[3].y) < 1),
       colors: six.slice(0, 3).map(d => d.background),
-      controlsImmediatelyAfterDice: pool.nextElementSibling === controls
+      controlsImmediatelyAfterDice: pool.nextElementSibling?.id === "dice-controls-host" && pool.nextElementSibling.firstElementChild === controls
     };
   });
   expect(result.fiveRows).toBe(2);
