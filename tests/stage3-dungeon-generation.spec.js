@@ -507,6 +507,8 @@ test("dungeon screen renders a 4x4 map without exposing hidden room identities",
   await page.evaluate(() => {
     const turn=window.FateweaverDev.getTurn();
     turn.phase="actions";
+    // Este caso valida el coste de movimiento mediante dado, no el uso de puntos acumulados.
+    window.FateweaverDev.getDungeon().clearMovementPoints();
     turn.dice[0].status="available";
     window.FateweaverDev.show("dungeon");
   });
