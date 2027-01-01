@@ -472,6 +472,16 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 #dungeon-grid .dungeon-room--enemy{background-image:repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#00000018 0 1px,transparent 1px 12px),radial-gradient(circle,#8c3b48 0,#542631 72%,#281720 100%)}
 #dungeon-grid .dungeon-room--trap{background-image:repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#00000018 0 1px,transparent 1px 12px),radial-gradient(circle,#386d50 0,#244b39 72%,#142b22 100%)}
 #dungeon-grid .dungeon-room--objective-1,#dungeon-grid .dungeon-room--objective-2{background-image:repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#00000018 0 1px,transparent 1px 12px),radial-gradient(circle,#376e9e 0,#244b70 72%,#152b43 100%)}
+
+#dungeon-grid .dungeon-room{display:block}
+#dungeon-grid .dungeon-room-name{position:absolute;top:8px;left:5px;right:5px;z-index:5;text-align:center}
+#dungeon-grid .dungeon-room-kind{position:absolute;top:25px;left:4px;right:4px;z-index:5;text-align:center}
+#dungeon-grid .dungeon-room-emblem{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:4}
+#dungeon-grid .dungeon-enemy-tokens{position:absolute;left:5px;right:5px;bottom:6px;z-index:6}
+#dungeon-grid .dungeon-player-token{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:8}
+#dungeon-grid.is-rotated .dungeon-room-emblem{transform:translate(-50%,-50%) rotate(180deg)}
+#dungeon-grid.is-rotated .dungeon-player-token{transform:translateX(-50%) rotate(180deg)}
+#dungeon-grid.is-rotated .dungeon-enemy-tokens{transform:rotate(180deg)}
 </style>
 
 
