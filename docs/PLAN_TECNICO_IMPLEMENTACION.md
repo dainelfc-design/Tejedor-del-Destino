@@ -1,6 +1,6 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 3.1 — resultado de CI #851 y estado actualizado de auditoría conjunta de Etapas 6–7; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
+**Versión documental:** 3.2 — condición de activación de Artesano del Enano aclarada y corregida en motor/pruebas; sincronizada con el Reglamento Maestro Provisional 2.2 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -946,7 +946,7 @@ La revisión de Etapas 6 y 7 se realiza como una sola integración porque la pre
 ### 12.11. Hallazgos de arquitectura pendientes de decisión
 
 1. **Extensibilidad de Jueces:** el catálogo y el motor ya consumen estadísticas y perfiles de activación/contraataque desde la definición de cada Juez. Sin embargo, los campos `skills` y `abilities` todavía son datos sin ejecutor asociado. Met Atron no necesita habilidades especiales, pero antes de incorporar el siguiente Juez habrá que definir e integrar un registro de manejadores de habilidades, sin inventar efectos para el catálogo actual.
-2. **Artesano del Enano y Fragmento del Herrero:** el Reglamento define la activación de Artesano mediante combinaciones y también establece que Artesano + Herrero pueden examinar tres objetos en una recompensa. La implementación actual añade una opción racial a toda recompensa de objeto para cualquier Enano, incluso si Artesano no se activó en ese turno; hay pruebas que presuponen ese comportamiento. La condición exacta no queda suficientemente inequívoca en el flujo de recompensa. No modificaré esta regla ni sus pruebas hasta confirmar si la opción adicional de Artesano es pasiva en toda recompensa o depende de su activación.
+2. **Artesano del Enano y Fragmento del Herrero — resuelto:** el usuario confirmó que la opción adicional de Artesano solo existe cuando la habilidad se activa al confirmar las combinaciones de ese turno. El motor registra `racialEffects.artisanActivated` en `Dice.finishCombinations`; la recompensa de enemigo solo suma la opción racial si esa marca está activa. La recompensa propia de Artesano también exige la marca. El estado se reinicia al crear cada turno. La cobertura diferencia Enano sin activación (Herrero: dos opciones) de Artesano activado + Herrero (tres opciones), y verifica la activación al confirmar dos combinaciones.
 
 
 ### 12.12. Ajuste de la aserción visual
@@ -962,3 +962,12 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - **Etapa 7 no está cerrada:** queda pendiente la inspección visual manual en móvil/escritorio, la revisión final de accesibilidad/tamaños táctiles y la confirmación del comportamiento del tablero durante la partida integral.
 - El sistema de Jueces es extensible para estadísticas y perfiles de activación/contraataque, pero el registro ejecutable de habilidades únicas sigue pendiente antes de incorporar un Juez futuro con habilidades propias.
 - La prueba de animación del peón pasó sin reintento en #851; se conserva como observación histórica, sin modificar su aserción.
+
+
+### 12.14. Corrección de Artesano del Enano
+
+- La marca `artisanActivated` es estado temporal del turno, se inicializa en falso y solo se establece al confirmar al menos dos combinaciones con el Enano.
+- Las recompensas de objeto posteriores consultan esa marca, no la raza por sí sola, para añadir la opción adicional de Artesano.
+- La acumulación con Fragmento del Herrero conserva el máximo de tres objetos examinados cuando Artesano está activo y el máximo de dos cuando solo está activo Herrero.
+- La prueba cubre activación real desde combinaciones confirmadas, Enano sin activación y combinación Artesano + Herrero.
+- Esta regla fue confirmada por el usuario y añadida al Reglamento Maestro Provisional; no es una interpretación nueva del implementador.

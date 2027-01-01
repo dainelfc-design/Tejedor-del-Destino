@@ -1223,7 +1223,7 @@ const Dice=(()=>{
   const types=state.combinations.map(c=>c.type),race=state.character?.raceId;
   if(race==="human"&&types.includes("triple"))state.pendingRacialChoice={type:"adaptability",options:["attack","defense"]};
   if(race==="elf"&&types.includes("straight3"))state.racialEffects.trapOvercomeModifier=-1;
-  if(race==="dwarf"&&state.combinations.length>=2&&((state.character.deck?.length||0)+(state.character.discard?.length||0)>0))state.pendingRacialReward=true;
+  if(race==="dwarf"&&state.combinations.length>=2){state.racialEffects.artisanActivated=true;if((state.character.deck?.length||0)+(state.character.discard?.length||0)>0)state.pendingRacialReward=true;}
   if(race==="half-orc"&&types.includes("full"))state.racialEffects.damageReduction=2;
   if(race==="gnome"&&types.includes("straight5"))state.pendingGnomeDice=state.combinations.find(c=>c.type==="straight5").diceIds.slice();
   if(race==="fairy"&&types.includes("five")){const healed=Math.min(5,state.character.maxHp-state.character.hp);state.character.hp+=healed;state.racialEffects.healed=healed}
@@ -1233,7 +1233,7 @@ const Dice=(()=>{
    if(!character||!Catalogs.races[character.raceId])throw new TypeError("Se necesita un personaje válido.");
    const derived=Equipment.getDerived(character),extra={red:derived.bonuses.warriorRedDie||0,green:derived.bonuses.thiefGreenDie||0,blue:derived.bonuses.mageBlueDie||0},dice=[];
    for(const color of colors)for(let i=0;i<(character.dice[color]||0)+extra[color];i++)dice.push({id:Ids.next("die"),color,value:null,status:"unrolled",rerolls:0});
-   return{turnNumber:options.turnNumber||1,phase:"rolling",character,dice,rerollsRemaining:2+(options.extraRerolls||0),rerollsUsed:0,combinations:[],pendingCombinations:[],racialEffects:{trapOvercomeModifier:0,damageReduction:0,healed:0},pendingRacialChoice:null,pendingRacialReward:false,pendingGnomeDice:[],pendingEnd:null,notice:null};
+   return{turnNumber:options.turnNumber||1,phase:"rolling",character,dice,rerollsRemaining:2+(options.extraRerolls||0),rerollsUsed:0,combinations:[],pendingCombinations:[],racialEffects:{trapOvercomeModifier:0,damageReduction:0,healed:0,artisanActivated:false},pendingRacialChoice:null,pendingRacialReward:false,pendingGnomeDice:[],pendingEnd:null,notice:null};
   },
   rollInitial(state){if(state.phase!=="rolling")return Result.fail("INVALID_PHASE","La tirada inicial ya se realizó.");state.dice.forEach(d=>{if(d.status!=="unrolled")return;d.value=Math.floor(Random.value()*6)+1;d.status="unassigned"});state.phase="rerolling";return Result.ok(state)},
   reroll(state,ids=[]){if(state.phase!=="rerolling")return Result.fail("INVALID_PHASE","Los relances ya terminaron.");if(state.rerollsRemaining<=0)return Result.fail("NO_REROLLS","No quedan relances.");if(!Array.isArray(ids)||new Set(ids).size!==ids.length)return Result.fail("INVALID_DICE_SELECTION","Selección de dados inválida.");if(ids.length===0)return Result.fail("EMPTY_DICE_SELECTION","Selecciona al menos un dado para relanzar.");const selected=ids.map(id=>state.dice.find(d=>d.id===id));if(selected.some(d=>!d||d.status!=="unassigned"))return Result.fail("INVALID_DICE_SELECTION","Solo puedes relanzar dados de este turno.");selected.forEach(d=>{d.value=Math.floor(Random.value()*6)+1;d.rerolls++});state.rerollsRemaining--;state.rerollsUsed++;if(state.rerollsRemaining===0)state.phase="combinations";return Result.ok(state)},
@@ -1264,7 +1264,7 @@ const Dice=(()=>{
   changeGnomeValues(state,changes){if(state.character?.raceId!=="gnome"||state.phase!=="actions"||!state.pendingGnomeDice.length)return Result.fail("NO_GNOME_CHANGE","No hay dados de Arcanista pendientes.");if(!changes||state.pendingGnomeDice.some(id=>!Number.isInteger(changes[id])||changes[id]<1||changes[id]>6))return Result.fail("INVALID_DIE_VALUE","Cada dado debe recibir un valor entre 1 y 6.");state.pendingGnomeDice.forEach(id=>{state.dice.find(d=>d.id===id).value=changes[id]});state.pendingGnomeDice=[];return Result.ok(state)},
   keepGnomeValues(state){if(state.character?.raceId!=="gnome"||!state.pendingGnomeDice.length)return Result.fail("NO_GNOME_CHANGE","No hay valores de Arcanista pendientes.");state.pendingGnomeDice=[];return Result.ok(state)},
   resolveDwarfReward(state,choice){
-   if(state.character?.raceId!=="dwarf"||!state.pendingRacialReward||state.phase!=="actions")return Result.fail("NO_DWARF_REWARD","No hay una recompensa de Artesano pendiente.");
+   if(state.character?.raceId!=="dwarf"||!state.racialEffects?.artisanActivated||!state.pendingRacialReward||state.phase!=="actions")return Result.fail("NO_DWARF_REWARD","Artesano no está activado o no hay una recompensa pendiente.");
    const {source,itemId,action,slot}=choice||{},character=state.character,item=Catalogs.equipment[itemId];
    if(!item)return Result.fail("UNKNOWN_EQUIPMENT","Pieza de equipo desconocida.");
    const deckOptions=source==="deck"?character.deck.slice(0,Math.min(character.deck.length,(character.fragments||[]).includes("herrero")?3:1)):[];

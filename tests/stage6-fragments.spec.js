@@ -419,7 +419,7 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
   expect(result.discard).toContain("light-sword");
 });
 
-test("Smith and Dwarf Artisan examine three new pieces but may keep only one", async ({ page }) => {
+test("Smith and an unactivated Dwarf examine only two new pieces", async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -438,7 +438,50 @@ test("Smith and Dwarf Artisan examine three new pieces but may keep only one", a
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
+  expect(options).toBe(2);
+});
+
+test("Smith and an activated Dwarf Artisan examine three new pieces", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach((die,index)=>{die.status="available";die.value=[6,4,3,2,1][index%5]});
+    turn.character.raceId = "dwarf";
+    turn.character.fragments = ["herrero"];
+    turn.character.deck = ["rapier", "shortbow", "wand", "longbow"];
+    turn.racialEffects.artisanActivated = true;
+    const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
+    dev.Enemies.damage(target.id, target.hp - 1);
+    dev.openCombatWindow(target.id);
+  });
+  const die = await page.evaluate(() => window.FateweaverDev.getTurn().dice.find(item=>item.color==="red").id);
+  await page.locator("#combat-overlay select").first().selectOption(die);
+  await page.getByRole("button", { name: "Combatir" }).click();
+  await page.getByRole("button", { name: "Obtener equipo" }).click();
+  const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
   expect(options).toBe(3);
+});
+
+test("Confirming two combinations activates Dwarf Artisan for that turn", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.raceId = "dwarf";
+    turn.character.deck = ["rapier"];
+    turn.phase = "combinations";
+    turn.dice.forEach((die,index) => {
+      die.status = "unassigned";
+      die.value = [2,2,4,4,1][index];
+    });
+    const first = dev.Dice.selectCombination(turn, {type:"pair",diceIds:[turn.dice[0].id,turn.dice[1].id]});
+    const second = dev.Dice.selectCombination(turn, {type:"pair",diceIds:[turn.dice[2].id,turn.dice[3].id]});
+    const finished = dev.Dice.finishCombinations(turn);
+    return {first:first.ok,second:second.ok,finished:finished.ok,activated:turn.racialEffects.artisanActivated,pending:turn.pendingRacialReward};
+  });
+  expect(result).toEqual({first:true,second:true,finished:true,activated:true,pending:true});
 });
 
 test("Herrero stacks with Dwarf Artisan on the racial reward and permits only one choice", async ({ page }) => {
@@ -451,6 +494,7 @@ test("Herrero stacks with Dwarf Artisan on the racial reward and permits only on
     turn.character.fragments = ["herrero"];
     turn.character.deck = ["rapier", "shortbow", "wand", "longbow"];
     turn.character.discard = [];
+    turn.racialEffects.artisanActivated = true;
     turn.pendingRacialReward = true;
     const resolved = dev.Dice.resolveDwarfReward(turn, {
       source: "deck", itemId: "wand", action: "equip", slot: "primary"
