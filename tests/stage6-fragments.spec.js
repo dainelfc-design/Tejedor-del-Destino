@@ -249,6 +249,62 @@ test("Fragmento del Tiempo extends the real track through turn 20", async ({ pag
   expect(result.track).toBe(20);
 });
 
+test("Revertir el destino repeats a generation event at the destination space", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.turnNumber = 3;
+    turn.dice.forEach((die,index)=>{die.status="available";die.value=index<2?4:2});
+    const track = dev.getTrackState();
+    track.currentTurn = 3;
+    track.turnCounter = 3;
+    const player = dev.getDungeon().getMovementState().position;
+    const cell = dev.getDungeon().getCell(player.x,player.y);
+    cell.card = { ...cell.card, id: "room-20", name: "Santuario del Retorno", kind: "interaction" };
+    cell.revealed = true;
+    dev.renderDungeonRoomInteractions();
+  });
+  await page.getByRole("button", { name: "Revertir el destino" }).click();
+  await page.locator("#room-interaction-primer-dado-valor-4-o-mas").selectOption({ index: 1 });
+  await page.locator("#room-interaction-segundo-dado-valor-4-o-mas").selectOption({ index: 2 });
+  await page.getByRole("button", { name: "Confirmar Revertir el destino" }).click();
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const chamber = dev.getDungeon().getPublicMap().find(cell=>cell.card.kind==="judge");
+    const enemies = dev.Enemies.getActive();
+    return {
+      marker: dev.getTrackState().currentTurn,
+      count: enemies.length,
+      inChamber: enemies.every(enemy=>enemy.roomPosition===chamber.position)
+    };
+  });
+  expect(result).toEqual({ marker: 2, count: 1, inChamber: true });
+});
+
+test("Revertir from a strengthening space applies the previous level until the marker advances again", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.getTrackState();
+    track.currentTurn = 12;
+    track.turnCounter = 12;
+    const before = dev.Track.normalEnemyBonus(track);
+    const rewound = dev.Track.rewind(track);
+    const during = dev.Track.normalEnemyBonus(track);
+    const advanced = dev.Track.advance(track);
+    const after = dev.Track.normalEnemyBonus(track);
+    return { before, rewound: rewound.ok, markerDuring: 11, during, advanced: advanced.ok, markerAfter: track.currentTurn, after };
+  });
+  expect(result.before).toEqual({ defense: 2, counterattack: 2 });
+  expect(result.rewound).toBe(true);
+  expect(result.during).toEqual({ defense: 1, counterattack: 1 });
+  expect(result.advanced).toBe(true);
+  expect(result.markerAfter).toBe(12);
+  expect(result.after).toEqual({ defense: 2, counterattack: 2 });
+});
+
 test("Revertir el destino spends two 4+ dice, repeats the destination event and does not restart the turn", async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => {
