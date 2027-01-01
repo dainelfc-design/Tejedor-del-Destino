@@ -1230,7 +1230,8 @@ const Track=(()=>{
 })();
 function recordObjective2GameplayMilestone(milestone){
  if(!activeTrack)return false;
- const stage=activeTrack.currentTurn>=1&&activeTrack.currentTurn<=6?1:activeTrack.currentTurn>=7&&activeTrack.currentTurn<=12?2:null;
+ const actualTurn=activeTrack.turnCounter??activeTrack.currentTurn;
+ const stage=actualTurn>=1&&actualTurn<=6?1:actualTurn>=7&&actualTurn<=12?2:null;
  if(!stage||Track.objectiveIdForStage(activeTrack,stage)!==2)return false;
  const result=Track.recordObjective2Milestone(activeTrack,stage,milestone);
  if(result.ok&&!result.value.alreadyRecorded){
