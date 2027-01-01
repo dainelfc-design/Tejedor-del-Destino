@@ -72,9 +72,9 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   expect(new Set(geometry.map(item => item.width)).size).toBe(1);
   expect(new Set(geometry.map(item => item.height)).size).toBe(1);
   await expect(page.locator(".dungeon-room--judge .room-door")).toHaveCount(4);
-  await expect(page.locator("#dungeon-room-details")).toContainText("Orientación: 0°");
-  expect(await page.locator("#dungeon-grid .dungeon-room-emblem").evaluateAll(nodes => nodes.every(node => node.tagName === "SPAN"))).toBe(true);
-  expect(await page.locator("#dungeon-grid .dungeon-player-token").evaluate(node => node.tagName)).toBe("SPAN");
+  await expect(page.locator(".dungeon-room--judge")).toHaveAttribute("aria-label", /Orientación: 0°/);
+  expect(await page.locator("#dungeon-grid .dungeon-room-emblem").evaluateAll(nodes => nodes.every(node => node.tagName === "BUTTON"))).toBe(true);
+  expect(await page.locator("#dungeon-grid .dungeon-player-token").evaluate(node => node.tagName)).toBe("BUTTON");
 });
 
 test("room orientation can be inspected and changed from the map section", async ({ page }) => {
@@ -101,8 +101,9 @@ test("room orientation can be inspected and changed from the map section", async
   expect(await page.locator(".dungeon-orientation-choice").count()).toBeGreaterThan(0);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Original|Girar/);
   await expect(page.locator("#dungeon-grid .dungeon-rotate-control")).toHaveCount(0);
-  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText("?");
-  await expect(page.locator("#dungeon-map-orientation")).not.toContainText("Cámara del Juez");
+  await expect(page.locator("#dungeon-grid .room-orientation-preview")).not.toContainText("?");
+  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText(/Vista previa|Sala|Cámara/);
+  await expect(page.locator("#dungeon-map-orientation")).toContainText(/Coloca la nueva habitación/);
 });
 
 test("Artesano reward inspection shows the new piece and equipped piece before the choice", async ({ page }) => {
@@ -197,10 +198,11 @@ test("objective consultation uses the approved narrative and correct remaining-t
     dev.show("dungeon");
     dev.renderDungeonView();
   });
+  await page.locator("#dungeon-grid .current-room").click();
   await page.getByRole("button", { name: "Consulta del Objetivo" }).click();
   const body = await page.locator(".modal-card p").innerText();
   expect(body).toContain("Recuperar una reliquia oculta en la Sala de los Presagios");
-  expect(body).toContain("Turnos restantes: 6");
+  expect(body).toContain("Te quedan 6 turnos");
   expect(body).toContain("Reliquia Encontrada!");
   expect(body).not.toContain("\\n");
 });
