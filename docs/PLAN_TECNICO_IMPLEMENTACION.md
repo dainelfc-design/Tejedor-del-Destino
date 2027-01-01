@@ -572,3 +572,15 @@ La inspección del archivo `prototype/fateweaver.html` en `work/stage-0-foundati
 7. Solo después, preparar una rama de implementación derivada de una base documental reconciliada y abrir PR separado.
 
 **Prohibición de cierre:** no marcar Etapa 6 ni Etapa 7 como terminadas, no fusionar la rama de código y no afirmar validación visual mientras haya divergencia normativa, pruebas contradictorias o capturas sin revisar.
+
+### 14.6. Contraste con decisiones aprobadas en el proyecto
+
+La consulta del historial de decisiones del usuario aporta contexto normativo que impide tratar ambas copias como igualmente actuales en todos los temas:
+
+- El usuario estableció que el **Reglamento Maestro de Tejedor del Destino** prevalece sobre Fateweaver antiguo, código y pruebas. La referencia histórica identificada fue Reglamento Maestro Provisional v1.9 y después se consolidó la prioridad del Reglamento de Tejedor del Destino 2.0.
+- El catálogo de Fragmentos ya no puede describirse globalmente como «pendiente de diseñar»: el usuario revisó y validó provisionalmente once fragmentos y sus efectos. Entre las decisiones confirmadas están Berserker (+1 ataque por cada 3 HP perdidos), Herrero acumulable con Artesano y sin tomar del descarte cuando se agota la pila de objetos nuevos, e Inmortal con activación única y cancelación de ataques pendientes. Por tanto, el bloque de `main` que marca el catálogo entero como pendiente está desactualizado frente a decisiones posteriores del usuario.
+- El usuario confirmó que un objetivo solo se completa al cumplir todos sus objetivos específicos; cada entrada del catálogo determina su propia recompensa o consecuencia. También confirmó que el progreso operativo y los elementos de un objetivo se eliminan al finalizar su etapa, conservando en la pestaña Objetivos únicamente Completado/Fallado.
+- El usuario confirmó que los objetivos se resuelven al límite de etapa y que la transición debe completarse antes de avanzar al siguiente evento/turno. Estos acuerdos deben conservarse al cotejar los detalles de los turnos 6, 12 y la invocación del Juez.
+- No se encontró en el contexto recuperado una aprobación inequívoca que permita elegir entre la lista vertical de razas y las seis tarjetas comparativas simultáneas. Mantener ese punto como pendiente de reconciliación, sin convertir una propuesta o implementación en regla aprobada.
+
+**Consecuencia:** usar las decisiones aprobadas del usuario para identificar texto obsoleto y actualizar la copia normativa mediante cambios trazables. No usar `main` como excusa para revertir decisiones posteriores ya aprobadas; tampoco copiar todo el Reglamento de la rama de trabajo sin revisión sección por sección.
