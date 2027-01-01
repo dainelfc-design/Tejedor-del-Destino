@@ -179,6 +179,24 @@ test("Berserker adds one attack per three missing HP to physical attacks dynamic
   expect(result).toEqual({ injuredAttack: 8, injuredDamage: 3, healedAttack: 6, healedDamage: 1 });
 });
 
+test("Berserker applies its bonus to ranged attacks as well", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const character = dev.getTurn().character;
+    character.equipment.primary = "longbow";
+    character.equipment.secondary = null;
+    character.fragments = ["berserker"];
+    character.hp = 4;
+    character.maxHp = 10;
+    const die = dev.getTurn().dice.find(item => item.color === "red" && item.value === 6);
+    const preview = dev.Combat.preview(id, { primary: [die.id] });
+    return { ok: preview.ok, attack: preview.value?.attackTotal, damage: preview.value?.physical };
+  }, enemy.id);
+  expect(result).toEqual({ ok: true, attack: 7, damage: 2 });
+});
+
 test("Berserker also adds its dynamic bonus to magical attacks", async ({ page }) => {
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
