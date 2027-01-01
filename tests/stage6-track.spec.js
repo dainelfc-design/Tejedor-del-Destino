@@ -779,6 +779,33 @@ test("turn 13 preparation summons Met Atron once and unlocks the initial roll", 
   expect(result.rolled).toBe(true);
 });
 
+test("rewinding the visible marker does not roll back actual turn or reactivate an expired objective", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const track = dev.Track.createState({ objectiveIds: [1, 3], random: () => 0.9 });
+    track.currentTurn = 7;
+    track.turnCounter = 7;
+    track.objectiveResults[1] = { stage: 1, objectiveId: 1, completed: true, penaltyApplied: false };
+    track.objectiveChecks[1] = true;
+    const rewound = dev.Track.rewind(track);
+    return {
+      marker: track.currentTurn,
+      actualTurn: track.turnCounter,
+      stageOneActive: dev.Track.isStageActive(track, 1),
+      stageTwoActive: dev.Track.isStageActive(track, 2),
+      objectiveOne: track.objectiveResults[1],
+      rewindOk: rewound.ok
+    };
+  });
+  expect(result.marker).toBe(6);
+  expect(result.actualTurn).toBe(7);
+  expect(result.stageOneActive).toBe(false);
+  expect(result.stageTwoActive).toBe(true);
+  expect(result.objectiveOne).toMatchObject({ completed: true });
+  expect(result.rewindOk).toBe(true);
+});
+
 test("the real turn flow resolves stage two at turn 12 and summons Met Atron in turn 13", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {
