@@ -411,8 +411,11 @@ Trabajo, en este orden de dependencia:
 - [x] Añadir pruebas de repetición de generación, activación y fortalecimiento al retroceder; verificar que los objetivos ya resueltos no se reactivan y que Met Atron no se convoca dos veces.
 - [x] Probar la interrupción del Inmortal durante una activación enemiga en preparación y la derrota durante preparación cuando no está equipado.
 - [x] Añadir una prueba de integración que recorre los 18 turnos, resuelve ambos objetivos, convoca/activa a Met Atron y comprueba la derrota por tiempo.
-- [ ] Revisar visualmente la tarjeta del Juez y los finales de partida; ejecutar una partida funcional completa y corregir cualquier regresión detectada por CI.
-- Estado actual: los sistemas y las nuevas pruebas están incorporados en la rama. La CI del último commit y la corrección de cualquier fallo detectado siguen pendientes; por ello la Etapa 6 permanece abierta.
+- [ ] Diagnosticar y corregir los fallos de la ejecución CI más reciente antes de considerar validada la integración. Referencia observada al revisar este plan: workflow Playwright #716, run `53080261276`, commit `652d3f24ce567dc11b7950802a09dcd0b81b1055`, conclusión `failure`. No asumir que el fallo corresponde a una regla del juego: inspeccionar primero el reporte y determinar si afecta al código, a una prueba o al entorno.
+- [ ] Revisar visualmente la tarjeta del Juez, los avisos de convocatoria/activación y las pantallas de victoria y derrota.
+- [ ] Ejecutar una partida funcional completa desde la creación del personaje hasta un final válido, incluyendo los límites de objetivos, eventos del track, retroceso cuando proceda, convocatoria y combate contra Met Atron.
+- [ ] Corregir regresiones en el sistema responsable y repetir CI hasta obtener una ejecución satisfactoria.
+- Estado de Etapa 6: los sistemas de track, objetivos 1–4, Revertir el destino, Met Atron y los once fragmentos están incorporados y cuentan con pruebas automatizadas en la rama. Esto no equivale a cierre: quedan la revisión visual indicada, la validación manual de extremo a extremo y la resolución de la CI fallida. La Etapa 6 permanece abierta.
 - Criterio de preparación: las reglas anteriores están identificadas y las operaciones ya existentes de generación/activación pueden ser llamadas por la fase de preparación sin duplicar su lógica.
 
 **Criterio de salida:** los objetivos existentes, los eventos y Met Atron funcionan de acuerdo con las reglas confirmadas; Revertir el destino conserva el turno real y repite únicamente los eventos que corresponden; el sistema completo de fragmentos —adquisición, suministro, once efectos, excepciones, integraciones e interfaz— pasa las pruebas automatizadas e integrales. No basta con que el catálogo aparezca en pantalla o que sus reglas estén documentadas. Los contenidos pendientes fuera del alcance de esta primera versión siguen claramente deshabilitados o sin definir.
@@ -431,35 +434,83 @@ Trabajo, en este orden de dependencia:
 - Un objetivo seleccionado pero inactivo conserva su asignación y estado, pero no admite interacciones de etapa ni registra progreso. Las acciones realizadas antes de su activación no cuentan retroactivamente.
 - La resolución de cada límite de etapa debe ser una transición explícita e idempotente: no repetir recompensas, penalizaciones ni cambios de activación si el flujo se reintenta. El turno 13 invoca al Juez solo después de resolver y desactivar Objetivo II.
 
-### Etapa 7 — Integración de interfaz y sistemas complementarios
+### Etapa 7 — Integración visual, interfaz y sistemas complementarios
 
-**Objetivo:** completar la experiencia de uso.
+**Objetivo:** completar y homogeneizar la experiencia de uso sobre los sistemas funcionales de la Etapa 6. Esta etapa no consiste en rehacer la interfaz existente ni en trasladar reglas al DOM: debe conectar, completar y validar las vistas y los flujos que dependen del estado real del motor.
+
+**Base ya existente que se debe conservar y auditar, no reconstruir:**
+- Pantallas de introducción, selección de raza/equipo y revisión del personaje.
+- Tejido de dados, animaciones de tirada/relance y navegación principal.
+- Cuadrícula y visor de mazmorra, barra de estado modular, menú interno y movimiento del peón.
+- Temas visuales existentes y adaptación móvil inicial.
+- Ventanas de trampa, selección de enemigo y combate, junto con la gestión contextual ya implementada.
+- Vistas iniciales de Personaje, Objetivos, ayuda y espacios de fragmentos.
+
+**Trabajo pendiente y criterios de revisión:**
+
+1. **Personaje y fragmentos**
+   - Verificar que la pestaña Personaje presenta raza, atributos, HP actual/máximo, equipo, conjuntos, XP, fragmentos equipados y estado del Fragmento del Inmortal desde el estado real.
+   - Completar la presentación de los cuatro espacios y sus estados, sin permitir desequipar, sustituir ni alterar la irreversibilidad definida.
+   - Comprobar que cambios de salud, XP, equipo, efectos temporales y fragmentos se reflejan inmediatamente y no quedan valores visuales obsoletos.
+
+2. **Objetivos y track**
+   - Verificar asignación de Objetivo I/II, objetivo activo, progreso, resultado Completado/Fallado y cambio de etapa.
+   - Tras resolver una etapa, mostrar solo el resultado persistente correspondiente; no conservar progreso operativo ni interacciones caducadas.
+   - Comprobar mensajes y disponibilidad contextual de Sala de Presagios, Sala de Adivinación y Cámara del Juez.
+   - Reflejar correctamente la diferencia entre turno real y marcador visible después de Revertir el destino.
+
+3. **Cámara del Juez, fragmentos y recompensas**
+   - Completar visualmente «Mirar al destino»: requisitos, consulta, oferta fija de hasta tres opciones, inspección, compra de una sola opción, rechazo y costes de XP.
+   - Verificar que la interfaz representa la pila principal, descarte y espacios ocupados sin exponer información interna innecesaria.
+   - Revisar recompensas de objeto, selección entre opciones, descarte, equipamiento y acumulación de Fragmento del Herrero con Artesano del Enano.
+   - Verificar mensajes de efectos automáticos y excepciones, sin notificaciones falsas cuando el efecto no produce cambio.
+
+4. **Juez y finales**
+   - Revisar la tarjeta de Met Atron, sus estadísticas efectivas y penalizaciones permanentes por objetivos fallidos.
+   - Mostrar con claridad convocatoria, activación, daño, victoria inmediata al derrotarlo y derrota por límite temporal.
+   - Comprobar el límite normal y la extensión del Fragmento del Tiempo, sin duplicar la lógica del dominio.
+
+5. **Ayuda, registro y notificaciones**
+   - Completar la ayuda para las reglas realmente disponibles y distinguir claramente contenido aún no implementado.
+   - Asegurar que el registro cronológico procede de acontecimientos reales del motor, conserva el orden y puede copiarse.
+   - Revisar mensajes, confirmaciones, errores de requisitos, elecciones pendientes e interrupciones; no permitir que una notificación o modal deje el flujo bloqueado sin salida válida.
+
+6. **Configuración global y accesibilidad**
+   - Mantener el acceso flotante a configuración separado de navegación y controles de partida.
+   - Mantener en ese panel las preferencias de presentación (incluido tema) y futuras preferencias visuales/accesibilidad/audio; no trasladar allí registro, estado de sesión, guardado/carga ni acciones del juego.
+   - Revisar teclado, foco, etiquetas accesibles, contraste, objetivos táctiles, ventanas modales, tamaños estrechos y orientación móvil.
+   - Respetar `prefers-reduced-motion` y comprobar que las animaciones no permiten interacciones durante una resolución bloqueante.
+
+7. **Modo de prueba**
+   - Revisar los controles existentes para que solo habiliten escenarios de prueba definidos.
+   - Separar claramente el modo de prueba del flujo normal y evitar que sus controles permitan saltarse validaciones o fabricar estados imposibles.
+
+**Matriz mínima de validación visual y funcional:** inicio y selección; tirada/relances; movimiento y revelación; trampa; encuentro y combate; recompensa/equipo; pestañas Personaje y Objetivos; Cámara del Juez y compra de fragmentos; retroceso del track; convocatoria/combate del Juez; victoria/derrota; ayuda/registro/configuración. Cada flujo se comprobará en escritorio y móvil, con teclado cuando corresponda.
+
+**Criterio de salida:** los flujos disponibles se pueden completar desde la interfaz normal; cada vista refleja el estado canónico; no hay acciones ilegales, controles decorativos que aparenten funcionar ni bloqueos de navegación. Las reglas permanecen en el motor de dominio. La Etapa 7 no se considera terminada por el mero hecho de que las pantallas existan: deben validarse sus estados, transiciones y comportamiento responsive.
+
+### Etapa 8 — Regresión, estabilización y versión candidata
+
+**Objetivo:** validar el producto integrado como una partida completa y como un HTML autónomo, sin introducir reglas nuevas.
 
 Trabajo:
-- Pestañas Personaje y Objetivos.
-- Gestión contextual de equipo y recompensas.
-- Ayuda, registro y copia del registro.
-- Notificaciones y confirmaciones.
-- Modo de prueba con los escenarios que estén definidos.
-- Ajustes de presentación, accesibilidad y adaptación a pantalla.
-- Unificar el acceso al tema y a las futuras preferencias globales en un botón flotante de configuración, separado de la navegación y de los controles de partida. Mantener el registro cronológico de acontecimientos dentro del espacio de juego; excluir del panel de configuración el guardado/carga, los datos de sesión y las acciones o estados de juego.
+- Ejecutar toda la suite automatizada en Chromium y revisar los resultados de CI; no declarar verde un workflow que no haya terminado satisfactoriamente.
+- Ejecutar partidas completas reproducibles, al menos hasta victoria y derrota, incluyendo los límites de objetivos, eventos del track, fortalecimientos, retroceso, Juez y Fragmento del Tiempo.
+- Probar combinaciones e interrupciones: trampa seguida de enemigo, varios enemigos, movimiento interrumpido/reanudado, derrota durante preparación, activación del Inmortal, recompensa de objeto con Herrero/Artesano del Enano, cambios de equipo a dos manos, ataques remotos y línea de visión, objetivos fallidos y Revertir el destino.
+- Probar límites y estados inválidos: HP 0, XP insuficiente, pila de objetos nueva agotada, pila de fragmentos agotada/reciclada, cuatro espacios ocupados, opciones rechazadas, enemigo derrotado/reaparecido, turno 18/20 y acciones repetidas.
+- Verificar que no se duplican XP, recompensas, penalizaciones, eventos únicos, convocatoria del Juez ni registros al reintentar o reanudar una resolución.
+- Revisar consola, errores no capturados, IDs duplicados, estados imposibles, cierres modales, reinicio de partida y limpieza del estado anterior.
+- Comprobar el HTML final sin conexión, sin recursos externos imprescindibles y en los navegadores/dispositivos objetivo.
+- Corregir cada defecto en la definición responsable; no añadir parches duplicados ni alterar el Reglamento Maestro para satisfacer pruebas.
+- Documentar defectos conocidos, limitaciones de contenido y pasos de reproducción. Preparar una versión candidata solo cuando los criterios anteriores estén satisfechos.
 
-**Criterio de salida:** todos los sistemas implementados se pueden utilizar desde el flujo normal de la interfaz, sin controles que permitan saltarse reglas.
-
-### Etapa 8 — Regresión y estabilización
-
-**Objetivo:** verificar que el conjunto se comporta como el reglamento.
-
-Trabajo:
-- Ejecutar las pruebas mínimas del reglamento.
-- Probar combinaciones de sistemas: trampa y enemigo, movimiento interrumpido, retroceso del track, objetivos fallidos, equipo de dos manos, ataques remotos, etc.
-- Corregir la definición original del sistema responsable; no añadir parches duplicados.
-- Comprobar funcionamiento offline en el archivo final.
-- Revisar consola, errores, estados imposibles y reinicios de partida.
-
-**Criterio de salida:** las pruebas críticas pasan y los defectos conocidos quedan documentados. No se declarará una prueba superada si no se ha ejecutado realmente.
+**Criterio de salida:** suite automatizada satisfactoria, recorridos completos validados, ausencia de bloqueos críticos y funcionamiento offline del HTML final. Los defectos menores restantes deben estar descritos y no comprometer reglas, accesibilidad básica ni continuidad de partida.
 
 ## 6. Dependencias entre sistemas
+
+> **Nota de mantenimiento (31-12-2026):** los apartados de progreso y auditoría de esta sección se conservaron como historial de decisiones y diagnósticos. Algunos describen estados anteriores de la implementación y no deben leerse como inventario vigente de pendientes. Para el estado actual y los criterios de salida prevalecen las secciones 5 (etapas y estado), 7 (compatibilidad arquitectónica) y 11 (siguiente trabajo). En particular, los bloques históricos que afirman que el ciclo de turnos, Met Atron o el sistema de fragmentos siguen sin integrar quedan superados por el bloque actualizado de Etapa 6; cualquier discrepancia debe verificarse contra el código y el Reglamento Maestro antes de cambiar una casilla.
+
+Orden de dependencias principales
 
 Orden de dependencias principales:
 
@@ -538,16 +589,16 @@ Los cambios de código se harán en la rama de trabajo acordada y se integrarán
 
 ## 11. Siguiente bloque de trabajo recomendado
 
-La base técnica, la preparación del personaje y el motor de dados/flujo de turno ya cuentan con implementación en el prototipo y pruebas automatizadas. El siguiente bloque de desarrollo corresponde a la **Etapa 3 — Mapa, generación y exploración**, después de cerrar cualquier ajuste pendiente de Etapa 2.
+**Estado de referencia:** rama `work/stage-0-foundation`; PR #1 abierta como Draft y sin fusionar; `main` no debe modificarse sin autorización expresa. El Reglamento Maestro continúa siendo la fuente normativa. La CI observada al revisar esta actualización no está verde: el run Playwright #716 (`53080261276`, commit `652d3f2`) terminó con fallo.
 
-Entregables:
-- Modelo de mazmorra con identificadores estables para habitaciones.
-- Generación reproducible que conserve el orden y la disposición resultantes.
-- Estado oculto/revelado, orientación, entradas, salidas y conexiones.
-- Validación de colocación y giro de habitaciones.
-- Movimiento del jugador y consumo de puntos de movimiento.
-- Cálculo de adyacencia y rutas usando únicamente habitaciones reveladas.
-- Base de pruebas reproducibles para generación, conexión, orientación y movimiento.
+**Orden inmediato de trabajo:**
+1. Diagnosticar el fallo de CI del commit actual y corregirlo sin cambiar reglas aprobadas para acomodar una expectativa incorrecta de prueba.
+2. Volver a ejecutar CI y comprobar el resultado real; si aparece otro fallo, aislarlo y corregirlo en su sistema responsable.
+3. Completar la revisión visual de la tarjeta de Met Atron y de los finales de partida, y validar una partida completa de extremo a extremo. Estos puntos son los pendientes de salida de Etapa 6.
+4. Solo después de cumplir la salida de Etapa 6, iniciar la Etapa 7 con la matriz de pantallas y flujos definida arriba. Reutilizar lo existente; no rehacer navegación, mapa, dados, temas o modales que ya funcionan.
+5. Tras completar Etapa 7, ejecutar Etapa 8 y preparar el HTML offline candidato.
+
+**No se considera autorizado** fusionar la PR, cerrar la Etapa 6 ni empezar una reescritura visual amplia mientras la CI y la validación funcional de extremo a extremo sigan pendientes.
 
 No incorporar todavía combate completo ni inventar contenido de habitaciones, enemigos u objetivos que pertenezca a etapas posteriores. La prioridad es que el mapa y su estado sean fiables y verificables antes de conectar trampas y enemigos.
 
