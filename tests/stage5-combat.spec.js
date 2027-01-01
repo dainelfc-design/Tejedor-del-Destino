@@ -238,6 +238,36 @@ test("Devorador grants XP and Vampiro heals independently when an enemy is defea
   expect(result).toEqual({ ok: true, defeated: true, xp: 1, hp: 8, enemyStatus: "defeated" });
 });
 
+test("Inmortal cancels later enemies in the same activation sequence after reviving", async ({ page }) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.fragments = ["inmortal"];
+    turn.character.hp = 1;
+    const position = dev.getDungeon().getMovementState().position.position;
+    dev.Enemies.generate(position, "remote");
+    dev.Enemies.generate(position, "remote");
+    const activated = dev.activateDungeonEnemies({ includeNormal: true, includeJudge: false });
+    return {
+      ok: activated.ok,
+      planned: activated.value?.movements.length,
+      attacksExecuted: activated.value?.attacks.length,
+      revived: activated.value?.revived,
+      hp: turn.character.hp,
+      used: turn.character.inmortalUsed,
+      outcome: turn.outcome
+    };
+  });
+  expect(result.ok).toBe(true);
+  expect(result.planned).toBe(2);
+  expect(result.attacksExecuted).toBe(1);
+  expect(result.revived).toBe(true);
+  expect(result.hp).toBe(5);
+  expect(result.used).toBe(true);
+  expect(result.outcome).toBeUndefined();
+});
+
 test("Inmortal interrupts a lethal counterattack once and the next lethal attack defeats the player", async ({ page }) => {
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
