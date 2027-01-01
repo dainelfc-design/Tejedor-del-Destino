@@ -1662,17 +1662,17 @@ function renderObjectivesTab(){
   if(!id){root.textContent="No hay un objetivo asignado.";return}
   const description=document.createElement("p");description.textContent=descriptions[id]||"";root.append(description);
   const steps=[];
-  if(id===1&&progress)steps.push([progress.relicFound,"Reliquia encontrada"],[progress.relicDelivered,"Reliquia devuelta a la Cámara del Juez"]);
-  if(id===2&&progress)steps.push([progress.enemyDefeated,"Enemigo derrotado"],[progress.trapDisabled,"Trampa desactivada"],[progress.respectsPaid,"Respetos rendidos al predecesor"]);
-  if(id===3&&progress)steps.push([progress.echoTrapRecovered,"Eco de la trampa"],[progress.echoEnemyRecovered,"Eco de los enemigos"],[progress.echoPredecessorRecovered,"Eco del predecesor"],[progress.echoesDelivered,"Tres ecos entregados"]);
-  if(id===4&&progress){for(let i=0;i<5;i++)steps.push([i<(progress.visitedRoomPositions||[]).length,(i+1)+"ª sala visitada"]);steps.push([progress.journeyCompleted,"Recorrido completado"])}
+  if(id===1)steps.push([Boolean(progress?.relicFound),"Reliquia encontrada"],[Boolean(progress?.relicDelivered),"Reliquia devuelta a la Cámara del Juez"]);
+  if(id===2)steps.push([Boolean(progress?.enemyDefeated),"Enemigo derrotado"],[Boolean(progress?.trapDisabled),"Trampa desactivada"],[Boolean(progress?.respectsPaid),"Respetos rendidos al predecesor"]);
+  if(id===3)steps.push([Boolean(progress?.echoTrapRecovered),"Eco de la trampa"],[Boolean(progress?.echoEnemyRecovered),"Eco de los enemigos"],[Boolean(progress?.echoPredecessorRecovered),"Eco del predecesor"],[Boolean(progress?.echoesDelivered),"Tres ecos entregados"]);
+  if(id===4){for(let i=0;i<5;i++)steps.push([i<(progress?.visitedRoomPositions||[]).length,(i+1)+"ª sala visitada"]);steps.push([Boolean(progress?.journeyCompleted),"Recorrido completado"])}
   if(steps.length){const list=document.createElement("ul");list.className="objective-progress-list";steps.forEach(([done,label])=>{const li=document.createElement("li");li.className=done?"done":"pending";li.textContent=(done?"✓ ":"○ ")+label;list.append(li)});root.append(list)}
   if(!isActive){const note=document.createElement("p");note.className="muted";note.textContent="Se activará al comenzar la siguiente etapa.";root.append(note)}
  };
  const activeStage=actualTurn<=6?1:actualTurn<=12?2:null;
  if(activeStage){
   const id=assigned["stage"+activeStage],progress=activeTrack?.objectiveProgress?.["stage"+activeStage];
-  currentSummary.textContent="Objetivo "+(activeStage===1?"I":"II")+" · "+objectiveName(id)+" · Turnos restantes: "+Math.max(0,(activeStage===1?6:12)-actualTurn+1);
+  currentSummary.textContent="Objetivo "+(activeStage===1?"I":"II")+" · "+objectiveName(id)+" · Estado: Activo · Turnos restantes: "+Math.max(0,(activeStage===1?6:12)-actualTurn+1);
   fillDetail(currentDetail,id,progress,activeStage,true);
   if(id===1&&progress)currentSummary.textContent+=" · "+(progress.relicDelivered?"Sello fortalecido":progress.relicFound?"Reliquia encontrada":"Reliquia pendiente");
   if(id===3&&progress)currentSummary.textContent+=" · Ecos: "+[progress.echoTrapRecovered,progress.echoEnemyRecovered,progress.echoPredecessorRecovered].filter(Boolean).length+"/3";
@@ -1681,7 +1681,7 @@ function renderObjectivesTab(){
   currentSummary.textContent="Etapa III · Enfrentamiento con el Juez.";
   const judgeText=document.createElement("p");judgeText.textContent="El Juez ha sido convocado. Derrotarlo antes de que termine el turno 18 (o el 20 si el Fragmento del Tiempo está equipado) es la condición de victoria.";currentDetail.append(judgeText);
  }
- if(actualTurn<=6){nextSummary.textContent="Objetivo II · "+objectiveName(assigned.stage2);fillDetail(nextDetail,assigned.stage2,null,2,false)}
+ if(actualTurn<=6){nextSummary.textContent="Objetivo II · "+objectiveName(assigned.stage2)+" · Estado: Pendiente";fillDetail(nextDetail,assigned.stage2,null,2,false)}
  else if(actualTurn<=12){nextSummary.textContent="Próxima etapa · El enfrentamiento con el Juez comienza en el turno 13.";nextDetail.textContent="Met Atron será convocado en la Cámara del Juez. No se activa durante el turno de su convocatoria."}
  else{nextSummary.textContent="No hay otra etapa después del enfrentamiento con el Juez.";nextDetail.textContent="La partida termina con la victoria del personaje o con su derrota."}
  const judge=Enemies.getJudge(),judgeDefinition=getJudgeDefinition(judge?.typeId||JudgeCatalog[0].id),judgeStats=enemyDefinitionForTrack({typeId:judgeDefinition.id}),judgeStatus=activeTrack?.judgeDefeated?"Derrotado":activeTrack?.judgeSummoned?"Generado":"Pendiente";
