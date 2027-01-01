@@ -140,6 +140,11 @@
         movementPoints += points+bonus;
         return {position:{...playerPosition},movementPoints,added:points+bonus};
       }
+      function addMovementPoints(amount=1) {
+        if(!Number.isInteger(amount)||amount<0)throw new RangeError("Los puntos de movimiento adicionales deben ser un entero no negativo.");
+        movementPoints+=amount;
+        return {position:{...playerPosition},movementPoints,added:amount};
+      }
       function moveTo(x,y) {
         if (movementPoints<1) throw new Error("No quedan puntos de movimiento.");
         const target=getCell(x,y);
