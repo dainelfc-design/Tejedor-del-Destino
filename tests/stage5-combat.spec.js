@@ -133,6 +133,29 @@ test("an enemy that survives counterattacks once and forces turn-end confirmatio
   expect(result.pendingEnd).toEqual({ reason: "forced-after-combat", confirmationRequired: true, lostDice: 5 });
 });
 
+test("Maestro de armas raises only a weapon's two-die sum limit by two", async ({ page }) => {
+  await startGame(page);
+  const enemy = await addEnemyAtPlayer(page, 0);
+  const result = await page.evaluate(id => {
+    const dev = window.FateweaverDev;
+    const character = dev.getTurn().character;
+    character.equipment.primary = "longbow";
+    character.equipment.secondary = null;
+    const dice = dev.getTurn().dice.filter(die => die.color === "red").slice(0, 2);
+    dice.forEach(die => { die.value = 6; });
+    const ordinary = dev.Combat.preview(id, { primary: dice.map(die => die.id) });
+    character.fragments = ["maestro-armas"];
+    const empowered = dev.Combat.preview(id, { primary: dice.map(die => die.id) });
+    return {
+      ordinaryError: ordinary.error?.code,
+      empoweredOk: empowered.ok,
+      attack: empowered.value?.attackTotal,
+      damage: empowered.value?.physical
+    };
+  }, enemy.id);
+  expect(result).toEqual({ ordinaryError: "WEAPON_LIMIT", empoweredOk: true, attack: 12, damage: 7 });
+});
+
 test("Berserker adds one attack per three missing HP to physical attacks dynamically", async ({ page }) => {
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
