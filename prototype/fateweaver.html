@@ -385,6 +385,10 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 
 .sheet-slot-details,.sheet-slot-effects{margin-top:3px;color:#dce7f5;font-size:.74rem;line-height:1.35;overflow-wrap:anywhere}
 .sheet-slot-effects{color:#f1dcae}
+
+.dungeon-orientation-tile{transition:transform .28s ease}
+.dungeon-orientation-tile.is-rotated{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.dungeon-orientation-tile{transition:none}}
 </style>
 
 
@@ -3547,11 +3551,11 @@ function renderDungeonOrientation(){
  panel.classList.remove("hidden");panel.replaceChildren();
  const heading=document.createElement("h4");heading.textContent="Orientación de la nueva habitación";panel.append(heading);
  const movement=activeDungeon.getMovementState(),dx=movement.position.x-pendingDungeonReveal.x,dy=movement.position.y-pendingDungeonReveal.y;
- const entry=dy===-1?"N":dx===1?"E":dy===1?"S":"W",entryLabel={N:"Norte",E:"Este",S:"Sur",W:"Oeste"}[entry];
+ const entry=dy===-1?"N":dx===1?"E":dy===1?"S":"W",entryLabel={N:"Norte",E:"Este",S:"Sur",W:"Oeste"}[entry],baseEntry=pendingDungeonReveal.selected===180?({N:"S",E:"W",S:"N",W:"E"}[entry]):entry;
  const note=document.createElement("p");note.textContent="La entrada debe conectar con la habitación que ocupas. Lado de entrada: "+entryLabel+". El contenido de la sala seguirá oculto hasta que confirmes.";panel.append(note);
  const preview=document.createElement("div");preview.className="dungeon-orientation-preview";
- const tile=document.createElement("div");tile.className="dungeon-orientation-tile";tile.textContent="?";
- const marker=document.createElement("span");marker.className="dungeon-orientation-entry entry-"+entry.toLowerCase();marker.textContent="↗";marker.setAttribute("aria-label","Entrada por el lado "+entryLabel);tile.append(marker);preview.append(tile);
+ const tile=document.createElement("div");tile.className="dungeon-orientation-tile"+(pendingDungeonReveal.selected===180?" is-rotated":"");tile.textContent="?";
+ const marker=document.createElement("span");marker.className="dungeon-orientation-entry entry-"+baseEntry.toLowerCase();marker.textContent="↗";marker.setAttribute("aria-label","Entrada por el lado "+entryLabel);tile.append(marker);preview.append(tile);
  const controls=document.createElement("div");controls.className="dungeon-orientation-options";
  pendingDungeonReveal.rotations.forEach(rotation=>{
   const button=document.createElement("button");button.type="button";button.className="dungeon-orientation-choice";button.textContent=rotation===0?"Original · 0°":"Girar · 180°";button.setAttribute("aria-pressed",String(pendingDungeonReveal.selected===rotation));
