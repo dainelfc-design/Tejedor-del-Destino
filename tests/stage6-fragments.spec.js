@@ -117,6 +117,7 @@ test("Caminante grants one movement point at the start of each turn and the pool
     const firstGrant = dungeon.addMovementPoints(firstTurn.startMovementBonus);
     const afterGrant = dungeon.getMovementState().movementPoints;
     dungeon.clearMovementPoints();
+    const expired = dungeon.getMovementState().movementPoints === 0;
     firstTurn.phase = "ended";
     const secondTurn = dev.Turn.beginNext(firstTurn, character).value;
     const secondGrant = dungeon.addMovementPoints(secondTurn.startMovementBonus);
@@ -124,7 +125,7 @@ test("Caminante grants one movement point at the start of each turn and the pool
       firstBonus: firstTurn.startMovementBonus,
       firstGrant: firstGrant.added,
       afterGrant,
-      expired: dungeon.getMovementState().movementPoints === 0,
+      expired,
       secondBonus: secondTurn.startMovementBonus,
       secondGrant: secondGrant.added,
       secondTotal: dungeon.getMovementState().movementPoints
