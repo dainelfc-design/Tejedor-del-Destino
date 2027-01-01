@@ -1,5 +1,7 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
+**Versión documental:** 2.1 — sincronizada con el Reglamento Maestro 2.1 (2027-01-01).
+
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Estado:** Propuesta técnica de trabajo; no modifica ni completa reglas de juego.  
@@ -589,14 +591,14 @@ Los cambios de código se harán en la rama de trabajo acordada y se integrarán
 
 ## 11. Siguiente bloque de trabajo recomendado
 
-**Estado de referencia:** rama `work/stage-0-foundation`; PR #1 abierta como Draft y sin fusionar; `main` no debe modificarse sin autorización expresa. El Reglamento Maestro continúa siendo la fuente normativa. La CI observada al revisar esta actualización no está verde: el run Playwright #716 (`53080261276`, commit `652d3f2`) terminó con fallo.
+**Estado de referencia actualizado (2027-01-01):** el Reglamento Maestro 2.1 y este plan 2.1 se sincronizan documentalmente en la rama de documentación y en `work/stage-0-foundation`. `main` solo recibirá estos documentos mediante revisión del PR #2; no se fusiona automáticamente. La ejecución Playwright #808 (`53142828025`, commit `64d8928`) terminó **cancelada**, no aprobada: inició 257 pruebas con 2 workers, mostró fallos en smoke, Etapas 2 y 3 y pruebas de Etapa 4 antes de cancelarse, y no alcanzó un resumen final. La instalación de dependencias y Chromium sí terminó correctamente.
 
 **Orden inmediato de trabajo:**
-1. Diagnosticar el fallo de CI del commit actual y corregirlo sin cambiar reglas aprobadas para acomodar una expectativa incorrecta de prueba.
-2. Volver a ejecutar CI y comprobar el resultado real; si aparece otro fallo, aislarlo y corregirlo en su sistema responsable.
-3. Completar la revisión visual de la tarjeta de Met Atron y de los finales de partida, y validar una partida completa de extremo a extremo. Estos puntos son los pendientes de salida de Etapa 6.
-4. Solo después de cumplir la salida de Etapa 6, iniciar la Etapa 7 con la matriz de pantallas y flujos definida arriba. Reutilizar lo existente; no rehacer navegación, mapa, dados, temas o modales que ya funcionan.
-5. Tras completar Etapa 7, ejecutar Etapa 8 y preparar el HTML offline candidato.
+1. Diagnosticar primero el fallo general de arranque/aislamiento que hace fallar numerosos tests en etapas tempranas. Revisar el primer error real del reporte Playwright, no corregir en masa las aserciones ni modificar reglas para satisfacer tests incorrectos.
+2. Reejecutar por bloques pequeños (smoke/Etapa 1, Etapa 2, Etapa 3, etc.) para evitar que un único workflow largo o una prueba colgada oculte los resultados. Ajustar workers/timeout solo después de identificar si el problema es de entorno, servidor compartido o bloqueo funcional.
+3. Completar la integración real del ciclo de turnos, límites 6/12, preparación del track, objetivos y Met Atron. No declarar Etapa 6 cerrada hasta que una partida de extremo a extremo esté validada.
+4. Implementar la revisión visual de Etapa 7 conforme a los requisitos de la sección 2.5 del Reglamento: contraste, comparación Artesano, narrativa de objetivos, detalle contextual integrado en el mapa, rotación de vista sin mutación lógica, registro copiable, identidad de enemigos y navegación responsive.
+5. Ejecutar regresión completa y preparar el HTML offline candidato solo después de superar los criterios anteriores.
 
 **No se considera autorizado** fusionar la PR, cerrar la Etapa 6 ni empezar una reescritura visual amplia mientras la CI y la validación funcional de extremo a extremo sigan pendientes.
 
@@ -811,3 +813,57 @@ Las etapas posteriores deberán añadir sus propios criterios de integración y 
 La Etapa 7 no comenzará hasta que todos los pendientes funcionales y de integración de la Etapa 6 estén resueltos, las pruebas automatizadas pertinentes pasen y se haya validado el ciclo de juego de extremo a extremo. A la vez, el cierre de Etapa 6 deberá incluir una revisión arquitectónica que confirme que los contratos anteriores permiten incorporar los subsistemas previstos para las etapas siguientes.
 
 Si una futura etapa descubre que una decisión tomada en Etapa 6 impide una integración necesaria, se deberá corregir la arquitectura responsable antes de continuar; no se considerará aceptable rodear el problema con parches aislados.
+
+
+## 12. Sincronización documental, auditoría y pendientes verificables — 2027-01-01
+
+### 12.1. Fuente normativa y control de versiones
+
+- El Reglamento Maestro 2.1 es la única fuente normativa. Este plan 2.1 define secuencia, arquitectura, pruebas y estado de implementación; no puede reinterpretar ni sustituir reglas del Reglamento.
+- Las copias de ambos documentos deben tener el mismo contenido y número de versión en las ramas de trabajo y en la rama propuesta para `main`. No se deben mantener copias divergentes con reglas distintas.
+- La sincronización documental no implica fusionar ramas ni declarar aprobada la implementación. La integración a `main` requiere revisión del PR.
+- El estado de una regla (confirmada, provisionalmente validada o pendiente) y el estado de su implementación (no iniciada, parcial, implementada, probada) deben documentarse por separado.
+
+### 12.2. Ajustes visuales y de interacción obligatorios
+
+Los siguientes elementos son criterios de aceptación de Etapa 7. No se consideran implementados por estar descritos aquí:
+
+1. Contraste legible para textos secundarios, opciones, controles y estados seleccionados, en todos los temas.
+2. Recompensa del Artesano: comparación lado a lado del objeto nuevo y el equipado en la ranura correspondiente, propiedades completas y diferencias correctas; equipar/descartar solo tras elección explícita.
+3. Objetivos: recuperar la descripción narrativa aprobada, jerarquizar progreso/plazo/estado y corregir saltos de línea literales.
+4. Mazmorra: eliminar el visor persistente redundante; integrar el detalle de habitación en el mapa como consulta contextual, sin permitir interacciones remotas.
+5. Rotación de la vista de mapa independiente de la orientación lógica de las habitaciones; conexiones, coordenadas y rutas deben permanecer invariantes. La rotación de una habitación al colocarla es una operación distinta.
+6. Dimensiones uniformes de las habitaciones en la cuadrícula y adaptación responsive.
+7. Transición de combinación a mazmorra controlada por el estado del flujo; no basta con ocultar botones para impedir volver a una fase consumida.
+8. Acción visible para copiar el registro completo de eventos cronológicos.
+9. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle.
+10. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
+
+### 12.3. Estado de pruebas y consistencia
+
+- El workflow Playwright #808 inició 257 pruebas con 2 workers. El trabajo terminó cancelado antes del resumen final; no hay una cifra válida de pruebas aprobadas ni fallidas.
+- En los logs se observan fallos de smoke, Etapas 2 y 3 y pruebas de Etapa 4 iniciadas. No se debe atribuirlos a una única causa hasta inspeccionar el reporte Playwright y reproducir el primer fallo.
+- El primer bloque de fallos aparece antes de los escenarios de Etapa 6. La estabilidad de la ejecución y la carga de la aplicación es prioridad inmediata, antes de sacar conclusiones sobre reglas avanzadas.
+- Existe una contradicción que debe resolverse en código y tests: `#dungeon-room-viewer` es exigido como ausente por la prueba de tablero, mientras el HTML aún contiene el bloque persistente. El Reglamento 2.1 especifica ahora detalle contextual integrado en el mapa.
+- El test de rotación debe comprobar invariancia del grafo lógico, no solo el cambio visual de transformación.
+- Las pruebas de copia de registro deben comparar el texto copiado con el historial completo, no limitarse a comprobar el cambio de etiqueta del botón.
+- Las pruebas del Artesano deben comprobar datos comparados, no solo la presencia de dos tarjetas.
+
+### 12.4. Bloqueos de Etapa 6 que siguen abiertos
+
+1. Orquestar el ciclo completo de cierre de turno, avance del track y preparación del siguiente turno.
+2. Resolver los objetivos al finalizar turnos 6 y 12, limpiar su progreso operativo y conservar solo Completado/Fallado.
+3. Ejecutar los eventos de track en orden y bloquear la tirada mientras haya una preparación o resolución externa pendiente.
+4. Integrar generación/activación de enemigos normales y resolver interrupciones de combate antes de permitir la tirada.
+5. Instanciar y conectar Met Atron en turno 13, con ataque desde su habitación si ya puede atacar, penalizaciones permanentes por objetivos fallidos y condiciones de victoria/derrota.
+6. Verificar Revertir el destino frente a eventos repetibles, hitos ya resueltos, consecuencias persistentes y convocatoria única del Juez.
+7. Añadir una prueba de partida integral de 18 turnos y tres etapas. Las pruebas de subsistemas no la sustituyen.
+
+### 12.5. Criterios para reanudar y cerrar
+
+- Primero se aísla el primer error de la suite y se consigue que los bloques iniciales arranquen de forma reproducible.
+- Después se ejecutan por separado los tests de cada etapa y se registra el resultado real con su commit.
+- Los cambios de reglas requieren actualización del Reglamento y aprobación explícita; los cambios técnicos se documentan en este plan.
+- No se cierra Etapa 6 hasta pasar la integración completa y la regresión de Etapas 0–5.
+- Etapa 7 no se da por terminada hasta validar visual y funcionalmente los diez criterios de 12.2 en escritorio y móvil.
+- No se fusiona PR ni se modifica `main` directamente sin autorización explícita.
