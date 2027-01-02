@@ -138,27 +138,30 @@ async function prepareGreenMovementRoute(page, secondRoomHidden) {
     }
 
     const start = dungeon.getMovementState().position;
-    const firstCandidates = dungeon.getPublicMap()
-      .filter(cell => !cell.revealed)
-      .map(cell => dungeon.getCell(cell.x, cell.y))
-      .filter(cell => cell.card.kind === "interaction" &&
-        dungeon.validOrientations(cell.x, cell.y, start.x, start.y).length > 0);
+    const hiddenCells = dungeon.cells.filter(cell => !cell.revealed && cell.position !== start.position);
+    const connections = dungeon.getGeneratedConnections();
+    const linked = (a, b) => connections.some(([from, to]) =>
+      (from === a.position && to === b.position) || (from === b.position && to === a.position)
+    );
     let route = null;
-    for (const first of firstCandidates) {
-      dungeon.reveal(first.x, first.y, start.x, start.y);
-      const second = dungeon.getPublicMap()
-        .filter(cell => !cell.revealed)
-        .map(cell => dungeon.getCell(cell.x, cell.y))
-        .find(cell => cell.card.kind !== "trap" && cell.card.kind !== "enemy" && cell.card.kind !== "judge" &&
-          dungeon.validOrientations(cell.x, cell.y, first.x, first.y).length > 0);
+    for (const first of hiddenCells) {
+      if (!dungeon.validOrientations(first.x, first.y, start.x, start.y).length) continue;
+      const second = hiddenCells.find(candidate =>
+        candidate.position !== first.position && linked(first, candidate)
+      );
       if (second) {
         route = { first, second };
         break;
       }
     }
-    if (!route) throw new Error("No hay dos habitaciones seguras y conectadas para el recorrido de movimiento.");
+    if (!route) throw new Error("El mapa generado no contiene una ruta de dos habitaciones desde la posición inicial.");
 
+    // Solo se normaliza el tipo de estas dos cartas de prueba; se conservan salidas y orientaciones.
+    route.first.card = { ...route.first.card, kind: "interaction" };
+    route.second.card = { ...route.second.card, kind: "interaction" };
+    dungeon.reveal(route.first.x, route.first.y, start.x, start.y);
     if (!secondRoomHidden) dungeon.reveal(route.second.x, route.second.y, route.first.x, route.first.y);
+
     dev.show("dungeon");
     dev.renderDiceTurn();
     dev.renderDungeonView();
@@ -349,9 +352,12 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
   await startGame(page);
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.equipment.primary = null;
+    turn.character.equipment.secondary = null;
     const position = dev.getDungeon().getMovementState().position.position;
     dev.Enemies.generate(position, "track");
-    dev.getTurn().phase = "actions";
+    turn.phase = "actions";
     dev.show("dungeon");
     dev.renderDungeonView();
   });
@@ -366,6 +372,39 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
   await expect(enemyCard).toHaveAttribute("data-active-enemy-id", enemyId);
   await expect(enemyCard).toContainText(enemyName);
   await expect(enemyCard).toHaveClass(/enemy-token-focus/);
+});
+
+async function expectSameRoomEnemyOpensCombat(page, weaponId, expectedMode) {
+  await startGame(page);
+  const setup = await page.evaluate(({ weaponId, expectedMode }) => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    const position = dev.getDungeon().getMovementState().position.position;
+    turn.character.equipment.primary = weaponId;
+    turn.character.equipment.secondary = null;
+    const enemy = dev.Enemies.generate(position, "track").value;
+    const target = dev.Combat.getTargets().find(candidate => candidate.id === enemy.id);
+    if (!target || !target.modes.includes(expectedMode)) {
+      throw new Error("El enemigo de la misma habitación no quedó dentro del alcance " + expectedMode + ".");
+    }
+    dev.renderDungeonView();
+    return { enemyId: enemy.id, enemyName: enemy.name, modes: target.modes };
+  }, { weaponId, expectedMode });
+
+  const token = page.locator('#dungeon-grid .dungeon-enemy-token[data-enemy-id="' + setup.enemyId + '"]');
+  await expect(token).toHaveClass(/enemy-in-range/);
+  await expect(token).toHaveAttribute("aria-label", "Atacar a " + setup.enemyName);
+  await token.click();
+  await expect(page.locator("#combat-overlay")).toBeVisible();
+  await expect(page.locator("#combat-title")).toHaveText(setup.enemyName);
+}
+
+test("a same-room physical ranged target is illuminated and opens combat when its pawn is tapped", async ({ page }) => {
+  await expectSameRoomEnemyOpensCombat(page, "throwing-dagger", "ranged");
+});
+
+test("a same-room magical target is illuminated and opens combat when its pawn is tapped", async ({ page }) => {
+  await expectSameRoomEnemyOpensCombat(page, "magic-staff", "magic");
 });
 
 test("the activity log offers a complete copy action from settings", async ({ page }) => {
