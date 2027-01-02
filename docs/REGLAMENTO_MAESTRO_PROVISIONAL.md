@@ -2187,6 +2187,26 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 - Arquitectura extensible de enemigos: admitir futuras familias y proveedores de generación para guardianes y élites vinculados a objetivos, sin implementarlos ni generar contenido provisional.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
 
+## 32.1. Iconografía de peones y alcance — especificación visual confirmada
+
+Esta sección define exclusivamente la presentación de la interfaz. No modifica reglas de movimiento, alcance, combate ni selección de objetivos.
+
+- Los peones mantienen sus botones, identificadores, atributos ARIA, eventos, foco y áreas de interacción existentes. El SVG/imagen es contenido visual interno y no debe interceptar eventos de puntero.
+- La silueta de cada icono es negra, con fondo transparente y un contorno fino que sigue su forma.
+- El brillo de alcance se aplica al botón completo, no a la silueta. Se muestra cuando el enemigo puede ser objetivo según la misma consulta de alcance utilizada por el combate. Esto incluye enemigos en la habitación del jugador cuando alguna modalidad equipada permite atacarlos cuerpo a cuerpo.
+- Enemigos normales: contorno y brillo rojos.
+- Juez: contorno y brillo dorados.
+- Jugador: contorno verde; no utiliza el brillo de alcance.
+- Esqueletos: comparten el icono `skeleton`; solo cambia el color del contorno según su variante: Guerrero rojo, Arquero verde, Hechicero azul, Guardián morado y Lancero naranja.
+- Necrófago: `shambling-zombie` — Delapouite — https://game-icons.net/1x1/delapouite/shambling-zombie.html
+- Espectro: `spectre` — Lorc — https://game-icons.net/1x1/lorc/spectre.html
+- Banshee: `floating-ghost` — Delapouite — https://game-icons.net/1x1/delapouite/floating-ghost.html
+- Brujo Corrupto: `oni` — Delapouite — https://game-icons.net/1x1/delapouite/oni.html
+- Juez Met Atron: `grim-reaper` — Lorc — https://game-icons.net/1x1/lorc/grim-reaper.html
+- Jugador: `person` — Delapouite — https://game-icons.net/1x1/delapouite/person.html
+- Icono genérico de reserva para enemigos sin icono específico: `bully-minion` — Delapouite — https://game-icons.net/1x1/delapouite/bully-minion.html
+- Todos los recursos Game-icons anteriores se distribuyen bajo CC BY 3.0 y deben conservar su atribución. Los SVG incorporados al repositorio usan silueta negra y fondo transparente; esta adaptación cromática no cambia la autoría.
+
 ## 33. Regla de mantenimiento del documento
 
 - Este documento es la referencia maestra de diseño para la reconstrucción.
