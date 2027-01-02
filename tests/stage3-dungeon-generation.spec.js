@@ -832,7 +832,7 @@ test("dice roll animation respects reduced-motion preference without delaying th
 });
 
 test("the player token animates from its old room only after a confirmed move", async ({ page }) => {
-  await page.addInitScript(()=>{window.__playerAnimations=[];Element.prototype.animate=function(keyframes,options){window.__playerAnimations.push({className:String(this.className),keyframes,options});return{cancel(){},finish(){},play(){},pause(){}}}});
+  await page.addInitScript(()=>{window.__playerAnimations=[];window.__playerAnimationInstance=null;Element.prototype.animate=function(keyframes,options){const animation={onfinish:null,oncancel:null,cancel(){this.oncancel?.()},finish(){this.onfinish?.()},play(){},pause(){}};window.__playerAnimationInstance=animation;window.__playerAnimations.push({className:String(this.className),keyframes,options});return animation}});
   await page.goto(gameFile);
   await page.getByRole("button",{name:"Continuar"}).click();
   await page.locator('#race-list .race[data-race-id="human"]').click();
@@ -866,6 +866,11 @@ test("the player token animates from its old room only after a confirmed move", 
   expect(animation[0].options.duration).toBe(280);
   expect(animation[0].keyframes[0].transform).not.toBe("translate(0,0)");
   expect(animation[0].keyframes[1].transform).toBe("translate(0,0)");
+  await expect(page.locator("#view-dungeon")).toHaveAttribute("aria-busy","true");
+  expect(await page.locator("#view-dungeon").evaluate(element=>element.inert)).toBe(true);
+  await page.evaluate(()=>window.__playerAnimationInstance.finish());
+  await expect(page.locator("#view-dungeon")).not.toHaveAttribute("aria-busy");
+  expect(await page.locator("#view-dungeon").evaluate(element=>element.inert)).toBe(false);
   await expect(page.locator("#dungeon-grid .current-room .dungeon-player-token")).toBeVisible();
 });
 
