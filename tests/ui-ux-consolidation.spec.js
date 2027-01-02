@@ -5,6 +5,17 @@ import { readFileSync } from "node:fs";
 
 const gameFile = pathToFileURL(resolve(process.cwd(), "prototype/fateweaver.html")).href;
 
+async function startGame(page) {
+  await page.goto(gameFile);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('#race-list .race[data-race-id="human"]').click();
+  await page.getByRole("button", { name: "Confirmar raza" }).click();
+  await page.locator("#pick-primary").selectOption({ index: 1 });
+  await page.locator("#pick-secondary").selectOption("light-shield");
+  await page.getByRole("button", { name: "Confirmar selección" }).click();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+}
+
 test("configuration contains appearance and the game log without loose header controls", async ({ page }) => {
   await page.goto(gameFile);
   await page.locator("#theme-toggle").click();
@@ -35,22 +46,16 @@ test("global navigation and dungeon-section controls have distinct shapes", asyn
 });
 
 test("inactive dice show a cross while exhausted dice do not", async ({ page }) => {
-  await page.goto(gameFile);
-  const pseudo = await page.evaluate(() => {
-    const inactive = document.createElement("button");
-    inactive.className = "die-card red inactive";
-    const exhausted = document.createElement("button");
-    exhausted.className = "die-card red exhausted";
-    document.body.append(inactive, exhausted);
-    const result = {
-      inactive: getComputedStyle(inactive, "::after").content,
-      exhausted: getComputedStyle(exhausted, "::after").content
-    };
-    inactive.remove(); exhausted.remove();
-    return result;
+  await startGame(page);
+  await page.evaluate(() => {
+    const turn = window.FateweaverDev.getTurn();
+    turn.phase = "actions";
+    turn.dice[0].status = "inactive";
+    turn.dice[1].status = "exhausted";
+    window.FateweaverDev.renderDiceTurn();
   });
-  expect(pseudo.inactive).toContain("✕");
-  expect(pseudo.exhausted).toBe("none");
+  await expect(page.locator("#dice-pool .die-card.inactive .die-inactive-cross")).toHaveText("✕");
+  await expect(page.locator("#dice-pool .die-card.exhausted .die-inactive-cross")).toHaveCount(0);
 });
 
 test("movement uses integrated visual dice controls rather than a native select", async ({ page }) => {
