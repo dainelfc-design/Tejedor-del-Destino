@@ -3132,7 +3132,7 @@ function renderDungeonTrapResolution(){
  }else if(pendingTrapActivation.status==="defeat"){
   message.textContent=pendingTrapActivation.resultMessage;
  }
- if(wasHidden)(panel.querySelector("button:not(:disabled)")||panel).focus();
+ if(wasHidden||!panel.contains(document.activeElement))(panel.querySelector("button:not(:disabled)")||panel).focus();
 }
 function renderDungeonStatusBar(){
  const bar=document.getElementById("dungeon-status-bar");
