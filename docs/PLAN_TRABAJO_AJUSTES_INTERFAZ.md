@@ -295,3 +295,10 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - El renderizador consulta la topología física generada: una habitación revelada puede mostrar la abertura de su lado frente a un vecino oculto; la habitación oculta no muestra puertas. No se dibujan puertas en vistas provisionales ni conexiones que no sean físicas.
 - Se conserva el degradado radial interior, los cinco temas, la cuadrícula lógica 4 × 4, la rotación de vista y todos los controles existentes.
 - La validación se agrupará después de completar los ajustes y las pruebas; todavía no se declara aprobada.
+
+
+### Ajuste de pruebas de conexiones — 2027-01-02
+
+- La auditoría estática de la suite encontró una prueba histórica de Etapa 3 que verificaba los corredores gráficos anteriores. Se actualizó para verificar puertas reales en ambos lados de una conexión cuando las dos habitaciones están reveladas y ausencia de puertas en habitaciones ocultas.
+- Se amplió la regresión visual de Etapa 7 para comprobar que las aberturas quedan alineadas cuando se revela la habitación vecina.
+- CI #1026 se inició con el primer commit visual; la corrección de estas expectativas se agrupa en el siguiente commit y deberá validarse con una ejecución completa posterior.

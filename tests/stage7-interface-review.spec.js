@@ -666,4 +666,25 @@ test("shared masonry walls use narrow doors confined to the wall and never revea
   expect(geometry.confined).toBe(true);
   expect(geometry.adjacent).toBe(true);
   expect(geometry.pointerEvents).toBe("none");
+
+  await page.evaluate(({firstPosition,secondPosition})=>{
+    const dev=window.FateweaverDev,dungeon=dev.getDungeon();
+    const first=dungeon.cells.find(cell=>cell.position===firstPosition);
+    const second=dungeon.cells.find(cell=>cell.position===secondPosition);
+    dungeon.reveal(second.x,second.y,first.x,first.y);
+    dev.renderDungeonView();
+  },route);
+  const opposite=({n:"s",e:"w",s:"n",w:"e"})[route.side.toLowerCase()];
+  const secondDoor=hidden.locator(".room-door-"+opposite);
+  await expect(door).toHaveCount(1);
+  await expect(secondDoor).toHaveCount(1);
+  const aligned=await page.evaluate(({firstPosition,secondPosition,side,opposite})=>{
+    const grid=document.querySelector("#dungeon-grid");
+    const first=grid.querySelector('[data-position="'+firstPosition+'"] .room-door-'+side.toLowerCase()).getBoundingClientRect();
+    const second=grid.querySelector('[data-position="'+secondPosition+'"] .room-door-'+opposite).getBoundingClientRect();
+    return side==="N"||side==="S"
+      ? Math.abs(first.left-second.left)<0.5&&Math.abs(first.width-second.width)<0.5
+      : Math.abs(first.top-second.top)<0.5&&Math.abs(first.height-second.height)<0.5;
+  },{...route,opposite});
+  expect(aligned).toBe(true);
 });

@@ -567,22 +567,26 @@ test("dungeon corridors render only reciprocal revealed connections and highligh
     dungeon.reveal(target.x,target.y,source.x,source.y);
     window.FateweaverDev.show("dungeon");
     const connections=dungeon.getConnections().map(pair=>pair.slice().sort((a,b)=>a-b).join(":"));
-    const rendered=[...document.querySelectorAll("#dungeon-grid .dungeon-corridor")];
-    const valid=rendered.every(corridor=>{
-      const position=Number(corridor.closest(".dungeon-room").dataset.position);
-      const side=corridor.classList.contains("e")?"E":corridor.classList.contains("w")?"W":corridor.classList.contains("n")?"N":"S";
-      const cell=dungeon.getPublicMap().find(item=>item.position===position);
+    const rendered=[...document.querySelectorAll("#dungeon-grid .room-door")];
+    const map=dungeon.getPublicMap();
+    const valid=rendered.every(door=>{
+      const room=door.closest(".dungeon-room"),position=Number(room.dataset.position);
+      const side=["N","E","S","W"].find(key=>door.classList.contains("room-door-"+key.toLowerCase()));
+      const cell=map.find(item=>item.position===position);
       const delta={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[side];
-      const neighbor=dungeon.getPublicMap().find(item=>item.x===cell.x+delta[0]&&item.y===cell.y+delta[1]);
-      return neighbor&&connections.includes([position,neighbor.position].sort((a,b)=>a-b).join(":"));
+      const neighbor=map.find(item=>item.x===cell.x+delta[0]&&item.y===cell.y+delta[1]);
+      return Boolean(side&&cell?.revealed&&neighbor?.revealed&&connections.includes([position,neighbor.position].sort((a,b)=>a-b).join(":")));
     });
-    return {connections,renderedCount:rendered.length,valid,activeCount:rendered.filter(node=>node.classList.contains("is-active")).length,hiddenCorridors:document.querySelectorAll("#dungeon-grid .hidden-room .dungeon-corridor").length};
+    const sourceDoors=rendered.filter(door=>Number(door.closest(".dungeon-room").dataset.position)===source.position).length;
+    const targetDoors=rendered.filter(door=>Number(door.closest(".dungeon-room").dataset.position)===target.position).length;
+    return {connections,renderedCount:rendered.length,valid,sourceDoors,targetDoors,hiddenDoors:document.querySelectorAll("#dungeon-grid .hidden-room .room-door").length};
   });
   expect(result.connections).toHaveLength(1);
   expect(result.renderedCount).toBe(2);
   expect(result.valid).toBe(true);
-  expect(result.activeCount).toBe(2);
-  expect(result.hiddenCorridors).toBe(0);
+  expect(result.sourceDoors).toBe(1);
+  expect(result.targetDoors).toBe(1);
+  expect(result.hiddenDoors).toBe(0);
 });
 
 test("only unrevealed rooms reachable through a reciprocal connection from the player receive a bright discoverable border", async ({ page }) => {

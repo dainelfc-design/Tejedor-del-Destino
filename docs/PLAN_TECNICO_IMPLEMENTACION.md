@@ -1114,4 +1114,6 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 **Pruebas que deben validar esta implementación:** contacto de muros y ausencia de gap, tamaño proporcional de puerta, confinamiento al espesor del muro, alineación entre habitaciones reveladas, puerta solo en el lado revelado frente a un vecino oculto, ausencia de puertas en habitaciones ocultas, preservación de paletas/degradados, rotación, accesibilidad y ausencia de dependencias externas.
 
-**Estado:** cambios de código y pruebas preparados para una única ejecución CI agrupada. No se declara validada la presentación hasta que esa ejecución finalice satisfactoriamente y se inspeccionen los artefactos visuales en escritorio y móvil.
+**Ajuste de regresión durante la validación:** la ejecución CI #1026 detectó una prueba de Etapa 3 que todavía esperaba los antiguos corredores. Se sustituyeron esas aserciones por comprobaciones de puertas en ambos extremos de una conexión revelada. También se amplió la prueba de Etapa 7 para comprobar la alineación de las dos aberturas al revelar ambas habitaciones.
+
+**Estado:** CI #1026 sigue en curso mientras se documenta esta actualización. La corrección de la prueba de Etapa 3 requiere una nueva ejecución completa después de que termine la actual; no se declara validada la presentación hasta obtener una CI satisfactoria e inspeccionar los artefactos visuales en escritorio y móvil.
