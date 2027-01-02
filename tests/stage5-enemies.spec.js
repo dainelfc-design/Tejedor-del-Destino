@@ -34,7 +34,7 @@ async function placeCurrentRoom(page, roomId) {
     const current = dungeon.getMovementState().position;
     const cell = dungeon.cells.find(candidate => candidate.position !== current.position);
     cell.card = window.FateweaverDungeon.rooms.find(room => room.id === id);
-    if (!cell.revealed) dungeon.revealRemote(cell.position, 0);
+    if (!cell.revealed) dungeon.revealRemote(cell.position);
     dungeon.teleportTo(cell.position);
     dev.renderDungeonView();
     return cell.position;
@@ -208,6 +208,8 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
       dungeon.validOrientations(cell.x, cell.y, player.x, player.y).length > 0);
     if (!target) throw new Error("No hay una habitación oculta adyacente válida.");
     target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
+    const dx=target.x-player.x,dy=target.y-player.y,side=dx===1?"E":dx===-1?"W":dy===1?"S":"N",opposite={N:"S",E:"W",S:"N",W:"E"}[side];
+    target.rotation=[0,90,180,270].find(rotation=>dungeon.openingsAt(target.card,rotation).includes(opposite));
     dev.renderDungeonView();
     return target.position;
   });
@@ -216,8 +218,7 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
   await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").nth(1).click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
-  await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
   await expect(page.getByRole("dialog", { name: "Seleccionar enemigo" })).toBeVisible();
   const result = await page.evaluate(position => ({
     hp: window.FateweaverDev.getTurn().character.hp,
