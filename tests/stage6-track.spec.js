@@ -1156,6 +1156,36 @@ test("predecessor objective fails at its deadline when the tribute was not offer
   expect(result).toEqual({ completed: false, penaltyApplied: true, check: false, penalties: 1, cleared: null });
 });
 
+test("objective II resolution requires the enemy, trap, and predecessor-respect milestones", async ({ page }) => {
+  await loadGame(page);
+  const result = await page.evaluate(() => {
+    const track = window.FateweaverDev.Track;
+    const cases = [
+      { enemyDefeated: false, trapDisabled: true, respectsPaid: true },
+      { enemyDefeated: true, trapDisabled: false, respectsPaid: true },
+      { enemyDefeated: true, trapDisabled: true, respectsPaid: false }
+    ];
+    return cases.map(milestones => {
+      const state = track.createState({ objectiveIds: [2, 1], random: () => 0.9 });
+      state.objectiveAssignments = { stage1: 2, stage2: 1 };
+      state.currentTurn = 6;
+      Object.assign(state.objectiveProgress.stage1, milestones);
+      const resolution = track.resolveStageObjective(state, 1, { xp: 0 });
+      return {
+        completed: resolution.value?.completed,
+        penaltyApplied: resolution.value?.penaltyApplied,
+        judgePenaltyCount: state.judgePenaltyCount,
+        progressCleared: state.objectiveProgress.stage1 === null
+      };
+    });
+  });
+  expect(result).toEqual([
+    { completed: false, penaltyApplied: true, judgePenaltyCount: 1, progressCleared: true },
+    { completed: false, penaltyApplied: true, judgePenaltyCount: 1, progressCleared: true },
+    { completed: false, penaltyApplied: true, judgePenaltyCount: 1, progressCleared: true }
+  ]);
+});
+
 test("stage two objective resolution uses its assigned catalog entry and preserves the historical result", async ({ page }) => {
   await loadGame(page);
   const result = await page.evaluate(() => {

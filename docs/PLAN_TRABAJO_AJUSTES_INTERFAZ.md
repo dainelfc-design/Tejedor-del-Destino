@@ -175,3 +175,11 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - La lógica de movimiento ya consulta los puntos acumulados antes de gastar un dado. Se añade cobertura de interfaz para dos rutas: desplazarse a una habitación revelada y revelar/entrar en una habitación oculta. En ambas se confirma que el botón funciona sin seleccionar dado, se consume exactamente un punto y los estados de los dados permanecen intactos.
 - **Estado:** cambios de interfaz y pruebas implementados; pendientes de la ronda Playwright agrupada y revisión de resultados. La CI #965 (commit `926487b93591927a341118fd42d28da99794182e`) terminó con éxito antes de este bloque; no valida los cambios nuevos.
 - No se cambió el Reglamento Maestro ni se añadieron reglas. Etapas 6 y 7 permanecen abiertas hasta completar sus criterios de integración y revisión visual.
+
+
+## Inicio de revisión conjunta de Etapas 6 y 7 — 2027-01-02
+
+- Se corrigió la precondición de las dos pruebas de movimiento: ahora gastan un dado verde desde la interfaz y comprueban el uso del punto restante para una segunda habitación, revelada u oculta. No se ha ejecutado la nueva prueba.
+- La revisión estática detectó que el resolutor del Objetivo II comprobaba solo el hito de respetos, aunque el Reglamento exige también enemigo derrotado y trampa desactivada. Se reforzó esa condición y se añadió cobertura de regresión.
+- La revisión visual final de la barra sticky y del contraste en todas las paletas continúa pendiente. La suite automatizada y la captura de pantalla no sustituyen esa comprobación.
+- No se ha iniciado la ronda agrupada; Etapas 6 y 7 siguen abiertas.

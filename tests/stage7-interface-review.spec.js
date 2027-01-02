@@ -120,68 +120,126 @@ test("appearance settings expose all five color palettes under the Apariencia se
   await expect(page.locator("#event-log-panel")).toBeVisible();
 });
 
-test("accumulated movement points move through a revealed room without spending a die", async ({ page }) => {
+async function prepareGreenMovementRoute(page, secondRoomHidden) {
   await startGame(page);
-  const setup = await page.evaluate(() => {
-    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), turn = dev.getTurn();
+  return page.evaluate(secondRoomHidden => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const turn = dev.getTurn();
     turn.phase = "actions";
     turn.dice.forEach(die => { die.status = "available"; });
+    const greenDie = turn.dice.find(die => die.color === "green");
+    if (!greenDie) throw new Error("El turno no contiene un dado verde para probar el movimiento.");
+    if (turn.character.equipment?.armor === "warrior-chest" || turn.character.equipment?.armor === "scale-armor") {
+      throw new Error("El fixture necesita una armadura que no reduzca el movimiento verde.");
+    }
+    if (turn.character.journeyMovementBonus) {
+      throw new Error("El fixture no debe incluir una bonificación adicional de movimiento.");
+    }
+
     const start = dungeon.getMovementState().position;
-    const target = dungeon.getPublicMap().filter(cell => !cell.revealed)
+    const firstCandidates = dungeon.getPublicMap()
+      .filter(cell => !cell.revealed)
       .map(cell => dungeon.getCell(cell.x, cell.y))
-      .find(cell => cell.card.kind === "interaction" && dungeon.validOrientations(cell.x, cell.y, start.x, start.y).length);
-    if (!target) throw new Error("No hay una habitación de interacción conectada para el fixture.");
-    dungeon.reveal(target.x, target.y, start.x, start.y);
-    dungeon.addMovementPoints(2);
+      .filter(cell => cell.card.kind === "interaction" &&
+        dungeon.validOrientations(cell.x, cell.y, start.x, start.y).length > 0);
+    let route = null;
+    for (const first of firstCandidates) {
+      dungeon.reveal(first.x, first.y, start.x, start.y);
+      const second = dungeon.getPublicMap()
+        .filter(cell => !cell.revealed)
+        .map(cell => dungeon.getCell(cell.x, cell.y))
+        .find(cell => cell.card.kind !== "trap" && cell.card.kind !== "enemy" && cell.card.kind !== "judge" &&
+          dungeon.validOrientations(cell.x, cell.y, first.x, first.y).length > 0);
+      if (second) {
+        route = { first, second };
+        break;
+      }
+    }
+    if (!route) throw new Error("No hay dos habitaciones seguras y conectadas para el recorrido de movimiento.");
+
+    if (!secondRoomHidden) dungeon.reveal(route.second.x, route.second.y, route.first.x, route.first.y);
     dev.show("dungeon");
     dev.renderDiceTurn();
     dev.renderDungeonView();
-    return {position: target.position, dice: turn.dice.map(die => ({id: die.id, status: die.status}))};
-  });
-  await page.locator('#dungeon-grid [data-position="' + setup.position + '"]').click();
+    return {
+      firstPosition: route.first.position,
+      secondPosition: route.second.position,
+      greenDieId: greenDie.id,
+      diceBefore: turn.dice.map(die => ({ id: die.id, color: die.color, status: die.status }))
+    };
+  }, secondRoomHidden);
+}
+
+test("a green movement die carries its remaining point through a second revealed room", async ({ page }) => {
+  const setup = await prepareGreenMovementRoute(page, false);
+
+  await page.locator('#dungeon-grid [data-position="' + setup.firstPosition + '"]').click();
+  await page.locator("#dungeon-movement-die-options .die-choice-button.green").first().click();
+  await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
+  await page.locator("#dungeon-start-movement").click();
+
+  const afterFirstMove = await page.evaluate(() => ({
+    movement: window.FateweaverDev.getDungeon().getMovementState(),
+    dice: window.FateweaverDev.getTurn().dice.map(die => ({ id: die.id, color: die.color, status: die.status }))
+  }));
+  expect(afterFirstMove.movement.position.position).toBe(setup.firstPosition);
+  expect(afterFirstMove.movement.movementPoints).toBe(1);
+  expect(afterFirstMove.dice.find(die => die.id === setup.greenDieId).status).not.toBe("available");
+  expect(afterFirstMove.dice.filter(die => die.id !== setup.greenDieId)).toEqual(
+    setup.diceBefore.filter(die => die.id !== setup.greenDieId)
+  );
+
+  await page.locator('#dungeon-grid [data-position="' + setup.secondPosition + '"]').click();
   await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
   await expect(page.locator("#dungeon-movement-die-options .die-choice-button.selected")).toHaveCount(0);
   await page.locator("#dungeon-start-movement").click();
-  const after = await page.evaluate(() => ({
+
+  const afterSecondMove = await page.evaluate(() => ({
     movement: window.FateweaverDev.getDungeon().getMovementState(),
-    dice: window.FateweaverDev.getTurn().dice.map(die => ({id: die.id, status: die.status}))
+    dice: window.FateweaverDev.getTurn().dice.map(die => ({ id: die.id, color: die.color, status: die.status }))
   }));
-  expect(after.movement.movementPoints).toBe(1);
-  expect(after.movement.position.position).toBe(setup.position);
-  expect(after.dice).toEqual(setup.dice);
+  expect(afterSecondMove.movement.position.position).toBe(setup.secondPosition);
+  expect(afterSecondMove.movement.movementPoints).toBe(0);
+  expect(afterSecondMove.dice).toEqual(afterFirstMove.dice);
 });
 
-test("accumulated movement points reveal and enter a hidden room without spending a die", async ({ page }) => {
-  await startGame(page);
-  const setup = await page.evaluate(() => {
-    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), turn = dev.getTurn();
-    turn.phase = "actions";
-    turn.dice.forEach(die => { die.status = "available"; });
-    const start = dungeon.getMovementState().position;
-    const target = dungeon.getPublicMap().filter(cell => !cell.revealed)
-      .map(cell => dungeon.getCell(cell.x, cell.y))
-      .find(cell => cell.card.kind === "interaction" && dungeon.validOrientations(cell.x, cell.y, start.x, start.y).length);
-    if (!target) throw new Error("No hay una habitación de interacción conectada para el fixture.");
-    dungeon.addMovementPoints(2);
-    dev.show("dungeon");
-    dev.renderDiceTurn();
-    dev.renderDungeonView();
-    return {position: target.position, dice: turn.dice.map(die => ({id: die.id, status: die.status}))};
-  });
-  await page.locator('#dungeon-grid [data-position="' + setup.position + '"]').click();
-  await page.getByRole("button", {name: "Moverse", exact: true}).click();
+test("a green movement die uses its remaining point to reveal and enter a hidden second room", async ({ page }) => {
+  const setup = await prepareGreenMovementRoute(page, true);
+
+  await page.locator('#dungeon-grid [data-position="' + setup.firstPosition + '"]').click();
+  await page.locator("#dungeon-movement-die-options .die-choice-button.green").first().click();
+  await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
+  await page.locator("#dungeon-start-movement").click();
+
+  const afterFirstMove = await page.evaluate(() => ({
+    movement: window.FateweaverDev.getDungeon().getMovementState(),
+    dice: window.FateweaverDev.getTurn().dice.map(die => ({ id: die.id, color: die.color, status: die.status }))
+  }));
+  expect(afterFirstMove.movement.position.position).toBe(setup.firstPosition);
+  expect(afterFirstMove.movement.movementPoints).toBe(1);
+  expect(afterFirstMove.dice.find(die => die.id === setup.greenDieId).status).not.toBe("available");
+  expect(afterFirstMove.dice.filter(die => die.id !== setup.greenDieId)).toEqual(
+    setup.diceBefore.filter(die => die.id !== setup.greenDieId)
+  );
+
+  await page.locator('#dungeon-grid [data-position="' + setup.secondPosition + '"]').click();
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
   await expect(page.locator("#dungeon-movement-die-options .die-choice-button.selected")).toHaveCount(0);
   await page.locator("#dungeon-start-movement").click();
-  const after = await page.evaluate(() => ({
+
+  const afterSecondMove = await page.evaluate(() => ({
     movement: window.FateweaverDev.getDungeon().getMovementState(),
-    current: window.FateweaverDev.getDungeon().getPublicMap().find(cell => cell.position === window.FateweaverDev.getDungeon().getMovementState().position.position),
-    dice: window.FateweaverDev.getTurn().dice.map(die => ({id: die.id, status: die.status}))
+    current: window.FateweaverDev.getDungeon().getPublicMap().find(
+      cell => cell.position === window.FateweaverDev.getDungeon().getMovementState().position.position
+    ),
+    dice: window.FateweaverDev.getTurn().dice.map(die => ({ id: die.id, color: die.color, status: die.status }))
   }));
-  expect(after.movement.movementPoints).toBe(1);
-  expect(after.movement.position.position).toBe(setup.position);
-  expect(after.current.revealed).toBe(true);
-  expect(after.dice).toEqual(setup.dice);
+  expect(afterSecondMove.movement.position.position).toBe(setup.secondPosition);
+  expect(afterSecondMove.movement.movementPoints).toBe(0);
+  expect(afterSecondMove.current.revealed).toBe(true);
+  expect(afterSecondMove.dice).toEqual(afterFirstMove.dice);
 });
 
 test("Artesano reward inspection shows the new piece and equipped piece before the choice", async ({ page }) => {

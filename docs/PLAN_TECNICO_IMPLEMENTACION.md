@@ -1050,6 +1050,31 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 ### 12.21. Cobertura de Apariencia y prioridad de movimiento — 2027-01-02
 
 - **Configuración/Apariencia:** se conserva el encabezado Apariencia y se agrupan explícitamente debajo las cinco paletas; Registro de partida sigue en Herramientas de partida.
-- **Movimiento:** el flujo existente consume primero `movementPoints` y solo llama a `spendMovementDie()` cuando no queda ningún punto. Se incorporan pruebas de regresión para destino revelado y para descubrir/entrar en destino oculto. Las pruebas verifican confirmación sin dado seleccionado, decremento de un punto y conservación de todos los estados de dados.
-- **CI previa:** #965 sobre `926487b93591927a341118fd42d28da99794182e` terminó en `success`. No corresponde a este bloque y no se considera evidencia de sus nuevas pruebas.
-- **Estado:** cambios preparados para validación agrupada; la prueba integral de partida de 18 turnos/tres etapas y la inspección visual final siguen pendientes. No se cierra Etapa 6 ni Etapa 7.
+- **Movimiento:** se sustituyeron las pruebas artificiales que llamaban directamente a `addMovementPoints(2)`. Las nuevas pruebas gastan un dado verde desde la interfaz, recorren una primera habitación y verifican que el punto restante permite entrar en una segunda habitación revelada o revelar/entrar en una oculta, sin gastar otro dado.
+- **CI previa:** #969 sobre `ec05dc97c8180bdf429ffc7da626fe5ca4cac392` terminó con éxito, pero no contiene las correcciones descritas en esta actualización.
+- **Estado:** pruebas corregidas y pendientes de ejecución; no se declara validado el movimiento ni se cierran Etapas 6 o 7.
+
+
+### 12.22. Inicio de auditoría estática conjunta de Etapas 6 y 7 — 2027-01-02
+
+**Alcance y estado:** revisión estática en curso sobre `prototype/fateweaver.html`, las suites `stage6-*` y `stage7-*), `ui-ux-consolidation.spec.js` y el Reglamento Maestro. No se ha iniciado una nueva ronda de pruebas.
+
+**Etapa 6 — hallazgos iniciales**
+1. `TurnFlow.advance()` se conecta al cierre real del turno, exige fase `ended`, comprueba la sincronización entre turno real y track, resuelve objetivos en los límites 6/12, crea el siguiente turno y después ejecuta `TurnFlow.prepare()`. La preparación mantiene pasos completados y bloquea la tirada hasta resolver eventos; esta ruta tiene cobertura de dominio, pero aún falta una partida completa ejecutada mediante la interfaz.
+2. `Track.preparationSteps()` separa el evento del marcador visible del contador real, convoca al Juez en el turno real 13 y programa su activación desde el turno real posterior. La regresión existente cubre retrocesos y evita una segunda activación del Juez en el mismo turno real; queda revisar todos los caminos de interrupción y la ejecución integral.
+3. **Objetivo II — El destino roto:** el Reglamento exige tres hitos: enemigo derrotado, trampa desactivada y respetos rendidos. La interfaz y `recordPredecessorRespects()` ya exigen los dos primeros antes de permitir el tercero, pero el resolutor de etapa comprobaba solo `respectsPaid`. Se refuerza el resolutor para comprobar explícitamente los tres hitos y se añade una regresión para cada condición incompleta. No se modifica la regla aprobada.
+4. Los objetivos III y IV tienen operaciones que exigen los tres ecos antes de entregarlos y cinco habitaciones distintas antes de completar el recorrido. Su resolución de etapa usa los indicadores terminales; falta revisar el recorrido completo desde cada interacción hasta el resultado histórico, la recompensa y la limpieza del estado.
+5. Met Atron dispone de definición extensible, instancia única, convocatoria, activación, penalizaciones acumulativas y finales. La suite prueba componentes de ese ciclo; la secuencia real de turnos, combate y final todavía no está validada de extremo a extremo.
+
+**Etapa 7 — cobertura inicial frente a criterios 12.2**
+- Hay pruebas para comparación de equipo del Artesano, narrativa/progreso de objetivos, tablero central, selección y confirmación de movimiento, ocultación de salas, gradientes, dimensiones y desplazamiento móvil, rotación lógica independiente, transición a Mazmorra, registro, selección de enemigos, accesibilidad contextual y barra de estado.
+- La cobertura no demuestra por sí sola todos los criterios visuales: no se ha identificado una aserción específica de contraste de texto para cada paleta; la prueba de comparación del Artesano comprueba la presentación pero no sustituye la inspección completa de todos los estados de elección/equipamiento; y la revisión final de viewport real, incluida la barra sticky durante desplazamiento, sigue pendiente.
+- La selección sincronizada de enemigos y la legalidad de objetivos de combate deben verificarse por separado: localizar una instancia en el tablero no demuestra por sí solo que todas las modalidades de alcance y línea de visión se apliquen correctamente.
+
+**Pendientes antes de la ronda agrupada**
+- Completar trazabilidad de cada regla de Etapas 6 y 7 hacia dominio, interfaz y pruebas, incluyendo interrupciones de trampas, combate, recompensas, objetivos, Revertir el destino y estados finales.
+- Inspeccionar accesibilidad, foco, navegación y contraste en escritorio y móvil.
+- Corregir los defectos confirmados sin cambiar el Reglamento y agrupar las actualizaciones documentales con el código.
+- Solo después ejecutar una ronda agrupada de suites por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas; incorporar turnos 19/20 cuando corresponda el Fragmento del Tiempo.
+
+**Estado:** auditoría iniciada; Etapa 6 y Etapa 7 permanecen abiertas. La CI #969 no valida los cambios de este bloque. No fusionar PR #1 ni modificar `main`.
