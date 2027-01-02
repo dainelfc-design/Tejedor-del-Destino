@@ -2207,6 +2207,76 @@ Esta sección define exclusivamente la presentación de la interfaz. No modifica
 - Icono genérico de reserva para enemigos sin icono específico: `bully-minion` — Delapouite — https://game-icons.net/1x1/delapouite/bully-minion.html
 - Todos los recursos Game-icons anteriores se distribuyen bajo CC BY 3.0 y deben conservar su atribución. Los SVG incorporados al repositorio usan silueta negra y fondo transparente; esta adaptación cromática no cambia la autoría.
 
+## 32.2. Catálogo iconográfico de habitaciones, interacciones, navegación y fragmentos
+
+**ESPECIFICACIÓN VISUAL CONFIRMADA.** Esta sección completa la asignación de iconos de los elementos de interfaz y contenido que deben tener representación gráfica. No añade reglas mecánicas ni altera el comportamiento de habitaciones, trampas, interacciones o fragmentos.
+
+Todos los recursos indicados proceden de Game-icons y se distribuyen bajo licencia **CC BY 3.0**. Se debe conservar el nombre del icono, su autoría y el enlace de atribución. Los recursos deben estar integrados directamente en el HTML como SVG inline o como datos SVG embebidos; no se permiten rutas a archivos externos, CDN ni peticiones de red para mostrar iconos. La aplicación debe conservar su presentación iconográfica sin conexión.
+
+### Habitaciones de trampa
+
+- Icono genérico visible en la habitación: `wolf-trap` — Lorc — https://game-icons.net/1x1/lorc/wolf-trap.html
+- Icono específico dentro de la ventana de resolución de la prueba:
+  - Dardos: `striking-arrows` — Lorc — https://game-icons.net/1x1/lorc/striking-arrows.html
+  - Bola de Fuego: `plasma-bolt` — Lorc — https://game-icons.net/1x1/lorc/plasma-bolt.html
+  - Derrumbe: `stone-pile` — Delapouite — https://game-icons.net/1x1/delapouite/stone-pile.html
+  - Foso de Púas: `stakes-fence` — Delapouite — https://game-icons.net/1x1/delapouite/stakes-fence.html
+  - Inestabilidad del destino: `star-skull` — Lorc — https://game-icons.net/1x1/lorc/star-skull.html
+  - Cámara de la Roca Rodante: `stone-sphere` — Lorc — https://game-icons.net/1x1/lorc/stone-sphere.html
+
+### Habitaciones de enemigos y Cámara del Juez
+
+- Al revelar una habitación de enemigos, durante la animación inicial de aparición/generación se muestra parpadeando `pumpkin-mask` — Lorc — https://game-icons.net/1x1/lorc/pumpkin-mask.html
+- Tras finalizar esa presentación inicial, el icono de la habitación cambia al de la interacción Buscar: `open-chest` — Skoll — https://game-icons.net/1x1/skoll/open-chest.html
+- Cámara del Juez: `crowned-skull` — Lorc — https://game-icons.net/1x1/lorc/crowned-skull.html
+
+### Interacciones de habitaciones
+
+Cada interacción utiliza el icono asignado a continuación. Convertidor de Destino y Forzar el Destino son interacciones distintas y sus iconos no deben intercambiarse.
+
+- Buscar: `open-chest` — Skoll — https://game-icons.net/1x1/skoll/open-chest.html
+- Teletransportación: `magic-gate` — Lorc — https://game-icons.net/1x1/lorc/magic-gate.html
+- Fuente de Curación: `health-potion` — Delapouite — https://game-icons.net/1x1/delapouite/health-potion.html
+- Previsión Lejana: `spyglass` — Lorc — https://game-icons.net/1x1/lorc/spyglass.html
+- Destino Mortal: `thunder-struck` — Lorc — https://game-icons.net/1x1/lorc/thunder-struck.html
+- Convertidor de Destino: `dice-fire` — Delapouite — https://game-icons.net/1x1/delapouite/dice-fire.html
+- Revertir el Destino: `duration` — Delapouite — https://game-icons.net/1x1/delapouite/duration.html
+- Forzar el Destino: `anvil-impact` — Lorc — https://game-icons.net/1x1/lorc/anvil-impact.html
+
+### Reverso de habitaciones ocultas y navegación principal
+
+- Reverso de habitaciones ocultas: `doorway` — Lorc — https://game-icons.net/1x1/lorc/doorway.html. El reverso conserva el diseño gris sólido previamente establecido; añadir el símbolo no autoriza a reintroducir degradados ni texturas.
+- Registro: `stabbed-note` — Delapouite — https://game-icons.net/1x1/delapouite/stabbed-note.html
+- Apariencia: `palette` — Delapouite — https://game-icons.net/1x1/delapouite/palette.html
+- Pestaña Mazmorra: `doorway` — Lorc — https://game-icons.net/1x1/lorc/doorway.html
+- Pestaña Personaje: `strong` — Lorc — https://game-icons.net/1x1/lorc/strong.html
+- Pestaña Objetivos: `hazard-sign` — Lorc — https://game-icons.net/1x1/lorc/hazard-sign.html
+- Pestaña Ayuda: `info` — Delapouite — https://game-icons.net/1x1/delapouite/info.html
+
+### Fragmentos de destino
+
+- Todos los fragmentos utilizan el mismo icono: `rune-stone` — Lorc — https://game-icons.net/1x1/lorc/rune-stone.html
+- La identidad de cada fragmento se diferencia mediante el color, no mediante un icono distinto:
+  1. Fragmento del Caminante: verde.
+  2. Fragmento del Devorador: dorado.
+  3. Fragmento del Herrero: gris.
+  4. Fragmento del Vampiro: rojo oscuro.
+  5. Fragmento del Inmortal: blanco azulado claro.
+  6. Fragmento del Tiempo: azul cielo claro.
+  7. Fragmento de la Vida: rojo.
+  8. Fragmento del Explorador: verde oscuro.
+  9. Fragmento del Berserker: naranja.
+  10. Fragmento del Tejedor: plateado.
+  11. Fragmento del Maestro de armas: morado.
+- Las tonalidades próximas deben ser suficientemente distintas en pantalla: Caminante/Explorador, Herrero/Tejedor y Vampiro/Vida.
+
+### Reglas técnicas de integración offline
+
+- Los iconos deben estar integrados en el HTML como SVG inline o SVG embebidos en datos locales. No deben depender de archivos SVG externos, rutas relativas, servidores de imágenes, CDN ni conexiones de red.
+- La atribución CC BY 3.0 debe mantenerse en la documentación/créditos de la aplicación aunque el recurso esté embebido.
+- La adaptación de color, tamaño, contorno o tratamiento visual no debe alterar la correspondencia semántica del icono ni su autoría.
+- Los iconos son elementos visuales: no deben interceptar eventos, cambiar áreas clicables ni sustituir botones o controles accesibles.
+
 ## 33. Regla de mantenimiento del documento
 
 - Este documento es la referencia maestra de diseño para la reconstrucción.
