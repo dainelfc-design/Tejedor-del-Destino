@@ -401,7 +401,7 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
     return {id:target.id,die:turn.dice.find(die=>die.color==="red").id};
   });
   const setup = await page.evaluate(() => ({ die: window.FateweaverDev.getTurn().dice.find(die=>die.color==="red").id }));
-  await page.locator("#combat-overlay select").first().selectOption(setup.die);
+  await page.locator('#combat-overlay [aria-label="Espada corta · dado 1"] [data-die-id="' + setup.die + '"]').click();
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
@@ -434,7 +434,7 @@ test("Smith and an unactivated Dwarf examine only two new pieces", async ({ page
     dev.openCombatWindow(target.id);
   });
   const die = await page.evaluate(() => window.FateweaverDev.getTurn().dice.find(item=>item.color==="red").id);
-  await page.locator("#combat-overlay select").first().selectOption(die);
+  await page.locator('#combat-overlay [aria-label="Espada corta · dado 1"] [data-die-id="' + die + '"]').click();
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
@@ -457,7 +457,7 @@ test("Smith and an activated Dwarf Artisan examine three new pieces", async ({ p
     dev.openCombatWindow(target.id);
   });
   const die = await page.evaluate(() => window.FateweaverDev.getTurn().dice.find(item=>item.color==="red").id);
-  await page.locator("#combat-overlay select").first().selectOption(die);
+  await page.locator('#combat-overlay [aria-label="Espada corta · dado 1"] [data-die-id="' + die + '"]').click();
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
