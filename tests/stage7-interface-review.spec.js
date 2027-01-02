@@ -427,8 +427,18 @@ test("a same-room in-range enemy can also open combat from the room detail pawn"
   });
 
   await page.locator("#dungeon-grid .current-room .dungeon-room-interact").click();
+  const mapToken = page.locator('#dungeon-grid .current-room .dungeon-enemy-token[data-enemy-id="' + setup.enemyId + '"]');
+  await expect(mapToken).toHaveClass(/enemy-in-range/);
+  expect(await mapToken.evaluate(node => node.tagName)).toBe("BUTTON");
+  await expect(mapToken.locator(".pawn-silhouette")).toHaveCount(1);
+  expect(await mapToken.evaluate(node => getComputedStyle(node).boxShadow)).not.toBe("none");
+  const playerToken = page.locator("#dungeon-grid .current-room .dungeon-player-token");
+  expect(await playerToken.evaluate(node => node.tagName)).toBe("BUTTON");
+  await expect(playerToken.locator(".pawn-silhouette")).toHaveAttribute("src", "assets/icons/person.svg");
   const detailToken = page.locator('#dungeon-room-details .dungeon-enemy-token[data-enemy-id="' + setup.enemyId + '"]');
   await expect(detailToken).toHaveClass(/enemy-in-range/);
+  expect(await detailToken.evaluate(node => node.tagName)).toBe("BUTTON");
+  await expect(detailToken.locator(".pawn-silhouette")).toHaveCount(1);
   await expect(detailToken).toHaveAttribute("aria-label", "Atacar a " + setup.enemyName);
   await detailToken.click();
   await expect(page.locator("#combat-overlay")).toBeVisible();
