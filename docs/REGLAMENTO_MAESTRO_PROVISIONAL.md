@@ -3,7 +3,7 @@
 **Proyecto:** Tejedor de Destino  
 **Base de diseño:** reglas y contenido recuperados del proyecto Fateweaver  
 **Estado:** Provisional; compendio de reglas disponibles, sujeto a revisión y cierre de pendientes  
-**Versión documental:** 2.1 — sincronización de Reglamento y plan técnico, 2027-01-01  
+**Versión documental:** 2.3 — consolidación de navegación, configuración y registro de partida, 2027-01-01  
 **Fecha de consolidación:** 2026-12-30  
 **Alcance:** Reglas confirmadas, catálogo, estructura de datos y requisitos funcionales de la nueva aplicación.
 
@@ -148,7 +148,8 @@ Los colores son la representación visible de los hilos del destino y de los atr
 
 **Generación de la mazmorra**
 - La aplicación genera la mazmorra en segundo plano, utilizando la configuración, las pilas, la selección y la distribución de habitaciones ya establecidas en las reglas de preparación del mapa.
-- La generación debe completarse antes de presentar al jugador la pantalla de juego del turno 1.
+- Como parte de esa generación, asigna las orientaciones automáticas de la sección 5.1 y valida que todas las habitaciones sean accesibles desde la Sala del Juez mediante entradas enfrentadas reales.
+- La generación debe completarse y superar la validación de conectividad antes de presentar al jugador la pantalla de juego del turno 1.
 - El proceso de generación es interno: no se muestra una animación, listado, mapa provisional ni información que revele la disposición de la mazmorra.
 - La pantalla inicial del turno 1 tampoco debe revelar la ubicación de habitaciones, objetivos, reliquias ni otros elementos ocultos. La exploración debe permitir descubrirlos durante la partida.
 - La generación en segundo plano no modifica ni sustituye las reglas de construcción del mapa; únicamente establece cuándo se ejecutan dentro de la secuencia de inicio.
@@ -276,9 +277,11 @@ No se deben sustituir los colores de los dados agotados o no asignados por negro
 Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación aparezca seleccionada en el detalle contextual.
 
 - Al tocar el círculo blanco, la interfaz muestra los nombres de todos los enemigos presentes en esa habitación.
-- Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar directamente su peón se muestra el nombre de ese enemigo.
-- La interacción muestra únicamente los nombres de los enemigos, sin estadísticas ni información adicional, para evitar saturar visualmente el mapa y el visor.
-- Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos situado debajo del visor.
+- Al tocar un peón individual, si ese enemigo es un objetivo legal con el equipo actual según su alcance y línea de visión, se abre directamente su ventana de combate. Si no es un objetivo legal, se localiza su ficha y se muestra su nombre sin abrir un combate que no puede iniciarse.
+- Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar su peón se aplica el mismo comportamiento. Si está al alcance, abre el combate; si no, se localiza y muestra su identidad.
+- Durante la fase de acciones, todos los enemigos que sean objetivos legales de ataque se resaltan visualmente en el mapa. El jugador debe poder reconocer el alcance mediante ese resaltado, sin depender de una notificación.
+- La consulta de un grupo muestra los nombres de los enemigos sin incrustar sus estadísticas completas en la cuadrícula; las fichas y estadísticas se consultan en el listado de enemigos activos o en su detalle contextual.
+- Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos de la misma pestaña Mazmorra, separado visualmente del tablero.
 - El indicador debe reflejar el número real y actualizado de enemigos presentes en la habitación. No debe confundirse con la cantidad de tipos de enemigo ni con el número total de enemigos de la partida.
 
 **Información contextual de habitación integrada en el mapa**
@@ -287,10 +290,10 @@ No debe existir una sección persistente ni un panel fijo independiente denomina
 
 - La habitación ocupada por el jugador se identifica claramente y presenta su nombre, orientación, salidas y las interacciones disponibles.
 - Al seleccionar otra habitación revelada, se muestran sus datos en modo de consulta. Las interacciones se identifican, pero no pueden ejecutarse a distancia.
-- La información contextual debe distinguir de forma inequívoca la habitación seleccionada de la habitación ocupada por el jugador.
+- La información contextual debe distinguir de forma inequívoca la habitación consultada de la habitación ocupada por el jugador. La selección de un destino conectado disponible se trata como selección de movimiento pendiente, no como consulta.
 - Un control de ubicación devuelve la selección a la habitación actual del jugador; tocar la casilla del peón también la selecciona.
 - La representación de peones e indicadores de cantidad de enemigos conserva las reglas de la cuadrícula.
-- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones que permanezcan ocultas.
+- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones ocultas antes de revelarlas. La orientación interna se asigna automáticamente durante la generación y permanece oculta hasta que la habitación se revele. No existe una vista previa provisional de la cara de una habitación oculta.
 - El detalle contextual no debe reservar permanentemente una franja de pantalla ni reducir innecesariamente el área de la cuadrícula; en móvil puede presentarse como panel compacto superpuesto o desplegable, sin tapar controles esenciales.
 
 **Listado de enemigos activos**
@@ -302,7 +305,7 @@ En la sección de Enemigos de la pestaña Mazmorra aparece una lista vertical de
 - Al tocar una ficha de enemigo, la interfaz se desplaza hasta la cuadrícula de la mazmorra y el peón correspondiente parpadea para que el jugador pueda localizarlo visualmente.
 - La identificación debe corresponder al enemigo seleccionado, incluso si hay varios enemigos activos en la misma habitación o en habitaciones distintas.
 
-**Rotación de la vista del mapa — CONFIRMADO.** El jugador puede girar la presentación visual de la cuadrícula para facilitar su lectura. Esta operación solo transforma la vista: no modifica las coordenadas lógicas, la orientación registrada de las habitaciones, sus conexiones, sus salidas ni las rutas legales. La orientación de una habitación durante su colocación/revelación es una operación distinta y se resuelve conforme a las reglas de conexión. Las dimensiones de las casillas deben mantenerse uniformes al rotar y en todos los tamaños de pantalla.
+**Rotación de la vista del mapa — CONFIRMADO.** El jugador puede girar la presentación visual de la cuadrícula para facilitar su lectura. Esta operación solo transforma la vista: no modifica las coordenadas lógicas, la orientación registrada de las habitaciones, sus conexiones, sus salidas ni las rutas legales. La orientación física de las habitaciones se asigna automáticamente durante la generación conforme a la sección 5.1; no es una acción del jugador. Las dimensiones de las casillas deben mantenerse uniformes al rotar y en todos los tamaños de pantalla.
 
 **Movimiento visual del peón del jugador**
 
@@ -311,10 +314,9 @@ Al realizar una acción de movimiento, la interfaz debe conservar el procedimien
 1. El jugador selecciona una casilla adyacente conectada con la habitación que ocupa.
 2. La interfaz presenta la opción de movimiento correspondiente.
 3. El jugador selecciona el dado que va a consumir y confirma la acción.
-4. Si la habitación de destino todavía no está revelada, la interfaz presenta la selección de orientación de la nueva habitación conforme a las reglas de conexión del mapa. El jugador confirma la orientación.
-5. Una vez confirmada la orientación, se revela la habitación y se actualiza su representación en la cuadrícula.
-6. El peón del jugador no debe cambiar instantáneamente de una casilla a otra: debe desplazarse de forma visible y rápida desde la posición anterior hasta el centro de la nueva habitación mediante una animación breve.
-7. Durante el desplazamiento animado no se deben permitir nuevas acciones que puedan interferir con el movimiento. Al terminar, la interfaz refleja la posición final del personaje y permite continuar conforme a las reglas de resolución de la habitación.
+4. Si la habitación de destino todavía no está revelada, al confirmar el movimiento se revela con la orientación preasignada por el generador. No se muestra un selector ni se solicita una confirmación adicional de orientación.
+5. El peón del jugador no debe cambiar instantáneamente de una casilla a otra: debe desplazarse de forma visible y rápida desde la posición anterior hasta el centro de la nueva habitación mediante una animación breve.
+6. Durante el desplazamiento animado no se deben permitir nuevas acciones que puedan interferir con el movimiento. Al terminar, la interfaz refleja la posición final del personaje y permite continuar conforme a las reglas de resolución de la habitación.
 
 La animación es una presentación visual del movimiento ya validado; no altera el coste, los puntos de movimiento, la conexión entre habitaciones, la resolución de enemigos o trampas ni ninguna otra regla mecánica. Debe adaptarse al tamaño y disposición de la cuadrícula en las distintas pantallas para que el peón llegue a la casilla correcta. La duración orientativa es de **250–350 milisegundos**, ajustable durante la implementación para obtener un desplazamiento rápido pero perceptible.
 
@@ -333,52 +335,91 @@ Al terminar un turno, el marcador del track avanza conforme a las reglas tempora
 
 Estas animaciones comunican visualmente los cambios de estado que ya se han resuelto mediante las reglas del juego. No modifican resultados, orden de activación, movimiento, daño, estadísticas ni efectos mecánicos. La secuencia debe impedir que el jugador inicie la tirada o realice acciones mientras se están presentando las notificaciones y animaciones de inicio de turno.
 
-**Interacciones de la habitación**
+**Consulta contextual de habitaciones — definición vigente**
 
-Las interacciones propias de la habitación ocupada por el jugador se realizan desde el visor ampliado situado debajo de la cuadrícula. No se colocan botones ni controles de interacción dentro de las casillas de la cuadrícula. Esta separación mantiene la cuadrícula despejada y reservada a la representación espacial de la mazmorra, sus habitaciones, conexiones y peones; el visor ampliado concentra la información y los controles necesarios para interactuar con la habitación actual. Cuando se consulta otra habitación revelada, sus interacciones se muestran identificadas, pero permanecen bloqueadas y no pueden ejecutarse desde esa vista.
+La cuadrícula es el tablero central de la pestaña **Mazmorra**. No existe un visor de habitación permanente, una tarjeta fija de habitación actual ni una sección independiente para consultar habitaciones. La información de una habitación se presenta en una ventana contextual que solo se crea cuando el jugador solicita consultar una habitación revelada.
 
-**Navegación flotante entre secciones de la pestaña Mazmorra**
+- Al seleccionar la habitación ocupada por el jugador, se abre la ventana contextual con su nombre, orientación, conexiones/salidas visibles, estado y las interacciones que correspondan.
+- Al seleccionar una habitación revelada que no está ocupada, se abre una ventana de consulta. Esta puede mostrar su información conocida, pero sus interacciones no se pueden ejecutar desde allí.
+- Una habitación conectada que puede ser destino de movimiento se trata como una selección de destino, no como una consulta: queda resaltada en el tablero, pero el peón no se mueve y la habitación no se revela por el mero hecho de seleccionarla. El movimiento solo se completa mediante el procedimiento de confirmación definido en las reglas de movimiento.
+- Si una habitación revelada no puede ser destino legal en el estado actual, su selección sirve para consultarla; no concede movimiento ni permite actuar desde ella.
+- La ventana contextual se cierra mediante su control de cierre, al pulsar fuera de ella o con la tecla Escape. Al cerrarla, el foco vuelve al elemento que la abrió cuando siga disponible.
+- El control **Mi ubicación** cierra la ventana contextual, cancela cualquier destino pendiente, devuelve la selección a la habitación ocupada y desplaza el tablero hasta ella. Tocar la habitación ocupada también permite consultarla.
+- La ventana contextual no debe reservar espacio permanente ni reducir el área del tablero. Debe presentarse como una capa superpuesta, legible y adaptable a escritorio y móvil.
 
-La pestaña Mazmorra incorpora un control compacto de navegación flotante, situado en el lateral derecho de la interfaz y superpuesto al contenido:
+**Reglas de interacción y límites de selección**
 
-- En su estado inicial permanece cerrado y muestra únicamente un botón pequeño.
-- Al tocar ese botón, se despliega un conjunto vertical de tres botones de acceso rápido: **Cuadrícula**, **Visor de habitación** y **Enemigos**.
-- Al seleccionar uno de los accesos, la pantalla se desplaza suavemente hasta la sección correspondiente y el menú vuelve a cerrarse.
-- El jugador también puede cerrar el menú tocando de nuevo el botón principal.
-- El control flotante no reserva una columna ni espacio permanente en el diseño: cuando está cerrado, el contenido aprovecha todo el ancho disponible. Cuando se despliega, los botones se superponen temporalmente a la interfaz.
-- Los botones deben conservar contraste y tamaño táctil adecuados, adaptarse a pantallas móviles y evitar, en la medida de lo posible, cubrir información o controles importantes. El despliegue no debe alterar la distribución ni el tamaño de las secciones.
-- El acceso rápido a la cuadrícula no sustituye el botón de ubicación del visor de habitación: el primero navega hasta la cuadrícula; el segundo devuelve el visor a la habitación actual del jugador.
+- Las interacciones propias de una habitación solo pueden ejecutarse cuando el personaje ocupa esa habitación y se cumplen las condiciones mecánicas de la acción.
+- La consulta de una habitación distinta de la ocupada es exclusivamente informativa: sus controles de interacción deben omitirse o aparecer deshabilitados con una explicación clara. No debe existir una vía para ejecutar una interacción de sala a distancia.
+- La selección remota de un enemigo para combatir es una excepción específica del sistema de combate, no una interacción general de habitación. Solo se permite si ese enemigo es un objetivo legal conforme al alcance, la línea de visión y las demás reglas de combate.
+- Los enemigos visibles pueden seleccionarse individualmente desde sus peones. La interfaz puede ofrecer acciones contextuales válidas, como combatir cuando el enemigo sea un objetivo legal o localizar su ficha en la lista de enemigos activos. La selección no altera por sí misma su posición ni su estado.
+- El peón verde del jugador es un control de navegación: al tocarlo se abre la pestaña **Personajes**. Esta acción no abre Objetivos ni modifica el estado de objetivos. Tocar la casilla ocupada fuera del peón mantiene la consulta contextual de la habitación.
+- No se colocan botones permanentes de interacción en todas las habitaciones. La cuadrícula mantiene su función espacial; la consulta y las acciones se muestran solo cuando el jugador selecciona el elemento correspondiente.
+
+**Presentación visual de habitaciones y tablero**
+
+- El tablero conserva una cuadrícula lógica de **4 × 4** con casillas uniformes y conexiones representadas únicamente cuando son válidas según el estado real del mapa.
+- Las habitaciones ocultas muestran un reverso uniforme gris con un símbolo de puerta. No muestran nombre, tipo, número, icono de contenido, orientación, salidas ni ninguna otra pista que permita deducir su identidad.
+- La cara de una habitación oculta aparece únicamente cuando se revela al confirmar la entrada. La orientación ya fue asignada durante la generación; no hay vista previa provisional ni selector de orientación.
+- Las habitaciones reveladas usan una plantilla visual común, con el tipo de sala identificable mediante su color y elementos gráficos. La paleta confirmada es: Cámara del Juez en naranja; sala de enemigos en rojo; trampa activa en verde; trampa desactivada en un verde más claro y apagado; sala de objetivo en azul claro; sala de interacción en un tono gris azulado.
+- Los fondos de las habitaciones utilizan un degradado radial suave, más luminoso hacia el centro y más oscuro hacia los bordes. El estilo es plano y limpio, sin texturas ni patrones que compitan con la información.
+- La diferencia entre una trampa activa y una desactivada debe ser perceptible sin depender exclusivamente del color; el estado debe conservar una señal visual coherente cuando se consulte la habitación.
+- La habitación ocupada por el jugador se destaca con un borde claramente visible, sin ocultar el color ni el contenido de la sala.
+- Los pasillos muestran solo conexiones recíprocas confirmadas por el motor. Las conexiones junto a la posición del jugador pueden recibir mayor iluminación para facilitar la lectura, sin sugerir conexiones inexistentes.
+- Los colores de habitación describen el tipo o estado conocido de la sala; nunca deben revelar contenido de habitaciones ocultas.
+
+**Muros compartidos y puertas de conexión — requisito visual confirmado**
+- La cuadrícula 4 × 4 se representa como una construcción continua: los muros de habitaciones contiguas se tocan y no quedan franjas huecas entre casillas.
+- La mampostería utiliza piezas rectangulares geométricas, planas y discretas. No se añaden texturas fotográficas, grietas ni ruido visual. El suelo interior conserva el degradado radial aprobado, con el centro más luminoso y los bordes más oscuros.
+- Cada conexión física se representa como una puerta abierta centrada en el muro compartido. La abertura ocupa entre el **10 % y el 15 %** del ancho de la habitación; su profundidad queda limitada al espesor del muro y nunca se extiende sobre el suelo interior.
+- Las habitaciones ocultas no muestran puertas, salidas ni información de conexión. Si una habitación revelada conecta con una habitación oculta, la abertura se dibuja únicamente en el tramo de muro perteneciente a la habitación revelada. Al revelar también la habitación vecina, ambas aberturas deben coincidir exactamente.
+- Solo se representan conexiones físicas reales y recíprocas del mapa. No se dibujan puertas hacia fuera de la cuadrícula ni en lados sin conexión válida.
+- Las puertas son huecos visuales en la mampostería, no controles, corredores superpuestos ni elementos que alteren movimiento, alcance, orientación o conectividad.
+
+**Reverso de habitaciones ocultas**
+
+El reverso de todas las habitaciones ocultas debe ser visualmente uniforme. No se permite variar el reverso según el contenido real de la carta. La identidad, orientación, salidas y contenido permanecen ocultos hasta que la habitación se revele al completar un movimiento o mediante una interacción que permita revelarla a distancia. No existe un estado de vista previa provisional de la cara de una habitación.
+
+**Movimiento y rotación de la vista**
+
+- Seleccionar una habitación conectada fija un destino pendiente; no mueve al personaje por sí solo.
+- El jugador sigue el procedimiento mecánico de movimiento: dispone de puntos de movimiento o consume el dado que corresponda y confirma la acción. Si el destino está oculto, se revela con la orientación que el generador ya le asignó; el jugador no elige ni confirma su orientación.
+- La orientación física de la carta se asigna durante la generación y puede ser de 0°, 90°, 180° o 270°, conforme a la sección 5.1. La rotación conserva exactamente las entradas originales de la ficha; no se permiten entradas ni conexiones artificiales.
+- La rotación de la vista completa del tablero es una preferencia visual independiente. No cambia coordenadas lógicas, orientación física de las cartas, conexiones, salidas, distancias, rutas legales ni posición del personaje.
+- El control **Mi ubicación** facilita regresar visualmente a la habitación ocupada; no concede movimiento ni cambia la posición lógica del personaje.
+- Las animaciones de desplazamiento, cuando estén implementadas, son exclusivamente visuales y no sustituyen la confirmación ni alteran costes, puntos de movimiento o resolución de la habitación.
+
+**Desplazamiento y adaptación a pantallas**
+
+- El tamaño de las habitaciones debe ser uniforme y suficientemente amplio para distinguir nombre, tipo, peones y conexiones sin saturar cada casilla.
+- En pantallas estrechas, el tablero conserva un tamaño legible y se presenta dentro de un contenedor desplazable tanto horizontal como verticalmente. No se debe comprimir la cuadrícula hasta volver ilegibles las habitaciones.
+- Los controles de movimiento, rotación de la vista y ubicación permanecen fuera del área desplazable del tablero, de modo que no desaparezcan al desplazarse por la cuadrícula.
+- Los controles deben disponer de áreas táctiles cómodas, mantener contraste suficiente y no cubrir información esencial. La ventana contextual debe ajustarse al ancho disponible y permitir consultar su contenido sin perder el acceso al cierre.
+- El desplazamiento automático hasta la habitación ocupada o una ficha de enemigo es una ayuda de navegación visual; no modifica el estado de la partida.
+
+**Listado de enemigos activos**
+
+La lista de enemigos activos permanece disponible dentro de la pestaña Mazmorra, separada del tablero. Cada ficha muestra el nombre y las estadísticas correspondientes al estado real del enemigo, así como las acciones que sean legales en ese momento. Al localizar un enemigo desde la lista, la interfaz desplaza el tablero hasta su habitación y destaca el peón correspondiente. Al seleccionarlo desde el tablero, puede localizarse su ficha. La identidad de cada instancia debe conservarse aunque existan enemigos del mismo tipo o varios enemigos en una misma habitación.
+
+Cuando haya más de un enemigo en una habitación, se conserva un indicador numérico con la cantidad real de enemigos presentes. Al consultarlo, se pueden mostrar sus nombres. Cuando solo haya uno, no se necesita el indicador de grupo. La lista, los peones y el indicador deben permanecer sincronizados.
+
+**Presentación visual de eventos al comenzar cada turno**
+
+Al terminar un turno, el marcador del track avanza conforme a las reglas temporales. Antes de permitir la tirada inicial de dados del turno siguiente, la pantalla principal puede presentar las notificaciones y animaciones secuenciales de los eventos de inicio definidos en las reglas del track:
+
+1. Al finalizar los turnos **6 y 12**, se comprueba y resuelve el objetivo de la etapa que termina antes de iniciar el turno siguiente. El turno 13 comienza con ambos objetivos desactivados y, tras la transición, se invoca al Juez conforme a su ficha.
+2. Se muestra una notificación que identifica el número del nuevo turno e indica si hay un evento programado.
+3. Si el turno no tiene evento, la notificación lo indica y no se reproduce una animación de evento.
+4. Si hay evento, la pestaña Mazmorra puede representar visualmente la generación de enemigos, la activación/movimiento de enemigos y el fortalecimiento conforme a la secuencia ya resuelta por el motor. Las animaciones no cambian el orden, los resultados, el movimiento, el daño ni las estadísticas.
+5. La tirada del turno siguiente solo queda disponible cuando se han completado las resoluciones obligatorias y sus notificaciones.
 
 **Límite de alcance y coherencia**
 
-- Esta sección define la organización visual y los comportamientos de interfaz confirmados para la pantalla principal; no reemplaza las reglas mecánicas de las secciones de personaje, mapa, movimiento, enemigos, combate, trampas u objetivos.
-- Las fichas, estadísticas, cantidades y estados mostrados deben proceder de los datos reales del estado de la partida. La interfaz no debe mantener copias independientes que puedan quedar desactualizadas.
-- Los controles de interacción deben estar disponibles únicamente cuando correspondan a la habitación ocupada, al estado del personaje y a las reglas aplicables.
-- Las animaciones de inicio de turno son visualizaciones secuenciales de los eventos resueltos por las reglas del track y no una implementación alternativa de dichas reglas.
-- Los detalles de diseño gráfico, dimensiones, ilustraciones, tipografía, distribución exacta de cada control y contenido completo del menú de ayuda permanecen abiertos mientras no se definan expresamente.
-
-
-**ACTUALIZACIÓN CONFIRMADA DE PRESENTACIÓN — MAZMORRA COMO TABLERO INTERACTIVO**
-
-Esta actualización sustituye, para la interfaz, las instrucciones anteriores de esta sección que exigen un visor ampliado permanente de habitación y que prohíben controles interactivos dentro de las casillas. No modifica ninguna regla mecánica del mapa, movimiento, combate, enemigos, trampas ni objetivos.
-
-- La cuadrícula de 4 × 4 es el tablero central y el espacio principal de interacción. Todas las casillas mantienen dimensiones uniformes.
-- La identidad visual de las salas se representa en el propio tablero mediante superficies diferenciadas, conexiones visibles, orientación y símbolos. Las habitaciones ocultas que aún no han sido seleccionadas no muestran contenido ni identificadores. Cuando el jugador fija una de ellas como destino e inicia su colocación, su cara se muestra como vista previa provisional en la casilla correspondiente.
-- El jugador se representa con un peón verde interactivo. Al tocarlo se abre la pestaña **Objetivos**.
-- Cada enemigo visible se representa con un peón individual e interactivo. Al tocarlo, la interfaz desplaza la vista hasta su ficha en la lista de enemigos activos y destaca el peón correspondiente. Cada ficha presenta sus estadísticas y las acciones válidas, incluido el control para combatir cuando el enemigo sea un objetivo legal. Desde la ficha también se puede localizar de nuevo al enemigo en el mapa.
-- Si hay varios enemigos en una habitación, se conserva el indicador numérico de cantidad y la posibilidad de consultar sus nombres.
-- Las trampas visibles muestran un símbolo interactivo. Al tocarlo, la interfaz presenta la prueba de activación si está pendiente por la entrada a la sala, o las opciones de interacción que correspondan al estado real de la trampa. La activación automática al entrar sigue siendo automática; no se convierte en una acción opcional.
-- Los símbolos de las demás interacciones de una habitación permiten abrir sus opciones desde el mapa. Las acciones solo se ejecutan si el jugador ocupa esa habitación y se cumplen las condiciones mecánicas.
-- Se elimina el visor ampliado permanente y la tarjeta redundante de habitación actual. La información contextual aparece solo cuando el jugador toca una sala o un símbolo, como una capa contextual sobre la experiencia de la mazmorra; no constituye una segunda pantalla de exploración.
-- Al seleccionar una habitación conectada para moverse, el destino queda fijado en el tablero. Si está oculta, al iniciar la colocación se muestra la cara de la habitación como vista previa provisional en su casilla. El jugador puede alternar entre orientación original (0°) y giro de 180°, comprobar visualmente las salidas y la conexión, y confirmar la entrada. La vista previa no activa eventos ni equivale a haber entrado: la habitación solo pasa al estado revelado y el movimiento se completa cuando se confirma la colocación válida. Si cancela la colocación, la habitación vuelve a mostrarse como oculta.
-- Tras confirmar, el peón del jugador se desplaza desde la casilla anterior hasta la nueva mediante una animación breve. Se bloquean las acciones que puedan interferir durante el desplazamiento.
-- Se incorpora un control para girar 180° la vista completa del tablero. Este giro es exclusivamente visual: no cambia coordenadas, conexiones, salidas, orientación de las cartas ni reglas de movimiento.
-- La navegación interna de Mazmorra se limita a **Mazmorra** y **Enemigos**. No existe una sección independiente de visor de habitación.
-
-La interfaz debe mantener el estado de cada símbolo y acción sincronizado con los sistemas reales del juego. Ningún control puede permitir una interacción remota ni saltarse costes, pruebas, requisitos o consecuencias definidos en el Reglamento.
-
----
-
+- Esta sección define presentación, consulta y navegación. No modifica las reglas mecánicas de construcción del mapa, revelación, movimiento, orientación, combate, enemigos, trampas ni objetivos.
+- El motor de dominio es la única fuente de verdad para posiciones, identidades, conexiones, estados, estadísticas, costes, objetivos legales y disponibilidad de interacciones.
+- La interfaz no debe mantener copias independientes de esos datos ni permitir acciones que omitan costes, requisitos, pruebas o consecuencias.
+- Las decisiones visuales aquí confirmadas no autorizan a revelar información de habitaciones ocultas ni a cambiar las reglas de exploración.
+- Los detalles gráficos no especificados pueden evolucionar durante la implementación siempre que respeten estas condiciones y no introduzcan información mecánica nueva.
 
 ### 2.6. Pestaña Personaje
 
@@ -512,8 +553,8 @@ Debajo del track se muestran las tarjetas informativas de los objetivos de las e
 - El botón abrirá un panel compacto superpuesto al contenido, sin reservar espacio permanente ni desplazar la vista activa.
 - La sección **Apariencia** permitirá cambiar el tema visual. La selección del tema dejará de ocupar un botón flotante independiente y pasará a estar dentro de este panel.
 - El panel podrá incorporar preferencias globales adicionales, como volumen general, música, efectos de sonido y opciones de accesibilidad o presentación, cuando esas funciones existan.
-- El control no será un centro de gestión de partida ni un menú de acciones del juego. No incluirá guardar/cargar partida, datos de sesión, tiempo de ejecución, duración de la partida, estadísticas del jugador ni controles de turno, personaje, mazmorra, combate u objetivos.
-- El registro cronológico de acontecimientos de la partida —tiradas, movimientos, ataques, daños, recompensas, objetivos y finales— seguirá perteneciendo al espacio de juego y se consultará desde allí. No se trasladará al panel de configuración. Las herramientas de diagnóstico técnico, si se exponen en algún momento, se distinguirán expresamente del historial de acontecimientos de la partida.
+- El control no será un centro de gestión de partida ni un menú de acciones del juego. No incluirá guardar/cargar partida, tiempo de ejecución, duración de la partida, estadísticas del jugador ni controles de turno, personaje, mazmorra, combate u objetivos.
+- El **Registro de partida** seguirá siendo el historial cronológico de acontecimientos del juego —tiradas, movimientos, ataques, daños, recompensas, objetivos y finales—, pero su acceso se incorporará como herramienta de consulta dentro de Configuración. El registro mantendrá su fuente de datos y podrá consultarse y cerrarse sin alterar el estado ni la posición de la partida. Esta ubicación es solo de acceso: no convierte el historial en una preferencia global. Las herramientas de diagnóstico técnico, si se exponen en algún momento, se distinguirán expresamente del historial de acontecimientos de la partida.
 - Las funciones que todavía no estén implementadas no se mostrarán como controles inactivos o promesas funcionales; se incorporarán cuando tengan un comportamiento real definido.
 
 El botón y su panel deberán ser compactos, adaptables a móviles y no cubrir controles esenciales. El panel se cerrará al elegir una preferencia o al volver a pulsar el botón principal. La implementación visual concreta y el orden de sus opciones podrán ajustarse sin ampliar su alcance funcional.
@@ -589,7 +630,7 @@ La estructura lógica de la ficha debe contemplar:
 **Accesorios**
 - El personaje tiene un único espacio de accesorio por defecto, por lo que solo puede llevar un accesorio equipado a la vez.
 - La excepción es el conjunto Mago: al tener equipadas al menos dos piezas de ese conjunto, concede **un espacio de accesorio adicional**. Con esa bonificación activa, el personaje puede llevar dos accesorios.
-- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional y debe resolver el exceso de accesorios, conservando solo uno equipado.
+- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional. Si tiene dos accesorios equipados, el jugador debe escoger cuál de los dos descarta; el otro permanece equipado en el único espacio disponible. La elección se confirma antes de aplicar el cambio de equipo.
 
 La validación de compatibilidad debe realizarse en la ficha/personaje al equipar o desequipar. No debe depender de que una pantalla o modal recuerde aplicar una restricción.
 
@@ -659,6 +700,7 @@ Las ventajas temporales duran el turno en que se activan y desaparecen al finali
 - Al activarse, obtiene un objeto nuevo: puede robarlo del mazo de equipo o escoger uno de la pila de descartes.
 - Decide si equipa el objeto o lo descarta.
 - Si lo equipa y sustituye una pieza, la pieza sustituida pasa al descarte.
+- La activación queda registrada para ese turno y solo durante ese turno. Ser Enano, por sí solo, no concede opciones adicionales en otras recompensas de objeto.
 - Puede activarse en cada turno en que cumpla la condición.
 
 #### Semiorco — Piel Gruesa
@@ -750,14 +792,18 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Norte + Sur + Este + Oeste | 2 | 2 | 2 | 6 |
 | **Total** | **6** | **6** | **8** | **20** |
 
-**Regla de orientación y conexión:**
-- Las entradas impresas en cada habitación son fijas y corresponden al catálogo de la sección 5.4.
-- Al revelar una habitación adyacente, se orienta para que una de sus entradas coincida con el lado por el que el jugador llega desde la habitación anterior.
-- La carta revelada puede girarse **180 grados**. No se permiten giros de 90 grados ni cambios de entradas.
-- Una entrada debe quedar enfrentada a la salida de la habitación desde la que se accede. La colocación solo se confirma cuando ambas cartas quedan conectadas por esos lados.
-- La orientación válida se determina con respecto a la habitación desde la que llega el jugador; no se elige libremente una orientación que deje la conexión abierta o desalineada.
-- Las configuraciones del catálogo están diseñadas para que, con la orientación original o el giro de 180 grados, siempre exista una orientación compatible con cualquiera de los cuatro lados de llegada.
-- La orientación elegida se mantiene mientras la habitación permanezca en el mapa.
+**Regla de orientación y conexión — GENERACIÓN AUTOMÁTICA:**
+- Las entradas impresas en cada habitación son propiedades fijas de su ficha y corresponden al catálogo de la sección 5.4. La generación nunca añade, elimina ni cambia entradas.
+- Después de colocar las 16 cartas en las posiciones fijas de la espiral, el generador asigna automáticamente a cada habitación una orientación de **0°, 90°, 180° o 270°**.
+- El generador debe encontrar una combinación de orientaciones que haga que las 16 habitaciones sean accesibles desde la Sala del Juez mediante conexiones físicas entre lados contiguos: una conexión existe únicamente cuando ambas habitaciones tienen entradas enfrentadas en el lado compartido.
+- La orientación puede cambiar la dirección espacial de las entradas originales, pero no su cantidad ni su configuración relativa. La carta completa gira; no se generan pasillos ni conexiones artificiales.
+- La posición de las cartas, el orden de las pilas y la espiral no se modifican para resolver la conectividad.
+- La asignación se valida recorriendo las conexiones reales desde la Sala del Juez. No se presenta una mazmorra si alguna de las 16 habitaciones queda inaccesible.
+- Si la búsqueda de orientaciones no encuentra una combinación conectada dentro de sus intentos, se descarta esa generación completa y se vuelve a ejecutar el procedimiento normal de selección, formación de pilas y colocación en espiral. El nuevo intento debe respetar las cantidades y posiciones reglamentarias; nunca se recolocan cartas individualmente ni se alteran sus entradas.
+- El generador intenta conservar la orientación original de tantas habitaciones como sea posible, girando automáticamente solo las necesarias para obtener una red conectada.
+- Las orientaciones quedan fijadas desde la generación y se mantienen durante toda la partida. Las habitaciones ocultas no revelan su identidad, orientación ni entradas en la interfaz.
+- Al descubrir una habitación, se revela con la orientación ya asignada. El jugador no gira ni confirma la orientación; conserva la confirmación normal del movimiento cuando corresponda.
+- Previsión y Previsión Lejana revelan las habitaciones usando la misma orientación preasignada, sin permitir modificarla.
 
 ### 5.2. Preparación del mazo de habitaciones y objetivos
 
@@ -778,7 +824,7 @@ Las 16 cartas se asignan, en el orden del mazo preparado en la sección 5.2, a l
 
 Las cuatro primeras cartas del mazo son las cuatro cartas de la Pila 1, que contiene tres habitaciones normales y la Sala del Juez barajadas. Por tanto, la Sala del Juez puede ocupar aleatoriamente cualquiera de las posiciones 1, 2, 3 o 4 de la espiral. La posición que le corresponda será la posición inicial del jugador. Las otras tres cartas de esa pila ocupan las posiciones restantes entre la 1 y la 4. Las cartas de las pilas 2 y 3 ocupan, en orden, las posiciones 5–10 y 11–16, respectivamente.
 
-Todas las cartas, excepto la Sala del Juez, se colocan boca abajo y se revelan mediante la exploración. La Sala del Juez se coloca boca arriba y el jugador comienza en ella.
+Todas las cartas, excepto la Sala del Juez, se colocan boca abajo y se revelan mediante la exploración. La Sala del Juez se coloca boca arriba y el jugador comienza en ella. Después de fijar las 16 posiciones, el generador resuelve y asigna las orientaciones automáticas de la sección 5.1 antes de presentar la partida. La orientación interna de una habitación oculta no se muestra ni se proyecta al jugador.
 
 1. Posición 1: primera posición del recorrido en espiral; contiene la primera carta de la Pila 1, que puede ser la Sala del Juez o una habitación normal.
 2. Posición 2: a la derecha de la primera.
@@ -834,7 +880,7 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
 | 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
-**Salas especiales:** la Sala del Juez, la Sala de los Presagios (Objetivo I) y la Sala de Adivinación (Objetivo II) tienen cuatro entradas, una en cada lado: Norte, Este, Sur y Oeste. Esta configuración se conserva al girar la carta 180°.
+**Salas especiales:** la Sala del Juez, la Sala de los Presagios (Objetivo I) y la Sala de Adivinación (Objetivo II) tienen cuatro entradas, una en cada lado: Norte, Este, Sur y Oeste. Esta configuración se conserva con cualquiera de las orientaciones permitidas, porque la carta mantiene sus cuatro entradas.
 
 **Reglas comunes según el tipo de habitación:**
 - **Habitaciones con trampas:** la prueba de superación se resuelve automáticamente al entrar si la trampa sigue activa. No existe una acción para activarla ni una interacción manual para superar su activación. La única interacción opcional es intentar desactivarla, conforme a la Parte V.
@@ -915,7 +961,7 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 **Fragmento del Caminante (definición provisional validada):** al comienzo de cada turno, el jugador recibe 1 punto de movimiento adicional. Este punto se incorpora al total de puntos de movimiento acumulados, igual que el punto adicional que concede normalmente un dado verde. Puede gastarse en cualquier momento del turno para pagar una transición a una habitación, siguiendo las reglas normales de movimiento. Se acumula con los puntos de movimiento procedentes de dados y otros efectos; cualquier punto de movimiento que no se utilice se pierde al terminar el turno. Si el jugador tiene puntos de movimiento acumulados y disponibles, puede iniciar la acción Moverse sin gastar un dado. En ese caso, se muestra la ventana habitual de confirmación de movimiento, que informa de que tiene puntos de movimiento sin gastar y pregunta si desea moverse. Al confirmar, el movimiento se resuelve conforme a las reglas normales.
 
 **Fragmento del Devorador (definición provisional validada):** cada vez que el jugador derrota a un enemigo obtiene 1 XP adicional, independientemente de la recompensa que seleccione. Se aplica a todos los enemigos, incluidos los futuros enemigos de élite y guardianes si se incorporan al juego. La ganancia es independiente de la recompensa elegida y se suma a cualquier XP que esta conceda. Cada derrota concede el XP, incluso si el mismo enemigo reaparece y vuelve a ser derrotado. El juego debe notificar expresamente al jugador la ganancia adicional de XP.
-- **Fragmento del Herrero (definición provisional validada):** cuando el jugador recibe una recompensa de objeto, toma un objeto adicional de la pila de objetos nuevos para examinarlo. Este efecto se acumula con la habilidad racial Artesano del Enano: si posee ambos, toma tres objetos en total. En cualquier caso, puede elegir como máximo uno; descarta los objetos restantes, o todos si no elige ninguno. Si la pila de objetos nuevos está agotada, el efecto del fragmento queda inhabilitado para esa recompensa: no toma objetos del descarte ni altera las reglas de recuperación de objetos. Se comporta igual que la habilidad racial Artesano del Enano en esa situación.
+- **Fragmento del Herrero (definición provisional validada):** cuando el jugador recibe una recompensa de objeto, toma un objeto adicional de la pila de objetos nuevos para examinarlo. Este efecto se acumula con la habilidad racial Artesano del Enano únicamente si Artesano se activó al confirmar las combinaciones del turno: si posee ambos y la habilidad está activa ese turno, toma tres objetos en total. Ser Enano sin haber activado Artesano no concede esa opción adicional. En cualquier caso, puede elegir como máximo uno; descarta los objetos restantes, o todos si no elige ninguno. Si la pila de objetos nuevos está agotada, el efecto del fragmento queda inhabilitado para esa recompensa: no toma objetos del descarte ni altera las reglas de recuperación de objetos. Se comporta igual que la habilidad racial Artesano del Enano en esa situación.
 - **Fragmento del Vampiro (definición provisional validada):** cada vez que el jugador derrota a un enemigo, recupera 1 HP sin superar su salud máxima. Si ya tiene la salud máxima, el efecto se omite y no produce recuperación ni requiere notificación. Si posteriormente pierde HP, el efecto vuelve a aplicarse con la siguiente derrota. Se activa por cada derrota, incluso cuando el enemigo ya había sido derrotado anteriormente y reaparece.
 - **Fragmento del Inmortal (definición provisional validada):** se activa automáticamente cuando el jugador llega a 0 HP y debería morir, incluso durante la preparación del turno por activaciones enemigas. El jugador revive inmediatamente con 5 HP. Cada ataque enemigo se resuelve individualmente; al activarse el fragmento, se interrumpe la secuencia y se cancelan todos los ataques y contraataques que queden pendientes, evitando que el daño restante de esa misma secuencia vuelva a reducir al jugador a 0 HP. Solo puede activarse una vez por partida. Después de utilizarse queda desactivado, pero continúa ocupando su espacio de artefacto y no puede retirarse, sustituirse ni liberar ese espacio. Esta regla es una excepción expresa a la derrota inmediata habitual al llegar a 0 HP.
 - **Fragmento del Tiempo (definición provisional validada):** amplía el track de destino completo hasta el turno 20 para el jugador que lo equipa, en lugar del límite habitual del turno 18. El turno 19 conserva el evento de generación que corresponde al track y el turno 20 conserva el evento de activación correspondiente; no son turnos gratuitos ni omiten las fases/eventos normales. El Juez sigue siendo una amenaza durante la extensión. Si el jugador lo derrota antes de terminar el turno 20, obtiene la victoria inmediatamente; si termina el turno 20 y el Juez continúa vivo, pierde la partida. La ampliación afecta al track completo de ese jugador, no solo a la condición final de derrota.
@@ -942,8 +988,8 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 - Cada transición efectiva a una habitación conectada consume 1 punto de movimiento.
 - El dado se agota al iniciar el movimiento; no se gasta un dado adicional por cada habitación recorrida.
 - El jugador puede utilizar los puntos de movimiento concedidos por ese dado para desplazarse por más de una habitación, si el dado proporciona más de un punto y no se produce una interrupción.
-- El movimiento solo puede realizarse a una habitación revelada y conectada, o hacia una habitación adyacente no revelada cuya colocación pueda confirmarse respetando las reglas de orientación de la sección 5.1.
-- Revelar y colocar una habitación no equivale por sí solo a completar el movimiento: el personaje entra cuando la colocación queda confirmada. La entrada consume un punto de movimiento.
+- El movimiento solo puede realizarse a una habitación revelada y conectada, o hacia una habitación adyacente no revelada cuya orientación preasignada por el generador produzca una conexión física recíproca con la habitación actual.
+- Cuando el destino está oculto, una única confirmación de movimiento revela la habitación con su orientación preasignada y completa la entrada. La entrada consume un punto de movimiento.
 
 ### 6.6. Interrupciones y excepciones del movimiento
 
@@ -1001,7 +1047,7 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 
 - Para utilizar Previsión, el jugador debe agotar un dado azul de valor **4 o más**.
 - Previsión permite revelar una habitación adyacente que todavía no haya sido revelada, siempre que exista una puerta/salida abierta desde la habitación actual hacia esa posición.
-- La habitación revelada debe orientarse y colocarse respetando las reglas de conexión y orientación de la sección 5.1. El jugador no puede revelar una posición sin una puerta que permita conectarla.
+- La habitación se revela con la orientación preasignada por el generador. Previsión solo puede revelar una habitación adyacente cuando existe una conexión física recíproca con la habitación actual; el jugador no puede modificar la orientación.
 - Revelar una habitación mediante Previsión no equivale a entrar en ella y nunca provoca por sí solo una emboscada, un combate ni la activación de una trampa. Si la habitación revelada contiene un enemigo, se genera inmediatamente un enemigo en ella y queda activo; el jugador no entra en combate, no recibe daño y no pierde puntos de movimiento por revelarlo a distancia. Si contiene una trampa, esta queda activa, pero no se realiza su prueba ni se intenta desactivarla en ese momento. La trampa se resolverá cuando el jugador entre en esa habitación.
 - La habilidad del accesorio Tiara del Vidente modifica únicamente el requisito de esta acción: permite utilizar Previsión con un dado azul de cualquier valor. No modifica Previsión Lejana, que es una interacción distinta descrita en la sección 7.4.
 
@@ -1376,12 +1422,14 @@ Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo es
 
 - El bloqueo de movimiento y la excepción de la Capa de Sombras se rigen por la sección 6.6. En la interfaz, cuando el movimiento esté bloqueado, no se resaltan en azul las habitaciones adyacentes conectadas. Si el jugador toca una habitación adyacente, se muestra: «Estás en combate. No puedes moverte».
 - El borde del símbolo o peón del enemigo parpadea para indicar la amenaza. El símbolo completo no debe desaparecer y reaparecer: el parpadeo afecta únicamente a su borde.
-- Si hay varios enemigos en la habitación, tocar el símbolo o indicador de enemigos abre una selección con los enemigos presentes. Al elegir uno, solo ese enemigo se convierte en el objetivo de la resolución; los demás conservan sin cambios su vida, estado y posición.
+- Si hay varios enemigos en la habitación, tocar el indicador numérico de grupo abre una selección con los enemigos presentes. Al elegir uno, solo ese enemigo se convierte en el objetivo de la resolución; los demás conservan sin cambios su vida, estado y posición.
+- Tocar un peón individual abre la ventana de combate únicamente si ese enemigo es un objetivo legal según el equipo, el alcance y la línea de visión. Si no lo es, la acción se limita a localizarlo y mostrar su identidad, conforme a la sección 2.4.
+- El rango 0 corresponde a la habitación ocupada por el jugador. Por tanto, un enemigo en esa misma habitación puede ser objetivo de un ataque a distancia o mágico cuando el cálculo de alcance de esa modalidad lo permita; no se exige una transición entre habitaciones.
 - Cuando corresponda seleccionar un enemigo remoto, se mantienen los requisitos de alcance y tipo de ataque establecidos en las secciones anteriores.
 
 **Apertura y cierre de la ventana**
 
-- Al tocar el peón o símbolo del enemigo se abre la ventana de combate del enemigo seleccionado.
+- Al tocar el peón o símbolo de un enemigo que sea un objetivo legal se abre la ventana de combate de ese enemigo. Si no cumple los requisitos de alcance o línea de visión, se conserva únicamente la acción de localizarlo y mostrar su identidad descrita en la sección 2.4.
 - La ventana incluye un botón de cierre en forma de cruz, en la esquina superior derecha, y también puede cerrarse tocando fuera de sus límites.
 - Cerrar la ventana no cancela ni elimina el estado de combate, no libera el movimiento y no modifica la vida del enemigo.
 - Las asignaciones de dados realizadas y todavía no resueltas se conservan al cerrar y volver a abrir la ventana.
@@ -2124,7 +2172,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
 8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
 9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
-10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
+10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación automática de 0°, 90°, 180° o 270°, conservación de entradas originales y conectividad global.
 11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
 12. (Resuelto en la Parte V — Trampas) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
 13. Completar los textos narrativos y mensajes que todavía no estén citados literalmente. Se autoriza a ChatGPT a redactar propuestas creativas para estos textos; deberán presentarse posteriormente al usuario para consulta y aprobación antes de considerarse definitivos.
@@ -2146,6 +2194,128 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 - Arquitectura extensible de fragmentos: el catálogo inicial de once fragmentos y sus efectos provisionales validados están definidos en la sección 25.4. La implementación debe aplicar esos efectos mediante operaciones de dominio tipadas y componibles; no se deben inventar efectos, valores ni fragmentos adicionales.
 - Arquitectura extensible de enemigos: admitir futuras familias y proveedores de generación para guardianes y élites vinculados a objetivos, sin implementarlos ni generar contenido provisional.
 - Cualquier regla que no aparezca en este documento o en una decisión posterior explícita.
+
+## 32.1. Iconografía de peones y alcance — especificación visual confirmada
+
+Esta sección define exclusivamente la presentación de la interfaz. No modifica reglas de movimiento, alcance, combate ni selección de objetivos.
+
+- Los peones mantienen sus botones, identificadores, atributos ARIA, eventos, foco y áreas de interacción existentes. El SVG/imagen es contenido visual interno y no debe interceptar eventos de puntero.
+- La silueta de cada icono es negra, con fondo transparente y un contorno fino que sigue su forma.
+- El brillo de alcance se aplica al botón completo, no a la silueta. Se muestra cuando el enemigo puede ser objetivo según la misma consulta de alcance utilizada por el combate. Esto incluye enemigos en la habitación del jugador cuando alguna modalidad equipada permite atacarlos cuerpo a cuerpo.
+- Enemigos normales: contorno y brillo rojos.
+- Juez: contorno y brillo dorados.
+- Jugador: contorno verde; no utiliza el brillo de alcance.
+- Esqueletos: comparten el icono `skeleton` — Skoll — https://game-icons.net/1x1/skoll/skeleton.html; solo cambia el color del contorno según su variante: Guerrero rojo, Arquero verde, Hechicero azul, Guardián morado y Lancero naranja.
+- Necrófago: `shambling-zombie` — Delapouite — https://game-icons.net/1x1/delapouite/shambling-zombie.html
+- Espectro: `spectre` — Lorc — https://game-icons.net/1x1/lorc/spectre.html
+- Banshee: `floating-ghost` — Delapouite — https://game-icons.net/1x1/delapouite/floating-ghost.html
+- Brujo Corrupto: `oni` — Delapouite — https://game-icons.net/1x1/delapouite/oni.html
+- Juez Met Atron: `grim-reaper` — Lorc — https://game-icons.net/1x1/lorc/grim-reaper.html
+- Jugador: `person` — Delapouite — https://game-icons.net/1x1/delapouite/person.html
+- Icono genérico de reserva para enemigos sin icono específico: `bully-minion` — Delapouite — https://game-icons.net/1x1/delapouite/bully-minion.html
+- Todos los recursos Game-icons anteriores se distribuyen bajo CC BY 3.0 y deben conservar su atribución. Los SVG incorporados al repositorio usan silueta negra y fondo transparente; esta adaptación cromática no cambia la autoría.
+
+## 32.2. Catálogo iconográfico de habitaciones, interacciones, navegación y fragmentos
+
+**ESPECIFICACIÓN VISUAL CONFIRMADA.** Esta sección completa la asignación de iconos de los elementos de interfaz y contenido que deben tener representación gráfica. No añade reglas mecánicas ni altera el comportamiento de habitaciones, trampas, interacciones o fragmentos.
+
+Todos los recursos indicados proceden de Game-icons y se distribuyen bajo licencia **CC BY 3.0**. Se debe conservar el nombre del icono, su autoría y el enlace de atribución. Los recursos deben estar integrados directamente en el HTML como SVG inline o como datos SVG embebidos; no se permiten rutas a archivos externos, CDN ni peticiones de red para mostrar iconos. La aplicación debe conservar su presentación iconográfica sin conexión.
+
+### Habitaciones de trampa
+
+- Icono genérico visible en la habitación: `wolf-trap` — Lorc — https://game-icons.net/1x1/lorc/wolf-trap.html
+- Icono específico dentro de la ventana de resolución de la prueba:
+  - Dardos: `striking-arrows` — Lorc — https://game-icons.net/1x1/lorc/striking-arrows.html
+  - Bola de Fuego: `plasma-bolt` — Lorc — https://game-icons.net/1x1/lorc/plasma-bolt.html
+  - Derrumbe: `stone-pile` — Delapouite — https://game-icons.net/1x1/delapouite/stone-pile.html
+  - Foso de Púas: `stakes-fence` — Delapouite — https://game-icons.net/1x1/delapouite/stakes-fence.html
+  - Inestabilidad del destino: `star-skull` — Lorc — https://game-icons.net/1x1/lorc/star-skull.html
+  - Cámara de la Roca Rodante: `stone-sphere` — Lorc — https://game-icons.net/1x1/lorc/stone-sphere.html
+
+### Habitaciones de enemigos y Cámara del Juez
+
+- Al revelar una habitación de enemigos, durante la animación inicial de aparición/generación se muestra parpadeando `pumpkin-mask` — Lorc — https://game-icons.net/1x1/lorc/pumpkin-mask.html
+- Tras finalizar esa presentación inicial, el icono de la habitación cambia al de la interacción Buscar: `open-chest` — Skoll — https://game-icons.net/1x1/skoll/open-chest.html
+- Cámara del Juez: `crowned-skull` — Lorc — https://game-icons.net/1x1/lorc/crowned-skull.html
+
+### Interacciones de habitaciones
+
+Cada interacción utiliza el icono asignado a continuación. Convertidor de Destino y Forzar el Destino son interacciones distintas y sus iconos no deben intercambiarse.
+
+- Buscar: `open-chest` — Skoll — https://game-icons.net/1x1/skoll/open-chest.html
+- Teletransportación: `magic-gate` — Lorc — https://game-icons.net/1x1/lorc/magic-gate.html
+- Fuente de Curación: `health-potion` — Delapouite — https://game-icons.net/1x1/delapouite/health-potion.html
+- Previsión Lejana: `spyglass` — Lorc — https://game-icons.net/1x1/lorc/spyglass.html
+- Destino Mortal: `thunder-struck` — Lorc — https://game-icons.net/1x1/lorc/thunder-struck.html
+- Convertidor de Destino: `dice-fire` — Delapouite — https://game-icons.net/1x1/delapouite/dice-fire.html
+- Revertir el Destino: `duration` — Delapouite — https://game-icons.net/1x1/delapouite/duration.html
+- Forzar el Destino: `anvil-impact` — Lorc — https://game-icons.net/1x1/lorc/anvil-impact.html
+
+### Reverso de habitaciones ocultas y navegación principal
+
+- Reverso de habitaciones ocultas: `doorway` — Lorc — https://game-icons.net/1x1/lorc/doorway.html. El reverso conserva el diseño gris sólido previamente establecido; añadir el símbolo no autoriza a reintroducir degradados ni texturas.
+- Registro: `stabbed-note` — Delapouite — https://game-icons.net/1x1/delapouite/stabbed-note.html
+- Apariencia: `palette` — Delapouite — https://game-icons.net/1x1/delapouite/palette.html
+- Pestaña Mazmorra: `doorway` — Lorc — https://game-icons.net/1x1/lorc/doorway.html
+- Pestaña Personaje: `strong` — Lorc — https://game-icons.net/1x1/lorc/strong.html
+- Pestaña Objetivos: `hazard-sign` — Lorc — https://game-icons.net/1x1/lorc/hazard-sign.html
+- Pestaña Ayuda: `info` — Delapouite — https://game-icons.net/1x1/delapouite/info.html
+
+### Fragmentos de destino
+
+- Todos los fragmentos utilizan el mismo icono: `rune-stone` — Lorc — https://game-icons.net/1x1/lorc/rune-stone.html
+- La identidad de cada fragmento se diferencia mediante el color, no mediante un icono distinto:
+  1. Fragmento del Caminante: verde.
+  2. Fragmento del Devorador: dorado.
+  3. Fragmento del Herrero: gris.
+  4. Fragmento del Vampiro: rojo oscuro.
+  5. Fragmento del Inmortal: blanco azulado claro.
+  6. Fragmento del Tiempo: azul cielo claro.
+  7. Fragmento de la Vida: rojo.
+  8. Fragmento del Explorador: verde oscuro.
+  9. Fragmento del Berserker: naranja.
+  10. Fragmento del Tejedor: plateado.
+  11. Fragmento del Maestro de armas: morado.
+- Las tonalidades próximas deben ser suficientemente distintas en pantalla: Caminante/Explorador, Herrero/Tejedor y Vampiro/Vida.
+
+
+### Tratamiento de los iconos en el tablero
+
+- Cada habitación revelada muestra su icono identificador como una marca de agua de fondo levemente transparente. Es exclusivamente decorativo: no es un botón, no recibe foco, no captura eventos ni modifica el área interactiva de la habitación.
+- El icono queda visualmente detrás del nombre, tipo, salidas, peones y controles de la sala. La transparencia debe permitir reconocerlo sin perjudicar la legibilidad del contenido ni el contraste de los controles.
+- En una habitación de enemigos, `pumpkin-mask` parpadea durante la presentación inicial de aparición/generación; al terminar esa presentación se sustituye por `open-chest`.
+- El reverso de una habitación oculta puede mostrar `doorway` con el mismo tratamiento decorativo y sin revelar su identidad ni su contenido. Se mantiene el diseño gris sólido establecido para el reverso.
+
+
+### Tratamiento de los iconos en el tablero
+
+- Cada habitación revelada muestra su icono identificador como una marca de agua de fondo levemente transparente. Es exclusivamente decorativo: no es un botón, no recibe foco, no captura eventos ni modifica el área interactiva de la habitación.
+- El icono queda visualmente detrás del nombre, tipo, salidas, peones y controles de la sala. La transparencia debe permitir reconocerlo sin perjudicar la legibilidad del contenido ni el contraste de los controles.
+- En una habitación de enemigos, `pumpkin-mask` parpadea durante la presentación inicial de aparición/generación; al terminar esa presentación se sustituye por `open-chest`.
+- El reverso de una habitación oculta puede mostrar `doorway` con el mismo tratamiento decorativo y sin revelar su identidad ni su contenido. Se mantiene el diseño gris sólido establecido para el reverso.
+
+### Reglas técnicas de integración offline
+
+- Los iconos deben estar integrados en el HTML como SVG inline o SVG embebidos en datos locales. No deben depender de archivos SVG externos, rutas relativas, servidores de imágenes, CDN ni conexiones de red.
+- La atribución CC BY 3.0 debe mantenerse en la documentación/créditos de la aplicación aunque el recurso esté embebido.
+- La adaptación de color, tamaño, contorno o tratamiento visual no debe alterar la correspondencia semántica del icono ni su autoría.
+- Los iconos son elementos visuales: no deben interceptar eventos, cambiar áreas clicables ni sustituir botones o controles accesibles.
+
+
+## 32.3. Acceso permanente a atribuciones y licencias
+
+**ESPECIFICACIÓN DE INTERFAZ CONFIRMADA.** Las atribuciones de recursos de terceros deben poder consultarse durante toda la experiencia, no únicamente desde la pantalla inicial o el pie de página.
+
+- Dentro del menú **Configuración** se incorpora la acción **Atribuciones y licencias**, agrupada bajo el encabezado **Información**.
+- La acción abre una ventana modal independiente, coherente con el sistema visual de las ventanas existentes, con desplazamiento interno cuando el contenido exceda la altura disponible.
+- La ventana presenta el nombre de cada recurso gráfico, su autor, la licencia aplicable y un enlace a su ficha original. Los enlaces externos se abren de forma segura y no son necesarios para visualizar ni utilizar los recursos del juego sin conexión.
+- La ventana incluye la referencia y el enlace a los términos de Creative Commons Attribution 3.0 (CC BY 3.0), cuando esa sea la licencia aplicable a los recursos listados.
+- La lista se genera desde el registro central de atribuciones de iconos; no se mantiene una segunda lista manual que pueda quedar desactualizada respecto de los recursos integrados.
+- La ventana puede cerrarse mediante su botón de cierre, al pulsar Escape o al activar el fondo exterior. Al cerrarse, el foco vuelve al control que la abrió. El foco permanece contenido en la ventana mientras esté abierta.
+- El pie de página conserva únicamente la identificación del juego; no duplica el catálogo completo de atribuciones.
+- La documentación y los créditos deben ampliarse cuando se incorporen recursos de terceros con otras autorías o licencias. No se debe atribuir automáticamente CC BY 3.0 a recursos cuya licencia sea distinta.
+
+Esta sección regula la disponibilidad y presentación de la información legal; no modifica las licencias de los recursos ni sustituye las obligaciones de atribución que correspondan a cada autor.
 
 ## 33. Regla de mantenimiento del documento
 

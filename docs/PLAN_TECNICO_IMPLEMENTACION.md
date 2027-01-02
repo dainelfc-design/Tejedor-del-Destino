@@ -1,11 +1,11 @@
 # PLAN TÉCNICO DE IMPLEMENTACIÓN — TEJEDOR DEL DESTINO
 
-**Versión documental:** 2.1 — sincronizada con el Reglamento Maestro 2.1 (2027-01-01).
+**Versión documental:** 3.6 — consolidación de interfaz, accesibilidad y flujos contextuales; sincronizada con el Reglamento Maestro Provisional 2.3 (2027-01-01).
 
 **Proyecto:** Tejedor del Destino / Fateweaver  
 **Documento de referencia:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Estado:** Propuesta técnica de trabajo; no modifica ni completa reglas de juego.  
-**Fecha:** 2026-12-30
+**Fecha:** 2027-01-01
 
 ---
 
@@ -277,16 +277,16 @@ Trabajo:
 - [x] Integrar la generación en el flujo de comienzo de partida; se genera tras confirmar la ficha y antes de entrar al primer turno de dados.
 
 **Trabajo pendiente**
-- [x] Modelar habitaciones, orientaciones 0°/180°, entradas, salidas y conexiones recíprocas.
+- [x] Modelar habitaciones con orientación automática de 0°, 90°, 180° o 270°, conservando las entradas originales y conexiones recíprocas.
 - [x] Revelar habitaciones y confirmar colocación mediante una conexión válida.
 - [x] Implementar posición del jugador, puntos de movimiento por dado y coste por transición; las interrupciones de trampa/enemigo y reanudación quedan pendientes de integración.
 - [x] Calcular adyacencia, rutas y distancia de camino usando solo habitaciones reveladas y conexiones recíprocas.
 - [x] Calcular distancia/rango por conexiones reveladas, línea de visión recta y camino directo que permite doblar esquinas; se añadieron pruebas para rango máximo, rutas ocultas y recorridos en L.
 - [x] Integrar una primera pantalla de Mazmorra: cuadrícula 4 × 4, habitaciones ocultas sin identificadores, tipos de habitación por color, peón del jugador, visor de sala y retorno a Tejido de dados.
 - [x] Sustituir las flechas de salida por pasillos visuales entre habitaciones reveladas; solo se representan conexiones recíprocas confirmadas por el motor y las conexiones junto al jugador reciben mayor iluminación.
-- [x] Conectar el movimiento a la selección de una habitación, selección/consumo del dado y confirmación; las habitaciones ocultas solicitan una orientación válida de 0° o 180° antes de revelarse y confirmar la entrada.
+- [x] Conectar el movimiento a la selección de una habitación, selección/consumo del dado y confirmación; el generador asigna la orientación de cada habitación durante la generación y la revelación no ofrece selector ni confirmación adicional de orientación.
 - [x] Resaltar con un borde brillante las habitaciones ocultas adyacentes que pueden descubrirse desde la posición actual; la elegibilidad exige una salida en la habitación del jugador y una orientación compatible en la nueva sala.
-- [x] Bloquear nuevas selecciones mientras la orientación está pendiente y detener el movimiento al entrar en una sala de trampas o enemigos, hasta integrar su resolución.
+- [x] Bloquear nuevas selecciones mientras existe un destino provisional y detener el movimiento al entrar en una sala de trampas o enemigos, hasta integrar su resolución.
 - [x] Añadir desplazamiento breve del peón entre habitaciones mediante una transición de posición, sin partículas ni efectos persistentes; no se reproduce al seleccionar/consultar habitaciones ni cuando el sistema operativo solicita movimiento reducido.
 - [x] Reforzar el sistema de temas con variables para las superficies y textos de mazmorra, conservar una tipografía común en todos los temas y adaptar los colores de habitaciones, navegación y controles. Los colores propios de los dados permanecen constantes por identidad de atributo.
 - [x] Ejecutar y revisar en Chromium las pruebas de contraste de los cinco temas, tirada/relance, movimiento del peón y estructura del prototipo. GitHub Actions, ejecución `52899032851`: **81 pruebas aprobadas, 0 fallos**. La suite cubre contraste y tipografía de los cinco temas, animación de tirada/relance, bloqueo de controles durante la animación, movimiento confirmado del peón, `prefers-reduced-motion`, organización estructural, IDs únicos y sincronización del motor de mazmorra.
@@ -300,7 +300,7 @@ Trabajo:
 
 **Discrepancia normativa resuelta:** la sección 5.4 es la fuente definitiva de las 20 habitaciones individuales. Se corrigieron en la sección 5.1 tanto la distribución de entradas (2/3/6/3/6) como la distribución de interacciones por configuración. El catálogo del código y las pruebas de Etapa 3 conservan y verifican esos datos. Las tres salas especiales —Sala del Juez, Sala de los Presagios y Sala de Adivinación— tienen cuatro entradas (Norte, Este, Sur y Oeste).
 
-**Validación de la interfaz, estructura y animaciones actuales:** la pantalla de mapa, el flujo de selección → gasto de dado → orientación → revelación/entrada, la navegación, la barra de estado, las animaciones de dados y del peón, los cinco temas y las invariantes estructurales cuentan con pruebas Chromium. La ejecución `52899032851` terminó con **81 pruebas aprobadas, 0 fallos**. Se consolidaron los cinco bloques CSS en uno preservando su orden de cascada; el motor, la aplicación y los temas quedaron integrados en un único bloque JavaScript situado después del marcado HTML. El código principal quedó organizado en seis apartados; se eliminó un renderer de ayuda vacío sin alterar el contenido estático. Se añadieron pruebas para IDs únicos, posición segura del script y sincronización del motor incrustado con `prototype/dungeon.js`. Esto valida los comportamientos cubiertos por la suite en esta revisión y satisface el criterio de salida de la Etapa 3. La resolución integrada de trampas y encuentros queda explícitamente reservada para las Etapas 4 y 5.
+**Validación anterior de interfaz, estructura y animaciones:** la ejecución `52899032851` terminó con 81 pruebas aprobadas y validó los comportamientos cubiertos entonces. La generación de orientación fue modificada posteriormente para asignarla automáticamente en 0°, 90°, 180° o 270°; por tanto, aquella ejecución no valida el cambio actual. La sincronización del motor canónico y las pruebas adaptadas quedan registradas en 12.18, pendientes de una nueva ronda general.
 
 **Criterio de salida:** la exploración, colocación y movimiento funcionan en escenarios reproducibles, sin revelar información oculta.
 
@@ -443,7 +443,7 @@ Trabajo, en este orden de dependencia:
 **Base ya existente que se debe conservar y auditar, no reconstruir:**
 - Pantallas de introducción, selección de raza/equipo y revisión del personaje.
 - Tejido de dados, animaciones de tirada/relance y navegación principal.
-- Cuadrícula y visor de mazmorra, barra de estado modular, menú interno y movimiento del peón.
+- Tablero 4 × 4 con reversos uniformes, consulta contextual bajo demanda, barra de estado modular, listado de enemigos y navegación responsive. No existe visor permanente de habitación.
 - Temas visuales existentes y adaptación móvil inicial.
 - Ventanas de trampa, selección de enemigo y combate, junto con la gestión contextual ya implementada.
 - Vistas iniciales de Personaje, Objetivos, ayuda y espacios de fragmentos.
@@ -486,6 +486,15 @@ Trabajo, en este orden de dependencia:
 7. **Modo de prueba**
    - Revisar los controles existentes para que solo habiliten escenarios de prueba definidos.
    - Separar claramente el modo de prueba del flujo normal y evitar que sus controles permitan saltarse validaciones o fabricar estados imposibles.
+
+8. **Tablero 4 × 4: mampostería y puertas**
+   - Sustituir la separación visual entre habitaciones por una estructura continua de muros compartidos, sin huecos entre las casillas.
+   - Representar la mampostería con bloques rectangulares planos y discretos; no utilizar texturas fotográficas, grietas, ruido ni patrones que compitan con el contenido.
+   - Conservar el degradado radial de cada suelo, más luminoso hacia el centro y más oscuro hacia los bordes, separado visualmente del anillo de muro.
+   - Representar cada conexión como una abertura de puerta centrada en el muro, con una anchura del 10–15 % del lado de la habitación. La abertura solo ocupa el espesor del muro y nunca invade el suelo interior.
+   - Dibujar puertas únicamente para conexiones físicas reales del mapa. Cuando el vecino esté oculto, la puerta se muestra solo en el tramo de muro de la habitación revelada; la habitación oculta no muestra salidas ni puertas. Cuando ambas estén reveladas, las aberturas deben coincidir a ambos lados del muro compartido.
+   - Eliminar los pasillos superpuestos y las flechas anteriores; la puerta es un hueco en la mampostería, no un elemento interactivo ni un corredor que se extienda por la sala.
+   - Mantener la cuadrícula lógica, orientación, rotación de vista, hit targets, selección, foco, atributos accesibles y comportamiento responsive sin cambios mecánicos.
 
 **Matriz mínima de validación visual y funcional:** inicio y selección; tirada/relances; movimiento y revelación; trampa; encuentro y combate; recompensa/equipo; pestañas Personaje y Objetivos; Cámara del Juez y compra de fragmentos; retroceso del track; convocatoria/combate del Juez; victoria/derrota; ayuda/registro/configuración. Cada flujo se comprobará en escritorio y móvil, con teclado cuando corresponda.
 
@@ -819,8 +828,8 @@ Si una futura etapa descubre que una decisión tomada en Etapa 6 impide una inte
 
 ### 12.1. Fuente normativa y control de versiones
 
-- El Reglamento Maestro 2.1 es la única fuente normativa. Este plan 2.1 define secuencia, arquitectura, pruebas y estado de implementación; no puede reinterpretar ni sustituir reglas del Reglamento.
-- Las copias de ambos documentos deben tener el mismo contenido y número de versión en las ramas de trabajo y en la rama propuesta para `main`. No se deben mantener copias divergentes con reglas distintas.
+- El Reglamento Maestro Provisional 2.2 (`docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`) es la única fuente normativa disponible en este repositorio. Este plan 2.2 define secuencia, arquitectura, pruebas y estado de implementación; no puede reinterpretar ni sustituir reglas del Reglamento.
+- Cada documento debe conservar su propio contenido y versión, pero sus copias respectivas deben estar sincronizadas entre ramas cuando se proponga su integración en `main`. No se deben mantener versiones divergentes del mismo documento.
 - La sincronización documental no implica fusionar ramas ni declarar aprobada la implementación. La integración a `main` requiere revisión del PR.
 - El estado de una regla (confirmada, provisionalmente validada o pendiente) y el estado de su implementación (no iniciada, parcial, implementada, probada) deben documentarse por separado.
 
@@ -831,39 +840,282 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 1. Contraste legible para textos secundarios, opciones, controles y estados seleccionados, en todos los temas.
 2. Recompensa del Artesano: comparación lado a lado del objeto nuevo y el equipado en la ranura correspondiente, propiedades completas y diferencias correctas; equipar/descartar solo tras elección explícita.
 3. Objetivos: recuperar la descripción narrativa aprobada, jerarquizar progreso/plazo/estado y corregir saltos de línea literales.
-4. Mazmorra: eliminar el visor persistente redundante; integrar el detalle de habitación en el mapa como consulta contextual, sin permitir interacciones remotas.
-5. Rotación de la vista de mapa independiente de la orientación lógica de las habitaciones; conexiones, coordenadas y rutas deben permanecer invariantes. La rotación de una habitación al colocarla es una operación distinta.
-6. Dimensiones uniformes de las habitaciones en la cuadrícula y adaptación responsive.
-7. Transición de combinación a mazmorra controlada por el estado del flujo; no basta con ocultar botones para impedir volver a una fase consumida.
-8. Acción visible para copiar el registro completo de eventos cronológicos.
-9. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle.
-10. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
+4. Mazmorra: mantener el tablero como espacio central; abrir una ventana contextual solo al consultar una habitación revelada; no mantener visor, tarjeta de sala actual ni controles permanentes por casilla.
+5. La habitación ocupada muestra sus interacciones; otras habitaciones reveladas son de consulta y no permiten actuar desde ellas. La selección de un destino conectado solo lo fija: no mueve al personaje ni revela una habitación oculta antes de confirmar el movimiento. La orientación ya está asignada por el generador.
+6. Las habitaciones ocultas se muestran oscuras y sin información que revele identidad o contenido. El fondo puede ser sólido o degradado; se permite un símbolo genérico de puerta idéntico en todas las caras ocultas, siempre que no distinga su contenido. La cara solo aparece al revelar la habitación tras confirmar el movimiento; no existe vista previa provisional de la cara ni cancelación de orientación.
+7. Las habitaciones reveladas usan plantilla común, colores por tipo/estado y degradado radial claro en el centro y oscuro en los bordes, estilo plano sin texturas. Tamaño uniforme y desplazamiento horizontal y vertical en móvil; controles fuera del área desplazable.
+8. La rotación de la vista del mapa es independiente de la orientación lógica de las habitaciones; conexiones, coordenadas y rutas deben permanecer invariantes. El generador asigna la orientación lógica al crear la mazmorra y solo puede girar cada habitación en incrementos de 90°, sin alterar sus entradas originales.
+9. Transición de combinación a mazmorra controlada por el estado del flujo; no basta con ocultar botones para impedir volver a una fase consumida.
+10. Acción visible para copiar el registro completo de eventos cronológicos.
+11. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle. Tocar un peón abre combate si el enemigo es un objetivo legal según equipo, alcance y línea de visión; si no lo es, solo lo localiza y muestra su identidad. Los objetivos legales se resaltan visualmente durante la fase de acciones.
+12. Ventanas contextuales accesibles: cierre explícito, clic exterior y Escape; foco devuelto al elemento que abrió la ventana.
+13. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
+
+
+**Trazabilidad de la auditoría visual histórica:** los criterios de la revisión transversal registrada en los commits `64d8928cdba9173c55a2ab9a44896fb6d1e7ee09` y `7520f2c2c1550a80af29a35fdb1b177f49aa198a` se reconciliaron con esta sección 12.2 y con las matrices de regresión/criterios de salida de Etapa 7. Se conserva la procedencia histórica sin duplicar la especificación en una sección paralela; el Reglamento Maestro vigente prevalece ante cualquier discrepancia.
 
 ### 12.3. Estado de pruebas y consistencia
 
-- El workflow Playwright #808 inició 257 pruebas con 2 workers. El trabajo terminó cancelado antes del resumen final; no hay una cifra válida de pruebas aprobadas ni fallidas.
-- En los logs se observan fallos de smoke, Etapas 2 y 3 y pruebas de Etapa 4 iniciadas. No se debe atribuirlos a una única causa hasta inspeccionar el reporte Playwright y reproducir el primer fallo.
-- El primer bloque de fallos aparece antes de los escenarios de Etapa 6. La estabilidad de la ejecución y la carga de la aplicación es prioridad inmediata, antes de sacar conclusiones sobre reglas avanzadas.
-- Existe una contradicción que debe resolverse en código y tests: `#dungeon-room-viewer` es exigido como ausente por la prueba de tablero, mientras el HTML aún contiene el bloque persistente. El Reglamento 2.1 especifica ahora detalle contextual integrado en el mapa.
-- El test de rotación debe comprobar invariancia del grafo lógico, no solo el cambio visual de transformación.
-- Las pruebas de copia de registro deben comparar el texto copiado con el historial completo, no limitarse a comprobar el cambio de etiqueta del botón.
-- Las pruebas del Artesano deben comprobar datos comparados, no solo la presencia de dos tarjetas.
+- El workflow Playwright #829, ejecutado sobre el commit `90d57857bf5976ed8800b43d10721821e80ce536`, terminó con **257 pruebas aprobadas, 0 fallidas y 0 inestables**. Ese resultado valida exclusivamente ese commit.
+- La CI #836, anterior a los ajustes más recientes, terminó con **235 pruebas aprobadas y 22 fallidas**. La preparación, instalación de dependencias, Chromium y comprobación de sintaxis finalizaron correctamente. Los fallos se distribuyeron entre etapas 3–6 y algunos escenarios de interfaz tuvieron timeouts.
+- La auditoría de #836 identificó problemas de sincronización entre pruebas y la interacción contextual real: varias pruebas buscaban controles de habitación sin abrir antes su contexto, abrían el contexto antes de mostrar la vista correspondiente o dejaban el diálogo superpuesto. También había selectores ambiguos y expectativas visuales demasiado rígidas.
+- En Stage 7 se detectó una expectativa de anchura incorrecta: el test exigía más de 985 px aunque el tablero está diseñado para conservar una anchura aproximada de 560–720 px y desplazarse en pantallas estrechas. **No se debe ampliar el tablero para satisfacer esa expectativa.**
+- Se corrigieron las pruebas afectadas para seguir el flujo real de apertura de vistas y contextos, usar selectores más precisos y comprobar propiedades visuales sin depender de un RGB rígido. También se añadió una comprobación de desplazamiento horizontal y vertical en móvil.
+- Estos ajustes quedaron agrupados en el commit `21c67a2487c37bf95d7a5f2bb089df03353a816d` (`Align dungeon UI tests with contextual room interactions`), en la rama `work/stage-0-foundation`.
+- La CI #840 para ese commit terminó **cancelada**. La ejecución #842 (SHA `8b42e5fedef436a7b120304e0f81ef8733aebd87`) terminó con 257 pruebas aprobadas y un fallo en la expectativa de apertura contextual de Buscar. La corrección de esa expectativa quedó en el commit `96a88cefb67b43b41ad959c00bafd82a14a8275a`.
+- La CI #843, correspondiente exactamente a `96a88cefb67b43b41ad959c00bafd82a14a8275a`, terminó **correctamente: 258 pruebas aprobadas, 0 fallidas**. [Workflow #843](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53184587305). Este resultado valida solo ese SHA; no cubre cambios posteriores.
+- La CI #844 (`cdd52deec4007b042c1b70174d7876ba6ca6c555`) falló por una precondición ausente en el test de Buscar: no preparaba una pieza en el descarte. No se modificó la regla ni la implementación; se corrigió el escenario de prueba.
+- La CI #845, correspondiente exactamente a `2cc9c841cca327a4c00ef84c758dd8188e458013`, terminó con conclusión **success**: **262 pruebas aprobadas, 0 fallos definitivos y 1 prueba inestable (*flaky*)**. La prueba inestable fue `the player token animates from its old room only after a confirmed move` (`tests/stage3-dungeon-generation.spec.js:871`): el primer intento encontró el peón oculto en el DOM; el reintento pasó. El fallo no está explicado todavía y no debe considerarse resuelto por el estado verde. [Workflow #845](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53187723564).
+- La CI #846, correspondiente exactamente a `bdd8476a3fe9ba8f496f58b7e5f390f5a6d36d44`, terminó con conclusión **success**: **263 pruebas aprobadas, 0 fallidas y 0 inestables**. La comprobación de sintaxis JavaScript y el job Chromium finalizaron correctamente. Este resultado valida únicamente ese SHA y no demuestra por sí solo que la intermitencia de animación de #845 esté corregida. [Workflow #846](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53189540346).
+- La CI #847, correspondiente exactamente a `4546e6d6616e2b1bc58e38fa32cd530c9efe012b`, terminó con conclusión **failure**: **265 pruebas aprobadas y 1 fallida**. La falla fue la prueba nueva de foco al cerrar el contexto de habitación: el clic no había enfocado la casilla antes de abrir la ventana, por lo que el retorno de foco no tenía un destino válido. La corrección de foco explícito se incorpora en el bloque siguiente. La prueba de animación del peón pasó sin reintentos en esta ejecución. [Workflow #847](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53192197749).
+- La CI #848, correspondiente exactamente a `ab8eb4914401ba5a04ab564544004cc36417bd3d`, terminó con conclusión **failure** antes de ejecutar las pruebas de navegador: el chequeo de sintaxis detectó una declaración duplicada de `description` en `renderObjectivesTab`. La suite Chromium no llegó a ejecutarse. Se renombró la variable local y se corrigieron dos pruebas que llamaban directamente a funciones de interfaz no expuestas por `FateweaverDev`. [Workflow #848](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53194574987).
+- La CI #849, correspondiente exactamente a `1d46d3c1517eb23e0f9413a9bcd29f4c59f1102e`, terminó con conclusión **failure**: **267 pruebas aprobadas y 3 fallidas**. Una prueba de Etapa 3 conservaba la expectativa antigua de que el dado verde no recibía el bonus; otra detectó que el manejador global de Escape enfocaba el botón del menú incluso cuando el menú ya estaba cerrado, anulando la devolución de foco del contexto; la tercera exigía que el gradiente radial declarase explícitamente `50% 50%`, aunque CSS centra por defecto `radial-gradient(circle,...)`. Se actualizan la expectativa, el manejo de Escape y la aserción visual. Además, se hace visible el destino seleccionado mediante contorno, sin reintroducir sombras o texturas. [Workflow #849](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53195016835).
+- La CI #850, correspondiente exactamente a `790ba263a0f53645158b6b63433d358e459962d6`, terminó con conclusión **failure** antes de ejecutar las pruebas de navegador: la nueva aserción de gradiente contenía una expresión regular con escape duplicado (`Invalid regular expression: Unterminated group`). Se sustituyó por una comprobación literal de cadenas para aceptar tanto el centro explícito como el centro predeterminado de CSS. [Workflow #850](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53196243679).
+- La CI #851, correspondiente exactamente a `def5bbb7d69e312daf87cb8f37beb36aed819ae5`, terminó con conclusión **success**: **270 pruebas aprobadas, 0 fallidas y 0 inestables**. La validación de sintaxis y el job Chromium finalizaron correctamente. La prueba de animación del peón (`tests/stage3-dungeon-generation.spec.js:871`) también pasó sin reintento. [Workflow #851](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53196440430).
+- La cobertura defensiva de Buscar quedó añadida en el commit `cdd52deec4007b042c1b70174d7876ba6ca6c555`; el test de Cámara de Recuperación fue corregido después para preparar un descarte recuperable y un dado disponible. La CI #845 incluye esa cobertura y terminó con éxito.
+- La validación automatizada no sustituye la inspección manual de legibilidad, tamaños táctiles, navegación, foco, orientación y ausencia de interacciones remotas ilegales en móvil y escritorio.
 
-### 12.4. Bloqueos de Etapa 6 que siguen abiertos
+### 12.4. Estado real de integración de Etapa 6
 
-1. Orquestar el ciclo completo de cierre de turno, avance del track y preparación del siguiente turno.
-2. Resolver los objetivos al finalizar turnos 6 y 12, limpiar su progreso operativo y conservar solo Completado/Fallado.
-3. Ejecutar los eventos de track en orden y bloquear la tirada mientras haya una preparación o resolución externa pendiente.
-4. Integrar generación/activación de enemigos normales y resolver interrupciones de combate antes de permitir la tirada.
-5. Instanciar y conectar Met Atron en turno 13, con ataque desde su habitación si ya puede atacar, penalizaciones permanentes por objetivos fallidos y condiciones de victoria/derrota.
-6. Verificar Revertir el destino frente a eventos repetibles, hitos ya resueltos, consecuencias persistentes y convocatoria única del Juez.
-7. Añadir una prueba de partida integral de 18 turnos y tres etapas. Las pruebas de subsistemas no la sustituyen.
+La lista histórica de bloqueos de Etapa 6 se actualiza con el estado de implementación conocido a 2027-01-01. «Implementado en dominio» no significa «integrado y validado de extremo a extremo».
 
-### 12.5. Criterios para reanudar y cerrar
+1. **Ciclo de turnos:** primera integración implementada. `TurnFlow.advance()` se invoca desde el cierre real, resuelve objetivos en los límites 6/12, avanza el track y prepara el siguiente turno. `TurnFlow.prepare()` procesa pasos ordenados y registra los ya ejecutados. Falta confirmar la integración completa mediante CI y recorrido integral.
+2. **Objetivos 1–4:** sus definiciones y operaciones de dominio están implementadas, incluida la resolución y limpieza del progreso operativo. Objetivos 3 y 4 están conectados al cierre de etapa y aplican penalización por fracaso. Debe verificarse que todos los flujos de interfaz, mensajes, recompensas y estados persistentes coincidan con el Reglamento.
+3. **Eventos de track y bloqueo de tirada:** existe orquestación inicial de preparación y bloqueo ante resoluciones/interrupciones pendientes. Falta verificar la secuencia completa y todos los caminos de interrupción en la CI y en la partida integral.
+4. **Enemigos normales:** existen operaciones de generación y activación conectadas a la preparación. Falta validar que las interrupciones de combate siempre se resuelvan antes de habilitar la tirada, incluidos los casos límite.
+5. **Met Atron:** la definición extensible, instancia única, convocatoria en turno 13, activación desde turno 14, penalizaciones permanentes por objetivos fallidos, combate y condiciones de victoria/derrota están implementados en la rama. El Fragmento del Tiempo amplía el límite al turno 20 y conserva los eventos de los turnos 19/20. Sigue pendiente la revisión visual de su tarjeta y la validación integral de los finales.
+6. **Revertir el destino:** la auditoría estática encontró que la preparación reutilizada por la interacción de retroceso podía volver a activar a Met Atron en el mismo turno real, y que la convocatoria dependía del marcador visible en lugar del contador real. La corrección de código y la cobertura específica se incorporan en el bloque actual; queda pendiente validarlas en CI y en el recorrido integral.
+7. **Partida integral:** sigue pendiente una prueba reproducible de 18 turnos y tres etapas, incluyendo la extensión del Fragmento del Tiempo cuando corresponda. La CI #846 valida regresión automatizada, pero no sustituye ese recorrido ni la revisión visual. La auditoría ha confirmado la correspondencia del motor canónico de mazmorra con las reglas de generación, espiral, orientación y conexiones; la revisión de track, objetivos, enemigos, combate e interfaz continúa abierta.
+8. **Animación del peón:** la prueba inestable de CI #845 requiere diagnóstico específico antes de cerrar la revisión de Etapa 7. No se debe alterar el comportamiento de animación ni debilitar la prueba sin identificar primero si el ocultamiento procede de la implementación, de la transición de vistas o de la sincronización del test.
+
+Por tanto, los puntos 1–5 ya no deben describirse como sistemas completamente ausentes: tienen implementación parcial o de dominio. Sus criterios de cierre siguen abiertos hasta validar integración, interfaz y comportamiento de extremo a extremo.
+
+### 12.5. Secuencia de trabajo inmediata
+
+El orden de trabajo para retomar el proyecto es obligatorio:
+
+1. **Verificar el estado del workflow asociado al SHA actual antes de cada commit.** La CI #851 está completada con éxito en `def5bbb7d69e312daf87cb8f37beb36aed819ae5`: 270 aprobadas, 0 fallidas y 0 inestables. No hay una ejecución activa asociada a ese SHA.
+2. **Mantener la corrección de Buscar cerrada provisionalmente.** La implementación defensiva y sus precondiciones de prueba ya están cubiertas por CI #845. No reabrir esta mecánica sin un hallazgo normativo o funcional concreto.
+3. **Completar la auditoría estática conjunta de Etapas 6 y 7 para el bloque que se vaya a corregir antes de lanzar cada ronda de pruebas.** Trazar las reglas afectadas hacia dominio, interfaz y pruebas; clasificar cada una como cumple, parcial, pendiente, contradictoria o sin cobertura. No cambiar reglas para acomodar tests.
+4. **Mantener bajo observación la prueba inestable del peón** (`tests/stage3-dungeon-generation.spec.js:871`). La CI #851 pasó sin reintentos. La intermitencia observada en #845 no se reprodujo en #846, #847 ni #851; aun así, no se ha identificado una causa raíz. No quitar la aserción ni cambiar la animación sin evidencia.
+5. **Completar la revisión de Etapas 6 y 7**, especialmente el flujo de preparación/interrupciones, los objetivos 1–4, Revertir el destino, los finales de partida, la interfaz contextual y la accesibilidad móvil/escritorio.
+6. **Actualizar este plan con la matriz de trazabilidad y los defectos concretos** una vez terminada la auditoría estática. Agrupar las correcciones técnicas y documentales en un commit coherente; no crear commits parciales que disparen CI innecesarias.
+7. **Cuando la auditoría y las correcciones estén listas**, ejecutar una sola ronda de validación agrupada: pruebas por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas, incluyendo el Fragmento del Tiempo. Registrar SHA y resultados reales.
+8. **Pasar a Etapa 8** solo cuando los criterios de salida de Etapas 6 y 7 estén satisfechos. La CI #851 valida el bloque actual, pero no sustituye la partida integral reproducible, la inspección visual manual ni la resolución de ambigüedades normativas pendientes. La CI verde por sí sola no cierra Etapa 7. No fusionar PR #1 ni modificar `main` sin autorización explícita.
+
+### 12.6. Límites de alcance durante la estabilización
+
+- No incorporar nuevos Jueces, objetivos, enemigos de élite/guardianes ni ampliaciones de catálogo mientras existan fallos de integración o criterios de salida pendientes.
+- No alterar reglas confirmadas o provisionalmente validadas para simplificar código, acomodar pruebas o acelerar el cierre. Ante contradicción, prevalece el Reglamento Maestro Provisional.
+- No declarar terminada una funcionalidad por tener funciones de dominio o pruebas unitarias: deben existir las conexiones reales de flujo e interfaz y comprobarse sus resultados.
+- No iniciar una nueva ronda de pruebas mientras exista un workflow activo. La revisión estática de código y documentación puede continuar.
+- Mantener el trabajo en `work/stage-0-foundation`; `main` permanece intacta y PR #1 no se fusiona sin autorización expresa.
+
+### 12.7. Criterios para reanudar y cerrar
 
 - Primero se aísla el primer error de la suite y se consigue que los bloques iniciales arranquen de forma reproducible.
 - Después se ejecutan por separado los tests de cada etapa y se registra el resultado real con su commit.
 - Los cambios de reglas requieren actualización del Reglamento y aprobación explícita; los cambios técnicos se documentan en este plan.
 - No se cierra Etapa 6 hasta pasar la integración completa y la regresión de Etapas 0–5.
-- Etapa 7 no se da por terminada hasta validar visual y funcionalmente los diez criterios de 12.2 en escritorio y móvil.
+- Etapa 7 no se da por terminada hasta validar visual y funcionalmente los trece criterios de 12.2 en escritorio y móvil.
 - No se fusiona PR ni se modifica `main` directamente sin autorización explícita.
+
+
+### 12.8. Hallazgos de auditoría conjunta y correcciones incorporadas
+
+La revisión de Etapas 6 y 7 se realiza como una sola integración porque la preparación del turno, el track visible, los objetivos y la interfaz contextual comparten estado.
+
+1. **Separación entre turno real y marcador visible:** el Reglamento mantiene el contador real de turnos independiente del marcador que puede retroceder. La implementación ya conservaba ambos valores, pero la preparación del track y la convocatoria/activación del Juez consultaban el marcador en algunos caminos.
+2. **Convocatoria de Met Atron:** se ajusta para producirse en el turno real 13 después de resolver el Objetivo II, incluso si el marcador visible fue retrocedido. La primera activación corresponde al turno real siguiente. La convocatoria permanece única.
+3. **Revertir el destino:** se separa la repetición del evento del marcador de la activación ordinaria del Juez. Al volver a un espacio con evento se repite la generación, activación de enemigos normales o fortalecimiento que corresponda, sin volver a activar al Juez en el mismo turno real ni generar una segunda copia.
+4. **Fortalecimientos:** la consulta del estado del track informa el nivel activo derivado del marcador actual, coherente con `normalEnemyBonus`.
+5. **Destino provisional de movimiento:** cancelar borra el destino pendiente. «Mi ubicación» cancela esa referencia provisional, cierra el contexto y vuelve a la habitación ocupada. La ruta de error de colocación también restaura la selección a la posición real.
+6. **Accesibilidad contextual:** se añade cobertura para Escape y devolución del foco al elemento que abrió el contexto de habitación.
+7. **Pruebas:** se sustituyen las expectativas que permitían una segunda activación del Juez por pruebas que distinguen turno real y marcador, y se añaden regresiones para cancelar/abandonar una colocación provisional. Se ejecutarán junto con la suite completa cuando termine este bloque de ajustes.
+8. **Límites y pendientes:** no se amplía el catálogo de objetivos 5–10 ni el de Jueces; siguen pendientes de diseño conforme al Reglamento. La partida integral de 18–20 turnos, la revisión visual final y el diagnóstico de la intermitencia de animación del peón siguen abiertos.
+
+
+### 12.9. Hallazgos adicionales de la auditoría conjunta
+
+1. **El camino de los hilos:** el Reglamento concede +1 punto a cualquier dado usado para moverse. El dado verde conserva su movimiento base adicional, salvo reducción por armadura. La implementación y el test anterior limitaban el efecto a rojo/azul; se corrigen motor canónico, motor embebido, explicación de interfaz y expectativas.
+2. **Los ecos del destino:** el conjunto de dados elegibles se capturaba buscando estado `available` inmediatamente después de la tirada inicial, cuando los dados recién lanzados están en `unassigned`. La lista quedaba vacía y la recompensa no podía reactivar dados agotados. Se captura el conjunto realmente lanzado, se preservan dados agotados antes de la tirada y se centraliza la reactivación de los agotados elegibles.
+3. **Fragmento del Tiempo:** la extensión visual a 20 turnos dependía de `activeTrack.timeExtended`, que solo se activaba al cerrar un turno. Se activa al adquirir el fragmento y la interfaz deriva el estado también del fragmento equipado; la descripción de la pestaña Objetivos se vuelve dinámica.
+4. **Camino de los hilos en la ficha:** la ficha consultaba `activeTurn.journeyMovementBonus` en lugar de `activeTurn.character.journeyMovementBonus`, ocultando la bonificación. Se corrige el origen del estado y la nota de movimiento refleja 3 puntos verdes o 2 con armadura reductora.
+5. **Consulta de habitaciones conectadas:** la primera pulsación fija el destino; una segunda pulsación sobre ese mismo destino abre la consulta informativa sin mover al personaje. Se conserva la selección para poder confirmar el movimiento después de cerrar la consulta.
+6. **Accesibilidad:** la casilla que abre el contexto recibe foco explícito antes de abrirlo; las rutas de «Mi ubicación» y cancelación devuelven el foco a la habitación actual.
+7. **Estilo del tablero:** se eliminan capas CSS heredadas de texturas/rejillas y sombreado interior. Se conservan degradados radiales planos centrados, con centro luminoso y bordes oscuros.
+8. **Cobertura:** se añadieron pruebas para reactivación selectiva de dados, extensión temprana del track, movimiento verde, consulta remota, foco y estilo plano. La CI #851 las ejecutó junto con la regresión completa: 270 aprobadas, 0 fallidas y 0 inestables.
+
+
+### 12.10. Correcciones de integración después de CI #848
+
+1. Se corrige la colisión de nombre local en `renderObjectivesTab` que impedía analizar el JavaScript.
+2. Las pruebas de interfaz utilizan `FateweaverDev.show("character")` y `show("objectives")`, que sí forman parte de la API pública de pruebas, en lugar de invocar funciones internas no expuestas.
+3. Se refuerza el caso de los ecos para incluir un dado agotado antes de la tirada inicial y comprobar que permanece excluido de la reactivación.
+4. Se mantiene la regla de no modificar el Reglamento para adaptar expectativas de pruebas. La CI #851 validó conjuntamente los cambios de movimiento, dados elegibles, extensión del track, accesibilidad y estilo del tablero: 270 pruebas aprobadas.
+
+
+### 12.11. Hallazgos de arquitectura pendientes de decisión
+
+1. **Extensibilidad de Jueces:** el catálogo y el motor ya consumen estadísticas y perfiles de activación/contraataque desde la definición de cada Juez. Sin embargo, los campos `skills` y `abilities` todavía son datos sin ejecutor asociado. Met Atron no necesita habilidades especiales, pero antes de incorporar el siguiente Juez habrá que definir e integrar un registro de manejadores de habilidades, sin inventar efectos para el catálogo actual.
+2. **Artesano del Enano y Fragmento del Herrero — resuelto:** el usuario confirmó que la opción adicional de Artesano solo existe cuando la habilidad se activa al confirmar las combinaciones de ese turno. El motor registra `racialEffects.artisanActivated` en `Dice.finishCombinations`; la recompensa de enemigo solo suma la opción racial si esa marca está activa. La recompensa propia de Artesano también exige la marca. El estado se reinicia al crear cada turno. La cobertura diferencia Enano sin activación (Herrero: dos opciones) de Artesano activado + Herrero (tres opciones), y verifica la activación al confirmar dos combinaciones.
+
+
+### 12.12. Ajuste de la aserción visual
+
+La prueba de gradientes no debe depender de una expresión regular para reconocer el centro predeterminado de CSS. Se comprueba por cadenas literales que el fondo usa un gradiente radial centrado y que no contiene capas repetitivas ni sombreado interior. La aserción quedó validada en CI #851; no fue necesario alterar el estilo.
+
+
+### 12.13. Estado tras CI #851
+
+- El bloque conjunto de correcciones de Etapas 6 y 7 está validado en el SHA `def5bbb7d69e312daf87cb8f37beb36aed819ae5`: 270 pruebas aprobadas, 0 fallidas y 0 inestables.
+- La CI confirma las regresiones añadidas para Revertir el destino y el calendario real de Met Atron, la bonificación de movimiento verde, la reactivación selectiva de dados, la extensión temprana del Fragmento del Tiempo, la consulta de habitaciones conectadas, la devolución del foco, el contorno del destino y el estilo radial plano.
+- **Etapa 6 no está cerrada:** queda pendiente la partida integral reproducible de 18–20 turnos y tres etapas y la auditoría final de finales de partida. La condición normativa de Artesano del Enano quedó resuelta por el usuario; falta completar la validación automatizada y funcional de todas las rutas de recompensa.
+- **Etapa 7 no está cerrada:** queda pendiente la inspección visual manual en móvil/escritorio, la revisión final de accesibilidad/tamaños táctiles y la confirmación del comportamiento del tablero durante la partida integral.
+- El sistema de Jueces es extensible para estadísticas y perfiles de activación/contraataque, pero el registro ejecutable de habilidades únicas sigue pendiente antes de incorporar un Juez futuro con habilidades propias.
+- La prueba de animación del peón pasó sin reintento en #851; se conserva como observación histórica, sin modificar su aserción.
+
+
+- La CI #852, correspondiente al SHA `fca87cb71bf728922a18508192c11135341b1e53`, terminó con conclusión **failure**: **269 pruebas aprobadas, 1 fallo reproducible y 2 pruebas inestables**. El fallo reproducible confirmó que la recompensa de enemigo aún concedía la opción racial adicional por ser Enano, sin consultar `artisanActivated`; las pruebas inestables de movimiento y recompensa de Artesano pasaron al reintentar. La sintaxis JavaScript y el resto de la suite finalizaron correctamente. [Workflow #852](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53199860781).
+- La corrección de `resolveEnemyReward` quedó incorporada en el commit `0c8e2b340b348e644b0a94f3740ff84208cd231d`: la opción racial adicional consulta `activeTurn.racialEffects.artisanActivated`, no `raceId`. La cobertura correspondiente pasó en CI #853.
+- La confirmación de combinaciones muestra que Artesano está activado durante ese turno, incluso si la pila de objetos está agotada y no existe una recompensa racial inmediata; la marca también puede afectar una recompensa de enemigo posterior. La prueba visual anterior no seleccionaba realmente las dos combinaciones, por lo que se corrigió su precondición para validar la regla real.
+
+### 12.14. Corrección de Artesano del Enano
+
+- La marca `artisanActivated` es estado temporal del turno, se inicializa en falso y solo se establece al confirmar al menos dos combinaciones con el Enano.
+- Tanto la recompensa racial propia como las recompensas de enemigo consultan esa marca, no la raza por sí sola, para añadir la opción adicional de Artesano.
+- La acumulación con Fragmento del Herrero conserva el máximo de tres objetos examinados cuando Artesano está activo y el máximo de dos cuando solo está activo Herrero.
+- La cobertura debe comprobar activación real desde combinaciones confirmadas, Enano sin activación y combinación Artesano + Herrero en recompensas propias y de enemigo. El aviso de turno comunica la activación aunque no haya objetos disponibles.
+- Esta regla fue confirmada por el usuario y añadida al Reglamento Maestro Provisional; no es una interpretación nueva del implementador.
+
+
+### 12.15. Diagnóstico y correcciones tras CI #853
+
+- La CI #853, ejecutada sobre el SHA `0c8e2b340b348e644b0a94f3740ff84208cd231d`, terminó con **failure**: **271 pruebas aprobadas, 1 fallo y 1 prueba inestable**. La comprobación de sintaxis JavaScript, instalación y Chromium finalizaron correctamente. [Workflow #853](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53200711083).
+- El fallo de `Confirming combinations shows that Dwarf Artisan is active for the turn` procedía de una precondición incompleta: la prueba asignaba valores a los dados, pero no seleccionaba las dos combinaciones. El motor, correctamente, no activaba Artesano sin combinaciones confirmadas. Se corrige la prueba seleccionando dos parejas válidas antes de confirmar; no se modifica la regla ni el motor.
+- La prueba de copia del registro leía la etiqueta inmediatamente después de iniciar una operación asíncrona de portapapeles, lo que produjo una carrera y pasó al reintentar. Se hace determinista simulando `navigator.clipboard.writeText`, esperando la confirmación visible y comprobando el texto enviado.
+- La interfaz de copia se ajusta para que el botón realmente pulsado —incluido el acceso rápido— muestre su propio estado de confirmación y recupere su etiqueta original. Si el portapapeles no está disponible, el panel del registro se abre para mostrar el área de texto seleccionable.
+- Estas correcciones quedan pendientes de validación conjunta en la siguiente ejecución Playwright. No se consideran aprobadas hasta inspeccionar sus resultados y logs.
+
+
+### 12.16. Corrección de sintaxis tras CI #854
+
+- La CI #854, ejecutada sobre el SHA `727a00cd2eee21a22bfb2c328433d84b9b5a0db6`, terminó con **failure antes de iniciar Playwright**. La validación estática del JavaScript detectó `Identifier 'button' has already been declared` dentro de `copyCompleteEventLog`; la suite de navegador quedó omitida, por lo que esta ejecución no aporta resultados nuevos de pruebas funcionales. [Workflow #854](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53202351886).
+- La causa fue una redeclaración local: la función ya recibe el botón pulsado como parámetro, pero volvía a declarar `button` al construir el texto del registro. Se elimina únicamente esa segunda declaración y se conserva el parámetro, de modo que el feedback siga apareciendo en el botón normal o en el acceso rápido que originó la acción.
+- No se modifican el motor, las reglas, el Reglamento Maestro ni las pruebas. La corrección queda pendiente de validación en la siguiente CI; no se considera validada hasta inspeccionar sus logs y resultados.
+
+
+### 12.17. Consolidación de interfaz y flujos contextuales
+
+- La navegación interna de la mazmorra se distingue de la navegación global por silueta, etiqueta y separación; la navegación global y los controles de rotación/centrado del mapa se conservan.
+- El registro de partida se consulta desde Configuración, sin botón independiente en la cabecera. El tema activo se muestra junto al acceso a Configuración y los cinco temas siguen disponibles. El botón de copia completa permanece dentro del panel del Registro.
+- Los dados inactivos se oscurecen y muestran una cruz en la tirada y la barra de estado; los agotados permanecen oscurecidos sin cruz. Los colores de Fuerza, Destreza e Intelecto no dependen del tema.
+- La cruz del dado inactivo se renderiza como un elemento hijo explícito de la carta, evitando depender exclusivamente de pseudo-elementos CSS en controles `button`.
+- Si existe un destino provisional, se bloquea la consulta de otras habitaciones hasta confirmar o cancelar. Las interacciones solo se presentan desde la habitación actual; al cancelar, la selección vuelve al jugador y se restaura el foco.
+- Los selectores de dados para movimiento, interacciones, recompensas de objetivo y trampas usan controles visuales con valor, color y atributo. Los selectores de piezas/ranuras que no representan dados permanecen nativos cuando su formato textual es suficiente.
+- Las habitaciones ocultas ofrecen Moverse o Previsión. La selección de dado de movimiento es visual y el dado no se gasta hasta confirmar el movimiento; cancelar limpia el destino provisional. Mientras exista un destino pendiente, se bloquea la selección de otras habitaciones. No se presenta nombre, tipo ni salidas antes de revelar. La orientación ya está asignada por el generador. Previsión exige un dado azul legal y revela sin entrar.
+- La habitación ocupada dispone de un acceso contextual a sus interacciones dentro de su casilla. Las acciones detalladas siguen en la ventana contextual; los enemigos continúan seleccionables desde su habitación cuando el objetivo es legal.
+- La presentación de trampas identifica la habitación y el requisito de activación; los resultados automáticos muestran explícitamente la causa y la consecuencia sin cambiar el momento de resolución.
+- El panel de resolución de trampas se expone como diálogo modal accesible, con título y descripción asociados, foco inicial y ciclo de tabulación; Escape no permite omitir una resolución obligatoria. El foco se restablece cuando cambia el contenido del diálogo.
+- Las superficies de paneles, diálogos contextuales, orientación, tarjetas de enemigos y textos auxiliares utilizan variables de los cinco temas en lugar de conservar acentos azules fijos. Los colores semánticos de dados y tokens de enemigos se mantienen independientes de la paleta.
+- Los colores de borde de habitaciones se derivan de variables por tema para evitar excepciones cromáticas fijas.
+- La sección 2.8 del Reglamento Maestro Provisional se actualiza para reflejar la nueva ubicación de acceso al Registro de partida. No cambia su contenido ni su fuente de datos.
+- Las pruebas de interfaz se alinean con los controles visuales, el diálogo Moverse/Previsión, las ventanas contextuales y la selección visual de dados; se conservan las comprobaciones de dominio y costes.
+- La ronda general Playwright queda pendiente. Antes de ejecutarla se realizará revisión estática final de los flujos y de las regresiones, sin lanzar pruebas intermedias.
+
+
+### 12.18. Diagnóstico y correcciones tras CI #945 — 2027-01-02
+
+- La ejecución [Playwright #945](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53243478650), sobre el commit `acba5fdbc78de0dca1fe575bb9dd32e936374853`, terminó con **275 pruebas aprobadas, 4 fallidas y 1 inestable**. No fue cancelada. La prueba inestable de animación del peón pasó en el reintento; sigue pendiente investigar su intermitencia.
+- Los cuatro fallos persistentes fueron: dos pruebas de Previsión que no confirmaban el botón «Elegir dado» (y la prueba adyacente tampoco preparaba un dado azul de valor legal); Previsión Lejana que aún buscaba un selector de orientación eliminado; una prueba de aparición remota de enemigo que tampoco confirmaba el dado; y la prueba estructural que detectó que el archivo canónico del motor era anterior al motor integrado.
+- Correcciones incorporadas después de #945: `prototype/dungeon.js` se sincroniza exactamente con el motor autónomo integrado en `prototype/fateweaver.html`; `tests/stage4-interactions.spec.js` prepara un dado azul válido, confirma la elección y elimina la selección de orientación obsoleta; `tests/stage5-enemies.spec.js` confirma la elección del dado antes de comprobar la generación remota.
+- La comparación estática posterior confirmó que el motor canónico y el bloque integrado tienen el mismo contenido. Esto corrige la causa estructural, pero todavía no equivale a una ejecución de Playwright satisfactoria.
+- No se han cambiado reglas del juego ni el Reglamento Maestro para acomodar pruebas. Las modificaciones de pruebas siguen el flujo vigente de la interfaz.
+- **Estado:** correcciones implementadas y revisión estática parcial; pendientes de validación conjunta. No iniciar una nueva ronda hasta completar la auditoría estática y visual de los ajustes de Etapa 7.
+- La orientación de habitaciones se asigna durante la generación en 0°, 90°, 180° o 270°. Se conservan exactamente las entradas originales; no existe selección ni confirmación manual de orientación durante el movimiento o Previsión.
+
+
+### 12.19. Consolidación de interfaz, fixtures deterministas y validación — 2027-01-02
+
+#### Cambios implementados
+- La barra persistente se valida en las vistas activas de Dados, Mazmorra, Personaje, Objetivos y Ayuda, y se comprueba que refleje cambios de salud y experiencia.
+- Se añadió validación de persistencia del tema seleccionado después de recargar.
+- Los fondos de las habitaciones se derivan de variables de los cinco temas. Las ventanas contextuales también usan `--panel2`, `--panel`, `--bg`, `--gold` y `--line`; se mantiene el fondo gris uniforme de habitaciones ocultas.
+- El panel de movimiento se oculta cuando no existe destino provisional, puntos de movimiento ni resolución pendiente de trampa. Se muestra durante el movimiento y mantiene visible su contenedor cuando el diálogo de trampa está activo.
+- Los fixtures de animación, cancelación y movimiento preorientado sustituyen la selección aleatoria de la primera habitación por una habitación de interacción segura (`room-02`) con orientación compatible y dado legal. Esto evita que una trampa aleatoria interrumpa una prueba que no pretende validar trampas.
+- `prototype/dungeon.js` continúa idéntico al bloque autónomo del motor integrado en `prototype/fateweaver.html`; no se cambió ninguna regla aprobada.
+
+#### Resultados de CI
+- [#953](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53245379380): 281 aprobadas, 0 fallidas, 0 inestables.
+- [#956](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53245969111): 282 aprobadas y 1 inestable; se diagnosticó una selección aleatoria de habitación con trampa en la prueba de cancelación.
+- [#959](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53246690313): 283 aprobadas, 0 fallidas, 0 inestables.
+- [#962](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53247908312): 282 aprobadas y 1 inestable; se diagnosticó la misma clase de fixture aleatorio en la prueba de movimiento preorientado.
+- [#963](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53248479843): 283 aprobadas, 0 fallidas, 0 inestables. Esta es la validación del HEAD de código `fe0799f8d4df45f3de45071372ecd7958f948efa`.
+
+#### Revisión visual y estado real
+- Las capturas de móvil y escritorio confirman el tablero 4×4, el desplazamiento en móvil, la barra persistente y la comparación de equipo. Las comprobaciones de estilos calculados cubren los cinco temas; la inspección visual manual no ha recorrido aún cada tema.
+- Se observó que la banda local de mazmorra repite turno y salud de la barra persistente. También queda comprobar en un viewport real si el comportamiento sticky de la barra llega a tapar contenido útil al desplazarse; una captura full-page por sí sola no basta para concluir que existe un defecto de interacción.
+- La prueba `complete 18-turn track resolves both objectives and ends in time defeat if Met Atron survives` sí cubre el avance del track y la resolución temporal durante 18 turnos. No ejecuta las acciones del jugador en cada turno ni una partida completa con movimiento, combate y decisiones; esa integración sigue pendiente.
+- **Estado:** las correcciones de interfaz de este bloque están validadas por CI #963. Etapa 6 y el cierre de Etapa 7 permanecen abiertos por la integración de partida completa y la revisión visual final. No declarar el proyecto terminado todavía.
+
+
+### 12.21. Cobertura de Apariencia y prioridad de movimiento — 2027-01-02
+
+- **Configuración/Apariencia:** se conserva el encabezado Apariencia y se agrupan explícitamente debajo las cinco paletas; Registro de partida sigue en Herramientas de partida.
+- **Movimiento:** se sustituyeron las pruebas artificiales que llamaban directamente a `addMovementPoints(2)`. Las nuevas pruebas gastan un dado verde desde la interfaz, recorren una primera habitación y verifican que el punto restante permite entrar en una segunda habitación revelada o revelar/entrar en una oculta, sin gastar otro dado.
+- **CI previa:** #969 sobre `ec05dc97c8180bdf429ffc7da626fe5ca4cac392` terminó con éxito, pero no contiene las correcciones descritas en esta actualización.
+- **Estado:** pruebas corregidas y pendientes de ejecución; no se declara validado el movimiento ni se cierran Etapas 6 o 7.
+
+
+### 12.22. Auditoría estática conjunta de Etapas 6 y 7 — 2027-01-02
+
+**Estado:** auditoría estática en curso; integración de iconografía implementada, validación pendiente. CI #970 terminó correctamente, pero no validaba la última corrección de aserciones de selección, que ahora consultan `aria-pressed`. CI #972 terminó con 287 aprobadas y 1 fallida por un fixture de movimiento que no encontraba una ruta segura de dos habitaciones; se sustituyó por una ruta determinista basada en las conexiones generadas, sin inyectar puntos de movimiento. CI #974 terminó con 288 aprobadas y 2 fallidas: las nuevas pruebas de ataque a distancia y mágico no preparaban la fase de acciones ni mostraban la vista de Mazmorra. La comprobación de dominio sí encontró los objetivos legales; se corrigió la precondición de interfaz y se amplió la cobertura al detalle contextual. Los cambios posteriores a #974 aún esperan una ejecución CI; no se declara validada esta interacción.
+
+**Etapa 6 — hallazgos**
+1. `TurnFlow.advance()` se conecta al cierre real del turno, exige fase `ended`, comprueba la sincronización entre turno real y track, resuelve objetivos en los límites 6/12, crea el siguiente turno y después ejecuta `TurnFlow.prepare()`. La preparación mantiene pasos completados y bloquea la tirada hasta resolver eventos; falta una partida completa ejecutada mediante la interfaz.
+2. `Track.preparationSteps()` separa el evento del marcador visible del contador real, convoca al Juez en el turno real 13 y programa su activación desde el turno real posterior. La suite cubre la convocatoria y activaciones 14/15; falta validar la secuencia completa con enemigos normales, combate y retrocesos.
+3. **Objetivo II — El destino roto:** el Reglamento exige enemigo derrotado, trampa desactivada y respetos rendidos. El resolutor se reforzó para comprobar explícitamente los tres hitos y se añadió una regresión para cada condición incompleta. La interfaz y `recordPredecessorRespects()` ya exigían los dos primeros antes de permitir el tercero.
+4. Los objetivos III y IV tienen operaciones que exigen los tres ecos antes de entregarlos y cinco habitaciones distintas antes de completar el recorrido. Hay pruebas de interacción y recompensa; falta revisar cada ruta completa hasta resultado histórico, recompensa y limpieza del estado.
+5. Met Atron dispone de definición extensible, instancia única, convocatoria, activación, penalizaciones acumulativas y finales. Las suites prueban componentes de ese ciclo; no existe aún una partida completa de 18 turnos con acciones reales de jugador.
+6. **Fragmento del Inmortal — decisión pendiente:** la regla dice que los ataques de varios enemigos se aplican en conjunto, pero que Inmortal procesa cada ataque y cancela los restantes al activarse. La implementación consume toda la defensa en el primer ataque incluso si este no la agota. Falta precisar si la defensa no consumida se arrastra a los ataques siguientes o si se aplica por separado a cada ataque. No cambiar hasta confirmar la regla.
+
+**Etapa 7 — cobertura inicial frente a criterios 12.2**
+- Hay pruebas para comparación de equipo del Artesano, narrativa/progreso de objetivos, tablero central, selección y confirmación de movimiento, ocultación de salas, dimensiones y desplazamiento móvil, rotación lógica independiente, transición a Mazmorra, registro, selección de enemigos, accesibilidad contextual y barra de estado.
+- **Reverso de habitaciones ocultas:** el Reglamento exige oscuridad y ausencia de información que revele identidad o contenido; no exige gris uniforme. El usuario permite un degradado, pero pidió no reintroducirlo si ya estaba revertido; la implementación actual se mantiene sin cambios. El reverso todavía no tiene un pictograma Game-icons de puerta: la prueba anterior solo comprobaba un marco interior CSS y su título era incorrecto; ahora comprueba que el reverso siga siendo no identificable. Un único icono genérico idéntico en todos los reversos es compatible con no revelar contenido.
+- Los peones enemigos del mapa son botones accesibles. Por indicación del usuario, tocar un objetivo legal abre directamente su ventana de combate; si no está al alcance, se localiza y se muestra su identidad. El resaltado dorado indica los enemigos atacables durante la fase de acciones, con una leyenda persistente y sin notificación. Se extendió el mismo comportamiento al peón del detalle contextual y al listado de enemigos.
+- **Aclaración normativa resuelta:** la referencia correcta es la sección 2.4 (no 2.7), que describe la consulta del nombre; la sección 14.7 regula la apertura del combate. El Reglamento se actualizó para que el peón abra combate solo cuando el enemigo sea un objetivo legal y, en caso contrario, conserve la acción de localizar/mostrar identidad.
+- La prueba de movimiento ahora consulta `aria-pressed` para verificar que no queda un dado seleccionado; la comprobación anterior apuntaba a una clase inexistente y podía pasar siempre.
+- No se ha identificado una aserción específica de contraste de texto para cada paleta. La ventana contextual principal de habitación sí tiene cierre, clic exterior, Escape y devolución del foco; otras ventanas de selección/combate requieren una revisión separada.
+- La revisión final de viewport real, incluida la barra sticky durante desplazamiento y posibles solapamientos de navegación en móvil, sigue pendiente.
+
+**Pendientes antes de cerrar la auditoría**
+- Mantener pendiente la decisión normativa del Fragmento del Inmortal: cómo se aplica la defensa restante entre los ataques consecutivos de varios enemigos. No modificar esa regla hasta recibir confirmación.
+- Completar trazabilidad de cada regla de Etapas 6 y 7 hacia dominio, interfaz y pruebas, incluyendo interrupciones de trampas/combate, recompensas, Revertir el destino y estados finales.
+- Revisar accesibilidad de las ventanas de selección/combate y contraste en escritorio y móvil; no hay todavía una aserción específica de contraste para cada paleta.
+- Completar la revisión del comportamiento de los peones en tablero, detalle contextual y listado, y validar la nueva iluminación de objetivos legales en CI.
+- **Iconografía implementada en código (2027-01-02):** se incorporaron al sprite SVG offline los iconos del catálogo 32.2; el registro central alimenta créditos automáticos. El tablero usa marcas de agua decorativas y transparentes; las habitaciones enemigas muestran `pumpkin-mask` durante la presentación inicial y luego `open-chest`. Las ventanas de trampa y las interacciones usan sus iconos específicos. Pendiente: inspección visual real en varios tamaños y verificación CI de esta integración.
+- Después de corregir los hallazgos confirmados, ejecutar una sola ronda agrupada de suites por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas; incorporar turnos 19/20 cuando corresponda el Fragmento del Tiempo.
+
+**Estado:** Etapas 6 y 7 permanecen abiertas. No fusionar PR #1 ni modificar `main`.
+
+
+### 12.23. Mampostería continua y puertas del tablero — 2027-01-02
+
+**Ubicación:** Etapa 7 — Integración visual, interfaz y sistemas complementarios. La Etapa 6 conserva la responsabilidad del modelo lógico de habitaciones, orientaciones y conexiones; no se trasladan reglas al DOM.
+
+**Diagnóstico previo:** CI #1025 (run `53321672150`, commit `32aef261ba2bd5e4d7537d4230061c8fecbeafc3`) terminó con cinco pruebas fallidas. Cuatro fallos son expectativas desactualizadas respecto a la ampliación del catálogo y la nueva iconografía (31 frente a 53 iconos, selector antiguo `.dungeon-room-emblem`, texto antiguo del Registro y conteo fijo de créditos). El quinto detectó una herencia de color incorrecta en los SVG de Apariencia/Registro; se corrige con `currentColor !important`. No se atribuyen estos fallos a reglas del motor.
+
+**Implementación de presentación iniciada:**
+- La cuadrícula conserva 4 × 4 casillas uniformes, elimina tanto el gap como los márgenes antiguos de cada casilla y utiliza un fondo de mampostería geométrica compartido.
+- Cada suelo se representa en una capa interior independiente con el degradado radial de su tipo y tema.
+- Las puertas ocupan el 12 % del ancho del lado y solo los 8 px de espesor del muro. No penetran en la superficie interior.
+- El renderizador consulta las conexiones físicas generadas; no dibuja flechas ni pasillos superpuestos. Las habitaciones ocultas no crean puertas. Una habitación revelada sí muestra la abertura de su muro cuando conecta con una habitación vecina oculta.
+- La vista provisional de una habitación todavía no revelada no presenta puertas.
+
+**Pruebas que deben validar esta implementación:** contacto de muros y ausencia de gap, tamaño proporcional de puerta, confinamiento al espesor del muro, alineación entre habitaciones reveladas, puerta solo en el lado revelado frente a un vecino oculto, ausencia de puertas en habitaciones ocultas, preservación de paletas/degradados, rotación, accesibilidad y ausencia de dependencias externas.
+
+**Ajuste de regresión durante la validación:** la ejecución CI #1026 detectó una prueba de Etapa 3 que todavía esperaba los antiguos corredores. Se sustituyeron esas aserciones por comprobaciones de puertas en ambos extremos de una conexión revelada. También se amplió la prueba de Etapa 7 para comprobar la alineación de las dos aberturas al revelar ambas habitaciones.
+
+**Ajuste geométrico adicional:** la revisión del CSS detectó que las casillas aún heredaban un margen de 3 px del diseño anterior. Se eliminó para que los muros se toquen y las dos mitades de una puerta coincidan sin una franja de mampostería atravesando la abertura.
+
+**Estado:** CI #1026 se canceló al avanzar la rama; CI #1027 corresponde al commit previo a la eliminación del margen y no se considera validación final. La prueba de Etapa 3 también se ajusta para verificar puertas de todas las conexiones físicas desde habitaciones reveladas, incluidas las que apuntan a vecinos ocultos; solo se exige una abertura en el lado de cada habitación revelada. La siguiente CI completa sobre el HEAD vigente será la referencia de validación.

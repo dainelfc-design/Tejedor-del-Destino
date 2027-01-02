@@ -1,0 +1,76 @@
+name: Playwright
+
+# Run browser regression tests once per work-branch update.
+# Push covers changes from the PR head branch; a second pull_request run is redundant.
+
+on:
+  push:
+    branches:
+      - "work/**"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    name: Chromium browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate inline JavaScript syntax
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const os = require("node:os");
+          const path = require("node:path");
+          const { spawnSync } = require("node:child_process");
+          const html = fs.readFileSync("prototype/fateweaver.html", "utf8");
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error("No inline scripts found.");
+          for (let i = 0; i < scripts.length; i++) {
+            const file = path.join(os.tmpdir(), `fateweaver-inline-${i}.js`);
+            fs.writeFileSync(file, scripts[i][1]);
+            const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+            if (result.status !== 0) {
+              process.stderr.write(result.stderr || result.stdout);
+              process.exit(result.status || 1);
+            }
+          }
+          console.log(`Validated ${scripts.length} inline script(s).`);
+          NODE
+
+      - name: Run browser tests
+        run: npm test
+        env:
+          CI: true
+
+      - name: Upload Playwright report and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
