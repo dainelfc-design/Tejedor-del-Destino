@@ -114,6 +114,39 @@ test("judge and objectives are restricted to their correct pile positions", asyn
   }
 });
 
+test("automatic generation connects every room without changing catalog entrance counts", async ({ page }) => {
+  await page.goto(gameFile);
+  const results=await page.evaluate(()=>{
+    const checks=[];
+    for(let seed=1;seed<=80;seed++){
+      let state=seed;
+      window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+      const dungeon=window.FateweaverDev.Dungeon.create();
+      const cells=dungeon.cells;
+      const connectionChecks=dungeon.getGeneratedConnections().every(([a,b])=>{
+        const first=cells.find(cell=>cell.position===a),second=cells.find(cell=>cell.position===b);
+        const dx=second.x-first.x,dy=second.y-first.y;
+        const side=dx===1?"E":dx===-1?"W":dy===1?"S":"N";
+        const opposite={N:"S",E:"W",S:"N",W:"E"}[side];
+        return dungeon.openingsAt(first.card,first.rotation).includes(side)&&dungeon.openingsAt(second.card,second.rotation).includes(opposite);
+      });
+      checks.push({
+        connected:dungeon.isGeneratedMapConnected(),
+        allSixteen:cells.length===16,
+        orientations:cells.every(cell=>[0,90,180,270].includes(cell.rotation)),
+        entranceCounts:cells.every(cell=>dungeon.openingsAt(cell.card,cell.rotation).length===cell.card.openings.length),
+        physicalConnections:connectionChecks
+      });
+    }
+    window.FateweaverDev.Random.useDefault();
+    return checks;
+  });
+  expect(results).toHaveLength(80);
+  for(const result of results){
+    expect(result).toEqual({connected:true,allSixteen:true,orientations:true,entranceCounts:true,physicalConnections:true});
+  }
+});
+
 test("the fixed spiral maps all sixteen positions to the specified 4x4 coordinates", async ({ page }) => {
   await page.goto(gameFile);
   const coordinates = await page.evaluate(() => window.FateweaverDungeon.spiral.map(({ position, x, y }) => [position, x, y]));
@@ -272,7 +305,8 @@ test("public map projection never exposes hidden room identities after another r
     const dungeon=window.FateweaverDev.Dungeon.create();
     const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
     const target=dungeon.cells.find(cell=>!cell.revealed &&
-      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1 &&
+      dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
     const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
     dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
     const projection=dungeon.getPublicMap();
@@ -293,7 +327,8 @@ test("movement spends one die and consumes one point per connected room transiti
     const dungeon=window.FateweaverDev.Dungeon.create();
     const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
     const target=dungeon.cells.find(cell=>!cell.revealed &&
-      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1 &&
+      dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
     const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
     dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
     const started=dungeon.beginMovement("green");
@@ -343,7 +378,8 @@ test("pathfinding uses only revealed rooms connected by reciprocal openings", as
     const dungeon=window.FateweaverDev.Dungeon.create();
     const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
     const target=dungeon.cells.find(cell=>!cell.revealed &&
-      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1);
+      Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1 &&
+      dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
     const rotation=dungeon.validOrientations(target.x,target.y,source.x,source.y)[0];
     dungeon.reveal(target.x,target.y,source.x,source.y,rotation);
     const hidden=dungeon.cells.find(cell=>!cell.revealed);
@@ -856,8 +892,7 @@ test("player movement skips token animation when reduced motion is requested", a
   await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
-  await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
 });
 
