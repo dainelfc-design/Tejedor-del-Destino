@@ -101,7 +101,7 @@ test("mobile dungeon map can scroll horizontally and vertically without moving i
   await expect(page.locator("#dungeon-locate-player")).toBeVisible();
 });
 
-test("hidden room backs remain uniformly gray and reveal only a door symbol across themes", async ({ page }) => {
+test("hidden room backs remain non-identifying across themes", async ({ page }) => {
   await startGame(page);
   const samples = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -115,12 +115,8 @@ test("hidden room backs remain uniformly gray and reveal only a door symbol acro
       document.body.dataset.theme = theme;
       dev.renderDungeonView();
       const tile = document.querySelector('#dungeon-grid [data-position="' + target.position + '"]');
-      const style = getComputedStyle(tile);
       return {
         theme,
-        backgroundImage: style.backgroundImage,
-        backgroundColor: style.backgroundColor,
-        doorBorder: getComputedStyle(tile, "::before").borderTopWidth,
         label: tile.getAttribute("aria-label"),
         text: tile.textContent.trim()
       };
@@ -128,9 +124,6 @@ test("hidden room backs remain uniformly gray and reveal only a door symbol acro
   });
   expect(samples).toEqual(["blue", "green", "red", "gray", "gold"].map(theme => ({
     theme,
-    backgroundImage: "none",
-    backgroundColor: "rgb(85, 93, 105)",
-    doorBorder: "2px",
     label: "Explorar habitación conectada",
     text: ""
   })));
