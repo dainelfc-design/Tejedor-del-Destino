@@ -919,7 +919,7 @@ test("cancelling provisional placement and Mi ubicación restore the hidden room
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
-  await page.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("button", { name: "Cancelar", exact: true }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
   await expect(page.locator("#dungeon-start-movement")).not.toContainText("Confirmar movimiento");
   await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", String(currentPosition));
