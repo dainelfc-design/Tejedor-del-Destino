@@ -147,7 +147,7 @@ La rama permanece `work/stage-0-foundation`; PR #1 continúa Draft. No fusionar 
 
 ### Ajustes de interfaz confirmados
 - La barra superior de estado está implementada con los indicadores de turno, salud, experiencia, ataque, defensa, modificador mágico y dados. La expectativa de mantenerla visible en todas las pestañas contradice el Reglamento Maestro; debe mostrarse exclusivamente en Mazmorra. La prueba #963 validaba por error la expectativa transversal y no cubre la exclusividad normativa.
-- Los cinco temas se conservan tras recargar. Los fondos de habitaciones y de la ventana contextual usan variables de la paleta activa; las habitaciones ocultas mantienen su gris uniforme.
+- Los cinco temas se conservan tras recargar. Los fondos de habitaciones y de la ventana contextual usan variables de la paleta activa. El reverso oculto actual permanece gris sólido; el usuario permite degradado, pero pidió no reintroducirlo si ya estaba revertido.
 - El panel de movimiento ya no queda como tarjeta permanente vacía bajo el tablero: aparece cuando existe destino provisional, puntos de movimiento o resolución de trampa. La ventana de trampa fuerza la visibilidad de su contenedor mientras está activa.
 - Las pruebas de animación, cancelación y movimiento preorientado utilizan una habitación segura de interacción para no confundir el flujo probado con activaciones aleatorias de trampas.
 - Se inspeccionaron capturas de escritorio y móvil. En móvil el tablero 4×4 conserva casillas uniformes y desplazamiento; la barra persistente y la comparación de equipo son legibles. Los cinco temas se verifican mediante estilos calculados, aunque la inspección visual manual se hizo sobre todo en el tema azul.
@@ -155,7 +155,7 @@ La rama permanece `work/stage-0-foundation`; PR #1 continúa Draft. No fusionar 
 ### Estado de las etapas
 - Las mecánicas y pruebas de las etapas 0–5 están implementadas y la regresión actual está verde.
 - Etapa 6 sigue abierta para integración completa. Existe una prueba de 18 turnos del track, pero no equivale a jugar los 18 turnos con acciones reales, dados, movimiento, enemigos, recompensas y combate.
-- Etapa 7 tiene sus principales cambios de interfaz implementados y probados. Falta una revisión visual final en viewport real: la captura de página completa muestra la barra sticky superpuesta a parte del tablero al desplazarse, y la banda local de mazmorra repite turno/salud que ya aparecen en la barra persistente. Son puntos de jerarquía visual por revisar, no fallos de reglas.
+- Etapa 7 tiene sus principales cambios de interfaz implementados y probados. Falta una revisión visual final en viewport real, especialmente el comportamiento de la barra sticky al desplazarse y el contraste en las cinco paletas. La duplicación de turno/salud en la banda local se retiró en el commit `926487b93591927a341118fd42d28da99794182e`; la CI #965 validó ese commit, pero la inspección visual final sigue pendiente.
 - La partida completa y el cierre de validación final permanecen pendientes.
 
 La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha fusionado ni modificado `main`.
@@ -187,9 +187,13 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 
 ## Hallazgos adicionales de la revisión de Etapas 6 y 7 — 2027-01-02
 
-- CI #970 terminó correctamente, pero se detectó que dos aserciones de movimiento usaban una clase inexistente; se sustituyeron por la comprobación real de `aria-pressed`.
-- El reverso de las habitaciones ocultas se alineó con el Reglamento: gris sólido uniforme en las cinco paletas, con el símbolo de puerta y sin revelar identidad.
-- Los peones enemigos del mapa ahora son botones accesibles por teclado; la acción actual de localizar/resaltar se mantiene mientras se resuelve la contradicción entre las secciones 2.7 y 14.7 del Reglamento.
-- Sigue pendiente la revisión de contraste, solapamientos y barra sticky en viewports reales, así como la accesibilidad de otras ventanas de selección/combate.
-- La defensa del Fragmento del Inmortal durante una secuencia de ataques múltiples requiere aclaración antes de modificar la regla o el código.
-- No se ha iniciado una nueva ronda de pruebas; las Etapas 6 y 7 siguen abiertas.
+- CI #972 terminó con 287 aprobadas y 1 fallida. La falla fue el fixture de movimiento que no encontraba una ruta segura de dos habitaciones. Se corrigió usando las conexiones reales generadas y normalizando solo el tipo de las dos cartas del escenario; no se inyectan puntos de movimiento. Las pruebas de movimiento pasaron en la ejecución posterior.
+- CI #974 terminó con 288 aprobadas y 2 fallidas. Las dos nuevas pruebas de alcance mágico y a distancia no preparaban la fase de acciones ni mostraban la vista de Mazmorra. `Combat.getTargets()` sí identificó los objetivos legales; se corrigió el setup de interfaz y se amplió la cobertura al detalle contextual. Los cambios posteriores a #974 aún no tienen CI.
+- Al tocar un peón legal en el tablero se abre directamente su combate; si está fuera del alcance, se localiza y se muestra su identidad. Los objetivos legales se iluminan en dorado y el listado muestra una leyenda persistente, sin depender de una notificación. El mismo comportamiento se extendió al detalle contextual y al listado de enemigos.
+- La referencia normativa correcta es la sección 2.4, no la 2.7. El Reglamento se actualizó para armonizarla con la sección 14.7: un peón abre combate solo si es un objetivo legal por equipo, alcance y línea de visión; de lo contrario, localiza y muestra el nombre. Se explicitó que un enemigo en la misma habitación puede ser objetivo de ataques a distancia o mágicos si el cálculo de alcance lo permite.
+- El reverso oculto actual permanece gris sólido; no se reintrodujo el degradado. El Reglamento no exige gris uniforme: exige oscuridad y que no se revele identidad o contenido. Se permite un degradado y también un icono genérico de puerta idéntico en todos los reversos. La prueba anterior decía que había un símbolo de puerta, pero solo comprobaba un marco CSS; ahora comprueba que la habitación oculta no revele su identidad.
+- El proyecto ya cuenta con `IconRegistry`, `IconRenderer` y créditos automáticos Game-icons. Todavía no hay iconos de puerta/trampa ni una iconografía específica para cada sala de interacción conectada al tablero. La propuesta de iconos queda pendiente de selección e integración.
+- La sección 12.2 del plan técnico contiene 13 criterios de salida, no 10; se corrigió esa referencia. La cobertura automatizada no sustituye la revisión manual de contraste en cada tema ni la inspección móvil/escritorio.
+- La prueba de 18 turnos existente valida el track y los límites de etapa mediante llamadas de dominio; no simula una partida completa con dados, decisiones, movimiento, encuentros y combate.
+- La defensa del Fragmento del Inmortal durante una secuencia de ataques múltiples sigue pendiente de aclaración. No se modificará esa regla sin confirmación.
+- No se ha cerrado Etapa 6 ni Etapa 7. La siguiente ronda debe esperar a que se terminen las correcciones pendientes y agruparse para evitar ejecuciones redundantes.
