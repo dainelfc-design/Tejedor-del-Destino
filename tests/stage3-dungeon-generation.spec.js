@@ -868,9 +868,11 @@ test("the player token animates from its old room only after a confirmed move", 
   expect(animation[0].keyframes[1].transform).toBe("translate(0,0)");
   await expect(page.locator("#view-dungeon")).toHaveAttribute("aria-busy","true");
   expect(await page.locator("#view-dungeon").evaluate(element=>element.inert)).toBe(true);
+  expect(await page.locator("#global-navigation").evaluate(element=>element.inert)).toBe(true);
   await page.evaluate(()=>window.__playerAnimationInstance.finish());
   await expect(page.locator("#view-dungeon")).not.toHaveAttribute("aria-busy");
   expect(await page.locator("#view-dungeon").evaluate(element=>element.inert)).toBe(false);
+  expect(await page.locator("#global-navigation").evaluate(element=>element.inert)).toBe(false);
   await expect(page.locator("#dungeon-grid .current-room .dungeon-player-token")).toBeVisible();
 });
 
