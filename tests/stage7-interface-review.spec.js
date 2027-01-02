@@ -192,7 +192,7 @@ test("a green movement die carries its remaining point through a second revealed
 
   await page.locator('#dungeon-grid [data-position="' + setup.secondPosition + '"]').click();
   await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
-  await expect(page.locator("#dungeon-movement-die-options .die-choice-button[aria-pressed="true"]")).toHaveCount(0);
+  await expect(page.locator('#dungeon-movement-die-options .die-choice-button[aria-pressed="true"]')).toHaveCount(0);
   await page.locator("#dungeon-start-movement").click();
 
   const afterSecondMove = await page.evaluate(() => ({
@@ -226,7 +226,7 @@ test("a green movement die uses its remaining point to reveal and enter a hidden
   await page.locator('#dungeon-grid [data-position="' + setup.secondPosition + '"]').click();
   await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
-  await expect(page.locator("#dungeon-movement-die-options .die-choice-button[aria-pressed="true"]")).toHaveCount(0);
+  await expect(page.locator('#dungeon-movement-die-options .die-choice-button[aria-pressed="true"]')).toHaveCount(0);
   await page.locator("#dungeon-start-movement").click();
 
   const afterSecondMove = await page.evaluate(() => ({
