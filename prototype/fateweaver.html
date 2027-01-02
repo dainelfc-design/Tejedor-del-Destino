@@ -319,10 +319,10 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
 @media(prefers-reduced-motion:reduce){.combat-overlay{backdrop-filter:none}}
 
 /* Ajustes de legibilidad y mapa alineados con el Reglamento Maestro. */
-#view-dice .combo-card-meta{color:#f0f5ff!important;opacity:1!important;font-weight:700!important}
-#view-dice .combo-card.combo-selected .combo-card-meta{color:#fff0bf!important}
-#view-dice .racial-reminder,#view-dice #turn-racial-effect{color:#f0f5ff!important;opacity:1!important}
-#view-dice .combo-guidance,#view-dice .combo-guidance p{color:#e7effb!important}
+#view-dice .combo-card-meta{color:var(--text)!important;opacity:1!important;font-weight:700!important}
+#view-dice .combo-card.combo-selected .combo-card-meta{color:var(--gold2)!important}
+#view-dice .racial-reminder,#view-dice #turn-racial-effect{color:var(--text)!important;opacity:1!important}
+#view-dice .combo-guidance,#view-dice .combo-guidance p{color:var(--text)!important}
 .dungeon-grid{grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-auto-rows:unset!important;align-items:stretch}
 .dungeon-room{width:calc(100% - 6px);height:calc(100% - 6px);box-sizing:border-box;min-height:0;align-self:stretch;justify-self:stretch}
 .dungeon-room-doors{position:absolute;inset:0;pointer-events:none}
@@ -341,7 +341,7 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
 .room-orientation-preview{outline:2px solid var(--gold)!important}
 .room-orientation-label{position:absolute;left:3px;bottom:3px;z-index:5;padding:2px 4px;border-radius:4px;background:#f3d89c;color:#1c2533;font-size:.58rem;font-weight:900}
 .dungeon-rotate-control{position:absolute;right:3px;top:3px;z-index:6;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#dcecff;color:#15243a;border:1px solid #fff;font-size:1.15rem;font-weight:900;cursor:pointer}
-.dungeon-room-details .room-exits{color:#e3edf9!important;font-weight:650}
+.dungeon-room-details .room-exits{color:var(--muted)!important;font-weight:650}
 .modal-card p{white-space:pre-line}
 .dungeon-turn-controls:empty{display:none}
 .dungeon-turn-controls #dice-controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -392,8 +392,8 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 @keyframes enemy-token-focus{0%,100%{filter:brightness(1);box-shadow:0 0 0 1px #260b10}25%,75%{filter:brightness(2.2);box-shadow:0 0 0 4px #fff,0 0 15px 7px #ffe08a}}
 @media(prefers-reduced-motion:reduce){.dungeon-enemy-token.enemy-token-focus{animation:none;outline:3px solid #fff;outline-offset:3px}}
 
-.sheet-slot-details,.sheet-slot-effects{margin-top:3px;color:#dce7f5;font-size:.74rem;line-height:1.35;overflow-wrap:anywhere}
-.sheet-slot-effects{color:#f1dcae}
+.sheet-slot-details,.sheet-slot-effects{margin-top:3px;color:var(--text);font-size:.74rem;line-height:1.35;overflow-wrap:anywhere}
+.sheet-slot-effects{color:var(--gold2)}
 
 .dungeon-orientation-tile{transition:transform .28s ease}
 .dungeon-orientation-tile.is-rotated{transform:rotate(180deg)}
