@@ -248,7 +248,7 @@ test("Echoes objective exposes the three distinct recoveries and delivers its ex
       const dieButton = dialog.querySelector(".die-choice-grid button");
       if (!dieButton) throw new Error("No hay dados elegibles en el selector visual.");
       dieButton.click();
-      dialog.querySelector("button:not(.secondary)").click();
+      dialog.querySelector(".actions button:not(.secondary)").click();
     };
 
     const trap = dungeon.cells.find(cell => cell.card?.kind === "trap");
@@ -342,7 +342,7 @@ test("Path of Threads allows confirming five different rooms and completing the 
       const dieButton = dialog.querySelector(".die-choice-grid button");
       if (!dieButton) throw new Error("No hay dados elegibles en el selector visual.");
       dieButton.click();
-      dialog.querySelector("button:not(.secondary)").click();
+      dialog.querySelector(".actions button:not(.secondary)").click();
       labels.push(room.position);
     }
     const objectiveRoom = dungeon.cells.find(cell => cell.card?.kind === "objective-1");
