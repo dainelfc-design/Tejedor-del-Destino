@@ -103,7 +103,7 @@ test("generated room orientation is fixed automatically and hidden until explora
   await page.getByRole("button",{name:"Moverse",exact:true}).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-map-orientation")).toHaveCount(0);
   const revealed=await page.evaluate(()=>window.FateweaverDev.getDungeon().getPublicMap().find(cell=>cell.position===window.FateweaverDev.getDungeon().getMovementState().position.position).card);
   expect([0,90,180,270]).toContain(revealed.rotation);
   expect(revealed.openings.length).toBeGreaterThan(0);
