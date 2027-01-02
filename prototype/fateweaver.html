@@ -3856,6 +3856,7 @@ function confirmDungeonMove(){
   let mapCell=activeDungeon.getPublicMap().find(cell=>cell.position===target.position);
   const wasHidden=!mapCell?.revealed;
   if(wasHidden){
+   if(!activeDungeon.validOrientations(target.x,target.y,current.x,current.y).length)throw new Error("La habitación no tiene una conexión física válida desde tu posición.");
    if(movement.movementPoints<1)spendMovementDie();
    activeDungeon.reveal(target.x,target.y,current.x,current.y);
    mapCell=activeDungeon.getPublicMap().find(cell=>cell.position===target.position);
