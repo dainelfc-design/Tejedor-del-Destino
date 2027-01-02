@@ -560,46 +560,6 @@ test("the room icon catalogue is embedded and watermarks remain decorative", asy
   const catalogue = await page.evaluate(() => {
     const registry = window.FateweaverDev.IconRegistry;
     const required = ["room.trap", "trap.darts", "trap.fireball", "trap.collapse", "trap.spikes", "trap.destiny-instability", "trap.rolling-rock", "room.enemy-reveal", "interaction.search", "room.judge", "interaction.teleport", "interaction.heal", "interaction.foresight-far", "interaction.convert", "interaction.revert", "interaction.force", "navigation.dungeon", "navigation.log", "navigation.appearance", "navigation.character", "navigation.objectives", "navigation.help", "fragment.default"];
-    return { missing: required.filter(key => !registry[key]), badForesight: registry["interaction.foresight-far"]?.source !== "https://game-icons.net/1x1/lorc/spyglass.html", missingSymbols: required.filter(key => registry[key] && !document.getElementById(registry[key].id)), credits: document.querySelectorAll("#icon-credits li").length, registered: Object.keys(registry).length };
-  });
-  expect(catalogue.missing).toEqual([]);
-  expect(catalogue.badForesight).toBe(false);
-  expect(catalogue.missingSymbols).toEqual([]);
-  expect(catalogue.credits).toBe(catalogue.registered);
-  const watermark = page.locator("#dungeon-grid .dungeon-room-watermark").first();
-  await expect(watermark).toBeVisible();
-  await expect(watermark).toHaveCSS("pointer-events", "none");
-  await expect(watermark).toHaveAttribute("aria-hidden", "true");
-  await expect(watermark.locator("svg")).toHaveAttribute("aria-hidden", "true");
-  await expect(watermark.locator("svg")).toHaveAttribute("focusable", "false");
-  const opacity = await watermark.evaluate(node => Number(getComputedStyle(node).opacity));
-  expect(opacity).toBeGreaterThan(0);
-  expect(opacity).toBeLessThan(0.5);
-  await expect(page.locator('[data-main-tab="dungeon"] .global-nav-icon svg')).toBeAttached();
-  await expect(page.locator("#theme-toggle .game-icon")).toBeAttached();
-  await expect(page.locator("#event-log-panel summary .game-icon")).toBeAttached();
-  const iconColors = await page.evaluate(() => ({
-    appearance: getComputedStyle(document.querySelector("#theme-toggle .game-icon")).color,
-    appearanceParent: getComputedStyle(document.querySelector("#theme-toggle")).color,
-    log: getComputedStyle(document.querySelector("#event-log-panel summary .game-icon")).color,
-    logParent: getComputedStyle(document.querySelector("#event-log-panel summary")).color
-  }));
-  expect(iconColors.appearance).toBe(iconColors.appearanceParent);
-  expect(iconColors.log).toBe(iconColors.logParent);
-});
-
-
-test("the room icon catalogue is embedded and watermarks remain decorative", async ({ page }) => {
-  await startGame(page);
-  await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    dev.getTurn().phase = "actions";
-    dev.show("dungeon");
-    dev.renderDungeonView();
-  });
-  const catalogue = await page.evaluate(() => {
-    const registry = window.FateweaverDev.IconRegistry;
-    const required = ["room.trap", "trap.darts", "trap.fireball", "trap.collapse", "trap.spikes", "trap.destiny-instability", "trap.rolling-rock", "room.enemy-reveal", "interaction.search", "room.judge", "interaction.teleport", "interaction.heal", "interaction.foresight-far", "interaction.convert", "interaction.revert", "interaction.force", "navigation.dungeon", "navigation.log", "navigation.appearance", "navigation.character", "navigation.objectives", "navigation.help", "fragment.default"];
     return { missing: required.filter(key => !registry[key]), badForesight: registry["interaction.foresight-far"]?.source !== "https://game-icons.net/1x1/lorc/spyglass.html", missingSymbols: Object.values(registry).filter(item => !document.getElementById(item.id)).length, credits: document.querySelectorAll("#icon-credits li").length, registered: Object.keys(registry).length, externalUses: [...document.querySelectorAll(".game-icon use")].filter(node => !node.getAttribute("href")?.startsWith("#")).length };
   });
   expect(catalogue.missing).toEqual([]);
@@ -621,6 +581,14 @@ test("the room icon catalogue is embedded and watermarks remain decorative", asy
   await expect(page.locator('[data-main-tab="dungeon"] .global-nav-icon svg')).toBeAttached();
   await expect(page.locator("#theme-toggle .game-icon")).toBeAttached();
   await expect(page.locator("#event-log-panel summary .game-icon")).toBeAttached();
+  const iconColors = await page.evaluate(() => ({
+    appearance: getComputedStyle(document.querySelector("#theme-toggle .game-icon")).color,
+    appearanceParent: getComputedStyle(document.querySelector("#theme-toggle")).color,
+    log: getComputedStyle(document.querySelector("#event-log-panel summary .game-icon")).color,
+    logParent: getComputedStyle(document.querySelector("#event-log-panel summary")).color
+  }));
+  expect(iconColors.appearance).toBe(iconColors.appearanceParent);
+  expect(iconColors.log).toBe(iconColors.logParent);
 });
 
 
