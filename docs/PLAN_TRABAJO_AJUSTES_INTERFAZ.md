@@ -167,3 +167,11 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - Se ajusta el renderer para ocultar la barra siempre que la vista activa no sea Mazmorra. Se retiran Turno y Salud de la banda local de mazmorra porque ya están representados en la barra superior; la banda local conserva únicamente los puntos de movimiento.
 - La prueba de interfaz se actualiza para comprobar exclusividad, ausencia de duplicados y actualización de valores. También comprueba el comportamiento sticky tras desplazamiento real en viewport móvil.
 - **Estado:** corrección implementada; pendiente de validación conjunta. No se ha ejecutado una nueva CI. Etapa 7 continúa abierta hasta revisar el resultado y completar la inspección visual.
+
+
+### 12.21. Apariencia y prioridad de puntos de movimiento — 2027-01-02
+
+- Se conserva el nombre **Apariencia** dentro del menú Configuración. Las cinco opciones (Azul, Verde, Rojo, Gris y Dorado) quedan agrupadas semánticamente bajo ese encabezado; Registro de partida permanece en Herramientas de partida.
+- La lógica de movimiento ya consulta los puntos acumulados antes de gastar un dado. Se añade cobertura de interfaz para dos rutas: desplazarse a una habitación revelada y revelar/entrar en una habitación oculta. En ambas se confirma que el botón funciona sin seleccionar dado, se consume exactamente un punto y los estados de los dados permanecen intactos.
+- **Estado:** cambios de interfaz y pruebas implementados; pendientes de la ronda Playwright agrupada y revisión de resultados. La CI #965 (commit `926487b93591927a341118fd42d28da99794182e`) terminó con éxito antes de este bloque; no valida los cambios nuevos.
+- No se cambió el Reglamento Maestro ni se añadieron reglas. Etapas 6 y 7 permanecen abiertas hasta completar sus criterios de integración y revisión visual.
