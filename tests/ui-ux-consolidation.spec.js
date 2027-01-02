@@ -97,8 +97,11 @@ test("attributions and licenses are available from configuration in an accessibl
   await expect(dialog.locator("#icon-credits li")).toHaveCount(31);
   await expect(dialog.getByRole("link", { name: "Creative Commons Attribution 3.0 (CC BY 3.0)" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/");
   await expect(dialog.locator("#icon-credits a")).toHaveCount(31);
+  const secureExternalLinks = await dialog.locator("#icon-credits a").evaluateAll(links => links.every(link => link.target === "_blank" && link.relList.contains("noopener") && link.relList.contains("noreferrer")));
+  expect(secureExternalLinks).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(page.locator("#theme-menu")).toBeVisible();
   await expect(openCredits).toBeFocused();
   await expect(page.locator("footer .credits-compact")).toHaveCount(0);
 });
