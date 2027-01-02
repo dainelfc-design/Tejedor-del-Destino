@@ -104,7 +104,7 @@ test("entering a trap requires and consumes one valid die before movement resume
   await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Dardos" })).toBeVisible();
   await expect(page.locator("#dungeon-trap-resolution")).toHaveAttribute("aria-modal", "true");
-  await page.getByRole("button", { name: "Destreza · 1" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Destreza · 1" }).click();
   const state = await page.evaluate(() => ({
     green: window.FateweaverDev.getTurn().dice.find(d => d.color === "green").status,
     pending: window.FateweaverDev.getPendingTrapActivation().status
@@ -203,7 +203,7 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
     movementPoints: window.FateweaverDev.getDungeon().getMovementState().movementPoints
   }));
   expect(interrupted).toEqual({ room: "room-01", movementPoints: 1 });
-  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Fuerza · 4" }).click();
   await page.getByRole("button", { name: "Continuar movimiento" }).click();
   const resumed = await page.evaluate(() => ({
     movementPoints: window.FateweaverDev.getDungeon().getMovementState().movementPoints,
@@ -320,9 +320,9 @@ test("successful trap deactivation consumes a valid die and grants exactly two X
     turn.dice.find(d => d.color === "green").value = 4;
     window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
   });
-  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Fuerza · 4" }).click();
   await page.getByRole("button", { name: "Intentar desactivar" }).click();
-  await page.getByRole("button", { name: "Destreza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Destreza · 4" }).click();
   const disabled = await page.evaluate(() => ({
     traps: window.FateweaverDev.getDisabledDungeonTraps(),
     green: window.FateweaverDev.getTurn().dice.find(d => d.color === "green").status,
@@ -354,9 +354,9 @@ test("trap equipment reward equips the top deck card and preserves unique equipm
     turn.dice.find(d => d.color === "green").value = 4;
     window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
   });
-  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Fuerza · 4" }).click();
   await page.getByRole("button", { name: "Intentar desactivar" }).click();
-  await page.getByRole("button", { name: "Destreza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Destreza · 4" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   await expect(page.locator("#dungeon-trap-message")).toContainText("Estoque");
   await page.getByLabel("Ranura para equipar la recompensa").selectOption("primary");
@@ -399,9 +399,9 @@ test("two Thief set pieces reduce only the deactivation threshold by one", async
     turn.dice.find(d => d.color === "green").value = 3;
     window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
   });
-  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Fuerza · 4" }).click();
   await page.getByRole("button", { name: "Intentar desactivar" }).click();
-  await page.getByRole("button", { name: "Destreza · 3" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Destreza · 3" }).click();
   expect(await page.evaluate(() => window.FateweaverDev.getDisabledDungeonTraps())).toEqual(["room-01"]);
 });
 
@@ -414,9 +414,9 @@ test("a trap cannot be disabled or rewarded a second time", async ({ page }) => 
     turn.dice.find(d => d.color === "green").value = 4;
     dev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } });
   });
-  await page.getByRole("button", { name: "Fuerza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Fuerza · 4" }).click();
   await page.getByRole("button", { name: "Intentar desactivar" }).click();
-  await page.getByRole("button", { name: "Destreza · 4" }).click();
+  await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Destreza · 4" }).click();
   await page.getByRole("button", { name: "+2 XP" }).click();
   await page.getByRole("button", { name: "Continuar movimiento" }).click();
   await page.evaluate(() => window.FateweaverDev.enterDungeonRoom({ position: 2, card: { id: "room-01", kind: "trap" } }));
