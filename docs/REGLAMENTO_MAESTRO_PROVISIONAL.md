@@ -291,7 +291,7 @@ No debe existir una sección persistente ni un panel fijo independiente denomina
 - La información contextual debe distinguir de forma inequívoca la habitación consultada de la habitación ocupada por el jugador. La selección de un destino conectado disponible se trata como selección de movimiento pendiente, no como consulta.
 - Un control de ubicación devuelve la selección a la habitación actual del jugador; tocar la casilla del peón también la selecciona.
 - La representación de peones e indicadores de cantidad de enemigos conserva las reglas de la cuadrícula.
-- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones ocultas antes de iniciar su procedimiento de colocación. Durante la colocación puede mostrarse una vista previa provisional conforme a las reglas de esta sección; cancelar la devuelve al reverso oculto.
+- Nunca se muestra identidad, orientación, salidas ni contenido de habitaciones ocultas antes de revelarlas. La orientación interna se asigna automáticamente durante la generación y permanece oculta hasta que la habitación se revele. No existe una vista previa provisional de la cara de una habitación oculta.
 - El detalle contextual no debe reservar permanentemente una franja de pantalla ni reducir innecesariamente el área de la cuadrícula; en móvil puede presentarse como panel compacto superpuesto o desplegable, sin tapar controles esenciales.
 
 **Listado de enemigos activos**
@@ -303,7 +303,7 @@ En la sección de Enemigos de la pestaña Mazmorra aparece una lista vertical de
 - Al tocar una ficha de enemigo, la interfaz se desplaza hasta la cuadrícula de la mazmorra y el peón correspondiente parpadea para que el jugador pueda localizarlo visualmente.
 - La identificación debe corresponder al enemigo seleccionado, incluso si hay varios enemigos activos en la misma habitación o en habitaciones distintas.
 
-**Rotación de la vista del mapa — CONFIRMADO.** El jugador puede girar la presentación visual de la cuadrícula para facilitar su lectura. Esta operación solo transforma la vista: no modifica las coordenadas lógicas, la orientación registrada de las habitaciones, sus conexiones, sus salidas ni las rutas legales. La orientación de una habitación durante su colocación/revelación es una operación distinta y se resuelve conforme a las reglas de conexión. Las dimensiones de las casillas deben mantenerse uniformes al rotar y en todos los tamaños de pantalla.
+**Rotación de la vista del mapa — CONFIRMADO.** El jugador puede girar la presentación visual de la cuadrícula para facilitar su lectura. Esta operación solo transforma la vista: no modifica las coordenadas lógicas, la orientación registrada de las habitaciones, sus conexiones, sus salidas ni las rutas legales. La orientación física de las habitaciones se asigna automáticamente durante la generación conforme a la sección 5.1; no es una acción del jugador. Las dimensiones de las casillas deben mantenerse uniformes al rotar y en todos los tamaños de pantalla.
 
 **Movimiento visual del peón del jugador**
 
@@ -312,10 +312,9 @@ Al realizar una acción de movimiento, la interfaz debe conservar el procedimien
 1. El jugador selecciona una casilla adyacente conectada con la habitación que ocupa.
 2. La interfaz presenta la opción de movimiento correspondiente.
 3. El jugador selecciona el dado que va a consumir y confirma la acción.
-4. Si la habitación de destino todavía no está revelada, la interfaz presenta la selección de orientación de la nueva habitación conforme a las reglas de conexión del mapa. El jugador confirma la orientación.
-5. Una vez confirmada la orientación, se revela la habitación y se actualiza su representación en la cuadrícula.
-6. El peón del jugador no debe cambiar instantáneamente de una casilla a otra: debe desplazarse de forma visible y rápida desde la posición anterior hasta el centro de la nueva habitación mediante una animación breve.
-7. Durante el desplazamiento animado no se deben permitir nuevas acciones que puedan interferir con el movimiento. Al terminar, la interfaz refleja la posición final del personaje y permite continuar conforme a las reglas de resolución de la habitación.
+4. Si la habitación de destino todavía no está revelada, al confirmar el movimiento se revela con la orientación preasignada por el generador. No se muestra un selector ni se solicita una confirmación adicional de orientación.
+5. El peón del jugador no debe cambiar instantáneamente de una casilla a otra: debe desplazarse de forma visible y rápida desde la posición anterior hasta el centro de la nueva habitación mediante una animación breve.
+6. Durante el desplazamiento animado no se deben permitir nuevas acciones que puedan interferir con el movimiento. Al terminar, la interfaz refleja la posición final del personaje y permite continuar conforme a las reglas de resolución de la habitación.
 
 La animación es una presentación visual del movimiento ya validado; no altera el coste, los puntos de movimiento, la conexión entre habitaciones, la resolución de enemigos o trampas ni ninguna otra regla mecánica. Debe adaptarse al tamaño y disposición de la cuadrícula en las distintas pantallas para que el peón llegue a la casilla correcta. La duración orientativa es de **250–350 milisegundos**, ajustable durante la implementación para obtener un desplazamiento rápido pero perceptible.
 
@@ -359,7 +358,7 @@ La cuadrícula es el tablero central de la pestaña **Mazmorra**. No existe un v
 
 - El tablero conserva una cuadrícula lógica de **4 × 4** con casillas uniformes y conexiones representadas únicamente cuando son válidas según el estado real del mapa.
 - Las habitaciones ocultas muestran un reverso uniforme gris con un símbolo de puerta. No muestran nombre, tipo, número, icono de contenido, orientación, salidas ni ninguna otra pista que permita deducir su identidad.
-- La cara de una habitación oculta solo puede aparecer como vista previa provisional después de iniciar el procedimiento de colocación/orientación de un destino oculto. Esa vista previa no revela la habitación ni activa sus efectos: la habitación solo queda revelada cuando se confirma una orientación válida y se completa la entrada conforme a las reglas.
+- La cara de una habitación oculta aparece únicamente cuando se revela al confirmar la entrada. La orientación ya fue asignada durante la generación; no hay vista previa provisional ni selector de orientación.
 - Las habitaciones reveladas usan una plantilla visual común, con el tipo de sala identificable mediante su color y elementos gráficos. La paleta confirmada es: Cámara del Juez en naranja; sala de enemigos en rojo; trampa activa en verde; trampa desactivada en un verde más claro y apagado; sala de objetivo en azul claro; sala de interacción en un tono gris azulado.
 - Los fondos de las habitaciones utilizan un degradado radial suave, más luminoso hacia el centro y más oscuro hacia los bordes. El estilo es plano y limpio, sin texturas ni patrones que compitan con la información.
 - La diferencia entre una trampa activa y una desactivada debe ser perceptible sin depender exclusivamente del color; el estado debe conservar una señal visual coherente cuando se consulte la habitación.
@@ -367,15 +366,15 @@ La cuadrícula es el tablero central de la pestaña **Mazmorra**. No existe un v
 - Los pasillos muestran solo conexiones recíprocas confirmadas por el motor. Las conexiones junto a la posición del jugador pueden recibir mayor iluminación para facilitar la lectura, sin sugerir conexiones inexistentes.
 - Los colores de habitación describen el tipo o estado conocido de la sala; nunca deben revelar contenido de habitaciones ocultas.
 
-**Reverso y vista previa de habitaciones ocultas**
+**Reverso de habitaciones ocultas**
 
-El reverso de todas las habitaciones ocultas debe ser visualmente uniforme. No se permite variar el reverso según el contenido real de la carta. Cuando el jugador selecciona un destino oculto y comienza el procedimiento de colocación, la vista previa puede mostrar temporalmente el nombre, tipo, salidas y orientación de esa carta para que el jugador compruebe la conexión. Mientras la vista previa esté activa, la habitación continúa siendo provisional: no cuenta como revelada, visitada ni ocupada y no resuelve enemigos, trampas, objetivos ni interacciones. Cancelar la colocación devuelve la casilla al reverso uniforme y conserva intacto el estado lógico anterior.
+El reverso de todas las habitaciones ocultas debe ser visualmente uniforme. No se permite variar el reverso según el contenido real de la carta. La identidad, orientación, salidas y contenido permanecen ocultos hasta que la habitación se revele al completar un movimiento o mediante una interacción que permita revelarla a distancia. No existe un estado de vista previa provisional de la cara de una habitación.
 
-**Movimiento, orientación y rotación de la vista**
+**Movimiento y rotación de la vista**
 
 - Seleccionar una habitación conectada fija un destino pendiente; no mueve al personaje por sí solo.
-- El jugador sigue el procedimiento mecánico de movimiento: dispone de puntos de movimiento o consume el dado que corresponda, y confirma la acción. Si el destino está oculto, debe elegir una orientación legal de 0° o 180° que conecte correctamente las entradas y salidas antes de confirmar la entrada.
-- La orientación física de la carta durante su colocación determina sus conexiones y se rige por la sección 5.1. No se permiten giros de 90°.
+- El jugador sigue el procedimiento mecánico de movimiento: dispone de puntos de movimiento o consume el dado que corresponda y confirma la acción. Si el destino está oculto, se revela con la orientación que el generador ya le asignó; el jugador no elige ni confirma su orientación.
+- La orientación física de la carta se asigna durante la generación y puede ser de 0°, 90°, 180° o 270°, conforme a la sección 5.1. La rotación conserva exactamente las entradas originales de la ficha; no se permiten entradas ni conexiones artificiales.
 - La rotación de la vista completa del tablero es una preferencia visual independiente. No cambia coordenadas lógicas, orientación física de las cartas, conexiones, salidas, distancias, rutas legales ni posición del personaje.
 - El control **Mi ubicación** facilita regresar visualmente a la habitación ocupada; no concede movimiento ni cambia la posición lógica del personaje.
 - Las animaciones de desplazamiento, cuando estén implementadas, son exclusivamente visuales y no sustituyen la confirmación ni alteran costes, puntos de movimiento o resolución de la habitación.
@@ -384,7 +383,7 @@ El reverso de todas las habitaciones ocultas debe ser visualmente uniforme. No s
 
 - El tamaño de las habitaciones debe ser uniforme y suficientemente amplio para distinguir nombre, tipo, peones y conexiones sin saturar cada casilla.
 - En pantallas estrechas, el tablero conserva un tamaño legible y se presenta dentro de un contenedor desplazable tanto horizontal como verticalmente. No se debe comprimir la cuadrícula hasta volver ilegibles las habitaciones.
-- Los controles de movimiento, orientación, rotación y ubicación permanecen fuera del área desplazable del tablero, de modo que no desaparezcan al desplazarse por la cuadrícula.
+- Los controles de movimiento, rotación de la vista y ubicación permanecen fuera del área desplazable del tablero, de modo que no desaparezcan al desplazarse por la cuadrícula.
 - Los controles deben disponer de áreas táctiles cómodas, mantener contraste suficiente y no cubrir información esencial. La ventana contextual debe ajustarse al ancho disponible y permitir consultar su contenido sin perder el acceso al cierre.
 - El desplazamiento automático hasta la habitación ocupada o una ficha de enemigo es una ayuda de navegación visual; no modifica el estado de la partida.
 
@@ -790,7 +789,7 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 - La orientación puede cambiar la dirección espacial de las entradas originales, pero no su cantidad ni su configuración relativa. La carta completa gira; no se generan pasillos ni conexiones artificiales.
 - La posición de las cartas, el orden de las pilas y la espiral no se modifican para resolver la conectividad.
 - La asignación se valida recorriendo las conexiones reales desde la Sala del Juez. No se presenta una mazmorra si alguna de las 16 habitaciones queda inaccesible.
-- Si una distribución concreta no admite una combinación de orientaciones conectada, se descarta esa generación completa y se vuelve a ejecutar el procedimiento normal de selección, formación de pilas y colocación en espiral. El nuevo intento debe respetar las cantidades y posiciones reglamentarias; nunca se recolocan cartas individualmente ni se alteran sus entradas.
+- Si la búsqueda de orientaciones no encuentra una combinación conectada dentro de sus intentos, se descarta esa generación completa y se vuelve a ejecutar el procedimiento normal de selección, formación de pilas y colocación en espiral. El nuevo intento debe respetar las cantidades y posiciones reglamentarias; nunca se recolocan cartas individualmente ni se alteran sus entradas.
 - El generador intenta conservar la orientación original de tantas habitaciones como sea posible, girando automáticamente solo las necesarias para obtener una red conectada.
 - Las orientaciones quedan fijadas desde la generación y se mantienen durante toda la partida. Las habitaciones ocultas no revelan su identidad, orientación ni entradas en la interfaz.
 - Al descubrir una habitación, se revela con la orientación ya asignada. El jugador no gira ni confirma la orientación; conserva la confirmación normal del movimiento cuando corresponda.
@@ -871,7 +870,7 @@ Las siguientes propiedades pertenecen a cada ficha individual y deben conservars
 | 19 | Forja del Destino | No | Sí | Sí | Sí | Solo interacción | Forzar destino | Ninguna |
 | 20 | Santuario del Retorno | Sí | Sí | Sí | Sí | Solo interacción | Revertir el destino | Ninguna |
 
-**Salas especiales:** la Sala del Juez, la Sala de los Presagios (Objetivo I) y la Sala de Adivinación (Objetivo II) tienen cuatro entradas, una en cada lado: Norte, Este, Sur y Oeste. Esta configuración se conserva al girar la carta 180°.
+**Salas especiales:** la Sala del Juez, la Sala de los Presagios (Objetivo I) y la Sala de Adivinación (Objetivo II) tienen cuatro entradas, una en cada lado: Norte, Este, Sur y Oeste. Esta configuración se conserva con cualquiera de las orientaciones permitidas, porque la carta mantiene sus cuatro entradas.
 
 **Reglas comunes según el tipo de habitación:**
 - **Habitaciones con trampas:** la prueba de superación se resuelve automáticamente al entrar si la trampa sigue activa. No existe una acción para activarla ni una interacción manual para superar su activación. La única interacción opcional es intentar desactivarla, conforme a la Parte V.
@@ -979,8 +978,8 @@ La regla de disponibilidad de dados no anula las habilidades raciales. Una habil
 - Cada transición efectiva a una habitación conectada consume 1 punto de movimiento.
 - El dado se agota al iniciar el movimiento; no se gasta un dado adicional por cada habitación recorrida.
 - El jugador puede utilizar los puntos de movimiento concedidos por ese dado para desplazarse por más de una habitación, si el dado proporciona más de un punto y no se produce una interrupción.
-- El movimiento solo puede realizarse a una habitación revelada y conectada, o hacia una habitación adyacente no revelada cuya colocación pueda confirmarse respetando las reglas de orientación de la sección 5.1.
-- Revelar y colocar una habitación no equivale por sí solo a completar el movimiento: el personaje entra cuando la colocación queda confirmada. La entrada consume un punto de movimiento.
+- El movimiento solo puede realizarse a una habitación revelada y conectada, o hacia una habitación adyacente no revelada cuya orientación preasignada por el generador produzca una conexión física recíproca con la habitación actual.
+- Cuando el destino está oculto, una única confirmación de movimiento revela la habitación con su orientación preasignada y completa la entrada. La entrada consume un punto de movimiento.
 
 ### 6.6. Interrupciones y excepciones del movimiento
 
@@ -1038,7 +1037,7 @@ Si el personaje comienza su turno en una habitación que contiene uno o más ene
 
 - Para utilizar Previsión, el jugador debe agotar un dado azul de valor **4 o más**.
 - Previsión permite revelar una habitación adyacente que todavía no haya sido revelada, siempre que exista una puerta/salida abierta desde la habitación actual hacia esa posición.
-- La habitación revelada debe orientarse y colocarse respetando las reglas de conexión y orientación de la sección 5.1. El jugador no puede revelar una posición sin una puerta que permita conectarla.
+- La habitación se revela con la orientación preasignada por el generador. Previsión solo puede revelar una habitación adyacente cuando existe una conexión física recíproca con la habitación actual; el jugador no puede modificar la orientación.
 - Revelar una habitación mediante Previsión no equivale a entrar en ella y nunca provoca por sí solo una emboscada, un combate ni la activación de una trampa. Si la habitación revelada contiene un enemigo, se genera inmediatamente un enemigo en ella y queda activo; el jugador no entra en combate, no recibe daño y no pierde puntos de movimiento por revelarlo a distancia. Si contiene una trampa, esta queda activa, pero no se realiza su prueba ni se intenta desactivarla en ese momento. La trampa se resolverá cuando el jugador entre en esa habitación.
 - La habilidad del accesorio Tiara del Vidente modifica únicamente el requisito de esta acción: permite utilizar Previsión con un dado azul de cualquier valor. No modifica Previsión Lejana, que es una interacción distinta descrita en la sección 7.4.
 
@@ -2161,7 +2160,7 @@ Un mensaje no sustituye la resolución mecánica. Si una trampa se desactiva, se
 7. (Resuelto en la sección 25.4) Condiciones, costes y secuencia de la interacción **Mirar al destino**.
 8. (Resuelto en la sección 25.3) Presentación y seguimiento dinámico de **Consulta del Objetivo**.
 9. (Resuelto en la sección 6) Procedimiento global de tirada, relances, combinaciones, asignación y agotamiento de dados.
-10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación de 180 grados, correspondencia de entradas y conexión entre habitaciones.
+10. (Resuelto en la sección 5.1 y el catálogo individual de la sección 5.4) Orientación automática de 0°, 90°, 180° o 270°, conservación de entradas originales y conectividad global.
 11. (Resuelto en la sección 6) Reglas generales de movimiento del jugador, coste por habitación, interrupciones y excepciones de equipo.
 12. (Resuelto en la Parte V — Trampas) Umbrales de desactivación con el modificador exclusivo del conjunto Ladrón.
 13. Completar los textos narrativos y mensajes que todavía no estén citados literalmente. Se autoriza a ChatGPT a redactar propuestas creativas para estos textos; deberán presentarse posteriormente al usuario para consulta y aprobación antes de considerarse definitivos.
