@@ -21,7 +21,7 @@ test("configuration contains appearance and the game log without loose header co
   await page.locator("#theme-toggle").click();
   await expect(page.locator("#theme-menu")).toBeVisible();
   await expect(page.locator("#theme-current-label")).toHaveText("Azul");
-  await expect(page.locator("#event-log-panel > summary")).toHaveText("☷ Registro de partida");
+  await expect(page.locator("#event-log-panel > summary")).toHaveText("Registro de partida");
   await expect(page.locator("#copy-event-log-quick")).toHaveCount(0);
   await page.locator("#event-log-panel > summary").click();
   await expect(page.locator("#event-log")).toBeVisible();
@@ -94,9 +94,10 @@ test("attributions and licenses are available from configuration in an accessibl
   await openCredits.click();
   const dialog = page.getByRole("dialog", { name: "Atribuciones y licencias" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator("#icon-credits li")).toHaveCount(31);
+  const creditCount = await page.evaluate(() => Object.keys(window.FateweaverDev.IconRegistry).length);
+  await expect(dialog.locator("#icon-credits li")).toHaveCount(creditCount);
   await expect(dialog.getByRole("link", { name: "Creative Commons Attribution 3.0 (CC BY 3.0)" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/");
-  await expect(dialog.locator("#icon-credits a")).toHaveCount(31);
+  await expect(dialog.locator("#icon-credits a")).toHaveCount(creditCount);
   const secureExternalLinks = await dialog.locator("#icon-credits a").evaluateAll(links => links.every(link => link.target === "_blank" && link.relList.contains("noopener") && link.relList.contains("noreferrer")));
   expect(secureExternalLinks).toBe(true);
   await page.keyboard.press("Escape");

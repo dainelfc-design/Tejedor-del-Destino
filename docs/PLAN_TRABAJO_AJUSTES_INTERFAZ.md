@@ -285,3 +285,13 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 
 
 **Ajuste adicional previo a validación:** se extendió la presentación `pumpkin-mask` a las revelaciones remotas mediante Previsión y se corrigió la herencia de color de los iconos en controles oscuros. Se añadió una prueba de transición a `open-chest` y aserciones de contraste de iconos de Apariencia/Registro. La CI #1022 se encontraba instalando Chromium; esta actualización debe validarse en la siguiente ejecución.
+
+
+## Mampostería continua y puertas del tablero — 2027-01-02
+
+- Se asigna este trabajo a la Etapa 7: el motor de la Etapa 6 ya determina las orientaciones y conexiones; este bloque cambia exclusivamente su representación visual.
+- Se diagnosticó CI #1025 (run `53321672150`): cinco fallos. Cuatro expectativas estaban obsoletas tras la ampliación del catálogo a 53 iconos y el cambio de emblemas a marcas de agua; el quinto detectó que los SVG de Apariencia/Registro no heredaban correctamente el color del control.
+- Se inicia la sustitución de tarjetas separadas y corredores superpuestos por muros compartidos con mampostería geométrica plana. Las puertas se representan como aberturas del 12 % del ancho y limitadas al espesor del muro.
+- El renderizador consulta la topología física generada: una habitación revelada puede mostrar la abertura de su lado frente a un vecino oculto; la habitación oculta no muestra puertas. No se dibujan puertas en vistas provisionales ni conexiones que no sean físicas.
+- Se conserva el degradado radial interior, los cinco temas, la cuadrícula lógica 4 × 4, la rotación de vista y todos los controles existentes.
+- La validación se agrupará después de completar los ajustes y las pruebas; todavía no se declara aprobada.

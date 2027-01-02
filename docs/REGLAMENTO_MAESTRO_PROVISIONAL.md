@@ -368,6 +368,14 @@ La cuadrícula es el tablero central de la pestaña **Mazmorra**. No existe un v
 - Los pasillos muestran solo conexiones recíprocas confirmadas por el motor. Las conexiones junto a la posición del jugador pueden recibir mayor iluminación para facilitar la lectura, sin sugerir conexiones inexistentes.
 - Los colores de habitación describen el tipo o estado conocido de la sala; nunca deben revelar contenido de habitaciones ocultas.
 
+**Muros compartidos y puertas de conexión — requisito visual confirmado**
+- La cuadrícula 4 × 4 se representa como una construcción continua: los muros de habitaciones contiguas se tocan y no quedan franjas huecas entre casillas.
+- La mampostería utiliza piezas rectangulares geométricas, planas y discretas. No se añaden texturas fotográficas, grietas ni ruido visual. El suelo interior conserva el degradado radial aprobado, con el centro más luminoso y los bordes más oscuros.
+- Cada conexión física se representa como una puerta abierta centrada en el muro compartido. La abertura ocupa entre el **10 % y el 15 %** del ancho de la habitación; su profundidad queda limitada al espesor del muro y nunca se extiende sobre el suelo interior.
+- Las habitaciones ocultas no muestran puertas, salidas ni información de conexión. Si una habitación revelada conecta con una habitación oculta, la abertura se dibuja únicamente en el tramo de muro perteneciente a la habitación revelada. Al revelar también la habitación vecina, ambas aberturas deben coincidir exactamente.
+- Solo se representan conexiones físicas reales y recíprocas del mapa. No se dibujan puertas hacia fuera de la cuadrícula ni en lados sin conexión válida.
+- Las puertas son huecos visuales en la mampostería, no controles, corredores superpuestos ni elementos que alteren movimiento, alcance, orientación o conectividad.
+
 **Reverso de habitaciones ocultas**
 
 El reverso de todas las habitaciones ocultas debe ser visualmente uniforme. No se permite variar el reverso según el contenido real de la carta. La identidad, orientación, salidas y contenido permanecen ocultos hasta que la habitación se revele al completar un movimiento o mediante una interacción que permita revelarla a distancia. No existe un estado de vista previa provisional de la cara de una habitación.

@@ -65,7 +65,7 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#dungeon-map-viewport")).toBeVisible();
   expect(await page.locator("#dungeon-grid").evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(await page.locator("#dungeon-map-viewport").evaluate(node => node.clientWidth));
-  const judgeBackground = await page.locator("#dungeon-grid .dungeon-room--judge").evaluate(node => getComputedStyle(node).backgroundImage);
+  const judgeBackground = await page.locator("#dungeon-grid .dungeon-room--judge").evaluate(node => getComputedStyle(node,"::before").backgroundImage);
   expect(judgeBackground).toContain("radial-gradient");
   expect(judgeBackground).not.toContain("repeating-linear-gradient");
   await page.screenshot({ path: "test-results/dungeon-interface-review-mobile.png", fullPage: true });
@@ -79,9 +79,10 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   expect(geometry).toHaveLength(16);
   expect(new Set(geometry.map(item => item.width)).size).toBe(1);
   expect(new Set(geometry.map(item => item.height)).size).toBe(1);
-  await expect(page.locator(".dungeon-room--judge .room-door")).toHaveCount(4);
+  const expectedJudgeDoors = await page.evaluate(() => { const dungeon=window.FateweaverDev.getDungeon(); const start=dungeon.getMovementState().position.position; return dungeon.getGeneratedConnections().filter(pair=>pair.includes(start)).length; });
+  await expect(page.locator(".dungeon-room--judge .room-door")).toHaveCount(expectedJudgeDoors);
   await expect(page.locator(".dungeon-room--judge")).toHaveAttribute("aria-label", /Orientación: 0°/);
-  expect(await page.locator("#dungeon-grid .dungeon-room-emblem").evaluateAll(nodes => nodes.every(node => node.tagName === "SPAN" && node.getAttribute("aria-hidden") === "true"))).toBe(true);
+  expect(await page.locator("#dungeon-grid .dungeon-room-watermark").evaluateAll(nodes => nodes.every(node => node.getAttribute("aria-hidden") === "true" && node.querySelector("svg[aria-hidden='true'][focusable='false']")))).toBe(true);
   expect(await page.locator("#dungeon-grid .dungeon-player-token").evaluate(node => node.tagName)).toBe("BUTTON");
 });
 
@@ -485,12 +486,12 @@ test("dungeon room gradients respond to each active theme palette", async ({ pag
     const context = document.querySelector("#dungeon-room-context .dungeon-context-card");
     return ["blue", "green", "red", "gray", "gold"].map(theme => {
       document.body.dataset.theme = theme;
-      const style = getComputedStyle(room);
+      const style = getComputedStyle(room,"::before");
       return {
         theme,
         background: style.backgroundImage,
         border: style.borderColor,
-        hiddenBackground: getComputedStyle(hidden).backgroundImage,
+        hiddenBackground: getComputedStyle(hidden,"::before").backgroundColor,
         contextBackground: getComputedStyle(context).backgroundImage
       };
     });
@@ -610,4 +611,59 @@ test("enemy room reveals pulse pumpkin-mask before switching to open-chest", asy
   await expect(watermark.locator("use")).toHaveAttribute("href", "#icon-room-enemy-reveal");
   await expect(watermark.locator("use")).toHaveAttribute("href", "#icon-interaction-search", { timeout: 2000 });
   await expect(watermark).not.toHaveClass(/is-revealing/);
+});
+
+
+test("shared masonry walls use narrow doors confined to the wall and never reveal doors on hidden rooms", async ({ page }) => {
+  await startGame(page);
+  const route = await page.evaluate(() => {
+    const dev=window.FateweaverDev, dungeon=dev.getDungeon(), turn=dev.getTurn();
+    turn.phase="actions";
+    const start=dungeon.getMovementState().position;
+    const links=dungeon.getGeneratedConnections();
+    const firstOptions=links.filter(pair=>pair.includes(start.position)).map(pair=>pair.find(position=>position!==start.position));
+    let chosen=null;
+    for(const firstPosition of firstOptions){
+      const next=links.find(pair=>pair.includes(firstPosition)&&!pair.includes(start.position));
+      if(next){chosen={firstPosition,secondPosition:next.find(position=>position!==firstPosition)};break;}
+    }
+    if(!chosen)throw new Error("No se encontró una ruta física de dos conexiones para la prueba de puertas.");
+    const first=dungeon.cells.find(cell=>cell.position===chosen.firstPosition);
+    const second=dungeon.cells.find(cell=>cell.position===chosen.secondPosition);
+    dungeon.reveal(first.x,first.y,start.x,start.y);
+    const dx=second.x-first.x,dy=second.y-first.y;
+    const side=dy===-1?"N":dx===1?"E":dy===1?"S":"W";
+    dev.show("dungeon");dev.renderDungeonView();
+    return {firstPosition:first.position,secondPosition:second.position,side};
+  });
+  const grid=page.locator("#dungeon-grid");
+  const revealed=grid.locator('[data-position="'+route.firstPosition+'"]');
+  const hidden=grid.locator('[data-position="'+route.secondPosition+'"]');
+  const door=revealed.locator(".room-door-"+route.side.toLowerCase());
+  await expect(door).toHaveCount(1);
+  await expect(hidden.locator(".room-door")).toHaveCount(0);
+  await expect(hidden).toHaveClass(/hidden-room/);
+  await expect(grid.locator(".dungeon-corridor")).toHaveCount(0);
+  const geometry=await page.evaluate(({firstPosition,secondPosition,side})=>{
+    const grid=document.querySelector("#dungeon-grid");
+    const room=grid.querySelector('[data-position="'+firstPosition+'"]');
+    const hidden=grid.querySelector('[data-position="'+secondPosition+'"]');
+    const opening=room.querySelector(".room-door-"+side.toLowerCase());
+    const rr=room.getBoundingClientRect(),dr=opening.getBoundingClientRect(),hr=hidden.getBoundingClientRect();
+    const horizontal=side==="N"||side==="S";
+    const ratio=horizontal?dr.width/rr.width:dr.height/rr.height;
+    const wall=parseFloat(getComputedStyle(room,"::before").top);
+    const confined=side==="N"?dr.top>=rr.top-0.5&&dr.bottom<=rr.top+wall+0.5:
+      side==="S"?dr.bottom<=rr.bottom+0.5&&dr.top>=rr.bottom-wall-0.5:
+      side==="E"?dr.right<=rr.right+0.5&&dr.left>=rr.right-wall-0.5:
+      dr.left>=rr.left-0.5&&dr.right<=rr.left+wall+0.5;
+    return {gap:getComputedStyle(grid).gap,ratio,wall,confined,adjacent:side==="N"?Math.abs(rr.top-hr.bottom)<1:side==="S"?Math.abs(rr.bottom-hr.top)<1:side==="E"?Math.abs(rr.right-hr.left)<1:Math.abs(rr.left-hr.right)<1,pointerEvents:getComputedStyle(opening).pointerEvents};
+  },route);
+  expect(geometry.gap).toBe("0px");
+  expect(geometry.ratio).toBeGreaterThanOrEqual(0.10);
+  expect(geometry.ratio).toBeLessThanOrEqual(0.15);
+  expect(geometry.wall).toBe(8);
+  expect(geometry.confined).toBe(true);
+  expect(geometry.adjacent).toBe(true);
+  expect(geometry.pointerEvents).toBe("none");
 });

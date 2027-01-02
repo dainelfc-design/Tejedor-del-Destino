@@ -487,6 +487,15 @@ Trabajo, en este orden de dependencia:
    - Revisar los controles existentes para que solo habiliten escenarios de prueba definidos.
    - Separar claramente el modo de prueba del flujo normal y evitar que sus controles permitan saltarse validaciones o fabricar estados imposibles.
 
+8. **Tablero 4 × 4: mampostería y puertas**
+   - Sustituir la separación visual entre habitaciones por una estructura continua de muros compartidos, sin huecos entre las casillas.
+   - Representar la mampostería con bloques rectangulares planos y discretos; no utilizar texturas fotográficas, grietas, ruido ni patrones que compitan con el contenido.
+   - Conservar el degradado radial de cada suelo, más luminoso hacia el centro y más oscuro hacia los bordes, separado visualmente del anillo de muro.
+   - Representar cada conexión como una abertura de puerta centrada en el muro, con una anchura del 10–15 % del lado de la habitación. La abertura solo ocupa el espesor del muro y nunca invade el suelo interior.
+   - Dibujar puertas únicamente para conexiones físicas reales del mapa. Cuando el vecino esté oculto, la puerta se muestra solo en el tramo de muro de la habitación revelada; la habitación oculta no muestra salidas ni puertas. Cuando ambas estén reveladas, las aberturas deben coincidir a ambos lados del muro compartido.
+   - Eliminar los pasillos superpuestos y las flechas anteriores; la puerta es un hueco en la mampostería, no un elemento interactivo ni un corredor que se extienda por la sala.
+   - Mantener la cuadrícula lógica, orientación, rotación de vista, hit targets, selección, foco, atributos accesibles y comportamiento responsive sin cambios mecánicos.
+
 **Matriz mínima de validación visual y funcional:** inicio y selección; tirada/relances; movimiento y revelación; trampa; encuentro y combate; recompensa/equipo; pestañas Personaje y Objetivos; Cámara del Juez y compra de fragmentos; retroceso del track; convocatoria/combate del Juez; victoria/derrota; ayuda/registro/configuración. Cada flujo se comprobará en escritorio y móvil, con teclado cuando corresponda.
 
 **Criterio de salida:** los flujos disponibles se pueden completar desde la interfaz normal; cada vista refleja el estado canónico; no hay acciones ilegales, controles decorativos que aparenten funcionar ni bloqueos de navegación. Las reglas permanecen en el motor de dominio. La Etapa 7 no se considera terminada por el mero hecho de que las pantallas existan: deben validarse sus estados, transiciones y comportamiento responsive.
@@ -1088,3 +1097,21 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - Después de corregir los hallazgos confirmados, ejecutar una sola ronda agrupada de suites por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas; incorporar turnos 19/20 cuando corresponda el Fragmento del Tiempo.
 
 **Estado:** Etapas 6 y 7 permanecen abiertas. No fusionar PR #1 ni modificar `main`.
+
+
+### 12.23. Mampostería continua y puertas del tablero — 2027-01-02
+
+**Ubicación:** Etapa 7 — Integración visual, interfaz y sistemas complementarios. La Etapa 6 conserva la responsabilidad del modelo lógico de habitaciones, orientaciones y conexiones; no se trasladan reglas al DOM.
+
+**Diagnóstico previo:** CI #1025 (run `53321672150`, commit `32aef261ba2bd5e4d7537d4230061c8fecbeafc3`) terminó con cinco pruebas fallidas. Cuatro fallos son expectativas desactualizadas respecto a la ampliación del catálogo y la nueva iconografía (31 frente a 53 iconos, selector antiguo `.dungeon-room-emblem`, texto antiguo del Registro y conteo fijo de créditos). El quinto detectó una herencia de color incorrecta en los SVG de Apariencia/Registro; se corrige con `currentColor !important`. No se atribuyen estos fallos a reglas del motor.
+
+**Implementación de presentación iniciada:**
+- La cuadrícula conserva 4 × 4 casillas uniformes, pero elimina el espacio entre tarjetas y utiliza un fondo de mampostería geométrica compartido.
+- Cada suelo se representa en una capa interior independiente con el degradado radial de su tipo y tema.
+- Las puertas ocupan el 12 % del ancho del lado y solo los 8 px de espesor del muro. No penetran en la superficie interior.
+- El renderizador consulta las conexiones físicas generadas; no dibuja flechas ni pasillos superpuestos. Las habitaciones ocultas no crean puertas. Una habitación revelada sí muestra la abertura de su muro cuando conecta con una habitación vecina oculta.
+- La vista provisional de una habitación todavía no revelada no presenta puertas.
+
+**Pruebas que deben validar esta implementación:** contacto de muros y ausencia de gap, tamaño proporcional de puerta, confinamiento al espesor del muro, alineación entre habitaciones reveladas, puerta solo en el lado revelado frente a un vecino oculto, ausencia de puertas en habitaciones ocultas, preservación de paletas/degradados, rotación, accesibilidad y ausencia de dependencias externas.
+
+**Estado:** cambios de código y pruebas preparados para una única ejecución CI agrupada. No se declara validada la presentación hasta que esa ejecución finalice satisfactoriamente y se inspeccionen los artefactos visuales en escritorio y móvil.

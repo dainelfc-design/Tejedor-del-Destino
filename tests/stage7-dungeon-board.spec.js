@@ -54,7 +54,7 @@ test("the dungeon is the interactive board, with equal rooms and no permanent ro
   await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
   await expect(page.locator("#dungeon-section-menu button")).toHaveCount(2);
   await expect(page.locator("#dungeon-grid .dungeon-player-token")).toBeVisible();
-  await expect(page.locator("#dungeon-grid .dungeon-room-emblem").first()).toBeVisible();
+  await expect(page.locator("#dungeon-grid .dungeon-room-watermark svg").first()).toBeVisible();
   await expect(page.locator("#dungeon-active-enemies .dungeon-enemy-card").first()).toBeVisible();
 
   const geometry = await page.locator("#dungeon-grid .dungeon-room").evaluateAll(nodes =>
@@ -196,7 +196,7 @@ test("pending movement blocks remote room consultation until cancelled", async (
 test("room surfaces keep centered radial gradients without texture layers or inset shading", async ({ page }) => {
   await startGame(page);
   const style = await page.locator("#dungeon-grid .current-room").evaluate(element => ({
-    background: getComputedStyle(element).backgroundImage,
+    background: getComputedStyle(element,"::before").backgroundImage,
     shadow: getComputedStyle(element).boxShadow,
     innerShadow: getComputedStyle(element, "::before").boxShadow
   }));
