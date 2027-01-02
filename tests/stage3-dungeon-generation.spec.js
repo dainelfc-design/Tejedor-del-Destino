@@ -508,7 +508,7 @@ test("movement reveals the pre-oriented room and enters after one confirmation",
   await expect(page.locator("#dungeon-movement-note")).toContainText("Destino seleccionado");
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-map-orientation")).toHaveCount(0);
   await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", /.+/);
   const result=await page.evaluate(() => {
     const dungeon=window.FateweaverDev.getDungeon(),turn=window.FateweaverDev.getTurn();
@@ -892,7 +892,7 @@ test("player movement skips token animation when reduced motion is requested", a
   await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-map-orientation")).toHaveCount(0);
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
 });
 
