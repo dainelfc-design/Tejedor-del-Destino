@@ -477,8 +477,8 @@ test("Destiny Mortal consumes two dice of value four or more and grants the defe
     dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
   });
   await page.getByRole("button", { name: "Destino Mortal · eliminar enemigo" }).click();
-  await page.getByLabel("Primer dado (valor 4 o más)").selectOption({ index: 1 });
-  await page.getByLabel("Segundo dado (valor 4 o más)").selectOption({ index: 2 });
+  await page.getByRole("group", { name: "Primer dado (valor 4 o más)" }).getByRole("button").first().click();
+  await page.getByRole("group", { name: "Segundo dado (valor 4 o más)" }).getByRole("button").nth(1).click();
   await page.getByLabel("Enemigo normal").selectOption(enemy.id);
   await page.getByRole("button", { name: "Activar Destino Mortal" }).click();
   await expect(page.locator("#enemy-reward-overlay .combat-window")).toContainText("Enemigo derrotado");
