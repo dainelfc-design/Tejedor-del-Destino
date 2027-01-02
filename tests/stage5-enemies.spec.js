@@ -185,6 +185,7 @@ test("revealing an enemy room with Previsión spawns an enemy without ambush dam
   await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
   await page.getByRole("button", { name: "Previsión", exact: true }).click();
   await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.getByRole("button", { name: "Elegir dado" }).click();
   const result = await page.evaluate(position => ({
     enemies: window.FateweaverDev.Enemies.getActiveAt(position),
     hp: window.FateweaverDev.getTurn().character.hp,
