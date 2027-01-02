@@ -288,7 +288,7 @@ test("relic interaction explains when no die meets the 4+ requirement", async ({
     turn.dice.forEach(die => { die.status = "exhausted"; die.value = 2; });
     dev.pickUpRelic();
   });
-  await expect(page.getByText("Ahora mismo no tiene dados que satisfagan este requisito.")).toBeVisible();
+  await expect(page.getByText("Ahora mismo no tienes dados que satisfagan este requisito.")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar" }).click();
 });
 
@@ -360,7 +360,7 @@ test("Broken Fate objective offers a 4+ predecessor tribute and equipment reward
   });
   await expect(page.getByText(/Has cumplido las tareas que tu predecesor no pudo/)).toBeVisible();
   await page.getByRole("button", { name: "Rendir respetos al predecesor" }).click();
-  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.locator("#fateweaver-relic-dialog .die-choice-grid button").first().click();
   await page.getByRole("button", { name: "Ofrecer dado" }).click();
   await expect(page.getByRole("heading", { name: "Recompensa del predecesor" })).toBeVisible();
   await expect(page.getByText(/Tus respetos han sido entregados/)).toBeVisible();
