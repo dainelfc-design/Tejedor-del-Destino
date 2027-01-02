@@ -2197,7 +2197,7 @@ Esta sección define exclusivamente la presentación de la interfaz. No modifica
 - Enemigos normales: contorno y brillo rojos.
 - Juez: contorno y brillo dorados.
 - Jugador: contorno verde; no utiliza el brillo de alcance.
-- Esqueletos: comparten el icono `skeleton`; solo cambia el color del contorno según su variante: Guerrero rojo, Arquero verde, Hechicero azul, Guardián morado y Lancero naranja.
+- Esqueletos: comparten el icono `skeleton` — Skoll — https://game-icons.net/1x1/skoll/skeleton.html; solo cambia el color del contorno según su variante: Guerrero rojo, Arquero verde, Hechicero azul, Guardián morado y Lancero naranja.
 - Necrófago: `shambling-zombie` — Delapouite — https://game-icons.net/1x1/delapouite/shambling-zombie.html
 - Espectro: `spectre` — Lorc — https://game-icons.net/1x1/lorc/spectre.html
 - Banshee: `floating-ghost` — Delapouite — https://game-icons.net/1x1/delapouite/floating-ghost.html
