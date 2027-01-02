@@ -734,20 +734,28 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
         return visited.size===cells.length;
       }
       function orientCompleteMap() {
-        // La semilla depende del orden ya generado; las orientaciones no alteran el azar de las pilas.
+        // Conserva la orientación original siempre que sea posible y solo gira las fichas necesarias.
         let seed=2166136261;
         for(const card of drawOrder){
           for(const char of card.id) seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
         }
+        cells.forEach(cell=>{cell.rotation=0});
+        if(isFullyConnected())return;
+        let best=null,bestChanges=Infinity;
         for(let attempt=0;attempt<10000;attempt++){
-          let state=(seed^Math.imul(attempt+1,0x9e3779b1))>>>0;
+          let state=(seed^Math.imul(attempt+1,0x9e3779b1))>>>0,changes=0;
           for(const cell of cells){
             state=(Math.imul(state,1664525)+1013904223)>>>0;
             cell.rotation=cell===start?0:ORIENTATIONS[state>>>30];
+            if(cell!==start&&cell.rotation!==0)changes++;
           }
-          if(isFullyConnected())return;
+          if(changes<bestChanges&&isFullyConnected()){
+            best=cells.map(cell=>cell.rotation||0);bestChanges=changes;
+            if(bestChanges<=1)break;
+          }
         }
-        throw new Error("No se pudo orientar la mazmorra sin alterar las entradas originales. La generación se ha detenido.");
+        if(!best)throw new Error("No se pudo orientar la mazmorra sin alterar las entradas originales. La generación se ha detenido.");
+        cells.forEach((cell,index)=>{cell.rotation=best[index]});
       }
       orientCompleteMap();
       function isConnected(a,b) {
@@ -3874,15 +3882,17 @@ function confirmDungeonMove(){
   if(!pendingDungeonDestination){if(movement.movementPoints>0&&selectedMovementDieId){spendMovementDie();renderDiceTurn();renderDungeonView()}return}
   const current=movement.position,target=pendingDungeonDestination;
   let mapCell=activeDungeon.getPublicMap().find(cell=>cell.position===target.position);
-  if(!mapCell?.revealed){
+  const wasHidden=!mapCell?.revealed;
+  if(wasHidden){
    if(movement.movementPoints<1)spendMovementDie();
    activeDungeon.reveal(target.x,target.y,current.x,current.y);
    mapCell=activeDungeon.getPublicMap().find(cell=>cell.position===target.position);
   }else if(movement.movementPoints<1)spendMovementDie();
   const result=activeDungeon.moveTo(target.x,target.y);selectedDungeonPosition=target.position;pendingDungeonDestination=null;
-  if(mapCell.card.kind==="trap"||mapCell.card.kind==="enemy"||Enemies.getActiveAt(mapCell.position).length)enterDungeonRoom(mapCell,{newlyRevealed:mapCell.card.kind==="enemy"});
-  document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":(mapCell.card.kind==="enemy"?"Habitación revelada y entrada confirmada.":mapCell.card.kind==="trap"?"Habitación revelada. Resuelve la trampa.":"Movimiento completado.")+" Te quedan "+result.movementPoints+" punto(s).";
-  EventLog.append("movimiento","El jugador entró en la habitación "+mapCell.card.name+".");
+  const activeEnemies=Enemies.getActiveAt(mapCell.position);
+  if(mapCell.card.kind==="trap"||activeEnemies.length||(wasHidden&&mapCell.card.kind==="enemy"))enterDungeonRoom(mapCell,{newlyRevealed:wasHidden&&mapCell.card.kind==="enemy"});
+  document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":(wasHidden?"Habitación revelada y entrada confirmada.":"Movimiento completado.")+" Te quedan "+result.movementPoints+" punto(s).";
+  EventLog.append(wasHidden?"exploración":"movimiento",wasHidden?"Habitación revelada y entrada confirmada: "+mapCell.card.name+".":"El jugador se desplazó a la habitación "+mapCell.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message}
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
 }
@@ -3895,7 +3905,7 @@ function openHiddenRoomChoice(cell){
  const overlay=document.createElement("div");overlay.className="modal-backdrop";const panel=document.createElement("section");panel.className="modal-card";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
  const title=document.createElement("h2");title.textContent="Habitación sin revelar";const note=document.createElement("p");note.textContent="Elige si quieres entrar en la habitación o examinarla a distancia. Su contenido no se mostrará hasta confirmar la acción.";const actions=document.createElement("div");actions.className="actions";
  const move=document.createElement("button");move.type="button";move.textContent="Moverse";move.addEventListener("click",()=>{overlay.remove();pendingDungeonDestination={x:cell.x,y:cell.y,position:cell.position};selectedDungeonPosition=player.position;selectedMovementDieId=null;renderDungeonView();renderDungeonMovementControls();document.querySelector('#dungeon-grid [data-position="'+String(cell.position)+'"]')?.focus()});
- const foresight=document.createElement("button");foresight.type="button";foresight.className="secondary";foresight.textContent="Previsión";foresight.addEventListener("click",()=>{overlay.remove();const tiara=Equipment.getDerived(activeTurn.character).activeEffects.some(effect=>effect.kind==="foresight-blue-any");showAvailableDieSelection("Previsión","Selecciona un dado azul disponible de valor 4 o superior"+(tiara?" (la Tiara permite cualquier valor).":"."),"Elegir orientación",die=>openForesightOrientation(cell,die),die=>die.color==="blue"&&(tiara||die.value>=4))});
+ const foresight=document.createElement("button");foresight.type="button";foresight.className="secondary";foresight.textContent="Previsión";foresight.addEventListener("click",()=>{overlay.remove();const tiara=Equipment.getDerived(activeTurn.character).activeEffects.some(effect=>effect.kind==="foresight-blue-any");showAvailableDieSelection("Previsión","Selecciona un dado azul disponible de valor 4 o superior"+(tiara?" (la Tiara permite cualquier valor).":"."),"Elegir dado",die=>openForesightOrientation(cell,die),die=>die.color==="blue"&&(tiara||die.value>=4))});
  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";cancel.addEventListener("click",()=>overlay.remove());actions.append(move,foresight,cancel);panel.append(title,note,actions);overlay.append(panel);overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove()});document.body.append(overlay);move.focus();
 }
 function selectDungeonDestination(cell){openHiddenRoomChoice(cell)}
