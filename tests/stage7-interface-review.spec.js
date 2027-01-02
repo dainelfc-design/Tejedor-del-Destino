@@ -253,3 +253,25 @@ test("the activity log offers a complete copy action from settings", async ({ pa
   const copiedText = await page.evaluate(() => window.__copiedEventLogText || "");
   expect(copiedText).toContain("Evento de validación del registro.");
 });
+
+
+test("dungeon room gradients respond to each active theme palette", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    dev.getTurn().phase = "actions";
+    dev.show("dungeon");
+    dev.renderDungeonView();
+  });
+  const palettes = await page.evaluate(() => {
+    const room = document.querySelector("#dungeon-grid .dungeon-room--judge");
+    return ["blue", "green", "red", "gray", "gold"].map(theme => {
+      document.body.dataset.theme = theme;
+      const style = getComputedStyle(room);
+      return { theme, background: style.backgroundImage, border: style.borderColor };
+    });
+  });
+  expect(palettes).toHaveLength(5);
+  expect(new Set(palettes.map(item => item.background)).size).toBe(5);
+  expect(palettes.every(item => item.background.includes("radial-gradient"))).toBe(true);
+});
