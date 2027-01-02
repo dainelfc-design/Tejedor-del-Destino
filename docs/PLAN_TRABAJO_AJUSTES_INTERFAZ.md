@@ -279,3 +279,6 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - Se integraron iconos específicos en la resolución de trampas y botones de interacción; las pestañas principales, Apariencia, Registro y los fragmentos también muestran su iconografía normativa.
 - CI #1018 detectó un error de sintaxis en la integración inicial del registro antes de ejecutar Playwright. Se restauró el HTML del último estado válido y se reconstruyó el catálogo sin reutilizar offsets afectados por inserciones SVG.
 - Pendiente: validar sintaxis y batería Playwright, revisar animación de aparición de enemigos, legibilidad de marcas de agua y contraste en los cinco temas. La revisión visual manual sigue pendiente.
+
+
+**Nota de recuperación de CI #1018:** el error sintáctico se atribuyó a un desplazamiento de offsets al reemplazar el SVG de Previsión Lejana antes de actualizar el registro. Se restauró el HTML desde el commit válido `af272e737c20afee5afb6fb9fe339e3af89356be`, se integraron los 22 SVG nuevos en dos pasadas con los offsets recalculados y se reconstruyó la declaración del registro en su ámbito correcto. La nueva ejecución automatizada debe validar esta recuperación antes de continuar.
