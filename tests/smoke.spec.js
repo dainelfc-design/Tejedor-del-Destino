@@ -30,6 +30,8 @@ test("the interaction log opens and records the intro navigation", async ({ page
   const log = page.locator("#event-log-panel");
   await log.locator("summary").click();
   await expect(page.locator("#event-log")).toContainText("Base técnica de Etapa 1 inicializada.");
+  await log.locator("summary").click();
+  await page.locator("#theme-toggle").click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.locator("#view-race")).toBeVisible();
   await expect(page.locator("#event-log")).toContainText("Selección de raza");
