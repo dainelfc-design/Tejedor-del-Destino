@@ -148,7 +148,8 @@ Los colores son la representación visible de los hilos del destino y de los atr
 
 **Generación de la mazmorra**
 - La aplicación genera la mazmorra en segundo plano, utilizando la configuración, las pilas, la selección y la distribución de habitaciones ya establecidas en las reglas de preparación del mapa.
-- La generación debe completarse antes de presentar al jugador la pantalla de juego del turno 1.
+- Como parte de esa generación, asigna las orientaciones automáticas de la sección 5.1 y valida que todas las habitaciones sean accesibles desde la Sala del Juez mediante entradas enfrentadas reales.
+- La generación debe completarse y superar la validación de conectividad antes de presentar al jugador la pantalla de juego del turno 1.
 - El proceso de generación es interno: no se muestra una animación, listado, mapa provisional ni información que revele la disposición de la mazmorra.
 - La pantalla inicial del turno 1 tampoco debe revelar la ubicación de habitaciones, objetivos, reliquias ni otros elementos ocultos. La exploración debe permitir descubrirlos durante la partida.
 - La generación en segundo plano no modifica ni sustituye las reglas de construcción del mapa; únicamente establece cuándo se ejecutan dentro de la secuencia de inicio.
@@ -782,14 +783,16 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 | Norte + Sur + Este + Oeste | 2 | 2 | 2 | 6 |
 | **Total** | **6** | **6** | **8** | **20** |
 
-**Regla de orientación y conexión:**
-- Las entradas impresas en cada habitación son fijas y corresponden al catálogo de la sección 5.4.
-- Al revelar una habitación adyacente, se orienta para que una de sus entradas coincida con el lado por el que el jugador llega desde la habitación anterior.
-- La carta revelada puede girarse **180 grados**. No se permiten giros de 90 grados ni cambios de entradas.
-- Una entrada debe quedar enfrentada a la salida de la habitación desde la que se accede. La colocación solo se confirma cuando ambas cartas quedan conectadas por esos lados.
-- La orientación válida se determina con respecto a la habitación desde la que llega el jugador; no se elige libremente una orientación que deje la conexión abierta o desalineada.
-- Las configuraciones del catálogo están diseñadas para que, con la orientación original o el giro de 180 grados, siempre exista una orientación compatible con cualquiera de los cuatro lados de llegada.
-- La orientación elegida se mantiene mientras la habitación permanezca en el mapa.
+**Regla de orientación y conexión — GENERACIÓN AUTOMÁTICA:**
+- Las entradas impresas en cada habitación son propiedades fijas de su ficha y corresponden al catálogo de la sección 5.4. La generación nunca añade, elimina ni cambia entradas.
+- Después de colocar las 16 cartas en las posiciones fijas de la espiral, el generador asigna automáticamente a cada habitación una orientación de **0°, 90°, 180° o 270°**.
+- El generador debe encontrar una combinación de orientaciones que haga que las 16 habitaciones sean accesibles desde la Sala del Juez mediante conexiones físicas entre lados contiguos: una conexión existe únicamente cuando ambas habitaciones tienen entradas enfrentadas en el lado compartido.
+- La orientación puede cambiar la dirección espacial de las entradas originales, pero no su cantidad ni su configuración relativa. La carta completa gira; no se generan pasillos ni conexiones artificiales.
+- La posición de las cartas, el orden de las pilas y la espiral no se modifican para resolver la conectividad.
+- La asignación se valida recorriendo las conexiones reales desde la Sala del Juez. No se presenta una mazmorra si alguna de las 16 habitaciones queda inaccesible.
+- Las orientaciones quedan fijadas desde la generación y se mantienen durante toda la partida. Las habitaciones ocultas no revelan su identidad, orientación ni entradas en la interfaz.
+- Al descubrir una habitación, se revela con la orientación ya asignada. El jugador no gira ni confirma la orientación; conserva la confirmación normal del movimiento cuando corresponda.
+- Previsión y Previsión Lejana revelan las habitaciones usando la misma orientación preasignada, sin permitir modificarla.
 
 ### 5.2. Preparación del mazo de habitaciones y objetivos
 
@@ -810,7 +813,7 @@ Las 16 cartas se asignan, en el orden del mazo preparado en la sección 5.2, a l
 
 Las cuatro primeras cartas del mazo son las cuatro cartas de la Pila 1, que contiene tres habitaciones normales y la Sala del Juez barajadas. Por tanto, la Sala del Juez puede ocupar aleatoriamente cualquiera de las posiciones 1, 2, 3 o 4 de la espiral. La posición que le corresponda será la posición inicial del jugador. Las otras tres cartas de esa pila ocupan las posiciones restantes entre la 1 y la 4. Las cartas de las pilas 2 y 3 ocupan, en orden, las posiciones 5–10 y 11–16, respectivamente.
 
-Todas las cartas, excepto la Sala del Juez, se colocan boca abajo y se revelan mediante la exploración. La Sala del Juez se coloca boca arriba y el jugador comienza en ella.
+Todas las cartas, excepto la Sala del Juez, se colocan boca abajo y se revelan mediante la exploración. La Sala del Juez se coloca boca arriba y el jugador comienza en ella. Después de fijar las 16 posiciones, el generador resuelve y asigna las orientaciones automáticas de la sección 5.1 antes de presentar la partida. La orientación interna de una habitación oculta no se muestra ni se proyecta al jugador.
 
 1. Posición 1: primera posición del recorrido en espiral; contiene la primera carta de la Pila 1, que puede ser la Sala del Juez o una habitación normal.
 2. Posición 2: a la derecha de la primera.
