@@ -842,6 +842,9 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 12. Ventanas contextuales accesibles: cierre explícito, clic exterior y Escape; foco devuelto al elemento que abrió la ventana.
 13. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
 
+
+**Trazabilidad de la auditoría visual histórica:** los criterios de la revisión transversal registrada en los commits `64d8928cdba9173c55a2ab9a44896fb6d1e7ee09` y `7520f2c2c1550a80af29a35fdb1b177f49aa198a` se reconciliaron con esta sección 12.2 y con las matrices de regresión/criterios de salida de Etapa 7. Se conserva la procedencia histórica sin duplicar la especificación en una sección paralela; el Reglamento Maestro vigente prevalece ante cualquier discrepancia.
+
 ### 12.3. Estado de pruebas y consistencia
 
 - El workflow Playwright #829, ejecutado sobre el commit `90d57857bf5976ed8800b43d10721821e80ce536`, terminó con **257 pruebas aprobadas, 0 fallidas y 0 inestables**. Ese resultado valida exclusivamente ese commit.
