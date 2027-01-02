@@ -1,9 +1,9 @@
 # Tejedor del Destino — Plan de trabajo y punto de recuperación
 
 **Última actualización:** 2027-01-02  
-**Estado del bloque:** Ajustes principales de interfaz implementados; CI #1000 detectó 2 fallos de pruebas (290 aprobadas); correcciones de foco y de la aserción de enlaces externos implementadas en `5075653221ac822c92442fd35bab1622361d5360`; validación conjunta posterior pendiente.  
+**Estado del bloque:** barra persistente comprobada en CI #1017; auditoría e integración de iconografía añadidas en el bloque actual; validación CI y revisión visual manual pendientes.
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de código revisado:** `84219309b3ce471a74e0487afc7ebd19055077f4` (bloqueo de navegación durante animación; la sincronización documental posterior no modifica el prototipo).  
+**HEAD de código revisado:** integración de iconografía sobre `work/stage-0-foundation`; último CI confirmado antes de este bloque: #1017, éxito.
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -260,3 +260,12 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - Ejecución: [Playwright #1012](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53316270102), run ID `53316270102`, commit `998e4e24e7b53ff26867f6ee821a8373e9b7903b`.
 - Resultado: **292 pruebas aprobadas, 0 fallidas**; instalación, Chromium, validación de sintaxis, Playwright y carga de artefactos completados correctamente.
 - Esta CI valida la corrección del modal de atribuciones, enlaces externos seguros y el bloqueo del mapa durante la animación. No incluye la ampliación posterior que también bloquea la navegación global ni la sincronización final de la frase del Reglamento Mago; ambos cambios quedan sujetos a la siguiente CI.
+
+## Bloque de iconografía — 2027-01-02
+
+- Auditoría de la sección 32.2 del Reglamento Maestro: el registro tenía 31 iconos y no cubría los recursos de habitaciones, trampas, interacciones, navegación ni fragmentos.
+- Se integraron SVG de Game-icons directamente en el sprite HTML y sus entradas en `IconRegistry`; los créditos se generan desde ese registro. No se usan rutas externas para mostrar los iconos.
+- Se corrigió Previsión Lejana: el icono del registro y su símbolo pasan de `cursed-star` a `spyglass`, según el Reglamento.
+- Las habitaciones muestran iconos identificadores como marcas de agua transparentes, decorativas y no interactivas. Los controles, peones, salidas y texto permanecen por encima.
+- Se integraron iconos específicos en la resolución de trampas y botones de interacción; las pestañas principales, Apariencia, Registro y los fragmentos también muestran su iconografía normativa.
+- Pendiente de comprobar: correspondencia completa del catálogo mediante pruebas, ausencia de dependencias de red, funcionamiento de foco/eventos, animación de aparición de enemigos, legibilidad de las marcas de agua y contraste en los cinco temas. No ejecutar una ronda parcial: agrupar estas verificaciones con la validación de interfaz pendiente.
