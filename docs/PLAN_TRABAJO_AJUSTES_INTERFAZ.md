@@ -3,7 +3,7 @@
 **Última actualización:** 2027-01-02  
 **Estado del bloque:** Ajustes principales de interfaz implementados; CI #1000 detectó 2 fallos de pruebas (290 aprobadas); correcciones de foco y de la aserción de enlaces externos implementadas en `5075653221ac822c92442fd35bab1622361d5360`; validación conjunta posterior pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de código revisado:** `ff2e80f98c863a682218ae47f75ec7688eda251f` (correcciones de atribuciones y bloqueo de acciones durante animación; las actualizaciones documentales posteriores no modifican el prototipo).  
+**HEAD de código revisado:** `84219309b3ce471a74e0487afc7ebd19055077f4` (bloqueo de navegación durante animación; la sincronización documental posterior no modifica el prototipo).  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -247,3 +247,16 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 
 - La rama antigua work/stage-3-exploration y su Reglamento registraban 5 habitaciones con entradas Norte+Este+Oeste y 5 con Sur+Norte+Este. La especificación vigente registra 6 y 3 respectivamente, y 3 con Sur+Oeste. La tabla del Reglamento actual (sección 5.4), el catálogo ejecutable y las pruebas de distribución de tests/stage3-dungeon-generation.spec.js coinciden en 6 / 3 / 6 / 3 / 2 según configuración de entradas. No se recuperan los conteos antiguos.
 - Las diferencias históricas son cambios de catálogo y de arquitectura ya sustituidos; no se mezclan con la versión vigente ni se eliminan las ramas de origen.
+
+### Reconciliación con los ocho commits exclusivos de main
+
+- La comparación `work/stage-0-foundation` → `main` muestra 8 commits exclusivos de main y diferencias únicamente en `docs/PLAN_TECNICO_IMPLEMENTACION.md` y `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`; no hay archivos de código exclusivos de main.
+- Se revisaron los commits documentales: flujo visual de preparación, equipo inicial base, alcance sin guardado, nombre Hada, activación exacta del Elfo, regla de Previsión Lejana y elección al perder la ranura Mago. El Reglamento activo ya contiene el flujo de preparación, equipo base, Hada, activación exacta de tres dados y ausencia de guardado local. El código y las pruebas internas ya implementaban la elección explícita de accesorio, pero la frase normativa aún decía solo conservar uno; la sección 3.2 se actualizó para exigir que el jugador elija cuál descartar y confirme antes de aplicar el cambio.
+- **Divergencia pendiente identificada, no mezclada:** el commit `e50a729d5e8e7b65cef61ab87b81f6f2220849c7` de main restringe Previsión Lejana a habitaciones adyacentes y permite girarlas 180°. La rama activa, en cambio, establece en las secciones 5.1 y 7.4 que se usa orientación preasignada y puede revelarse cualquier habitación oculta; el código `revealRemote` y la prueba de habitación no adyacente implementan esa definición. No se importó el texto divergente de main porque cambiaría una regla activa y rompería la coherencia interna actual. La regla vigente de work/stage-0-foundation sigue siendo la referencia hasta una decisión expresa posterior.
+- Los ocho commits de main son documentación; sus contenidos vigentes se reconciliaron o se clasificaron como divergencia normativa. No se fusionó main en work, no se modificó main y PR #1 permanece Draft. La divergencia de historial de commits se conserva intencionalmente para evitar un merge documental automático que pudiera reintroducir reglas incompatibles.
+
+### CI #1012 — primera validación integral posterior a CI #1000
+
+- Ejecución: [Playwright #1012](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53316270102), run ID `53316270102`, commit `998e4e24e7b53ff26867f6ee821a8373e9b7903b`.
+- Resultado: **292 pruebas aprobadas, 0 fallidas**; instalación, Chromium, validación de sintaxis, Playwright y carga de artefactos completados correctamente.
+- Esta CI valida la corrección del modal de atribuciones, enlaces externos seguros y el bloqueo del mapa durante la animación. No incluye la ampliación posterior que también bloquea la navegación global ni la sincronización final de la frase del Reglamento Mago; ambos cambios quedan sujetos a la siguiente CI.
