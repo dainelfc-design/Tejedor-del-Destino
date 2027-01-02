@@ -125,6 +125,7 @@ test("Previsión revela una habitación adyacente sin entrar y consume un dado a
     cell.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-04");
     const dx=cell.x-player.x,dy=cell.y-player.y,side=dx===1?"E":dx===-1?"W":dy===1?"S":"N",opposite={N:"S",E:"W",S:"N",W:"E"}[side];
     cell.rotation=[0,90,180,270].find(rotation=>dungeon.openingsAt(cell.card,rotation).includes(opposite));
+    window.FateweaverDev.renderDungeonView();
     return { position: cell.position, player: player.position };
   });
   await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
