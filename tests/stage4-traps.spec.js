@@ -180,10 +180,13 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
     const dungeon = dev.getDungeon();
     const current = dungeon.getMovementState().position;
     const target = dungeon.cells.find(cell =>
-      !cell.revealed && Math.abs(cell.x - current.x) + Math.abs(cell.y - current.y) === 1
+      !cell.revealed && Math.abs(cell.x-current.x)+Math.abs(cell.y-current.y)===1 &&
+      dungeon.validOrientations(cell.x,cell.y,current.x,current.y).length>0
     );
     if (!target) throw new Error("No hay una habitación adyacente sin revelar.");
     target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-01");
+    const dx=target.x-current.x,dy=target.y-current.y,side=dx===1?"E":dx===-1?"W":dy===1?"S":"N",opposite={N:"S",E:"W",S:"N",W:"E"}[side];
+    target.rotation=[0,90,180,270].find(rotation=>dungeon.openingsAt(target.card,rotation).includes(opposite));
     const turn = dev.getTurn();
     turn.dice.find(die => die.color === "red").value = 4;
     window.__trapMovementDie = turn.dice.find(die => die.color === "green").id;
@@ -195,8 +198,7 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
   const movementDieId = await page.evaluate(() => window.__trapMovementDie);
   await page.locator('#dungeon-movement-die-options [data-die-id="' + movementDieId + '"]').click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
-  await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
   await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
   const interrupted = await page.evaluate(() => ({
     room: window.FateweaverDev.getPendingTrapActivation().roomId,
