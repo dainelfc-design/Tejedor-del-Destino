@@ -245,9 +245,9 @@ test("Echoes objective exposes the three distinct recoveries and delivers its ex
     turn.initialAvailableDiceIds = [turn.dice[0].id, turn.dice[2].id, turn.dice[4].id];
     const chooseDie = () => {
       const dialog = document.getElementById("fateweaver-objective-die-dialog");
-      const select = dialog.querySelector("select");
-      select.value = select.options[1].value;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
+      const dieButton = dialog.querySelector(".die-choice-grid button");
+      if (!dieButton) throw new Error("No hay dados elegibles en el selector visual.");
+      dieButton.click();
       dialog.querySelector("button:not(.secondary)").click();
     };
 
@@ -339,9 +339,9 @@ test("Path of Threads allows confirming five different rooms and completing the 
       if (!button) throw new Error("Falta interacción de visita para "+room.card.kind);
       button.click();
       const dialog = document.getElementById("fateweaver-objective-die-dialog");
-      const select = dialog.querySelector("select");
-      select.value = select.options[1].value;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
+      const dieButton = dialog.querySelector(".die-choice-grid button");
+      if (!dieButton) throw new Error("No hay dados elegibles en el selector visual.");
+      dieButton.click();
       dialog.querySelector("button:not(.secondary)").click();
       labels.push(room.position);
     }
