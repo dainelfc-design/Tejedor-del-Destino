@@ -833,12 +833,12 @@ Los siguientes elementos son criterios de aceptación de Etapa 7. No se consider
 3. Objetivos: recuperar la descripción narrativa aprobada, jerarquizar progreso/plazo/estado y corregir saltos de línea literales.
 4. Mazmorra: mantener el tablero como espacio central; abrir una ventana contextual solo al consultar una habitación revelada; no mantener visor, tarjeta de sala actual ni controles permanentes por casilla.
 5. La habitación ocupada muestra sus interacciones; otras habitaciones reveladas son de consulta y no permiten actuar desde ellas. La selección de un destino conectado solo lo fija: no mueve al personaje ni revela una habitación oculta antes de confirmar el movimiento. La orientación ya está asignada por el generador.
-6. Las habitaciones ocultas usan un reverso gris uniforme con símbolo de puerta y sin pistas sobre identidad o contenido. La cara solo aparece al revelar la habitación tras confirmar el movimiento; no existe vista previa provisional de la cara ni cancelación de orientación.
+6. Las habitaciones ocultas se muestran oscuras y sin información que revele identidad o contenido. El fondo puede ser sólido o degradado; se permite un símbolo genérico de puerta idéntico en todas las caras ocultas, siempre que no distinga su contenido. La cara solo aparece al revelar la habitación tras confirmar el movimiento; no existe vista previa provisional de la cara ni cancelación de orientación.
 7. Las habitaciones reveladas usan plantilla común, colores por tipo/estado y degradado radial claro en el centro y oscuro en los bordes, estilo plano sin texturas. Tamaño uniforme y desplazamiento horizontal y vertical en móvil; controles fuera del área desplazable.
 8. La rotación de la vista del mapa es independiente de la orientación lógica de las habitaciones; conexiones, coordenadas y rutas deben permanecer invariantes. El generador asigna la orientación lógica al crear la mazmorra y solo puede girar cada habitación en incrementos de 90°, sin alterar sus entradas originales.
 9. Transición de combinación a mazmorra controlada por el estado del flujo; no basta con ocultar botones para impedir volver a una fase consumida.
 10. Acción visible para copiar el registro completo de eventos cronológicos.
-11. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle; la selección remota para combate solo es legal si el objetivo cumple las reglas de alcance y línea de visión.
+11. Selección de enemigos sincronizada por identidad de instancia entre mapa, listado y detalle. Tocar un peón abre combate si el enemigo es un objetivo legal según equipo, alcance y línea de visión; si no lo es, solo lo localiza y muestra su identidad. Los objetivos legales se resaltan visualmente durante la fase de acciones.
 12. Ventanas contextuales accesibles: cierre explícito, clic exterior y Escape; foco devuelto al elemento que abrió la ventana.
 13. Navegación flotante accesible en móvil y escritorio, sin tapar controles, con foco y cierre coherentes.
 
@@ -905,7 +905,7 @@ El orden de trabajo para retomar el proyecto es obligatorio:
 - Después se ejecutan por separado los tests de cada etapa y se registra el resultado real con su commit.
 - Los cambios de reglas requieren actualización del Reglamento y aprobación explícita; los cambios técnicos se documentan en este plan.
 - No se cierra Etapa 6 hasta pasar la integración completa y la regresión de Etapas 0–5.
-- Etapa 7 no se da por terminada hasta validar visual y funcionalmente los diez criterios de 12.2 en escritorio y móvil.
+- Etapa 7 no se da por terminada hasta validar visual y funcionalmente los trece criterios de 12.2 en escritorio y móvil.
 - No se fusiona PR ni se modifica `main` directamente sin autorización explícita.
 
 
@@ -1057,7 +1057,7 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 ### 12.22. Auditoría estática conjunta de Etapas 6 y 7 — 2027-01-02
 
-**Estado:** auditoría estática en curso. El commit `ae4ffaf69028c6ea2e45408e141eb87e26e6a43b` ejecutó CI #970, que terminó `success` (sintaxis y pruebas de navegador). La revisión detectó que dos aserciones nuevas consultaban una clase CSS inexistente para el estado seleccionado; se corrigen para consultar `aria-pressed`. Por ello, el resultado verde de #970 no basta para considerar validada esa comprobación.
+**Estado:** auditoría estática en curso. CI #970 terminó correctamente, pero no validaba la última corrección de aserciones de selección, que ahora consultan `aria-pressed`. CI #972 terminó con 287 aprobadas y 1 fallida por un fixture de movimiento que no encontraba una ruta segura de dos habitaciones; se sustituyó por una ruta determinista basada en las conexiones generadas, sin inyectar puntos de movimiento. CI #974 terminó con 288 aprobadas y 2 fallidas: las nuevas pruebas de ataque a distancia y mágico no preparaban la fase de acciones ni mostraban la vista de Mazmorra. La comprobación de dominio sí encontró los objetivos legales; se corrigió la precondición de interfaz y se amplió la cobertura al detalle contextual. Los cambios posteriores a #974 aún esperan una ejecución CI; no se declara validada esta interacción.
 
 **Etapa 6 — hallazgos**
 1. `TurnFlow.advance()` se conecta al cierre real del turno, exige fase `ended`, comprueba la sincronización entre turno real y track, resuelve objetivos en los límites 6/12, crea el siguiente turno y después ejecuta `TurnFlow.prepare()`. La preparación mantiene pasos completados y bloquea la tirada hasta resolver eventos; falta una partida completa ejecutada mediante la interfaz.
@@ -1069,17 +1069,19 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 **Etapa 7 — cobertura inicial frente a criterios 12.2**
 - Hay pruebas para comparación de equipo del Artesano, narrativa/progreso de objetivos, tablero central, selección y confirmación de movimiento, ocultación de salas, dimensiones y desplazamiento móvil, rotación lógica independiente, transición a Mazmorra, registro, selección de enemigos, accesibilidad contextual y barra de estado.
-- Se corrigió el reverso de habitaciones ocultas: el Reglamento exige gris uniforme, mientras el CSS anterior aplicaba un degradado radial. Se añadió una prueba que comprueba color, ausencia de degradado y símbolo de puerta en las cinco paletas.
-- Los peones enemigos del mapa eran elementos `span` con manejador de clic, sin semántica ni acceso por teclado. Se cambiaron a botones y se añadió una regresión de teclado; se conserva provisionalmente la acción actual de localizar/resaltar al enemigo.
-- **Contradicción normativa pendiente:** la sección 2.7 indica que tocar un peón individual muestra su nombre; la sección 14.7 indica que abre la ventana de combate. No cambiar la acción hasta resolver cuál comportamiento prevalece.
+- **Reverso de habitaciones ocultas:** el Reglamento exige oscuridad y ausencia de información que revele identidad o contenido; no exige gris uniforme. El usuario permite un degradado, pero pidió no reintroducirlo si ya estaba revertido; la implementación actual se mantiene sin cambios. El reverso todavía no tiene un pictograma Game-icons de puerta: la prueba anterior solo comprobaba un marco interior CSS y su título era incorrecto; ahora comprueba que el reverso siga siendo no identificable. Un único icono genérico idéntico en todos los reversos es compatible con no revelar contenido.
+- Los peones enemigos del mapa son botones accesibles. Por indicación del usuario, tocar un objetivo legal abre directamente su ventana de combate; si no está al alcance, se localiza y se muestra su identidad. El resaltado dorado indica los enemigos atacables durante la fase de acciones, con una leyenda persistente y sin notificación. Se extendió el mismo comportamiento al peón del detalle contextual y al listado de enemigos.
+- **Aclaración normativa resuelta:** la referencia correcta es la sección 2.4 (no 2.7), que describe la consulta del nombre; la sección 14.7 regula la apertura del combate. El Reglamento se actualizó para que el peón abra combate solo cuando el enemigo sea un objetivo legal y, en caso contrario, conserve la acción de localizar/mostrar identidad.
 - La prueba de movimiento ahora consulta `aria-pressed` para verificar que no queda un dado seleccionado; la comprobación anterior apuntaba a una clase inexistente y podía pasar siempre.
 - No se ha identificado una aserción específica de contraste de texto para cada paleta. La ventana contextual principal de habitación sí tiene cierre, clic exterior, Escape y devolución del foco; otras ventanas de selección/combate requieren una revisión separada.
 - La revisión final de viewport real, incluida la barra sticky durante desplazamiento y posibles solapamientos de navegación en móvil, sigue pendiente.
 
 **Pendientes antes de cerrar la auditoría**
-- Resolver con el usuario la aplicación de defensa durante activaciones múltiples con Fragmento del Inmortal y la contradicción normativa sobre el toque de peón enemigo.
+- Mantener pendiente la decisión normativa del Fragmento del Inmortal: cómo se aplica la defensa restante entre los ataques consecutivos de varios enemigos. No modificar esa regla hasta recibir confirmación.
 - Completar trazabilidad de cada regla de Etapas 6 y 7 hacia dominio, interfaz y pruebas, incluyendo interrupciones de trampas/combate, recompensas, Revertir el destino y estados finales.
-- Revisar accesibilidad de las ventanas de selección/combate y contraste en escritorio y móvil.
+- Revisar accesibilidad de las ventanas de selección/combate y contraste en escritorio y móvil; no hay todavía una aserción específica de contraste para cada paleta.
+- Completar la revisión del comportamiento de los peones en tablero, detalle contextual y listado, y validar la nueva iluminación de objetivos legales en CI.
+- Definir e integrar los iconos Game-icons para reverso, salas de enemigos/trampas y salas de interacción; el registro y los créditos automáticos ya existen, pero los iconos de sala todavía no están conectados al tablero.
 - Después de corregir los hallazgos confirmados, ejecutar una sola ronda agrupada de suites por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas; incorporar turnos 19/20 cuando corresponda el Fragmento del Tiempo.
 
 **Estado:** Etapas 6 y 7 permanecen abiertas. No fusionar PR #1 ni modificar `main`.
