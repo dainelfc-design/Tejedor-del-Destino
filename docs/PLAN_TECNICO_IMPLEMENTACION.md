@@ -1118,4 +1118,4 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 **Ajuste geométrico adicional:** la revisión del CSS detectó que las casillas aún heredaban un margen de 3 px del diseño anterior. Se eliminó para que los muros se toquen y las dos mitades de una puerta coincidan sin una franja de mampostería atravesando la abertura.
 
-**Estado:** CI #1026 se canceló al avanzar la rama; CI #1027 se encuentra en curso sobre el commit anterior a la eliminación del margen. Esta corrección inicia una nueva ejecución completa; no se declara validada la presentación hasta obtener una CI satisfactoria e inspeccionar los artefactos visuales en escritorio y móvil.
+**Estado:** CI #1026 se canceló al avanzar la rama; CI #1027 corresponde al commit previo a la eliminación del margen y no se considera validación final. La prueba de Etapa 3 también se ajusta para verificar puertas de todas las conexiones físicas desde habitaciones reveladas, incluidas las que apuntan a vecinos ocultos; solo se exige una abertura en el lado de cada habitación revelada. La siguiente CI completa sobre el HEAD vigente será la referencia de validación.

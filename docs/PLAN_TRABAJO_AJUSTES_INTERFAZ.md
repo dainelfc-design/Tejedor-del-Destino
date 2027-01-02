@@ -309,3 +309,9 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - Se eliminó el margen heredado de 3 px de cada casilla. El gap cero por sí solo no era suficiente: ese margen dejaba mampostería entre las dos mitades de una puerta compartida.
 - La prueba de geometría ahora verifica también margen cero, además del contacto entre habitaciones y la abertura limitada al espesor del muro.
 - CI #1027 se inició sobre el commit previo a este ajuste; al avanzar la rama se sustituye por una nueva ejecución completa.
+
+
+### Semántica de puertas hacia habitaciones aún ocultas — 2027-01-02
+
+- Se corrigió la regresión histórica de Etapa 3: una habitación revelada puede mostrar puertas hacia vecinos ocultos, por lo que la prueba debe validar esas puertas contra la topología generada completa, no contra las conexiones que ya tienen ambos extremos revelados.
+- La prueba ahora comprueba todas las puertas de las habitaciones reveladas, la puerta recíproca entre las dos habitaciones ya reveladas y la ausencia total de puertas en reversos ocultos.
