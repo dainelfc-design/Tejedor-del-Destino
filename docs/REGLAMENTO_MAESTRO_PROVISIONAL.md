@@ -2277,6 +2277,22 @@ Cada interacción utiliza el icono asignado a continuación. Convertidor de Dest
 - La adaptación de color, tamaño, contorno o tratamiento visual no debe alterar la correspondencia semántica del icono ni su autoría.
 - Los iconos son elementos visuales: no deben interceptar eventos, cambiar áreas clicables ni sustituir botones o controles accesibles.
 
+
+## 32.3. Acceso permanente a atribuciones y licencias
+
+**ESPECIFICACIÓN DE INTERFAZ CONFIRMADA.** Las atribuciones de recursos de terceros deben poder consultarse durante toda la experiencia, no únicamente desde la pantalla inicial o el pie de página.
+
+- Dentro del menú **Configuración** se incorpora la acción **Atribuciones y licencias**, agrupada bajo el encabezado **Información**.
+- La acción abre una ventana modal independiente, coherente con el sistema visual de las ventanas existentes, con desplazamiento interno cuando el contenido exceda la altura disponible.
+- La ventana presenta el nombre de cada recurso gráfico, su autor, la licencia aplicable y un enlace a su ficha original. Los enlaces externos se abren de forma segura y no son necesarios para visualizar ni utilizar los recursos del juego sin conexión.
+- La ventana incluye la referencia y el enlace a los términos de Creative Commons Attribution 3.0 (CC BY 3.0), cuando esa sea la licencia aplicable a los recursos listados.
+- La lista se genera desde el registro central de atribuciones de iconos; no se mantiene una segunda lista manual que pueda quedar desactualizada respecto de los recursos integrados.
+- La ventana puede cerrarse mediante su botón de cierre, al pulsar Escape o al activar el fondo exterior. Al cerrarse, el foco vuelve al control que la abrió. El foco permanece contenido en la ventana mientras esté abierta.
+- El pie de página conserva únicamente la identificación del juego; no duplica el catálogo completo de atribuciones.
+- La documentación y los créditos deben ampliarse cuando se incorporen recursos de terceros con otras autorías o licencias. No se debe atribuir automáticamente CC BY 3.0 a recursos cuya licencia sea distinta.
+
+Esta sección regula la disponibilidad y presentación de la información legal; no modifica las licencias de los recursos ni sustituye las obligaciones de atribución que correspondan a cada autor.
+
 ## 33. Regla de mantenimiento del documento
 
 - Este documento es la referencia maestra de diseño para la reconstrucción.

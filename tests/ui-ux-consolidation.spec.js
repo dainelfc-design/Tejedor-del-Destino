@@ -85,3 +85,20 @@ test("the selected appearance theme persists after reloading the offline game", 
   await expect(page.locator("body")).toHaveAttribute("data-theme", "gold");
   await expect(page.locator("#theme-current-label")).toHaveText("Dorado");
 });
+ 
+test("attributions and licenses are available from configuration in an accessible dialog", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.locator("#theme-toggle").click();
+  const openCredits = page.getByRole("button", { name: "Atribuciones y licencias" });
+  await expect(openCredits).toBeVisible();
+  await openCredits.click();
+  const dialog = page.getByRole("dialog", { name: "Atribuciones y licencias" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("#icon-credits li")).toHaveCount(31);
+  await expect(dialog.getByRole("link", { name: "Creative Commons Attribution 3.0 (CC BY 3.0)" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/");
+  await expect(dialog.locator("#icon-credits a")).toHaveCount(31);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(openCredits).toBeFocused();
+  await expect(page.locator("footer .credits-compact")).toHaveCount(0);
+});

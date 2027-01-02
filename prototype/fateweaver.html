@@ -591,6 +591,20 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
 .dungeon-player-token .pawn-silhouette{width:100%;height:100%}
 .dungeon-room-interact{top:4px!important;bottom:auto!important;left:4px!important;right:auto!important;z-index:8!important}
 #dungeon-status-bar{pointer-events:none}
+
+/* Ventana permanente de atribuciones y licencias */
+.settings-action{display:block;width:100%;min-height:42px;margin-top:6px;text-align:left;padding:9px 11px;background:var(--panel2)!important;border:1px solid var(--line)!important;color:var(--text)!important;font-size:.8rem;font-weight:700}
+.settings-action:hover{border-color:var(--gold)!important;color:var(--gold2)!important}
+.credits-modal{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto}
+.credits-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.credits-modal-header h2{margin:0 0 4px}.credits-modal-header p{margin:0;font-size:.88rem}
+.credits-modal-header button{flex:0 0 auto;min-width:40px;min-height:40px;padding:6px}
+.credits-license{padding:12px 14px;margin:10px 0 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-end);font-size:.88rem}
+.credits-license p{margin:5px 0 0}.credits-license a,.credits-list a{color:var(--gold2);text-decoration:underline;text-underline-offset:2px}
+.credits-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:7px;list-style:none;margin:0;padding:0}
+.credits-list li{min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-start);font-size:.82rem;overflow-wrap:anywhere}
+.credits-list strong{display:block;color:var(--text);margin-bottom:2px}.credits-list .credit-meta{color:var(--muted)}
+@media(max-width:520px){.credits-modal{padding:16px;max-height:90dvh}.credits-list{grid-template-columns:1fr}}
 </style>
 
 
@@ -616,6 +630,8 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
     </div>
     <div class="settings-tools-title">Herramientas de partida</div>
     <details class="log-control" id="event-log-panel"><summary>☷ Registro de partida</summary><div class="log-menu"><div class="log-menu-title">Registro cronológico de acontecimientos</div><button id="copy-event-log" type="button" class="secondary log-copy-button">Copiar registro completo</button><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details>
+    <div class="settings-tools-title">Información</div>
+    <button type="button" id="open-credits" class="settings-action">Atribuciones y licencias</button>
    </div>
   </div>
  </div>
@@ -640,7 +656,14 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
  <section id="view-objectives" class="panel hidden" aria-label="Pestaña Objetivos"><div class="main-tab-heading"><h2>Objetivos y destino</h2><p id="objective-track-description">Track fijo de 18 turnos. Los eventos permanecen visibles desde el comienzo de la partida.</p></div><div id="objective-track" class="objective-track"></div><div class="objective-cards"><section class="objective-card pending"><h3>Objetivo de la etapa actual</h3><p id="objective-current-summary" class="muted"></p><div id="objective-current-detail" class="objective-card-detail"></div></section><section class="objective-card pending"><h3>Objetivo de la siguiente etapa</h3><p id="objective-next-summary" class="muted"></p><div id="objective-next-detail" class="objective-card-detail"></div></section><section class="objective-card pending"><h3>El Juez</h3><p id="objective-judge-summary" class="muted"></p><div id="objective-judge-detail" class="objective-card-detail"></div></section><section class="objective-card"><h3>Historial de objetivos</h3><p id="objective-history-summary" class="muted">Todavía no se ha resuelto ningún objetivo.</p><div id="objective-history-detail" class="objective-card-detail"></div></section></div></section>
  <section id="view-help" class="panel hidden" aria-label="Pestaña Ayuda"><div class="main-tab-heading"><h2>Ayuda</h2><p>Referencia rápida para orientarte durante la prueba ancestral.</p></div><div class="help-grid"><section class="help-card"><h3>Tejido de dados</h3><p>Lanza tus dados, realiza hasta dos relances y confirma las combinaciones que quieras utilizar. Los dados confirmados quedan asignados a esas combinaciones.</p></section><section class="help-card"><h3>Acciones</h3><p>Puedes explorar, moverte, combatir, resolver trampas y utilizar las interacciones disponibles en cada habitación. Toca los peones y símbolos de la propia mazmorra para consultar o ejecutar las acciones disponibles. Las interacciones solo pueden realizarse desde la habitación ocupada.</p></section><section class="help-card"><h3>Exploración</h3><p>Las habitaciones oscuras no revelan su identidad. Un borde brillante indica que puedes intentar descubrir una habitación conectada desde tu posición.</p></section><section class="help-card"><h3>Conexiones</h3><p>Los pasillos iluminados representan conexiones recíprocas entre habitaciones reveladas. Una salida sin entrada correspondiente no forma un camino válido.</p></section><section class="help-card"><h3>Objetivos</h3><p>Consulta la pestaña Objetivos para revisar el track base de 18 turnos y su posible extensión hasta el turno 20 con el Fragmento del Tiempo, además del estado de las etapas y del Juez.</p></section><section class="help-card"><h3>Personaje</h3><p>La pestaña Personaje muestra tu raza, habilidad racial, atributos, equipo equipado, fragmentos de destino y efectos activos.</p></section></div></section>
  </div></div><nav id="dungeon-section-navigation" hidden aria-label="Navegación interna de mazmorra"><div id="dungeon-section-menu" class="dungeon-section-menu" hidden><button type="button" data-dungeon-section="dungeon-map-section">⌂ Mazmorra</button><button type="button" data-dungeon-section="dungeon-enemies-section">⚔ Enemigos</button></div><button type="button" id="dungeon-section-toggle" class="dungeon-section-toggle" aria-label="Abrir secciones de mazmorra" aria-expanded="false" aria-controls="dungeon-section-menu">Secciones</button></nav>
-<nav id="global-navigation" hidden aria-label="Navegación principal"><div id="global-nav-menu" class="global-nav-menu" hidden><button type="button" class="global-nav-item" data-main-tab="dungeon"><span class="global-nav-icon" aria-hidden="true">⌂</span>Mazmorra</button><button type="button" class="global-nav-item" data-main-tab="character"><span class="global-nav-icon" aria-hidden="true">♙</span>Personaje</button><button type="button" class="global-nav-item" data-main-tab="objectives"><span class="global-nav-icon" aria-hidden="true">✧</span>Objetivos</button><button type="button" class="global-nav-item" data-main-tab="help"><span class="global-nav-icon" aria-hidden="true">?</span>Ayuda</button></div><button type="button" id="global-nav-toggle" class="global-nav-toggle" aria-label="Abrir navegación principal" aria-expanded="false" aria-controls="global-nav-menu">☰</button></nav><div id="accessory-overflow" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accessory-overflow-title"><div class="modal-card"><h2 id="accessory-overflow-title">Ranura de accesorio perdida</h2><p>Ya no tienes la bonificación de dos piezas del conjunto Mago. Debes descartar uno de los accesorios y conservar el otro.</p><div id="accessory-overflow-choices"></div><div class="actions"><button id="confirm-accessory-discard" disabled>Confirmar descarte</button><button id="cancel-accessory-discard" class="secondary">Cancelar</button></div></div></div><footer class="app-footer"><span>FATEWEAVER · Tejedor del Destino</span><details class="credits-compact"><summary>Créditos de iconos</summary><ul id="icon-credits"></ul><p>Iconos de Game-icons.net bajo CC BY 3.0.</p></details></footer>
+<nav id="global-navigation" hidden aria-label="Navegación principal"><div id="global-nav-menu" class="global-nav-menu" hidden><button type="button" class="global-nav-item" data-main-tab="dungeon"><span class="global-nav-icon" aria-hidden="true">⌂</span>Mazmorra</button><button type="button" class="global-nav-item" data-main-tab="character"><span class="global-nav-icon" aria-hidden="true">♙</span>Personaje</button><button type="button" class="global-nav-item" data-main-tab="objectives"><span class="global-nav-icon" aria-hidden="true">✧</span>Objetivos</button><button type="button" class="global-nav-item" data-main-tab="help"><span class="global-nav-icon" aria-hidden="true">?</span>Ayuda</button></div><button type="button" id="global-nav-toggle" class="global-nav-toggle" aria-label="Abrir navegación principal" aria-expanded="false" aria-controls="global-nav-menu">☰</button></nav><div id="accessory-overflow" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accessory-overflow-title"><div class="modal-card"><h2 id="accessory-overflow-title">Ranura de accesorio perdida</h2><p>Ya no tienes la bonificación de dos piezas del conjunto Mago. Debes descartar uno de los accesorios y conservar el otro.</p><div id="accessory-overflow-choices"></div><div class="actions"><button id="confirm-accessory-discard" disabled>Confirmar descarte</button><button id="cancel-accessory-discard" class="secondary">Cancelar</button></div></div></div><div id="credits-dialog" class="modal-backdrop hidden" hidden role="dialog" aria-modal="true" aria-labelledby="credits-dialog-title">
+ <section class="modal-card credits-modal" tabindex="-1">
+  <div class="credits-modal-header"><div><h2 id="credits-dialog-title">Atribuciones y licencias</h2><p class="muted">Recursos gráficos utilizados en Tejedor del Destino.</p></div><button type="button" id="close-credits" class="secondary" aria-label="Cerrar atribuciones y licencias">✕</button></div>
+  <div class="credits-license"><strong>Game-icons.net</strong><p>Los iconos enumerados a continuación se distribuyen bajo la licencia <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 3.0 (CC BY 3.0)</a>. Se conserva la atribución de cada autor y el enlace a la ficha original del recurso.</p></div>
+  <ul id="icon-credits" class="credits-list" aria-label="Listado de iconos y sus atribuciones"></ul>
+ </section>
+</div>
+<footer class="app-footer"><span>FATEWEAVER · Tejedor del Destino</span></footer>
 </main>
 
 <script>
@@ -3983,10 +4006,29 @@ document.getElementById("dungeon-cancel-movement")?.addEventListener("click",can
 
 document.getElementById("confirm-accessory-discard").addEventListener("click",()=>EquipmentUI.confirm());document.getElementById("cancel-accessory-discard").addEventListener("click",()=>EquipmentUI.cancel());
 renderEventLog();
-const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li");li.textContent=item.title+" — "+item.author+" · "+item.license+" · "+item.source;creditList.append(li)});
+const creditList=document.getElementById("icon-credits");IconCredits.list().forEach(item=>{const li=document.createElement("li"),title=document.createElement("strong"),meta=document.createElement("span"),link=document.createElement("a");title.textContent=item.title;meta.className="credit-meta";meta.textContent=item.author+" · "+item.license+" · ";link.href=item.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ficha original";meta.append(link);li.append(title,meta);creditList.append(li)});
 window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,EnemyCatalog,JudgeCatalog,JudgeDefinition,getJudgeDefinition,Enemies,EnemyActivation,Combat,Character,Equipment,Setup,Flow,Random,Ids,EventLog,INITIAL_LOADOUT_CONFIGS,EquipmentUI,Dice,Turn,TurnFlow,Track,TrapRules,Dungeon,IconLibrary,IconRegistry,IconRenderer,IconCredits,runStage1Tests,getState:()=>Setup.state,getDungeon:()=>activeDungeon,getTurn:()=>activeTurn,show,renderDungeonView,startDungeonMovement:confirmDungeonMove,selectDungeonDestination,selectRevealedDungeonRoom,getPendingDungeonReveal:()=>pendingDungeonReveal,getPendingTrapActivation:()=>pendingTrapActivation,getDisabledDungeonTraps:()=>[...disabledDungeonTraps],resolveTrapDisable,chooseTrapReward,enterDungeonRoom,generateTrackEnemy,activateDungeonEnemies,getPendingEnemyCombat:()=>pendingEnemyCombat,getTrackState:()=>activeTrack,showTurnEndConfirmation,renderCharacterTab,renderObjectivesTab,renderDiceTurn,renderDungeonRoomInteractions,resolveRoomSearch,resolveRoomTeleport,resolveRoomHealing,resolveRoomForesight,resolveRoomConvert,resolveRoomRewind,resolveRoomForce,continueAfterTrap,openCombatWindow,closeCombatWindow,resolveEnemyReward,getPendingEnemyReward:()=>pendingEnemyReward,getPendingRoomInteraction:()=>pendingRoomInteraction,getPendingEnemyRoomPositions:()=>[...pendingEnemyRoomPositions],applyPlayerDamage,pickUpRelic,deliverRelic,activeRelicObjectiveStage,enemyDefinitionForTrack,generateTrackJudge});
 })();
 
+(()=>{
+ const openButton=document.getElementById("open-credits"),dialog=document.getElementById("credits-dialog"),closeButton=document.getElementById("close-credits"),settingsMenu=document.getElementById("theme-menu"),settingsToggle=document.getElementById("theme-toggle");
+ if(!openButton||!dialog||!closeButton)return;
+ let returnFocus=null;
+ const close=()=>{if(dialog.hidden)return;dialog.hidden=true;dialog.classList.add("hidden");document.body.style.overflow="";returnFocus?.focus()};
+ const open=()=>{returnFocus=openButton;dialog.hidden=false;dialog.classList.remove("hidden");if(settingsMenu)settingsMenu.hidden=true;settingsToggle?.setAttribute("aria-expanded","false");document.body.style.overflow="hidden";closeButton.focus()};
+ openButton.addEventListener("click",open);
+ closeButton.addEventListener("click",close);
+ dialog.addEventListener("click",event=>{if(event.target===dialog)close()});
+ dialog.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){event.preventDefault();close();return}
+  if(event.key!=="Tab")return;
+  const focusable=[...dialog.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+ });
+})();
 (()=>{
  const choices=[...document.querySelectorAll("[data-theme-choice]")];
  const toggle=document.getElementById("theme-toggle"),menu=document.getElementById("theme-menu");
