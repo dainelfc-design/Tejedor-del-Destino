@@ -2234,8 +2234,8 @@ function enterDungeonRoom(room,options={}){
  if(room.card.kind==="trap"&&!disabledDungeonTraps.has(room.card.id)){
   pendingTrapActivation={roomId:room.card.id,status:"activation",selectedDice:[]};
   dungeonMovementBlocked=true;
-  EventLog.append("trampa","Has entrado en "+TrapRules.get(room.card.id).name+". Debes resolver su prueba de activación.");
-  renderDungeonTrapResolution();
+  EventLog.append("trampa","Has entrado en "+TrapRules.get(room.card.id).name+". Se inicia ahora la resolución obligatoria de su prueba de activación.");
+  resolveTrapActivation();
   return null;
  }
  if(room.card.kind==="enemy"||Enemies.getActiveAt(room.position).length){
@@ -2860,39 +2860,61 @@ function applyTrapDamage(amount){
   return;
  }
 }
+function trapActivationRequirementText(trap){
+ if(!trap)return "requisito no disponible";
+ const threshold=Math.max(1,Number(trap.minimumOther||4)+Number(activeTurn?.racialEffects?.trapOvercomeModifier||0));
+ const names={red:"Fuerza (rojo)",green:"Destreza (verde)",blue:"Intelecto (azul)"};
+ return trap.preferredColor
+  ?"un dado de "+names[trap.preferredColor]+" de cualquier valor, o un dado de otro color con valor "+threshold+" o superior"
+  :"cualquier dado disponible con valor "+threshold+" o superior";
+}
+function pendingTrapEchoRecovery(){
+ const stage=activeRelicObjectiveStage(),progress=stage?activeTrack?.objectiveProgress?.["stage"+stage]:null,current=currentDungeonPosition();
+ const room=current?activeDungeon?.getPublicMap().find(cell=>cell.position===current.position&&cell.revealed):null;
+ return stage&&Track.objectiveIdForStage(activeTrack,stage)===3&&progress&&!progress.echoTrapRecovered&&activeTurn?.dice?.some(die=>die.status==="available")&&!pendingRoomInteraction&&!activeTurn?.pendingRacialChoice&&!activeTurn?.pendingRacialReward&&!activeTurn?.pendingDwarfEquipmentChange&&!activeTurn?.pendingGnomeDice?.length&&room?.card?.kind==="trap"?{stage,room}:null;
+}
 function resolveTrapFailure(choice=null){
  if(!pendingTrapActivation||!activeTurn)return;
- const failure=TrapRules.getFailure(pendingTrapActivation.roomId);
- if(!failure)return;
+ const trap=TrapRules.get(pendingTrapActivation.roomId),failure=TrapRules.getFailure(pendingTrapActivation.roomId);
+ if(!failure||!trap)return;
+ const context="No superaste la prueba de activación de "+trap.name+". Requisito: "+trapActivationRequirementText(trap)+".";
  if(failure.kind==="damage"){
+  const actualDamage=TrapRules.damageAfterReduction(failure.amount,activeTurn);
   applyTrapDamage(failure.amount);
-  if(pendingTrapActivation.status!=="defeat"){pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="No había un dado válido. Recibes "+TrapRules.damageAfterReduction(failure.amount,activeTurn)+" de daño."}
+  EventLog.append("trampa","Fallo de activación de "+trap.name+": no había un dado disponible que cumpliera el requisito; consecuencia base de "+failure.amount+" de daño.");
+  const result=context+" No tenías un dado disponible que cumpliera el requisito. Consecuencia: "+failure.amount+" de daño"+(actualDamage!==failure.amount?" (reducido a "+actualDamage+")":"")+". Recibes "+actualDamage+" de daño.";
+  pendingTrapActivation.resultMessage=pendingTrapActivation.status==="defeat"?result+" Tu salud llegó a 0 y la partida termina inmediatamente.":result;
+  if(pendingTrapActivation.status!=="defeat")pendingTrapActivation.status="result";
  }else if(failure.kind==="collapse"){
+  const collapseNotice=context+" No tenías un dado disponible que cumpliera el requisito. Consecuencia: el turno termina inmediatamente por el fallo de Derrumbe.";
   const ended=Turn.requestEnd(activeTurn,"collapse");
   if(!ended.ok){showInfoNotification("No se pudo finalizar el turno",ended.error.message);return}
-  pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="Has fallado la prueba de Derrumbe. El turno termina inmediatamente.";
-  document.getElementById("turn-notice").textContent="Fallo de Derrumbe: el turno ha terminado.";
-  EventLog.append("trampa","Fallo de Derrumbe: el turno termina inmediatamente.");
-  const collapseNotice=pendingTrapActivation.resultMessage;
+  pendingTrapActivation.status="result";pendingTrapActivation.resultMessage=collapseNotice;
+  document.getElementById("turn-notice").textContent="Fallo de Derrumbe: no había un dado válido; el turno termina inmediatamente.";
+  EventLog.append("trampa",collapseNotice);
   pendingTrapActivation=null;
   finishTurnEndUI(collapseNotice);
   return;
  }else if(failure.kind==="instability-choice"){
   if(choice==="damage"){
+   const actualDamage=TrapRules.damageAfterReduction(failure.damage,activeTurn);
    applyTrapDamage(failure.damage);
-   if(pendingTrapActivation.status!=="defeat"){pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="El destino se vuelve inestable. Recibes "+TrapRules.damageAfterReduction(failure.damage,activeTurn)+" de daño."}
+   EventLog.append("trampa","Fallo de activación de "+trap.name+": se eligió recibir "+actualDamage+" de daño.");
+   const result=context+" No tenías un dado disponible que cumpliera el requisito. Elegiste recibir "+failure.damage+" de daño"+(actualDamage!==failure.damage?" (reducido a "+actualDamage+")":"")+".";
+   pendingTrapActivation.resultMessage=pendingTrapActivation.status==="defeat"?result+" Tu salud llegó a 0 y la partida termina inmediatamente.":result;
+   if(pendingTrapActivation.status!=="defeat")pendingTrapActivation.status="result";
   }else if(choice==="exhaust"){
    const ids=pendingTrapActivation.selectedDice||[];
    if(ids.length!==failure.exhaust)return;
    const spent=Dice.spend(activeTurn,ids);if(!spent.ok)return;
-   pendingTrapActivation.status="result";pendingTrapActivation.resultMessage="Has agotado 2 dados para contener la Inestabilidad del destino.";
+   pendingTrapActivation.status="result";pendingTrapActivation.resultMessage=context+" No tenías un dado válido para superar la prueba; elegiste agotar 2 dados cualesquiera para contener la Inestabilidad del destino.";
    EventLog.append("trampa","Inestabilidad del destino contenida: 2 dados agotados.");
   }else{
    const available=activeTurn.dice.filter(d=>d.status==="available");
    pendingTrapActivation.status=available.length>=failure.exhaust?"instability-choice":"confirm-instability-damage";
    pendingTrapActivation.resultMessage=available.length>=failure.exhaust
-    ?"No has superado la prueba. Elige recibir 3 de daño o agotar 2 dados cualesquiera."
-    :"No tienes 2 dados disponibles para ofrecer. Confirma que recibes 3 de daño.";
+    ?context+" No tenías un dado válido para superar la prueba. Elige recibir 3 de daño o agotar 2 dados cualesquiera."
+    :context+" No tenías un dado válido y tampoco dispones de 2 dados para agotar. Confirma que recibes 3 de daño.";
   }
  }
  renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
@@ -2908,6 +2930,7 @@ function resolveTrapActivation(dieId){
   pendingTrapActivation.resultMessage="Prueba superada. Has agotado el dado "+die.value+" de "+(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+". La trampa sigue activa.";
   EventLog.append("trampa","Prueba de activación superada con un dado "+die.color+" de valor "+die.value+". La trampa permanece activa.");
  }else{
+  if(pendingTrapEchoRecovery()){renderDungeonTrapResolution();return}
   resolveTrapFailure();
   return;
  }
@@ -3040,12 +3063,12 @@ function renderDungeonTrapResolution(){
  const addAction=(label,fn,secondary=false)=>{const button=document.createElement("button");button.type="button";button.textContent=label;if(secondary)button.className="secondary";button.addEventListener("click",fn);actions.append(button);return button};
  if(pendingTrapActivation.status==="activation"){
   const options=TrapRules.getActivationOptions(pendingTrapActivation.roomId,activeTurn.dice,activeTurn.racialEffects?.trapOvercomeModifier||0);
-  const stage=activeRelicObjectiveStage(),progress=stage?activeTrack?.objectiveProgress?.["stage"+stage]:null;
-  const canRecoverEcho=Boolean(stage&&Track.objectiveIdForStage(activeTrack,stage)===3&&progress&&!progress.echoTrapRecovered&&!pendingRoomInteraction&&!activeTurn.pendingRacialChoice&&!activeTurn.pendingRacialReward&&!activeTurn.pendingDwarfEquipmentChange&&!activeTurn.pendingGnomeDice?.length&&activeTurn.dice.some(die=>die.status==="available"));
-  message.textContent=options.length?trap.name+": debes elegir y agotar un dado válido para superar la prueba de activación.":canRecoverEcho?trap.name+": no tienes un dado válido para superar la trampa. Puedes recuperar el Eco antes de resolver su consecuencia.":trap.name+": no tienes un dado válido. Se aplica la consecuencia de la trampa.";
+  const echoRecovery=pendingTrapEchoRecovery(),failure=TrapRules.getFailure(pendingTrapActivation.roomId);
+  const requirement=trapActivationRequirementText(trap),consequence=failure?.kind==="damage"?failure.amount+" de daño":failure?.kind==="collapse"?"finalización inmediata del turno":failure?.kind==="instability-choice"?"elegir entre 3 de daño o agotar 2 dados":"la consecuencia definida para esta trampa";
+  message.textContent=trap.name+". Prueba de activación: "+requirement+". Si fallas: "+consequence+"."+(options.length?" Selecciona un dado disponible válido para superar la prueba.":echoRecovery?" No tienes un dado válido; puedes recuperar el Eco de la trampa antes de resolver el fallo.":" No hay dados disponibles que cumplan el requisito; se resolverá la consecuencia de la prueba.");
   options.forEach(die=>{const button=createDieChoiceButton(die);button.classList.add("trap-die-choice");button.dataset.dieId=die.id;button.addEventListener("click",()=>resolveTrapActivation(die.id));diceBox.append(button)});
-  if(!options.length&&canRecoverEcho){const failure=TrapRules.getFailure(pendingTrapActivation.roomId);if(failure?.kind==="instability-choice")addAction("Recibir 3 de daño",()=>resolveTrapFailure("damage"),true);else addAction("Resolver consecuencia de la trampa",()=>resolveTrapFailure(),true)}
-  if(!options.length&&!canRecoverEcho){resolveTrapFailure()}
+  if(echoRecovery)addAction("Recuperar el Eco de la trampa",()=>recoverObjective3Echo(echoRecovery.stage,"trap",echoRecovery.room),true);
+  if(!options.length&&!echoRecovery)addAction("Resolver consecuencia",()=>resolveTrapFailure(),true);
  }else if(pendingTrapActivation.status==="instability-choice"){
   (activeTurn.dice||[]).filter(d=>d.status==="available").forEach(die=>{const button=createDieChoiceButton(die,pendingTrapActivation.selectedDice.includes(die.id));button.classList.add("trap-die-choice");button.addEventListener("click",()=>{const ids=pendingTrapActivation.selectedDice;if(ids.includes(die.id))pendingTrapActivation.selectedDice=ids.filter(id=>id!==die.id);else if(ids.length<2)ids.push(die.id);renderDungeonTrapResolution()});diceBox.append(button)});
   const exhaust=addAction("Agotar 2 dados",()=>resolveTrapFailure("exhaust"));exhaust.disabled=pendingTrapActivation.selectedDice.length!==2;
