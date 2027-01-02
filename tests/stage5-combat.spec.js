@@ -380,7 +380,7 @@ test("combat window keeps uncommitted die assignments when closed and reopened",
   const enemy = await addEnemyAtPlayer(page, 0);
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   const die = page.getByRole("group", { name: "Espada corta · dado 1" });
-  await die.selectOption({ label: "Fuerza · 6" });
+  await die.getByRole("button", { name: "Fuerza · 6" }).click();
   await page.getByRole("button", { name: "Cerrar ventana de combate" }).click();
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
   await expect(page.getByRole("group", { name: "Espada corta · dado 1" }).getByRole("button", { name: /Fuerza · 6/ })).toHaveAttribute("aria-pressed", "true");
