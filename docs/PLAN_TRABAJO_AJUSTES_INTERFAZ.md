@@ -1,9 +1,9 @@
 # Tejedor del Destino — Plan de trabajo y punto de recuperación
 
 **Última actualización:** 2027-01-02  
-**Estado del bloque:** Ajustes principales de interfaz implementados; CI #963 aprobada (283/283); queda pendiente la revisión visual final de jerarquía/scroll y la prueba de partida completa con acciones.  
+**Estado del bloque:** Ajustes principales de interfaz implementados; CI #1000 detectó 2 fallos de pruebas (290 aprobadas); correcciones de foco y de la aserción de enlaces externos implementadas en `bcd1f33e30d9806154dde5f4cc267eb3ae130b08`; validación conjunta posterior pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de código revisado:** `a618b45ac8627676c7ad4fb11282e85995793fa2` (correcciones de código; las actualizaciones documentales posteriores no modifican el prototipo).  
+**HEAD de código revisado:** `bcd1f33e30d9806154dde5f4cc267eb3ae130b08` (correcciones de la CI #1000; las actualizaciones documentales posteriores no modifican el prototipo).  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -197,3 +197,39 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - La prueba de 18 turnos existente valida el track y los límites de etapa mediante llamadas de dominio; no simula una partida completa con dados, decisiones, movimiento, encuentros y combate.
 - La defensa del Fragmento del Inmortal durante una secuencia de ataques múltiples sigue pendiente de aclaración. No se modificará esa regla sin confirmación.
 - No se ha cerrado Etapa 6 ni Etapa 7. La siguiente ronda debe esperar a que se terminen las correcciones pendientes y agruparse para evitar ejecuciones redundantes.
+
+
+## Reconciliación de ramas históricas y CI #1000 — 2027-01-02
+
+### CI #1000 — diagnóstico y correcciones
+
+- Ejecución: [Playwright #1000](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53313788035), run ID `53313788035`, commit probado `f2b12385f2e4555811fdff8dcdec842a41140e22`.
+- Resultado: **290 pruebas aprobadas y 2 fallidas**. Preparación, instalación, Chromium y validación de sintaxis pasaron; falló el job de pruebas de navegador.
+- `tests/native-dialogs.spec.js`: la prueba prohibía cualquier `target="_blank"`, aunque las fichas externas de atribución lo usan junto con `rel="noopener noreferrer"`. La expectativa era demasiado amplia y contradecía el requisito de enlazar las fichas originales de forma segura. Se eliminó esa prohibición general; la prueba de atribuciones verifica explícitamente `target="_blank"`, `noopener` y `noreferrer` en los 31 enlaces.
+- `tests/ui-ux-consolidation.spec.js`: al abrir el modal se oculta el menú de Configuración, que contiene el botón que lo abrió. Al cerrar, el código intentaba devolver el foco a un control todavía oculto. Se corrigió el cierre para reabrir Configuración, actualizar `aria-expanded` y después devolver el foco al botón. La prueba comprueba ahora visibilidad del menú y foco restaurado.
+- Código y pruebas corregidos en los commits `55d012e52939fed4fe69d4f5d04e79af56a88c1e`, `be53cdc8ecd5689e69574d898e9e132afc292776` y `bcd1f33e30d9806154dde5f4cc267eb3ae130b08`. La CI posterior a estas correcciones debe validar el conjunto final; no se declara resuelto hasta obtener ese resultado.
+
+### Reconciliación de la auditoría visual histórica
+
+- La rama histórica `work/stage-7-visual-review-plan` conserva el commit `64d8928cdba9173c55a2ab9a44896fb6d1e7ee09`; la rama documental `docs/revision-visual-ux-2027-01-01` conserva la revisión equivalente en `7520f2c2c1550a80af29a35fdb1b177f49aa198a`.
+- Se compararon sus diez apartados de auditoría con el Plan Técnico vigente. Los criterios funcionales y visuales se conservan en la sección **12.2, Ajustes visuales y de interacción obligatorios**, y en las matrices de regresión, criterios de salida y pendientes de Etapa 7. La versión vigente añade además restricciones derivadas de decisiones posteriores del Reglamento Maestro.
+- No se copia la sección histórica como un segundo catálogo paralelo: eso crearía dos listas susceptibles de divergir. Los commits y ramas históricas se conservan como procedencia, no como fuentes normativas.
+
+### Reconciliación de la prueba histórica de movimiento
+
+- La rama `work/stage-3-exploration` conserva el commit `08ce68666caee7458ea54ba963ba944525395f1e`, que añadió comprobaciones con la API antigua `Dungeon.move()/completeMove()`.
+- La implementación vigente usa el servicio `FateweaverDungeon` y el contrato `moveTo()`; no existe `completeMove()` en el motor actual. Por ello, trasladar literalmente esa prueba sería incorrecto y podría introducir una API obsoleta.
+- La suite vigente ya cubre gasto de puntos, rechazo de destinos ilegales, confirmación/cancelación, animación del peón tras confirmar y respeto a `prefers-reduced-motion`. La aserción histórica más específica —mantener la posición lógica anterior hasta finalizar la animación— no tiene equivalente directo y queda registrada como cuestión de contrato de arquitectura; no se impone sin decidir primero si el estado lógico debe esperar a la animación visual.
+
+### Ramas documentales adicionales
+
+- `docs/plan-visual-review-2027-01-01` apunta a una copia del Plan Técnico 2.1 y del Reglamento anterior a la revisión vigente. Sus apartados 12.4/12.5 son históricos y están reemplazados por las secciones 12.4–12.22 actuales, más completas.
+- `docs/revision-visual-ux-2027-01-01` contiene una versión anterior del Reglamento y el Plan Técnico con la auditoría visual añadida como sección 13. La información de auditoría útil se conserva en la sección 12.2 del Plan Técnico actual; la copia normativa antigua no debe reemplazar el Reglamento Maestro vigente.
+- Se revisaron las ramas por lectura y comparación. No se fusionó ninguna, no se modificó `main`, no se cerró PR #1 y no se eliminó ninguna rama. Se mantienen intactas como referencias históricas hasta una decisión explícita de archivo/eliminación.
+
+### Estado de sincronización
+
+- Fuente normativa única: `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md` en `work/stage-0-foundation`.
+- Plan de implementación vigente: `docs/PLAN_TECNICO_IMPLEMENTACION.md`; el registro operativo de avances y recuperación es este archivo.
+- No se deben copiar reglas desde las ramas documentales antiguas. Cualquier diferencia normativa se contrasta contra el Reglamento Maestro vigente y se resuelve antes de tocar código o pruebas.
+- La rama activa sigue siendo `work/stage-0-foundation`. `main` y las ramas históricas permanecen sin cambios.
