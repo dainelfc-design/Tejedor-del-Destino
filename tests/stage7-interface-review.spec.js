@@ -289,7 +289,8 @@ test("dungeon room gradients respond to each active theme palette", async ({ pag
 });
 
 
-test("the permanent status bar remains visible across active game views and refreshes live values", async ({ page }) => {
+test("the permanent status bar is exclusive to the dungeon view and refreshes live values", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await startGame(page);
   await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -302,17 +303,33 @@ test("the permanent status bar remains visible across active game views and refr
   const bar = page.locator("#dungeon-status-bar");
   await expect(bar).toBeVisible();
   await expect(page.locator("#status-hp")).toHaveText("7/10 ❤️");
-  for (const view of ["dice", "character", "objectives", "help", "dungeon"]) {
+  await expect(page.locator("#dungeon-turn")).toHaveCount(0);
+  await expect(page.locator("#dungeon-hp")).toHaveCount(0);
+  await expect(page.locator("#dungeon-movement-points")).toBeVisible();
+  for (const view of ["dice", "character", "objectives", "help"]) {
     await page.evaluate(viewName => window.FateweaverDev.show(viewName), view);
-    await expect(bar).toBeVisible();
+    await expect(bar).toBeHidden();
   }
+  await page.evaluate(() => window.FateweaverDev.show("dungeon"));
+  await expect(bar).toBeVisible();
   await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const turn = dev.getTurn();
+    const turn = window.FateweaverDev.getTurn();
     turn.character.hp = 6;
     turn.character.xp = 4;
-    dev.show("objectives");
+    window.FateweaverDev.show("dungeon");
   });
   await expect(page.locator("#status-hp")).toHaveText("6/10 ❤️");
   await expect(page.locator("#status-xp")).toHaveText("4 ⭐");
+  await page.evaluate(() => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, Math.min(480, maxScroll));
+  });
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+  const sticky = await bar.evaluate(node => ({
+    position: getComputedStyle(node).position,
+    top: Math.round(node.getBoundingClientRect().top)
+  }));
+  expect(sticky.position).toBe("sticky");
+  expect(sticky.top).toBe(0);
 });

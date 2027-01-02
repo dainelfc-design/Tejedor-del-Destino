@@ -33,7 +33,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 
 | # | Tarea | Estado | Criterio de cierre |
 |---|---|---|---|
-| 1 | Barra permanente de estado del jugador | Implementada | Visible durante desplazamiento y en todas las pestañas; muestra el estado esencial y se actualiza inmediatamente; no tapa controles ni contenido; comprobada en móvil y escritorio. |
+| 1 | Barra superior de estado del jugador | En curso | Visible solo en Mazmorra, permanece fijada durante el desplazamiento, muestra los indicadores definidos por el Reglamento y no duplica turno/salud en la banda local; comprobada en móvil y escritorio. |
 | 2 | Presentación y resolución de trampas | Implementada | Antes de resolver se identifica la trampa, prueba, dados legales y consecuencias; se evita resolver durante el renderizado antes de informar al jugador; se conservan las reglas del Reglamento. |
 | 3 | Separación de controles flotantes | Implementada | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
 | 4 | Estados visuales de dados | Implementada | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
@@ -70,7 +70,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 2027-01-01 | Separación de controles flotantes | Pendiente → Implementada | `prototype/fateweaver.html` | La navegación interna de mazmorra pasa al lateral inferior izquierdo; la navegación global permanece en el inferior derecho. En móvil se conservan lados opuestos y la forma rectangular/circular. Pendiente de revisión responsive. |
 | 2027-01-01 | Estados visuales de dados | Pendiente → Implementada | `prototype/fateweaver.html` | Los dados inactivos se oscurecen conservando su tono y muestran ✕; agotados/perdidos se oscurecen sin cruz. Los dados sin asignar durante preparación quedan como pendientes, no se confunden con inactivos confirmados. Se refresca la barra desde los renderers de dados/personaje y tras daño. Pendiente de verificación general. |
 
-| 2027-01-01 | Barra permanente de estado del jugador | Pendiente → Implementada | `prototype/fateweaver.html` | La barra se trasladó fuera de `#view-dungeon` al contenedor común, antes de las vistas; permanece oculta antes de iniciar partida y se muestra/actualiza al iniciar y al cambiar de pestaña. Usa el mismo renderer y datos derivados existentes. Falta validar comportamiento visual/responsive en la ronda general. |
+| 2027-01-01 | Barra permanente de estado del jugador | Pendiente → Implementada | `prototype/fateweaver.html` | La barra se trasladó fuera de `#view-dungeon` al contenedor común, antes de las vistas, para permitir su posición sticky. La primera implementación también la mostraba al cambiar a otras pestañas; esa visibilidad contradice el Reglamento Maestro y se corrige en la auditoría del 2027-01-02. La barra debe permanecer visible únicamente mientras `currentView === "dungeon"`. |
 
 | Fecha | Tarea | Estado anterior → nuevo | Archivos/evidencia | Nota |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ La rama permanece `work/stage-0-foundation`; PR #1 continúa Draft. No fusionar 
 - [#963](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53248479843): **283 aprobadas, 0 fallidas, 0 inestables**. Es la validación verde del código actual revisado en este bloque.
 
 ### Ajustes de interfaz confirmados
-- La barra persistente permanece visible en Mazmorra, Dados, Personaje, Objetivos y Ayuda; sus valores de salud/experiencia se actualizan. Hay prueba de visibilidad y actualización.
+- La barra superior de estado está implementada con los indicadores de turno, salud, experiencia, ataque, defensa, modificador mágico y dados. La expectativa de mantenerla visible en todas las pestañas contradice el Reglamento Maestro; debe mostrarse exclusivamente en Mazmorra. La prueba #963 validaba por error la expectativa transversal y no cubre la exclusividad normativa.
 - Los cinco temas se conservan tras recargar. Los fondos de habitaciones y de la ventana contextual usan variables de la paleta activa; las habitaciones ocultas mantienen su gris uniforme.
 - El panel de movimiento ya no queda como tarjeta permanente vacía bajo el tablero: aparece cuando existe destino provisional, puntos de movimiento o resolución de trampa. La ventana de trampa fuerza la visibilidad de su contenedor mientras está activa.
 - Las pruebas de animación, cancelación y movimiento preorientado utilizan una habitación segura de interacción para no confundir el flujo probado con activaciones aleatorias de trampas.
@@ -159,3 +159,11 @@ La rama permanece `work/stage-0-foundation`; PR #1 continúa Draft. No fusionar 
 - La partida completa y el cierre de validación final permanecen pendientes.
 
 La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha fusionado ni modificado `main`.
+
+
+### 12.20. Alineación de la barra superior con el Reglamento Maestro — 2027-01-02
+
+- La revisión de la sección de interfaz del Reglamento confirmó que la barra superior fija de estado es exclusiva de la pestaña Mazmorra. La implementación y la prueba anteriores la mantenían visible también en Dados, Personaje, Objetivos y Ayuda; la CI #963 pasó, pero su aserción no respetaba la norma.
+- Se ajusta el renderer para ocultar la barra siempre que la vista activa no sea Mazmorra. Se retiran Turno y Salud de la banda local de mazmorra porque ya están representados en la barra superior; la banda local conserva únicamente los puntos de movimiento.
+- La prueba de interfaz se actualiza para comprobar exclusividad, ausencia de duplicados y actualización de valores. También comprueba el comportamiento sticky tras desplazamiento real en viewport móvil.
+- **Estado:** corrección implementada; pendiente de validación conjunta. No se ha ejecutado una nueva CI. Etapa 7 continúa abierta hasta revisar el resultado y completar la inspección visual.
