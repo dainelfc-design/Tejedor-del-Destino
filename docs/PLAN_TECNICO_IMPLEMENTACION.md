@@ -1055,26 +1055,31 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - **Estado:** pruebas corregidas y pendientes de ejecución; no se declara validado el movimiento ni se cierran Etapas 6 o 7.
 
 
-### 12.22. Inicio de auditoría estática conjunta de Etapas 6 y 7 — 2027-01-02
+### 12.22. Auditoría estática conjunta de Etapas 6 y 7 — 2027-01-02
 
-**Alcance y estado:** revisión estática en curso sobre `prototype/fateweaver.html`, las suites `stage6-*` y `stage7-*), `ui-ux-consolidation.spec.js` y el Reglamento Maestro. No se ha iniciado una nueva ronda de pruebas.
+**Estado:** auditoría estática en curso. El commit `ae4ffaf69028c6ea2e45408e141eb87e26e6a43b` ejecutó CI #970, que terminó `success` (sintaxis y pruebas de navegador). La revisión detectó que dos aserciones nuevas consultaban una clase CSS inexistente para el estado seleccionado; se corrigen para consultar `aria-pressed`. Por ello, el resultado verde de #970 no basta para considerar validada esa comprobación.
 
-**Etapa 6 — hallazgos iniciales**
-1. `TurnFlow.advance()` se conecta al cierre real del turno, exige fase `ended`, comprueba la sincronización entre turno real y track, resuelve objetivos en los límites 6/12, crea el siguiente turno y después ejecuta `TurnFlow.prepare()`. La preparación mantiene pasos completados y bloquea la tirada hasta resolver eventos; esta ruta tiene cobertura de dominio, pero aún falta una partida completa ejecutada mediante la interfaz.
-2. `Track.preparationSteps()` separa el evento del marcador visible del contador real, convoca al Juez en el turno real 13 y programa su activación desde el turno real posterior. La regresión existente cubre retrocesos y evita una segunda activación del Juez en el mismo turno real; queda revisar todos los caminos de interrupción y la ejecución integral.
-3. **Objetivo II — El destino roto:** el Reglamento exige tres hitos: enemigo derrotado, trampa desactivada y respetos rendidos. La interfaz y `recordPredecessorRespects()` ya exigen los dos primeros antes de permitir el tercero, pero el resolutor de etapa comprobaba solo `respectsPaid`. Se refuerza el resolutor para comprobar explícitamente los tres hitos y se añade una regresión para cada condición incompleta. No se modifica la regla aprobada.
-4. Los objetivos III y IV tienen operaciones que exigen los tres ecos antes de entregarlos y cinco habitaciones distintas antes de completar el recorrido. Su resolución de etapa usa los indicadores terminales; falta revisar el recorrido completo desde cada interacción hasta el resultado histórico, la recompensa y la limpieza del estado.
-5. Met Atron dispone de definición extensible, instancia única, convocatoria, activación, penalizaciones acumulativas y finales. La suite prueba componentes de ese ciclo; la secuencia real de turnos, combate y final todavía no está validada de extremo a extremo.
+**Etapa 6 — hallazgos**
+1. `TurnFlow.advance()` se conecta al cierre real del turno, exige fase `ended`, comprueba la sincronización entre turno real y track, resuelve objetivos en los límites 6/12, crea el siguiente turno y después ejecuta `TurnFlow.prepare()`. La preparación mantiene pasos completados y bloquea la tirada hasta resolver eventos; falta una partida completa ejecutada mediante la interfaz.
+2. `Track.preparationSteps()` separa el evento del marcador visible del contador real, convoca al Juez en el turno real 13 y programa su activación desde el turno real posterior. La suite cubre la convocatoria y activaciones 14/15; falta validar la secuencia completa con enemigos normales, combate y retrocesos.
+3. **Objetivo II — El destino roto:** el Reglamento exige enemigo derrotado, trampa desactivada y respetos rendidos. El resolutor se reforzó para comprobar explícitamente los tres hitos y se añadió una regresión para cada condición incompleta. La interfaz y `recordPredecessorRespects()` ya exigían los dos primeros antes de permitir el tercero.
+4. Los objetivos III y IV tienen operaciones que exigen los tres ecos antes de entregarlos y cinco habitaciones distintas antes de completar el recorrido. Hay pruebas de interacción y recompensa; falta revisar cada ruta completa hasta resultado histórico, recompensa y limpieza del estado.
+5. Met Atron dispone de definición extensible, instancia única, convocatoria, activación, penalizaciones acumulativas y finales. Las suites prueban componentes de ese ciclo; no existe aún una partida completa de 18 turnos con acciones reales de jugador.
+6. **Fragmento del Inmortal — decisión pendiente:** la regla dice que los ataques de varios enemigos se aplican en conjunto, pero que Inmortal procesa cada ataque y cancela los restantes al activarse. La implementación consume toda la defensa en el primer ataque incluso si este no la agota. Falta precisar si la defensa no consumida se arrastra a los ataques siguientes o si se aplica por separado a cada ataque. No cambiar hasta confirmar la regla.
 
 **Etapa 7 — cobertura inicial frente a criterios 12.2**
-- Hay pruebas para comparación de equipo del Artesano, narrativa/progreso de objetivos, tablero central, selección y confirmación de movimiento, ocultación de salas, gradientes, dimensiones y desplazamiento móvil, rotación lógica independiente, transición a Mazmorra, registro, selección de enemigos, accesibilidad contextual y barra de estado.
-- La cobertura no demuestra por sí sola todos los criterios visuales: no se ha identificado una aserción específica de contraste de texto para cada paleta; la prueba de comparación del Artesano comprueba la presentación pero no sustituye la inspección completa de todos los estados de elección/equipamiento; y la revisión final de viewport real, incluida la barra sticky durante desplazamiento, sigue pendiente.
-- La selección sincronizada de enemigos y la legalidad de objetivos de combate deben verificarse por separado: localizar una instancia en el tablero no demuestra por sí solo que todas las modalidades de alcance y línea de visión se apliquen correctamente.
+- Hay pruebas para comparación de equipo del Artesano, narrativa/progreso de objetivos, tablero central, selección y confirmación de movimiento, ocultación de salas, dimensiones y desplazamiento móvil, rotación lógica independiente, transición a Mazmorra, registro, selección de enemigos, accesibilidad contextual y barra de estado.
+- Se corrigió el reverso de habitaciones ocultas: el Reglamento exige gris uniforme, mientras el CSS anterior aplicaba un degradado radial. Se añadió una prueba que comprueba color, ausencia de degradado y símbolo de puerta en las cinco paletas.
+- Los peones enemigos del mapa eran elementos `span` con manejador de clic, sin semántica ni acceso por teclado. Se cambiaron a botones y se añadió una regresión de teclado; se conserva provisionalmente la acción actual de localizar/resaltar al enemigo.
+- **Contradicción normativa pendiente:** la sección 2.7 indica que tocar un peón individual muestra su nombre; la sección 14.7 indica que abre la ventana de combate. No cambiar la acción hasta resolver cuál comportamiento prevalece.
+- La prueba de movimiento ahora consulta `aria-pressed` para verificar que no queda un dado seleccionado; la comprobación anterior apuntaba a una clase inexistente y podía pasar siempre.
+- No se ha identificado una aserción específica de contraste de texto para cada paleta. La ventana contextual principal de habitación sí tiene cierre, clic exterior, Escape y devolución del foco; otras ventanas de selección/combate requieren una revisión separada.
+- La revisión final de viewport real, incluida la barra sticky durante desplazamiento y posibles solapamientos de navegación en móvil, sigue pendiente.
 
-**Pendientes antes de la ronda agrupada**
-- Completar trazabilidad de cada regla de Etapas 6 y 7 hacia dominio, interfaz y pruebas, incluyendo interrupciones de trampas, combate, recompensas, objetivos, Revertir el destino y estados finales.
-- Inspeccionar accesibilidad, foco, navegación y contraste en escritorio y móvil.
-- Corregir los defectos confirmados sin cambiar el Reglamento y agrupar las actualizaciones documentales con el código.
-- Solo después ejecutar una ronda agrupada de suites por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas; incorporar turnos 19/20 cuando corresponda el Fragmento del Tiempo.
+**Pendientes antes de cerrar la auditoría**
+- Resolver con el usuario la aplicación de defensa durante activaciones múltiples con Fragmento del Inmortal y la contradicción normativa sobre el toque de peón enemigo.
+- Completar trazabilidad de cada regla de Etapas 6 y 7 hacia dominio, interfaz y pruebas, incluyendo interrupciones de trampas/combate, recompensas, Revertir el destino y estados finales.
+- Revisar accesibilidad de las ventanas de selección/combate y contraste en escritorio y móvil.
+- Después de corregir los hallazgos confirmados, ejecutar una sola ronda agrupada de suites por etapa, regresión completa y recorrido integral reproducible de 18 turnos/tres etapas; incorporar turnos 19/20 cuando corresponda el Fragmento del Tiempo.
 
-**Estado:** auditoría iniciada; Etapa 6 y Etapa 7 permanecen abiertas. La CI #969 no valida los cambios de este bloque. No fusionar PR #1 ni modificar `main`.
+**Estado:** Etapas 6 y 7 permanecen abiertas. No fusionar PR #1 ni modificar `main`.

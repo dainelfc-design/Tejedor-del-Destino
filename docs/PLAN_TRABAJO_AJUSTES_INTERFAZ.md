@@ -183,3 +183,13 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - La revisión estática detectó que el resolutor del Objetivo II comprobaba solo el hito de respetos, aunque el Reglamento exige también enemigo derrotado y trampa desactivada. Se reforzó esa condición y se añadió cobertura de regresión.
 - La revisión visual final de la barra sticky y del contraste en todas las paletas continúa pendiente. La suite automatizada y la captura de pantalla no sustituyen esa comprobación.
 - No se ha iniciado la ronda agrupada; Etapas 6 y 7 siguen abiertas.
+
+
+## Hallazgos adicionales de la revisión de Etapas 6 y 7 — 2027-01-02
+
+- CI #970 terminó correctamente, pero se detectó que dos aserciones de movimiento usaban una clase inexistente; se sustituyeron por la comprobación real de `aria-pressed`.
+- El reverso de las habitaciones ocultas se alineó con el Reglamento: gris sólido uniforme en las cinco paletas, con el símbolo de puerta y sin revelar identidad.
+- Los peones enemigos del mapa ahora son botones accesibles por teclado; la acción actual de localizar/resaltar se mantiene mientras se resuelve la contradicción entre las secciones 2.7 y 14.7 del Reglamento.
+- Sigue pendiente la revisión de contraste, solapamientos y barra sticky en viewports reales, así como la accesibilidad de otras ventanas de selección/combate.
+- La defensa del Fragmento del Inmortal durante una secuencia de ataques múltiples requiere aclaración antes de modificar la regla o el código.
+- No se ha iniciado una nueva ronda de pruebas; las Etapas 6 y 7 siguen abiertas.

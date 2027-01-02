@@ -101,6 +101,41 @@ test("mobile dungeon map can scroll horizontally and vertically without moving i
   await expect(page.locator("#dungeon-locate-player")).toBeVisible();
 });
 
+test("hidden room backs remain uniformly gray and reveal only a door symbol across themes", async ({ page }) => {
+  await startGame(page);
+  const samples = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const dungeon = dev.getDungeon();
+    const player = dungeon.getMovementState().position;
+    const target = dungeon.cells.find(cell => cell.revealed && cell.position !== player.position);
+    if (!target) throw new Error("No hay una habitación revelada que pueda ocultarse para probar el reverso.");
+    target.revealed = false;
+    const themes = ["blue", "green", "red", "gray", "gold"];
+    return themes.map(theme => {
+      document.body.dataset.theme = theme;
+      dev.renderDungeonView();
+      const tile = document.querySelector('#dungeon-grid [data-position="' + target.position + '"]');
+      const style = getComputedStyle(tile);
+      return {
+        theme,
+        backgroundImage: style.backgroundImage,
+        backgroundColor: style.backgroundColor,
+        doorBorder: getComputedStyle(tile, "::before").borderTopWidth,
+        label: tile.getAttribute("aria-label"),
+        text: tile.textContent.trim()
+      };
+    });
+  });
+  expect(samples).toEqual(["blue", "green", "red", "gray", "gold"].map(theme => ({
+    theme,
+    backgroundImage: "none",
+    backgroundColor: "rgb(85, 93, 105)",
+    doorBorder: "2px",
+    label: "Explorar habitación conectada",
+    text: ""
+  })));
+});
+
 test("tapping the player pawn opens Characters and tapping an enemy pawn locates its active card", async ({ page }) => {
   await startGame(page);
   await page.locator("#dungeon-grid .dungeon-player-token").click();
@@ -110,7 +145,10 @@ test("tapping the player pawn opens Characters and tapping an enemy pawn locates
   await page.evaluate(() => window.FateweaverDev.show("dungeon"));
   const enemyToken = page.locator("#dungeon-grid .dungeon-enemy-token").first();
   await expect(enemyToken).toBeVisible();
-  await enemyToken.click();
+  await expect(enemyToken).toHaveJSProperty("tagName", "BUTTON");
+  await enemyToken.focus();
+  await expect(enemyToken).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.locator("#dungeon-active-enemies .dungeon-enemy-card").first()).toHaveClass(/enemy-token-focus/);
 });
 
