@@ -119,13 +119,13 @@ test("Previsión revela una habitación adyacente sin entrar y consume un dado a
     const cell = dungeon.cells.find(candidate => !candidate.revealed &&
       dungeon.validOrientations(candidate.x, candidate.y, player.x, player.y).length);
     cell.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-04");
+    const dx=cell.x-player.x,dy=cell.y-player.y,side=dx===1?"E":dx===-1?"W":dy===1?"S":"N",opposite={N:"S",E:"W",S:"N",W:"E"}[side];
+    cell.rotation=[0,90,180,270].find(rotation=>dungeon.openingsAt(cell.card,rotation).includes(opposite));
     return { position: cell.position, player: player.position };
   });
   await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
   await page.getByRole("button", { name: "Previsión", exact: true }).click();
   await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
-  await page.getByRole("button", { name: "Elegir orientación" }).click();
-  await page.getByRole("button", { name: /Confirmar Previsión/ }).click();
   const result = await page.evaluate(position => ({
     revealed: window.FateweaverDev.getDungeon().getPublicMap().find(c => c.position === position).revealed,
     player: window.FateweaverDev.getDungeon().getMovementState().position.position,
