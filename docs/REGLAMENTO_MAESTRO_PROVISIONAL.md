@@ -2270,6 +2270,14 @@ Cada interacción utiliza el icono asignado a continuación. Convertidor de Dest
   11. Fragmento del Maestro de armas: morado.
 - Las tonalidades próximas deben ser suficientemente distintas en pantalla: Caminante/Explorador, Herrero/Tejedor y Vampiro/Vida.
 
+
+### Tratamiento de los iconos en el tablero
+
+- Cada habitación revelada muestra su icono identificador como una marca de agua de fondo levemente transparente. Es exclusivamente decorativo: no es un botón, no recibe foco, no captura eventos ni modifica el área interactiva de la habitación.
+- El icono queda visualmente detrás del nombre, tipo, salidas, peones y controles de la sala. La transparencia debe permitir reconocerlo sin perjudicar la legibilidad del contenido ni el contraste de los controles.
+- En una habitación de enemigos, `pumpkin-mask` parpadea durante la presentación inicial de aparición/generación; al terminar esa presentación se sustituye por `open-chest`.
+- El reverso de una habitación oculta puede mostrar `doorway` con el mismo tratamiento decorativo y sin revelar su identidad ni su contenido. Se mantiene el diseño gris sólido establecido para el reverso.
+
 ### Reglas técnicas de integración offline
 
 - Los iconos deben estar integrados en el HTML como SVG inline o SVG embebidos en datos locales. No deben depender de archivos SVG externos, rutas relativas, servidores de imágenes, CDN ni conexiones de red.
