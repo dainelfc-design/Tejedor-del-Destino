@@ -809,7 +809,7 @@ test("dungeon status bar reflects live turn, health and individual die states", 
   await expect(page.locator("#status-dice .status-die")).toHaveCount(expectedDice);
   await expect(page.locator("#status-dice .status-die").nth(0)).toHaveClass(/available/);
   await expect(page.locator("#status-dice .status-die").nth(1)).toHaveClass(/exhausted/);
-  await expect(page.locator("#status-dice .status-die").nth(2)).toHaveClass(/unassigned/);
+  await expect(page.locator("#status-dice .status-die").nth(2)).toHaveClass(/pending/);
 });
 test("dungeon internal floating navigation scrolls to its two sections and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto(gameFile);
