@@ -167,40 +167,34 @@ test("track generation creates an independent enemy in the Judge room without da
 
 test("revealing an enemy room with Previsión spawns an enemy without ambush damage or immediate combat", async ({ page }) => {
   await startGame(page);
-  const targetPosition = await page.evaluate(() => {
+  const target = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const dungeon = dev.getDungeon();
     const player = dungeon.getMovementState().position;
-    const target = dungeon.cells.find(cell => !cell.revealed &&
-      dungeon.validOrientations(cell.x, cell.y, player.x, player.y).length > 0);
-    if (!target) throw new Error("No hay una habitación oculta adyacente válida.");
-    target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
+    const cell = dungeon.cells.find(candidate => !candidate.revealed &&
+      dungeon.validOrientations(candidate.x, candidate.y, player.x, player.y).length > 0);
+    if (!cell) throw new Error("No hay una habitación oculta adyacente válida.");
+    cell.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
     dev.getTurn().dice.filter(die => die.color === "blue").forEach(die => { die.value = 4; });
     dev.renderDungeonView();
-    return target.position;
+    return { position: cell.position, player: player.position };
   });
   const hpBefore = await page.evaluate(() => window.FateweaverDev.getTurn().character.hp);
-  await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const dungeon = dev.getDungeon();
-    const player = dungeon.getMovementState().position;
-    dev.selectRevealedDungeonRoom(dungeon.getPublicMap().find(cell => cell.position === player.position));
-  });
-  await page.locator("#dungeon-interaction-controls").getByRole("button", { name: "Previsión", exact: true }).click();
-  await page.getByLabel("Dado azul (valor 4 o más)").selectOption({ index: 1 });
-  await page.getByLabel("Habitación oculta").selectOption(String(targetPosition));
-  await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Revelar habitación" }).click();
+  await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
+  await page.getByRole("button", { name: "Previsión", exact: true }).click();
+  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.getByRole("button", { name: "Elegir orientación" }).click();
+  await page.getByRole("button", { name: /Confirmar Previsión/ }).click();
   const result = await page.evaluate(position => ({
     enemies: window.FateweaverDev.Enemies.getActiveAt(position),
     hp: window.FateweaverDev.getTurn().character.hp,
     playerPosition: window.FateweaverDev.getDungeon().getMovementState().position.position,
     pendingCombat: window.FateweaverDev.getPendingEnemyCombat()
-  }), targetPosition);
+  }), target.position);
   expect(result.enemies).toHaveLength(1);
   expect(result.enemies[0].spawnMode).toBe("remote");
   expect(result.hp).toBe(hpBefore);
-  expect(result.playerPosition).not.toBe(targetPosition);
+  expect(result.playerPosition).toBe(target.player);
   expect(result.pendingCombat).toBeNull();
 });
 
