@@ -198,7 +198,7 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
   const movementDieId = await page.evaluate(() => window.__trapMovementDie);
   await page.locator('#dungeon-movement-die-options [data-die-id="' + movementDieId + '"]').click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-map-orientation")).toHaveCount(0);
   await expect(page.locator("#dungeon-trap-resolution")).toBeVisible();
   const interrupted = await page.evaluate(() => ({
     room: window.FateweaverDev.getPendingTrapActivation().roomId,
