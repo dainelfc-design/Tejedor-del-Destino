@@ -1,0 +1,71 @@
+# Tejedor del Destino — Plan de trabajo y punto de recuperación
+
+**Última actualización:** 2027-01-01  
+**Estado del bloque:** Plan persistido; revisión de implementación pendiente.  
+**Rama de trabajo:** `work/stage-0-foundation`  
+**HEAD confirmado al crear este documento:** `40d2c453ead6886245d72c6835669cb4a4daf31e`  
+**Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
+**Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
+**PR:** #1 hacia `main`; no fusionar sin autorización explícita.
+
+> Este documento registra trabajo, criterios y punto de recuperación. No es una fuente normativa: ante cualquier contradicción, prevalece el Reglamento Maestro Provisional. No cambiar reglas aprobadas para hacer pasar pruebas.
+
+## Estados de seguimiento
+
+- **Pendiente:** no iniciado.
+- **En curso:** trabajo iniciado, aún sin resultado estable.
+- **Implementada:** código preparado, todavía no validado.
+- **Verificada:** comprobación concreta superada y evidencia registrada.
+- **Bloqueada:** depende de una decisión, archivo, CI o problema pendiente.
+
+Una tarea no se marca como verificada solo porque el código haya sido escrito o porque una CI termine en verde.
+
+## Punto de control inicial
+
+- Rama confirmada: `work/stage-0-foundation`.
+- HEAD confirmado: `40d2c453ead6886245d72c6835669cb4a4daf31e`.
+- `main` no se modifica.
+- La ejecución Playwright #856 para ese HEAD terminó con **failure** (run ID `53217275323`). No iniciar otra ronda de pruebas hasta completar la revisión estática y consolidar los ajustes.
+- El commit HEAD contiene una consolidación anterior de interfaz. No se debe asumir que cada requisito de este plan está resuelto solo porque el Plan Técnico o el mensaje del commit lo describan; hay que inspeccionar código y comportamiento.
+- No reutilizar blobs experimentales anteriores que no estén incorporados en la rama.
+
+## Bloque de ajustes previsto
+
+| # | Tarea | Estado | Criterio de cierre |
+|---|---|---|---|
+| 1 | Barra permanente de estado del jugador | Pendiente | Visible durante desplazamiento y en todas las pestañas; muestra el estado esencial y se actualiza inmediatamente; no tapa controles ni contenido; comprobada en móvil y escritorio. |
+| 2 | Presentación y resolución de trampas | Pendiente | Antes de resolver se identifica la trampa, prueba, dados legales y consecuencias; se evita resolver durante el renderizado antes de informar al jugador; se conservan las reglas del Reglamento. |
+| 3 | Separación de controles flotantes | Pendiente | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
+| 4 | Estados visuales de dados | Pendiente | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
+| 5 | Selectores visuales | Pendiente | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
+| 6 | Movimiento y Previsión | Pendiente | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
+| 7 | Interacciones de habitaciones | Pendiente | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
+| 8 | Temas y paletas | Pendiente | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
+| 9 | Registro de partida | Pendiente | Acceso desde Configuración; panel superpuesto y cerrable; no pierde estado, posición ni contexto de partida. |
+| 10 | Pruebas y documentación | Pendiente | Pruebas alineadas con la interfaz actual y el Reglamento; plan técnico actualizado; ninguna expectativa normativa alterada para hacer pasar tests. |
+
+## Secuencia de ejecución
+
+1. Confirmar rama, HEAD y estado de workflows antes de cada bloque de escritura.
+2. Inspeccionar el Reglamento y el código vigente; no asumir que blobs experimentales están integrados.
+3. Revisar y concretar criterios de aceptación antes de modificar cada área.
+4. Implementar el bloque de forma coherente, preservando funciones que ya trabajan correctamente.
+5. Actualizar este plan después de cada avance verificado, anotando estado, archivos afectados, evidencia, decisiones y pendientes.
+6. Hacer revisión estática y lógica interna sin lanzar rondas redundantes de pruebas.
+7. Ejecutar una única prueba general de integración cuando el bloque esté completo.
+8. Inspeccionar logs y resultados reales, incluidas regresiones en funciones previas.
+9. Corregir lo detectado y registrar el estado real. No declarar cierre por una CI verde solamente.
+10. Hacer commit atómico solo con CI inactiva y rama confirmada, usando el HEAD esperado y actualización no forzada. No fusionar la PR ni tocar `main` sin autorización.
+
+## Registro de avances
+
+| Fecha | Tarea | Estado anterior → nuevo | Archivos/evidencia | Nota |
+|---|---|---|---|---|
+| 2027-01-01 | Creación y persistencia del plan | — → Verificada | `docs/PLAN_TRABAJO_AJUSTES_INTERFAZ.md` | Documento guardado en la rama de trabajo. |
+| 2027-01-01 | Confirmación del punto de control | — → Verificada | HEAD `40d2c453ead6886245d72c6835669cb4a4daf31e`; Playwright #856 | La CI #856 terminó en failure; queda pendiente inspeccionar sus logs antes de la única ronda general posterior. |
+
+## Punto de reanudación
+
+**Siguiente paso:** inspeccionar los logs de Playwright #856 y revisar el Reglamento Maestro Provisional 2.3 junto con los archivos actuales de la rama. Después, verificar cada requisito del bloque antes de tocar código. La primera prioridad funcional sigue siendo la barra permanente de estado del jugador.
+
+**Importante:** el guardado de este plan no implica que los ajustes de interfaz estén implementados ni validados. Mantener este archivo actualizado después de cada avance real para poder recuperar el trabajo incluso si se pierde el contexto de conversación.
