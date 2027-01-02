@@ -1021,3 +1021,27 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - No se han cambiado reglas del juego ni el Reglamento Maestro para acomodar pruebas. Las modificaciones de pruebas siguen el flujo vigente de la interfaz.
 - **Estado:** correcciones implementadas y revisión estática parcial; pendientes de validación conjunta. No iniciar una nueva ronda hasta completar la auditoría estática y visual de los ajustes de Etapa 7.
 - La orientación de habitaciones se asigna durante la generación en 0°, 90°, 180° o 270°. Se conservan exactamente las entradas originales; no existe selección ni confirmación manual de orientación durante el movimiento o Previsión.
+
+
+### 12.19. Consolidación de interfaz, fixtures deterministas y validación — 2027-01-02
+
+#### Cambios implementados
+- La barra persistente se valida en las vistas activas de Dados, Mazmorra, Personaje, Objetivos y Ayuda, y se comprueba que refleje cambios de salud y experiencia.
+- Se añadió validación de persistencia del tema seleccionado después de recargar.
+- Los fondos de las habitaciones se derivan de variables de los cinco temas. Las ventanas contextuales también usan `--panel2`, `--panel`, `--bg`, `--gold` y `--line`; se mantiene el fondo gris uniforme de habitaciones ocultas.
+- El panel de movimiento se oculta cuando no existe destino provisional, puntos de movimiento ni resolución pendiente de trampa. Se muestra durante el movimiento y mantiene visible su contenedor cuando el diálogo de trampa está activo.
+- Los fixtures de animación, cancelación y movimiento preorientado sustituyen la selección aleatoria de la primera habitación por una habitación de interacción segura (`room-02`) con orientación compatible y dado legal. Esto evita que una trampa aleatoria interrumpa una prueba que no pretende validar trampas.
+- `prototype/dungeon.js` continúa idéntico al bloque autónomo del motor integrado en `prototype/fateweaver.html`; no se cambió ninguna regla aprobada.
+
+#### Resultados de CI
+- [#953](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53245379380): 281 aprobadas, 0 fallidas, 0 inestables.
+- [#956](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53245969111): 282 aprobadas y 1 inestable; se diagnosticó una selección aleatoria de habitación con trampa en la prueba de cancelación.
+- [#959](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53246690313): 283 aprobadas, 0 fallidas, 0 inestables.
+- [#962](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53247908312): 282 aprobadas y 1 inestable; se diagnosticó la misma clase de fixture aleatorio en la prueba de movimiento preorientado.
+- [#963](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53248479843): 283 aprobadas, 0 fallidas, 0 inestables. Esta es la validación del HEAD de código `fe0799f8d4df45f3de45071372ecd7958f948efa`.
+
+#### Revisión visual y estado real
+- Las capturas de móvil y escritorio confirman el tablero 4×4, el desplazamiento en móvil, la barra persistente y la comparación de equipo. Las comprobaciones de estilos calculados cubren los cinco temas; la inspección visual manual no ha recorrido aún cada tema.
+- Se observó que la banda local de mazmorra repite turno y salud de la barra persistente. También queda comprobar en un viewport real si el comportamiento sticky de la barra llega a tapar contenido útil al desplazarse; una captura full-page por sí sola no basta para concluir que existe un defecto de interacción.
+- La prueba `complete 18-turn track resolves both objectives and ends in time defeat if Met Atron survives` sí cubre el avance del track y la resolución temporal durante 18 turnos. No ejecuta las acciones del jugador en cada turno ni una partida completa con movimiento, combate y decisiones; esa integración sigue pendiente.
+- **Estado:** las correcciones de interfaz de este bloque están validadas por CI #963. Etapa 6 y el cierre de Etapa 7 permanecen abiertos por la integración de partida completa y la revisión visual final. No declarar el proyecto terminado todavía.

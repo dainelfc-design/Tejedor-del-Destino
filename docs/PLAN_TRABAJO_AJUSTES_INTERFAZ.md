@@ -1,7 +1,7 @@
 # Tejedor del Destino — Plan de trabajo y punto de recuperación
 
 **Última actualización:** 2027-01-02  
-**Estado del bloque:** Ajustes principales implementados; correcciones derivadas de CI #945 incorporadas; auditoría estática/visual y validación general pendientes.  
+**Estado del bloque:** Ajustes principales de interfaz implementados; CI #963 aprobada (283/283); queda pendiente la revisión visual final de jerarquía/scroll y la prueba de partida completa con acciones.  
 **Rama de trabajo:** `work/stage-0-foundation`  
 **HEAD de código revisado:** `a618b45ac8627676c7ad4fb11282e85995793fa2` (correcciones de código; las actualizaciones documentales posteriores no modifican el prototipo).  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -123,14 +123,39 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 - **Integridad del motor:** `prototype/dungeon.js` no estaba sincronizado con el motor actualizado e integrado en el HTML. Se actualizó el archivo canónico a partir del bloque autónomo del HTML y una comparación estática posterior confirmó igualdad exacta.
 - Archivos de código/pruebas modificados: `prototype/dungeon.js`, `tests/stage4-interactions.spec.js`, `tests/stage5-enemies.spec.js`. No se cambiaron reglas ni el Reglamento Maestro.
 - El plan técnico también se actualizó para retirar descripciones obsoletas de orientación manual y vista previa provisional.
-- **No se ha ejecutado una nueva CI** después de estas correcciones. No se consideran verificadas hasta completar la auditoría y ejecutar la ronda general.
+- En el momento de redactar esta sección aún no había una nueva CI. Las ejecuciones posteriores y su resultado se documentan en la actualización del 2027-01-02 al final de este plan.
 
 ## Punto de reanudación actualizado
 
-1. Completar la auditoría estática de las pruebas y del flujo de movimiento/Previsión, confirmando que las nuevas precondiciones corresponden al Reglamento.
-2. Revisar el flujo de animación del peón y las demás actualizaciones visuales de Etapa 7 en móvil y escritorio.
-3. Auditar contradicciones residuales entre Reglamento, plan técnico y código, especialmente referencias históricas a orientación manual.
-4. Revisar integración de turnos, límites de etapa, objetivos, eventos del track, enemigos y Juez. La prueba de 18 turnos no se considera cubierta por las pruebas unitarias actuales.
-5. Solo después de completar las correcciones estáticas y visuales, ejecutar una única ronda general de Playwright y revisar todos los logs.
+1. La auditoría de movimiento/Previsión y la retirada de orientación manual ya están alineadas con el Reglamento; no se modificaron reglas aprobadas.
+2. La animación del peón y la cancelación de destino usan fixtures deterministas con una habitación segura; las últimas ejecuciones no registran pruebas inestables.
+3. La auditoría de temas cubre habitaciones y ventanas contextuales en los cinco temas; la barra persistente se prueba en las vistas activas y la preferencia de tema tras recarga.
+4. La prueba de 18 turnos del track sí existe: cubre preparación/avance, resolución de objetivos y derrota por tiempo. No simula una partida completa con decisiones, dados, movimiento, encuentros y combate; esa integración sigue pendiente.
+5. La siguiente prioridad es la prueba de partida completa y una revisión visual de viewport real, especialmente la barra sticky y la duplicación de turno/salud en la banda local de mazmorra. CI #963 ya valida los cambios de interfaz descritos abajo.
 
 La rama permanece `work/stage-0-foundation`; PR #1 continúa Draft. No fusionar ni modificar `main` sin autorización explícita.
+
+
+## Consolidación de interfaz y validación posterior — 2027-01-02
+
+### Ejecuciones Playwright
+- [#953](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53245379380): **281 aprobadas, 0 fallidas, 0 inestables**. Confirmó las correcciones de Previsión, aparición remota de enemigos y sincronización del motor.
+- [#956](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53245969111): **282 aprobadas y 1 inestable**. La prueba de animación quedó estable con una habitación segura; la inestabilidad fue otra prueba que escogía al azar una habitación con trampa.
+- [#959](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53246690313): **283 aprobadas, 0 fallidas, 0 inestables**. Validó la corrección del fixture de cancelación y la paleta de la ventana contextual.
+- [#962](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53247908312): **282 aprobadas y 1 inestable**. La prueba de movimiento preorientado podía entrar en una trampa aleatoria sin un dado legal; se sustituyó por una habitación de interacción segura y un dado preparado.
+- [#963](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53248479843): **283 aprobadas, 0 fallidas, 0 inestables**. Es la validación verde del código actual revisado en este bloque.
+
+### Ajustes de interfaz confirmados
+- La barra persistente permanece visible en Mazmorra, Dados, Personaje, Objetivos y Ayuda; sus valores de salud/experiencia se actualizan. Hay prueba de visibilidad y actualización.
+- Los cinco temas se conservan tras recargar. Los fondos de habitaciones y de la ventana contextual usan variables de la paleta activa; las habitaciones ocultas mantienen su gris uniforme.
+- El panel de movimiento ya no queda como tarjeta permanente vacía bajo el tablero: aparece cuando existe destino provisional, puntos de movimiento o resolución de trampa. La ventana de trampa fuerza la visibilidad de su contenedor mientras está activa.
+- Las pruebas de animación, cancelación y movimiento preorientado utilizan una habitación segura de interacción para no confundir el flujo probado con activaciones aleatorias de trampas.
+- Se inspeccionaron capturas de escritorio y móvil. En móvil el tablero 4×4 conserva casillas uniformes y desplazamiento; la barra persistente y la comparación de equipo son legibles. Los cinco temas se verifican mediante estilos calculados, aunque la inspección visual manual se hizo sobre todo en el tema azul.
+
+### Estado de las etapas
+- Las mecánicas y pruebas de las etapas 0–5 están implementadas y la regresión actual está verde.
+- Etapa 6 sigue abierta para integración completa. Existe una prueba de 18 turnos del track, pero no equivale a jugar los 18 turnos con acciones reales, dados, movimiento, enemigos, recompensas y combate.
+- Etapa 7 tiene sus principales cambios de interfaz implementados y probados. Falta una revisión visual final en viewport real: la captura de página completa muestra la barra sticky superpuesta a parte del tablero al desplazarse, y la banda local de mazmorra repite turno/salud que ya aparecen en la barra persistente. Son puntos de jerarquía visual por revisar, no fallos de reglas.
+- La partida completa y el cierre de validación final permanecen pendientes.
+
+La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha fusionado ni modificado `main`.
