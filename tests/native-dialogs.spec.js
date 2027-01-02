@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-test("the game does not invoke native browser dialogs or external popup windows", async () => {
+test("the game avoids native browser dialogs and unsafe popup APIs", async () => {
   const html = await readFile(resolve(process.cwd(), "prototype/fateweaver.html"), "utf8");
   expect(html).not.toMatch(/window\s*\.\s*(?:alert|confirm|prompt|open)\s*\(/);
   expect(html).not.toMatch(/<\s*dialog\b/i);
