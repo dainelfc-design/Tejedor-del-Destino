@@ -1045,3 +1045,11 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 - Se observó que la banda local de mazmorra repite turno y salud de la barra persistente. También queda comprobar en un viewport real si el comportamiento sticky de la barra llega a tapar contenido útil al desplazarse; una captura full-page por sí sola no basta para concluir que existe un defecto de interacción.
 - La prueba `complete 18-turn track resolves both objectives and ends in time defeat if Met Atron survives` sí cubre el avance del track y la resolución temporal durante 18 turnos. No ejecuta las acciones del jugador en cada turno ni una partida completa con movimiento, combate y decisiones; esa integración sigue pendiente.
 - **Estado:** las correcciones de interfaz de este bloque están validadas por CI #963. Etapa 6 y el cierre de Etapa 7 permanecen abiertos por la integración de partida completa y la revisión visual final. No declarar el proyecto terminado todavía.
+
+
+### 12.21. Cobertura de Apariencia y prioridad de movimiento — 2027-01-02
+
+- **Configuración/Apariencia:** se conserva el encabezado Apariencia y se agrupan explícitamente debajo las cinco paletas; Registro de partida sigue en Herramientas de partida.
+- **Movimiento:** el flujo existente consume primero `movementPoints` y solo llama a `spendMovementDie()` cuando no queda ningún punto. Se incorporan pruebas de regresión para destino revelado y para descubrir/entrar en destino oculto. Las pruebas verifican confirmación sin dado seleccionado, decremento de un punto y conservación de todos los estados de dados.
+- **CI previa:** #965 sobre `926487b93591927a341118fd42d28da99794182e` terminó en `success`. No corresponde a este bloque y no se considera evidencia de sus nuevas pruebas.
+- **Estado:** cambios preparados para validación agrupada; la prueba integral de partida de 18 turnos/tres etapas y la inspección visual final siguen pendientes. No se cierra Etapa 6 ni Etapa 7.
