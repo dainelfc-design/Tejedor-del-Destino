@@ -542,8 +542,9 @@ test("movement spends a die, asks for a valid room orientation and enters only a
     window.FateweaverDev.show("dungeon");
   });
   await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await expect(page.locator("#dungeon-movement-note")).toContainText("Destino seleccionado");
-  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await expect(page.locator("#dungeon-grid button:not(:disabled)")).toHaveCount(0);
@@ -880,8 +881,9 @@ test("the player token animates from its old room only after a confirmed move", 
   await page.getByRole("button",{name:"Comenzar"}).click();
   await page.evaluate(()=>{const turn=window.FateweaverDev.getTurn();turn.phase="actions";turn.dice[0].status="available";window.FateweaverDev.show("dungeon")});
   await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
-  await page.locator("#dungeon-movement-die").selectOption({index:0});
+  await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
   await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
@@ -913,7 +915,8 @@ test("cancelling provisional placement and Mi ubicación restore the hidden room
   });
   const currentPosition = await page.evaluate(() => window.FateweaverDev.getDungeon().getMovementState().position.position);
   await page.locator("#dungeon-grid .discoverable").first().click();
-  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
+  await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await page.getByRole("button", { name: "Cancelar" }).click();
@@ -922,6 +925,7 @@ test("cancelling provisional placement and Mi ubicación restore the hidden room
   await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", String(currentPosition));
 
   await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await page.getByRole("button", { name: "Mi ubicación" }).click();
@@ -950,7 +954,8 @@ test("player movement skips token animation when reduced motion is requested", a
   await page.getByRole("button",{name:"Comenzar"}).click();
   await page.evaluate(()=>{const turn=window.FateweaverDev.getTurn();turn.phase="actions";turn.dice[0].status="available";window.FateweaverDev.show("dungeon")});
   await page.locator("#dungeon-grid .discoverable").first().click();
-  await page.locator("#dungeon-movement-die").selectOption({index:0});
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
+  await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
   await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
