@@ -569,6 +569,7 @@ test("the room icon catalogue is embedded and watermarks remain decorative", asy
   const watermark = page.locator("#dungeon-grid .dungeon-room-watermark").first();
   await expect(watermark).toBeVisible();
   await expect(watermark).toHaveCSS("pointer-events", "none");
+  await expect(watermark).toHaveAttribute("aria-hidden", "true");
   await expect(watermark.locator("svg")).toHaveAttribute("aria-hidden", "true");
   await expect(watermark.locator("svg")).toHaveAttribute("focusable", "false");
   const opacity = await watermark.evaluate(node => Number(getComputedStyle(node).opacity));
