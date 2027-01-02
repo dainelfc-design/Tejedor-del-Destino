@@ -24,7 +24,7 @@ test("the Stage 1 setup loads without browser errors", async ({ page }) => {
   expect(browserErrors).toEqual([]);
 });
 
-test("the interaction log opens and records the intro navigation", async ({ page }) => {
+test("the interaction log opens and records initialization and configuration", async ({ page }) => {
   await page.goto(gameFile);
   await page.locator("#theme-toggle").click();
   const log = page.locator("#event-log-panel");
