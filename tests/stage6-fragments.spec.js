@@ -404,10 +404,10 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
   await page.locator('#combat-overlay [aria-label="Espada corta · dado 1"] [data-die-id="' + setup.die + '"]').click();
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
-  const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
-  expect(options).toBe(2);
-  await page.locator('[aria-label="Pieza de equipo de recompensa"]').selectOption("shortbow");
-  await page.locator('[aria-label="Ranura de equipo"]').selectOption("primary");
+  const options = page.getByRole("group", { name: "Piezas de equipo disponibles" }).locator(".equipment-choice-button");
+  await expect(options).toHaveCount(2);
+  await options.locator('[data-item-id="shortbow"]').click();
+  await page.getByRole("group", { name: "Ranura para equipar la pieza" }).getByRole("button", { name: "Mano principal" }).click();
   await page.getByRole("button", { name: "Equipar" }).click();
   const result = await page.evaluate(() => {
     const c = window.FateweaverDev.getTurn().character;
@@ -437,8 +437,7 @@ test("Smith and an unactivated Dwarf examine only two new pieces", async ({ page
   await page.locator('#combat-overlay [aria-label="Espada corta · dado 1"] [data-die-id="' + die + '"]').click();
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
-  const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
-  expect(options).toBe(2);
+  await expect(page.getByRole("group", { name: "Piezas de equipo disponibles" }).locator(".equipment-choice-button")).toHaveCount(2);
 });
 
 test("Smith and an activated Dwarf Artisan examine three new pieces", async ({ page }) => {
@@ -460,8 +459,7 @@ test("Smith and an activated Dwarf Artisan examine three new pieces", async ({ p
   await page.locator('#combat-overlay [aria-label="Espada corta · dado 1"] [data-die-id="' + die + '"]').click();
   await page.getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
-  const options = await page.locator('[aria-label="Pieza de equipo de recompensa"] option').count();
-  expect(options).toBe(3);
+  await expect(page.getByRole("group", { name: "Piezas de equipo disponibles" }).locator(".equipment-choice-button")).toHaveCount(3);
 });
 
 test("Confirming two combinations activates Dwarf Artisan for that turn", async ({ page }) => {
