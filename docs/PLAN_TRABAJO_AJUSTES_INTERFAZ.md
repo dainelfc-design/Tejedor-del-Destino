@@ -38,7 +38,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 3 | Separación de controles flotantes | Implementada | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
 | 4 | Estados visuales de dados | Implementada | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
 | 5 | Selectores visuales | Implementada | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
-| 6 | Movimiento y Previsión | Pendiente | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
+| 6 | Movimiento y Previsión | Implementada | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
 | 7 | Interacciones de habitaciones | Pendiente | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
 | 8 | Temas y paletas | Pendiente | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
 | 9 | Registro de partida | Pendiente | Acceso desde Configuración; panel superpuesto y cerrable; no pierde estado, posición ni contexto de partida. |
@@ -58,6 +58,8 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 10. Hacer commit atómico solo con CI inactiva y rama confirmada, usando el HEAD esperado y actualización no forzada. No fusionar la PR ni tocar `main` sin autorización.
 
 ## Registro de avances
+
+| 2027-01-01 | Movimiento y Previsión | Pendiente → Implementada | `prototype/fateweaver.html` | El destino provisional bloquea nuevas casillas, el contexto de la casilla seleccionada y los accesos a información/localización de enemigos. La selección informativa permanece en la posición actual hasta confirmar; Previsión conserva selección de dado/orientación y consumo solo al confirmar. Pendiente de verificación general. |
 
 | 2027-01-01 | Selectores visuales de dados y equipo | Pendiente → Implementada | `prototype/fateweaver.html` | El combate deja de usar desplegables para asignar dados y usa botones de dado con cara, valor, color y atributo; conserva restricciones de arma/defensa y permite quitar asignaciones. Los selectores de equipo en recompensas de Artesano, enemigos y trampas pasan a tarjetas visuales y ranuras con botones. Se conservan selects nativos para modalidad/origen y cambios numéricos que no son selección de dado. Pendiente de verificación general. |
 
