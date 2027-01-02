@@ -379,11 +379,11 @@ test("combat window keeps uncommitted die assignments when closed and reopened",
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
-  const die = page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']");
+  const die = page.getByRole("group", { name: "Espada corta · dado 1" });
   await die.selectOption({ label: "Fuerza · 6" });
   await page.getByRole("button", { name: "Cerrar ventana de combate" }).click();
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
-  await expect(page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']")).toHaveValue(/.+/);
+  await expect(page.getByRole("group", { name: "Espada corta · dado 1" }).getByRole("button", { name: /Fuerza · 6/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#combat-overlay").getByRole("button", { name: "Combatir" })).toBeEnabled();
 });
 
@@ -391,7 +391,7 @@ test("defeating an enemy opens its reward and awards two XP when selected", asyn
   await startGame(page);
   const enemy = await addEnemyAtPlayer(page, 0);
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
-  await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("group", { name: "Espada corta · dado 1" }).getByRole("button", { name: "Fuerza · 6" }).click();
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await expect(page.locator("#enemy-reward-overlay .combat-window")).toContainText("Enemigo derrotado");
   await page.getByRole("button", { name: "+2 XP" }).click();
@@ -624,7 +624,7 @@ test("Buscar becomes available after the final enemy in an enemy room is defeate
     return created;
   });
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
-  await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("group", { name: "Espada corta · dado 1" }).getByRole("button", { name: "Fuerza · 6" }).click();
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "+2 XP" }).click();
   await page.evaluate(() => {
@@ -640,7 +640,7 @@ test("equipment reward uses contextual slot management and discards the replaced
   const enemy = await addEnemyAtPlayer(page, 0);
   await page.evaluate(() => { window.FateweaverDev.getTurn().character.deck = ["combat-mace"]; });
   await page.evaluate(id => window.FateweaverDev.openCombatWindow(id), enemy.id);
-  await page.locator("#combat-overlay select[aria-label='Espada corta · dado 1']").selectOption({ label: "Fuerza · 6" });
+  await page.getByRole("group", { name: "Espada corta · dado 1" }).getByRole("button", { name: "Fuerza · 6" }).click();
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   await page.getByLabel("Ranura de equipo").selectOption("primary");
