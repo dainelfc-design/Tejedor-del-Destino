@@ -74,3 +74,14 @@ test("hidden-room placement and foresight keep the unrevealed room identity priv
   expect(source).toContain("function cancelDungeonMove()");
   expect(source).toContain("dungeon-cancel-movement");
 });
+
+
+test("the selected appearance theme persists after reloading the offline game", async ({ page }) => {
+  await page.goto(gameFile);
+  await page.locator("#theme-toggle").click();
+  await page.locator('[data-theme-choice="gold"]').click();
+  await expect(page.locator("body")).toHaveAttribute("data-theme", "gold");
+  await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-theme", "gold");
+  await expect(page.locator("#theme-current-label")).toHaveText("Dorado");
+});
