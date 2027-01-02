@@ -3059,8 +3059,27 @@ function continueAfterTrap(){
 function renderDungeonTrapResolution(){
  const panel=document.getElementById("dungeon-trap-resolution");
  if(!panel)return;
+ const wasHidden=panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!pendingTrapActivation);
+ panel.setAttribute("aria-hidden",String(!pendingTrapActivation));
  if(!pendingTrapActivation)return;
+ panel.setAttribute("role","dialog");
+ panel.setAttribute("aria-modal","true");
+ panel.setAttribute("aria-labelledby","dungeon-trap-title");
+ panel.setAttribute("aria-describedby","dungeon-trap-message");
+ panel.tabIndex=-1;
+ if(!panel.dataset.modalKeyboardReady){
+  panel.dataset.modalKeyboardReady="true";
+  panel.addEventListener("keydown",event=>{
+   if(event.key==="Escape"){event.preventDefault();event.stopPropagation();return}
+   if(event.key!=="Tab")return;
+   const focusable=[...panel.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter(item=>!item.hidden);
+   if(!focusable.length){event.preventDefault();panel.focus();return}
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+  });
+ }
  const trap=TrapRules.get(pendingTrapActivation.roomId),message=document.getElementById("dungeon-trap-message"),diceBox=document.getElementById("dungeon-trap-dice"),actions=document.getElementById("dungeon-trap-actions");
  document.getElementById("dungeon-trap-title").textContent=trap?.name||"Trampa";
  message.textContent=pendingTrapActivation.resultMessage||"";if(trap?.name&&message.textContent&&!message.textContent.includes(trap.name))message.textContent=trap.name+": "+message.textContent;
@@ -3113,6 +3132,7 @@ function renderDungeonTrapResolution(){
  }else if(pendingTrapActivation.status==="defeat"){
   message.textContent=pendingTrapActivation.resultMessage;
  }
+ if(wasHidden)(panel.querySelector("button:not(:disabled)")||panel).focus();
 }
 function renderDungeonStatusBar(){
  const bar=document.getElementById("dungeon-status-bar");
