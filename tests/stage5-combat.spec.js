@@ -497,7 +497,7 @@ test("remote ranged targets are selectable through revealed rooms within the wea
     const current = dungeon.getCell(player.x, player.y);
     current.card = { ...current.card, openings: ["N", "E", "S", "W"] };
     neighbor.card = { ...neighbor.card, openings: ["N", "E", "S", "W"] };
-    dungeon.reveal(neighbor.x, neighbor.y, current.x, current.y, 0);
+    dungeon.reveal(neighbor.x, neighbor.y, current.x, current.y);
     dev.getTurn().character.equipment.primary = "throwing-dagger";
     dev.getTurn().character.equipment.secondary = "light-shield";
     dev.Random.setProvider(() => 0);
@@ -758,8 +758,8 @@ test("player magic attacks can reach a remote enemy through a bent direct path w
     start.card = { ...start.card, openings: ["N", "E", "S", "W"] };
     middle.card = { ...middle.card, openings: ["N", "E", "S", "W"] };
     target.card = { ...target.card, openings: ["N", "E", "S", "W"] };
-    dungeon.reveal(middle.x, middle.y, start.x, start.y, 0);
-    dungeon.reveal(target.x, target.y, middle.x, middle.y, 0);
+    dungeon.reveal(middle.x, middle.y, start.x, start.y);
+    dungeon.reveal(target.x, target.y, middle.x, middle.y);
     const character = dev.getTurn().character;
     character.equipment.primary = "magic-staff";
     character.equipment.secondary = null;
