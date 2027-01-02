@@ -282,3 +282,6 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 
 
 **Nota de recuperación de CI #1018:** el error sintáctico se atribuyó a un desplazamiento de offsets al reemplazar el SVG de Previsión Lejana antes de actualizar el registro. Se restauró el HTML desde el commit válido `af272e737c20afee5afb6fb9fe339e3af89356be`, se integraron los 22 SVG nuevos en dos pasadas con los offsets recalculados y se reconstruyó la declaración del registro en su ámbito correcto. La nueva ejecución automatizada debe validar esta recuperación antes de continuar.
+
+
+**Ajuste adicional previo a validación:** se extendió la presentación `pumpkin-mask` a las revelaciones remotas mediante Previsión y se corrigió la herencia de color de los iconos en controles oscuros. Se añadió una prueba de transición a `open-chest` y aserciones de contraste de iconos de Apariencia/Registro. La CI #1022 se encontraba instalando Chromium; esta actualización debe validarse en la siguiente ejecución.
