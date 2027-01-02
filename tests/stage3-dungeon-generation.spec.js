@@ -135,6 +135,7 @@ test("automatic generation connects every room without changing catalog entrance
         allSixteen:cells.length===16,
         orientations:cells.every(cell=>[0,90,180,270].includes(cell.rotation)),
         entranceCounts:cells.every(cell=>dungeon.openingsAt(cell.card,cell.rotation).length===cell.card.openings.length),
+        fourDoorRoomsUnrotated:cells.filter(cell=>cell.card.openings.length===4).every(cell=>cell.rotation===0),
         physicalConnections:connectionChecks
       });
     }
@@ -143,7 +144,7 @@ test("automatic generation connects every room without changing catalog entrance
   });
   expect(results).toHaveLength(80);
   for(const result of results){
-    expect(result).toEqual({connected:true,allSixteen:true,orientations:true,entranceCounts:true,physicalConnections:true});
+    expect(result).toEqual({connected:true,allSixteen:true,orientations:true,entranceCounts:true,fourDoorRoomsUnrotated:true,physicalConnections:true});
   }
 });
 
