@@ -3239,7 +3239,7 @@ function addInteractionButton(root,label,handler,secondary=false){
  const button=document.createElement("button");button.type="button";button.textContent=label;if(secondary)button.className="secondary";button.addEventListener("click",handler);root.append(button);return button;
 }
 function createDieChoiceButton(die,selected=false){
- const button=document.createElement("button");button.type="button";button.className="die-choice-button "+die.color;button.setAttribute("aria-pressed",String(selected));
+ const button=document.createElement("button");button.type="button";button.className="die-choice-button "+die.color;button.dataset.dieId=String(die.id);button.setAttribute("aria-label",({red:"Fuerza",green:"Destreza",blue:"Intelecto"})[die.color]+" · "+die.value);button.setAttribute("aria-pressed",String(selected));
  const face=document.createElement("span");face.className="die-choice-face";face.textContent=String(die.value);
  const attribute=document.createElement("span");attribute.className="die-choice-attribute";attribute.textContent=({red:"FUERZA",green:"DESTREZA",blue:"INTELECTO"})[die.color]||"DADO";
  button.append(face,attribute);return button;
