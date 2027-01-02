@@ -3,7 +3,7 @@
 **Última actualización:** 2027-01-02  
 **Estado del bloque:** Ajustes principales de interfaz implementados; CI #1000 detectó 2 fallos de pruebas (290 aprobadas); correcciones de foco y de la aserción de enlaces externos implementadas en `5075653221ac822c92442fd35bab1622361d5360`; validación conjunta posterior pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de código revisado:** `bcd1f33e30d9806154dde5f4cc267eb3ae130b08` (correcciones de la CI #1000; las actualizaciones documentales posteriores no modifican el prototipo).  
+**HEAD de código revisado:** `ff2e80f98c863a682218ae47f75ec7688eda251f` (correcciones de atribuciones y bloqueo de acciones durante animación; las actualizaciones documentales posteriores no modifican el prototipo).  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -219,7 +219,7 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 
 - La rama `work/stage-3-exploration` conserva el commit `08ce68666caee7458ea54ba963ba944525395f1e`, que añadió comprobaciones con la API antigua `Dungeon.move()/completeMove()`.
 - La implementación vigente usa el servicio `FateweaverDungeon` y el contrato `moveTo()`; no existe `completeMove()` en el motor actual. Por ello, trasladar literalmente esa prueba sería incorrecto y podría introducir una API obsoleta.
-- La suite vigente ya cubre gasto de puntos, rechazo de destinos ilegales, confirmación/cancelación, animación del peón tras confirmar y respeto a `prefers-reduced-motion`. La aserción histórica más específica —mantener la posición lógica anterior hasta finalizar la animación— no tiene equivalente directo y queda registrada como cuestión de contrato de arquitectura; no se impone sin decidir primero si el estado lógico debe esperar a la animación visual.
+- La suite vigente ya cubre gasto de puntos, rechazo de destinos ilegales, confirmación/cancelación, animación del peón tras confirmar y respeto a `prefers-reduced-motion`. La aserción histórica que mantenía la posición lógica anterior hasta finalizar la animación no se traslada: el Reglamento vigente (sección 2.5) define la animación como presentación de un movimiento ya validado, por lo que el estado lógico y el coste se confirman antes de animar. Sí se conserva la exigencia normativa de bloquear nuevas acciones durante la animación; se implementó mediante `inert` y `aria-busy` en `#view-dungeon`, y se difiere la resolución de la entrada a trampas/enemigos hasta terminar el desplazamiento.
 
 ### Ramas documentales adicionales
 
@@ -233,3 +233,17 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - Plan de implementación vigente: `docs/PLAN_TECNICO_IMPLEMENTACION.md`; el registro operativo de avances y recuperación es este archivo.
 - No se deben copiar reglas desde las ramas documentales antiguas. Cualquier diferencia normativa se contrasta contra el Reglamento Maestro vigente y se resuelve antes de tocar código o pruebas.
 - La rama activa sigue siendo `work/stage-0-foundation`. `main` y las ramas históricas permanecen sin cambios.
+
+### Correcciones posteriores a CI #1008 — movimiento animado y accesibilidad
+
+- CI #1008: run 53315239817, commit c619c6cf90c7c276017833752842d83079b535f1, terminó failure: 290 aprobadas, 2 fallidas. La preparación y la validación de sintaxis pasaron.
+- Fallo 1: tests/native-dialogs.spec.js todavía conservaba la aserción que prohibía target="_blank"; la edición anterior no eliminó esa línea por un patrón de búsqueda demasiado estricto. El archivo se reescribió con las comprobaciones correctas. La verificación de enlaces externos seguros permanece en la prueba de atribuciones.
+- Fallo 2: al pulsar Escape, el evento del modal se propagaba hasta el listener global de Configuración, que ocultaba el menú recién reabierto. El manejador de Escape del modal ahora detiene la propagación antes de cerrar y devolver el foco.
+- Auditoría de movimiento: el Reglamento Maestro, sección 2.5, exige impedir acciones que interfieran durante la animación y continuar la resolución de la habitación al terminar. Antes de la corrección, el mapa actualizaba la posición y animaba el peón, pero dejaba operable la vista durante esos 280 ms. Se implementó bloqueo temporal con #view-dungeon.inert y aria-busy="true"; se difiere la resolución de entrada a trampas/enemigos hasta completar o cancelar la animación. El movimiento lógico y su coste permanecen confirmados antes de la animación, como exige el Reglamento.
+- La prueba de movimiento animado ahora verifica que la vista queda inerte durante la animación y vuelve a estar operable al finalizarla. La animación reducida sigue sin bloqueo ni demora.
+- Commit de código: 3b0ec69792d3eff3f182f12365b1561423d47ec3; prueba de movimiento: 7a7f51383192572502f9caa22504f1beaa74220a; prueba de diálogos: ff2e80f98c863a682218ae47f75ec7688eda251f. La validación integral de este conjunto está pendiente.
+
+### Aclaración sobre el catálogo histórico de habitaciones
+
+- La rama antigua work/stage-3-exploration y su Reglamento registraban 5 habitaciones con entradas Norte+Este+Oeste y 5 con Sur+Norte+Este. La especificación vigente registra 6 y 3 respectivamente, y 3 con Sur+Oeste. La tabla del Reglamento actual (sección 5.4), el catálogo ejecutable y las pruebas de distribución de tests/stage3-dungeon-generation.spec.js coinciden en 6 / 3 / 6 / 3 / 2 según configuración de entradas. No se recuperan los conteos antiguos.
+- Las diferencias históricas son cambios de catálogo y de arquitectura ya sustituidos; no se mezclan con la versión vigente ni se eliminan las ramas de origen.
