@@ -103,5 +103,15 @@ test("attributions and licenses are available from configuration in an accessibl
   await expect(dialog).toBeHidden();
   await expect(page.locator("#theme-menu")).toBeVisible();
   await expect(openCredits).toBeFocused();
+  await openCredits.click();
+  await page.locator("#close-credits").click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#theme-menu")).toBeVisible();
+  await expect(openCredits).toBeFocused();
+  await openCredits.click();
+  await page.locator("#credits-dialog").click({ position: { x: 4, y: 4 } });
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#theme-menu")).toBeVisible();
+  await expect(openCredits).toBeFocused();
   await expect(page.locator("footer .credits-compact")).toHaveCount(0);
 });
