@@ -657,9 +657,10 @@ test("shared masonry walls use narrow doors confined to the wall and never revea
       side==="S"?dr.bottom<=rr.bottom+0.5&&dr.top>=rr.bottom-wall-0.5:
       side==="E"?dr.right<=rr.right+0.5&&dr.left>=rr.right-wall-0.5:
       dr.left>=rr.left-0.5&&dr.right<=rr.left+wall+0.5;
-    return {gap:getComputedStyle(grid).gap,ratio,wall,confined,adjacent:side==="N"?Math.abs(rr.top-hr.bottom)<1:side==="S"?Math.abs(rr.bottom-hr.top)<1:side==="E"?Math.abs(rr.right-hr.left)<1:Math.abs(rr.left-hr.right)<1,pointerEvents:getComputedStyle(opening).pointerEvents};
+    return {gap:getComputedStyle(grid).gap,margin:getComputedStyle(room).margin,ratio,wall,confined,adjacent:side==="N"?Math.abs(rr.top-hr.bottom)<1:side==="S"?Math.abs(rr.bottom-hr.top)<1:side==="E"?Math.abs(rr.right-hr.left)<1:Math.abs(rr.left-hr.right)<1,pointerEvents:getComputedStyle(opening).pointerEvents};
   },route);
   expect(geometry.gap).toBe("0px");
+  expect(geometry.margin).toBe("0px");
   expect(geometry.ratio).toBeGreaterThanOrEqual(0.10);
   expect(geometry.ratio).toBeLessThanOrEqual(0.15);
   expect(geometry.wall).toBe(8);

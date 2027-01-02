@@ -302,3 +302,10 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - La auditoría estática de la suite encontró una prueba histórica de Etapa 3 que verificaba los corredores gráficos anteriores. Se actualizó para verificar puertas reales en ambos lados de una conexión cuando las dos habitaciones están reveladas y ausencia de puertas en habitaciones ocultas.
 - Se amplió la regresión visual de Etapa 7 para comprobar que las aberturas quedan alineadas cuando se revela la habitación vecina.
 - CI #1026 se inició con el primer commit visual; la corrección de estas expectativas se agrupa en el siguiente commit y deberá validarse con una ejecución completa posterior.
+
+
+### Corrección de continuidad de muros — 2027-01-02
+
+- Se eliminó el margen heredado de 3 px de cada casilla. El gap cero por sí solo no era suficiente: ese margen dejaba mampostería entre las dos mitades de una puerta compartida.
+- La prueba de geometría ahora verifica también margen cero, además del contacto entre habitaciones y la abertura limitada al espesor del muro.
+- CI #1027 se inició sobre el commit previo a este ajuste; al avanzar la rama se sustituye por una nueva ejecución completa.

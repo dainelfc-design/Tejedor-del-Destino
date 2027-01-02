@@ -1106,7 +1106,7 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 **Diagnóstico previo:** CI #1025 (run `53321672150`, commit `32aef261ba2bd5e4d7537d4230061c8fecbeafc3`) terminó con cinco pruebas fallidas. Cuatro fallos son expectativas desactualizadas respecto a la ampliación del catálogo y la nueva iconografía (31 frente a 53 iconos, selector antiguo `.dungeon-room-emblem`, texto antiguo del Registro y conteo fijo de créditos). El quinto detectó una herencia de color incorrecta en los SVG de Apariencia/Registro; se corrige con `currentColor !important`. No se atribuyen estos fallos a reglas del motor.
 
 **Implementación de presentación iniciada:**
-- La cuadrícula conserva 4 × 4 casillas uniformes, pero elimina el espacio entre tarjetas y utiliza un fondo de mampostería geométrica compartido.
+- La cuadrícula conserva 4 × 4 casillas uniformes, elimina tanto el gap como los márgenes antiguos de cada casilla y utiliza un fondo de mampostería geométrica compartido.
 - Cada suelo se representa en una capa interior independiente con el degradado radial de su tipo y tema.
 - Las puertas ocupan el 12 % del ancho del lado y solo los 8 px de espesor del muro. No penetran en la superficie interior.
 - El renderizador consulta las conexiones físicas generadas; no dibuja flechas ni pasillos superpuestos. Las habitaciones ocultas no crean puertas. Una habitación revelada sí muestra la abertura de su muro cuando conecta con una habitación vecina oculta.
@@ -1116,4 +1116,6 @@ La prueba de gradientes no debe depender de una expresión regular para reconoce
 
 **Ajuste de regresión durante la validación:** la ejecución CI #1026 detectó una prueba de Etapa 3 que todavía esperaba los antiguos corredores. Se sustituyeron esas aserciones por comprobaciones de puertas en ambos extremos de una conexión revelada. También se amplió la prueba de Etapa 7 para comprobar la alineación de las dos aberturas al revelar ambas habitaciones.
 
-**Estado:** CI #1026 sigue en curso mientras se documenta esta actualización. La corrección de la prueba de Etapa 3 requiere una nueva ejecución completa después de que termine la actual; no se declara validada la presentación hasta obtener una CI satisfactoria e inspeccionar los artefactos visuales en escritorio y móvil.
+**Ajuste geométrico adicional:** la revisión del CSS detectó que las casillas aún heredaban un margen de 3 px del diseño anterior. Se eliminó para que los muros se toquen y las dos mitades de una puerta coincidan sin una franja de mampostería atravesando la abertura.
+
+**Estado:** CI #1026 se canceló al avanzar la rama; CI #1027 se encuentra en curso sobre el commit anterior a la eliminación del margen. Esta corrección inicia una nueva ejecución completa; no se declara validada la presentación hasta obtener una CI satisfactoria e inspeccionar los artefactos visuales en escritorio y móvil.
