@@ -1,9 +1,9 @@
 # Tejedor del Destino — Plan de trabajo y punto de recuperación
 
 **Última actualización:** 2027-01-01  
-**Estado del bloque:** Plan persistido; revisión de implementación pendiente.  
+**Estado del bloque:** Ajustes principales implementados y pruebas adaptadas; revisión estática final pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de trabajo actualizado:** `9615db0e69c12de72f3ae1160e55523e2df4685f`  
+**HEAD de trabajo actualizado:** `310b6d160d75caf60fd0c61e2288e1206a0b2421`  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -42,7 +42,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 7 | Interacciones de habitaciones | Implementada | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
 | 8 | Temas y paletas | Implementada | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
 | 9 | Registro de partida | Implementada | Acceso desde Configuración; panel superpuesto y cerrable; no pierde estado, posición ni contexto de partida. |
-| 10 | Pruebas y documentación | Pendiente | Pruebas alineadas con la interfaz actual y el Reglamento; plan técnico actualizado; ninguna expectativa normativa alterada para hacer pasar tests. |
+| 10 | Pruebas y documentación | En curso | Pruebas adaptadas a controles visuales, selección provisional y ventanas contextuales; queda pendiente la única ronda general y revisión de sus regresiones. |
 
 ## Secuencia de ejecución
 
@@ -80,8 +80,12 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 2027-01-01 | Accesibilidad de resolución de trampas | Implementada, pendiente de verificación | `prototype/fateweaver.html` · commit `0607210a` | El panel identifica explícitamente el diálogo modal, su título y descripción; mantiene el foco dentro del diálogo, impide cerrarlo con Escape durante una resolución obligatoria y enfoca la primera acción al abrir. No se han ejecutado pruebas. |
 | 2027-01-01 | Superficies de paneles por tema | Implementada, pendiente de verificación | `prototype/fateweaver.html` · commit `9615db0e` | Los paneles genéricos y su borde interior utilizan las variables de superficie y acento del tema activo en lugar de conservar el degradado azul fijo. No se han ejecutado pruebas. |
 
+| 2027-01-01 | Selectores visuales y flujo de movimiento | Pruebas adaptadas, pendientes de ejecución | `tests/stage3-dungeon-generation.spec.js`, `tests/stage4-interactions.spec.js`, `tests/stage4-traps.spec.js`, `tests/stage5-enemies.spec.js`, `tests/stage7-interface-review.spec.js` | Se reemplazaron selectores de dados nativos obsoletos por selección de botones visuales. Las pruebas de habitación oculta ahora pasan por el diálogo Moverse/Previsión y mantienen la comprobación de confirmación/cancelación. |
+| 2027-01-01 | Interacciones, objetivos y combate | Pruebas adaptadas, pendientes de ejecución | `tests/stage5-combat.spec.js`, `tests/stage6-fragments.spec.js`, `tests/stage6-objectives.spec.js`, `tests/stage6-track.spec.js` | Se alinearon las pruebas con grupos de dados visuales y diálogos de selección. Se corrigió la distinción entre el diálogo de reliquia y el selector genérico de objetivos. |
+| 2027-01-01 | Temas y registro | Pruebas adaptadas, pendientes de ejecución | `prototype/fateweaver.html`, `tests/stage3-dungeon-generation.spec.js`, `tests/smoke.spec.js` | Los paneles de habitación, orientación, enemigos y ayudas usan variables de tema; el registro se abre desde Configuración. La prueba de temas comprueba la superficie del panel. |
+
 ## Punto de reanudación
 
-**Siguiente paso:** continuar la revisión estática de navegación, estados de dados, selectores, movimiento/Previsión, interacciones, temas y registro; adaptar las pruebas existentes a los controles visuales y ventanas contextuales sin reducir sus verificaciones mecánicas. Las dos correcciones recientes siguen pendientes de verificación. La ronda general permanece aplazada hasta completar todos los ajustes.
+**Siguiente paso:** cerrar la revisión estática de los cambios y de las pruebas adaptadas, confirmar que no quedan selectores antiguos ni expectativas que contradigan el flujo aprobado y, solo entonces, ejecutar una única ronda general de integración. No se ha realizado todavía esa ronda.
 
 **Importante:** el guardado de este plan no implica que los ajustes de interfaz estén implementados ni validados. Mantener este archivo actualizado después de cada avance real para poder recuperar el trabajo incluso si se pierde el contexto de conversación.
