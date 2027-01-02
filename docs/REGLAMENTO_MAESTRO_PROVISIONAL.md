@@ -622,7 +622,7 @@ La estructura lógica de la ficha debe contemplar:
 **Accesorios**
 - El personaje tiene un único espacio de accesorio por defecto, por lo que solo puede llevar un accesorio equipado a la vez.
 - La excepción es el conjunto Mago: al tener equipadas al menos dos piezas de ese conjunto, concede **un espacio de accesorio adicional**. Con esa bonificación activa, el personaje puede llevar dos accesorios.
-- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional y debe resolver el exceso de accesorios, conservando solo uno equipado.
+- Si deja de cumplir el requisito de dos piezas Mago, pierde el espacio adicional. Si tiene dos accesorios equipados, el jugador debe escoger cuál de los dos descarta; el otro permanece equipado en el único espacio disponible. La elección se confirma antes de aplicar el cambio de equipo.
 
 La validación de compatibilidad debe realizarse en la ficha/personaje al equipar o desequipar. No debe depender de que una pantalla o modal recuerde aplicar una restricción.
 
