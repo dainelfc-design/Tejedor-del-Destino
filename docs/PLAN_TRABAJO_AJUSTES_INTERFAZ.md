@@ -35,8 +35,8 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 |---|---|---|---|
 | 1 | Barra permanente de estado del jugador | Implementada | Visible durante desplazamiento y en todas las pestañas; muestra el estado esencial y se actualiza inmediatamente; no tapa controles ni contenido; comprobada en móvil y escritorio. |
 | 2 | Presentación y resolución de trampas | Implementada | Antes de resolver se identifica la trampa, prueba, dados legales y consecuencias; se evita resolver durante el renderizado antes de informar al jugador; se conservan las reglas del Reglamento. |
-| 3 | Separación de controles flotantes | Pendiente | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
-| 4 | Estados visuales de dados | Pendiente | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
+| 3 | Separación de controles flotantes | Implementada | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
+| 4 | Estados visuales de dados | Implementada | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
 | 5 | Selectores visuales | Pendiente | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
 | 6 | Movimiento y Previsión | Pendiente | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
 | 7 | Interacciones de habitaciones | Pendiente | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
@@ -58,6 +58,9 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 10. Hacer commit atómico solo con CI inactiva y rama confirmada, usando el HEAD esperado y actualización no forzada. No fusionar la PR ni tocar `main` sin autorización.
 
 ## Registro de avances
+
+| 2027-01-01 | Separación de controles flotantes | Pendiente → Implementada | `prototype/fateweaver.html` | La navegación interna de mazmorra pasa al lateral inferior izquierdo; la navegación global permanece en el inferior derecho. En móvil se conservan lados opuestos y la forma rectangular/circular. Pendiente de revisión responsive. |
+| 2027-01-01 | Estados visuales de dados | Pendiente → Implementada | `prototype/fateweaver.html` | Los dados inactivos se oscurecen conservando su tono y muestran ✕; agotados/perdidos se oscurecen sin cruz. Los dados sin asignar durante preparación quedan como pendientes, no se confunden con inactivos confirmados. Se refresca la barra desde los renderers de dados/personaje y tras daño. Pendiente de verificación general. |
 
 | 2027-01-01 | Barra permanente de estado del jugador | Pendiente → Implementada | `prototype/fateweaver.html` | La barra se trasladó fuera de `#view-dungeon` al contenedor común, antes de las vistas; permanece oculta antes de iniciar partida y se muestra/actualiza al iniciar y al cambiar de pestaña. Usa el mismo renderer y datos derivados existentes. Falta validar comportamiento visual/responsive en la ronda general. |
 
