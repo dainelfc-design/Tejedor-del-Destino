@@ -126,7 +126,7 @@ test("room context closes with Escape and restores focus to the opening room", a
   expect(focusedPosition).toBe(position);
 });
 
-test("a connected revealed room can be consulted without confirming movement", async ({ page }) => {
+test("pending movement blocks remote room consultation until cancelled", async ({ page }) => {
   await startGame(page);
   const targetPosition = await page.evaluate(() => {
     const dev = window.FateweaverDev;
@@ -143,13 +143,19 @@ test("a connected revealed room can be consulted without confirming movement", a
   await expect(target).toHaveClass(/selected-room/);
   const selectedOutline = await target.evaluate(element => getComputedStyle(element).outlineStyle);
   expect(selectedOutline).toBe("solid");
+
   await target.click();
+  await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
+  await expect(page.locator("#dungeon-status")).toContainText("Ya fijaste un destino");
+
+  await page.locator("#dungeon-cancel-movement").click();
+  await expect(page.locator("#dungeon-start-movement")).not.toContainText("Confirmar movimiento");
+  await page.locator("#dungeon-grid .current-room").click();
   await expect(page.locator("#dungeon-room-context")).toBeVisible();
-  await expect(page.locator("#dungeon-room-details")).toContainText("Habitación seleccionada · Consulta");
-  await expect(page.locator("#dungeon-room-context button")).toHaveCount(1);
+  await expect(page.locator("#dungeon-room-details")).toContainText("Habitación actual");
+  await expect(page.locator("#dungeon-room-context .dungeon-context-close")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(page.locator("#dungeon-room-context")).toHaveCount(0);
-  await expect(page.locator("#dungeon-start-movement")).toContainText("Confirmar movimiento");
 });
 
 test("room surfaces keep centered radial gradients without texture layers or inset shading", async ({ page }) => {
