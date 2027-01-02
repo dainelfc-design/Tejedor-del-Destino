@@ -196,19 +196,19 @@ test("the generator rejects an invalid random provider result", async ({ page })
 });
 
 
-test("room orientation supports only zero and one-hundred-eighty degree rotations", async ({ page }) => {
+test("room catalog openings support automatic rotations in ninety-degree increments", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
     const dungeon = window.FateweaverDev.Dungeon.create();
     const room = window.FateweaverDungeon.rooms.find(item => item.openings.length === 2);
-    return {
-      original: dungeon.openingsAt(room, 0).slice().sort(),
-      rotated: dungeon.openingsAt(room, 180).slice().sort(),
-      invalid: (() => { try { dungeon.openingsAt(room, 90); return false; } catch { return true; } })()
-    };
+    const rotations = [0,90,180,270].map(rotation => dungeon.openingsAt(room,rotation).slice().sort());
+    let invalidRejected=false;try{dungeon.openingsAt(room,45)}catch{invalidRejected=true}
+    return {rotations,invalidRejected,counts:rotations.map(openings=>openings.length)};
   });
-  expect(result.invalid).toBe(true);
-  expect(result.rotated).not.toEqual(result.original);
+  expect(result.invalidRejected).toBe(true);
+  expect(result.rotations).toHaveLength(4);
+  expect(new Set(result.rotations.map(openings=>openings.join("+"))).size).toBe(4);
+  expect(result.counts).toEqual([2,2,2,2]);
 });
 
 test("the starting judge room is the only revealed room and has no accidental connections", async ({ page }) => {
@@ -232,7 +232,8 @@ test("a hidden room can be revealed only through a reciprocal connection", async
     const dungeon = window.FateweaverDev.Dungeon.create();
     const source = dungeon.getCell(dungeon.start.x, dungeon.start.y);
     const target = dungeon.cells.find(cell => !cell.revealed &&
-      Math.abs(cell.x-source.x) + Math.abs(cell.y-source.y) === 1);
+      Math.abs(cell.x-source.x) + Math.abs(cell.y-source.y) === 1 &&
+      dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
     const valid = dungeon.validOrientations(target.x,target.y,source.x,source.y);
     const chosen = valid[0];
     const revealed = dungeon.reveal(target.x,target.y,source.x,source.y,chosen);
@@ -250,33 +251,17 @@ test("a hidden room can be revealed only through a reciprocal connection", async
   expect(result.publicHasIdentity).toBe(true);
 });
 
-test("an invalid orientation cannot reveal a room or change its hidden state", async ({ page }) => {
+test("a player cannot override the orientation assigned during generation", async ({ page }) => {
   await page.goto(gameFile);
   const result = await page.evaluate(() => {
-    let found = null;
-    for (let seed=1;seed<=100 && !found;seed++) {
-      let state=seed;
-      window.FateweaverDev.Random.setProvider(() => {
-        state=(state*48271)%2147483647;
-        return state/2147483647;
-      });
-      const dungeon=window.FateweaverDev.Dungeon.create();
-      const source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
-      for (const target of dungeon.cells.filter(cell=>!cell.revealed &&
-        Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1)) {
-        const valid=dungeon.validOrientations(target.x,target.y,source.x,source.y);
-        const invalid=[0,180].find(rotation=>!valid.includes(rotation));
-        if (invalid!==undefined) { found={dungeon,target,source,invalid}; break; }
-      }
-    }
-    window.FateweaverDev.Random.useDefault();
-    if (!found) return {found:false};
-    let rejected=false;
-    try { found.dungeon.reveal(found.target.x,found.target.y,found.source.x,found.source.y,found.invalid); }
-    catch { rejected=true; }
-    return {found:true,rejected,revealed:found.target.revealed};
+    const dungeon=window.FateweaverDev.Dungeon.create(),source=dungeon.getCell(dungeon.start.x,dungeon.start.y);
+    const target=dungeon.cells.find(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1&&dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
+    const assigned=target.rotation,invalid=[0,90,180,270].find(rotation=>rotation!==assigned);
+    let rejected=false;try{dungeon.reveal(target.x,target.y,source.x,source.y,invalid)}catch{rejected=true}
+    return {assigned,invalid,rejected,revealed:target.revealed};
   });
-  expect(result.found).toBe(true);
+  expect([0,90,180,270]).toContain(result.assigned);
+  expect(result.invalid).not.toBe(result.assigned);
   expect(result.rejected).toBe(true);
   expect(result.revealed).toBe(false);
 });
@@ -400,99 +385,40 @@ test("final character confirmation generates the hidden dungeon before entering 
 });
 
 
-test("line of sight requires a straight chain of revealed reciprocal connections and respects range", async ({ page }) => {
+test("line of sight requires a straight chain of generated reciprocal connections and respects range", async ({ page }) => {
   await page.goto(gameFile);
-  const result = await page.evaluate(() => {
-    const directions=[[1,0,"E","W"],[-1,0,"W","E"],[0,1,"S","N"],[0,-1,"N","S"]];
+  const result=await page.evaluate(()=>{
+    const directions=[[1,0],[-1,0],[0,1],[0,-1]],key=(a,b)=>[a,b].sort((x,y)=>x-y).join(":");
     let found=null;
-    for(let seed=1;seed<=100&&!found;seed++){
-      let state=seed;
-      window.FateweaverDev.Random.setProvider(()=>{
-        state=(state*48271)%2147483647;
-        return state/2147483647;
-      });
-      const dungeon=window.FateweaverDev.Dungeon.create();
-      const start=dungeon.getCell(dungeon.start.x,dungeon.start.y);
-      for(const [dx,dy,side,opposite] of directions){
-        const first=dungeon.getCell(start.x+dx,start.y+dy);
-        const second=dungeon.getCell(start.x+2*dx,start.y+2*dy);
-        if(!first||!second)continue;
-        for(const firstRotation of dungeon.validOrientations(first.x,first.y,start.x,start.y)){
-          if(!dungeon.openingsAt(first.card,firstRotation).includes(side))continue;
-          const secondCanConnect=[0,180].some(rotation=>
-            dungeon.openingsAt(second.card,rotation).includes(opposite));
-          if(secondCanConnect){found={dungeon,start,first,second,firstRotation};break;}
-        }
-        if(found)break;
-      }
+    for(let seed=1;seed<=300&&!found;seed++){
+      let state=seed;window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+      const dungeon=window.FateweaverDev.Dungeon.create(),start=dungeon.getCell(dungeon.start.x,dungeon.start.y),edges=new Set(dungeon.getGeneratedConnections().map(([a,b])=>key(a,b)));
+      for(const [dx,dy] of directions){const first=dungeon.getCell(start.x+dx,start.y+dy),second=dungeon.getCell(start.x+2*dx,start.y+2*dy);if(first&&second&&edges.has(key(start.position,first.position))&&edges.has(key(first.position,second.position))){found={dungeon,start,first,second};break}}
     }
-    window.FateweaverDev.Random.useDefault();
-    if(!found)throw new Error("No se encontró una secuencia recta de conexiones válida.");
-    const {dungeon,start,first,second,firstRotation}=found;
-    dungeon.reveal(first.x,first.y,start.x,start.y,firstRotation);
-    const secondRotation=dungeon.validOrientations(second.x,second.y,first.x,first.y)[0];
-    dungeon.reveal(second.x,second.y,first.x,first.y,secondRotation);
-    return {
-      path:dungeon.lineOfSightPath(start.position,second.position),
-      inRange:dungeon.hasLineOfSight(start.position,second.position,2),
-      outOfRange:dungeon.hasLineOfSight(start.position,second.position,1),
-      direct:dungeon.hasDirectPath(start.position,second.position,2)
-    };
+    window.FateweaverDev.Random.useDefault();if(!found)throw new Error("No se encontró una cadena recta de conexiones generadas.");
+    const {dungeon,start,first,second}=found;dungeon.reveal(first.x,first.y,start.x,start.y);dungeon.reveal(second.x,second.y,first.x,first.y);
+    return {path:dungeon.lineOfSightPath(start.position,second.position),inRange:dungeon.hasLineOfSight(start.position,second.position,2),outOfRange:dungeon.hasLineOfSight(start.position,second.position,1),direct:dungeon.hasDirectPath(start.position,second.position,2)};
   });
-  expect(result.path).toHaveLength(3);
-  expect(result.inRange).toBe(true);
-  expect(result.outOfRange).toBe(false);
-  expect(result.direct).toBe(true);
+  expect(result.path).toHaveLength(3);expect(result.inRange).toBe(true);expect(result.outOfRange).toBe(false);expect(result.direct).toBe(true);
 });
 
 test("direct paths may bend around corners while line of sight may not", async ({ page }) => {
   await page.goto(gameFile);
-  const result = await page.evaluate(() => {
-    const directions=[[1,0,"E","W"],[-1,0,"W","E"],[0,1,"S","N"],[0,-1,"N","S"]];
-    let found=null;
-    for(let seed=1;seed<=100&&!found;seed++){
-      let state=seed;
-      window.FateweaverDev.Random.setProvider(()=>{
-        state=(state*48271)%2147483647;
-        return state/2147483647;
-      });
-      const dungeon=window.FateweaverDev.Dungeon.create();
-      const start=dungeon.getCell(dungeon.start.x,dungeon.start.y);
-      for(const [dx,dy,firstSide] of directions){
-        const first=dungeon.getCell(start.x+dx,start.y+dy);
-        if(!first)continue;
-        for(const [px,py,secondSide,opposite] of directions){
-          if(dx===px&&dy===py || dx===-px&&dy===-py)continue;
-          const second=dungeon.getCell(first.x+px,first.y+py);
-          if(!second)continue;
-          for(const firstRotation of dungeon.validOrientations(first.x,first.y,start.x,start.y)){
-            if(!dungeon.openingsAt(first.card,firstRotation).includes(secondSide))continue;
-            const secondCanConnect=[0,180].some(rotation=>
-              dungeon.openingsAt(second.card,rotation).includes(opposite));
-            if(secondCanConnect){found={dungeon,start,first,second,firstRotation};break;}
-          }
-          if(found)break;
-        }
+  const result=await page.evaluate(()=>{
+    const directions=[[1,0],[-1,0],[0,1],[0,-1]],key=(a,b)=>[a,b].sort((x,y)=>x-y).join(":");let found=null;
+    for(let seed=1;seed<=300&&!found;seed++){
+      let state=seed;window.FateweaverDev.Random.setProvider(()=>{state=(state*48271)%2147483647;return state/2147483647});
+      const dungeon=window.FateweaverDev.Dungeon.create(),start=dungeon.getCell(dungeon.start.x,dungeon.start.y),edges=new Set(dungeon.getGeneratedConnections().map(([a,b])=>key(a,b)));
+      for(const [dx,dy] of directions){const first=dungeon.getCell(start.x+dx,start.y+dy);if(!first||!edges.has(key(start.position,first.position)))continue;
+        for(const [px,py] of directions){if(dx===px&&dy===py||dx===-px&&dy===-py)continue;const second=dungeon.getCell(first.x+px,first.y+py);if(second&&edges.has(key(first.position,second.position))){found={dungeon,start,first,second};break}}
         if(found)break;
       }
     }
-    window.FateweaverDev.Random.useDefault();
-    if(!found)throw new Error("No se encontró una ruta en L con conexiones recíprocas válidas.");
-    const {dungeon,start,first,second,firstRotation}=found;
-    dungeon.reveal(first.x,first.y,start.x,start.y,firstRotation);
-    const secondRotation=dungeon.validOrientations(second.x,second.y,first.x,first.y)[0];
-    dungeon.reveal(second.x,second.y,first.x,first.y,secondRotation);
-    return {
-      directPath:dungeon.directPath(start.position,second.position,2),
-      direct:dungeon.hasDirectPath(start.position,second.position,2),
-      lineOfSight:dungeon.hasLineOfSight(start.position,second.position,2),
-      tooShort:dungeon.hasDirectPath(start.position,second.position,1)
-    };
+    window.FateweaverDev.Random.useDefault();if(!found)throw new Error("No se encontró una ruta en L de conexiones generadas.");
+    const {dungeon,start,first,second}=found;dungeon.reveal(first.x,first.y,start.x,start.y);dungeon.reveal(second.x,second.y,first.x,first.y);
+    return {directPath:dungeon.directPath(start.position,second.position,2),direct:dungeon.hasDirectPath(start.position,second.position,2),lineOfSight:dungeon.hasLineOfSight(start.position,second.position,2),tooShort:dungeon.hasDirectPath(start.position,second.position,1)};
   });
-  expect(result.directPath).toHaveLength(3);
-  expect(result.direct).toBe(true);
-  expect(result.lineOfSight).toBe(false);
-  expect(result.tooShort).toBe(false);
+  expect(result.directPath).toHaveLength(3);expect(result.direct).toBe(true);expect(result.lineOfSight).toBe(false);expect(result.tooShort).toBe(false);
 });
 
 test("dungeon screen renders a 4x4 map without exposing hidden room identities", async ({ page }) => {
@@ -524,7 +450,7 @@ test("dungeon screen renders a 4x4 map without exposing hidden room identities",
   await expect(page.locator("#dungeon-room-details")).toContainText("Sala del Juez");
 });
 
-test("movement spends a die, asks for a valid room orientation and enters only after confirmation", async ({ page }) => {
+test("movement reveals the pre-oriented room and enters after one confirmation", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator('#race-list .race[data-race-id="human"]').click();
@@ -546,15 +472,8 @@ test("movement spends a die, asks for a valid room orientation and enters only a
   await expect(page.locator("#dungeon-movement-note")).toContainText("Destino seleccionado");
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
-  await expect(page.locator("#dungeon-grid button:not(:disabled)")).toHaveCount(0);
-  await expect(page.locator("#dungeon-start-movement")).toBeDisabled();
-  const options=page.locator("#dungeon-map-orientation .dungeon-orientation-choice");
-  const validOrientations=await page.evaluate(()=>window.FateweaverDev.getPendingDungeonReveal().rotations.length);
-  await expect(options).toHaveCount(validOrientations);
-  await options.first().click();
-  await expect(page.getByRole("button", { name: "Confirmar orientación y entrar" })).toBeEnabled();
-  await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", /.+/);
   const result=await page.evaluate(() => {
     const dungeon=window.FateweaverDev.getDungeon(),turn=window.FateweaverDev.getTurn();
     const map=dungeon.getPublicMap(),position=dungeon.getMovementState().position;
@@ -601,8 +520,8 @@ test("dungeon corridors render only reciprocal revealed connections and highligh
     const target=dungeon.cells.find(cell=>!cell.revealed&&Math.abs(cell.x-source.x)+Math.abs(cell.y-source.y)===1&&dungeon.validOrientations(cell.x,cell.y,source.x,source.y).length>0);
     if(!target)throw new Error("No se encontró una habitación adyacente conectable.");
     const rotations=dungeon.validOrientations(target.x,target.y,source.x,source.y);
-    if(!rotations.length)throw new Error("No hay orientación válida para la habitación adyacente.");
-    dungeon.reveal(target.x,target.y,source.x,source.y,rotations[0]);
+    if(!rotations.length)throw new Error("No existe conexión preasignada con la habitación adyacente.");
+    dungeon.reveal(target.x,target.y,source.x,source.y);
     window.FateweaverDev.show("dungeon");
     const connections=dungeon.getConnections().map(pair=>pair.slice().sort((a,b)=>a-b).join(":"));
     const rendered=[...document.querySelectorAll("#dungeon-grid .dungeon-corridor")];
@@ -885,8 +804,7 @@ test("the player token animates from its old room only after a confirmed move", 
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
-  await page.getByRole("button",{name:"Confirmar orientación y entrar"}).click();
+  await page.getByRole("button",{name:/Confirmar movimiento/}).click();
   const animation=await page.evaluate(()=>window.__playerAnimations);
   expect(animation).toHaveLength(1);
   expect(animation[0].className).toContain("dungeon-player-token");
@@ -896,7 +814,7 @@ test("the player token animates from its old room only after a confirmed move", 
   await expect(page.locator("#dungeon-grid .current-room .dungeon-player-token")).toBeVisible();
 });
 
-test("cancelling provisional placement and Mi ubicación restore the hidden room back", async ({ page }) => {
+test("cancelling a provisional destination leaves the hidden room and movement unchanged", async ({ page }) => {
   await page.goto(gameFile);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator('#race-list .race[data-race-id="human"]').click();
@@ -905,41 +823,21 @@ test("cancelling provisional placement and Mi ubicación restore the hidden room
   await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Confirmar selección" }).click();
   await page.getByRole("button", { name: "Comenzar" }).click();
-  await page.evaluate(() => {
-    const dev = window.FateweaverDev, turn = dev.getTurn();
-    turn.phase = "actions";
-    turn.dice[0].status = "available";
-    turn.dice[0].value = 5;
-    dev.show("dungeon");
-    dev.renderDungeonView();
-  });
-  const currentPosition = await page.evaluate(() => window.FateweaverDev.getDungeon().getMovementState().position.position);
+  await page.evaluate(() => {const dev=window.FateweaverDev,turn=dev.getTurn();turn.phase="actions";turn.dice[0].status="available";turn.dice[0].value=5;dev.show("dungeon");dev.renderDungeonView()});
+  const before=await page.evaluate(()=>({position:window.FateweaverDev.getDungeon().getMovementState().position.position,hidden:window.FateweaverDev.getDungeon().getPublicMap().filter(c=>!c.revealed).length}));
   await page.locator("#dungeon-grid .discoverable").first().click();
-  await page.getByRole("button", { name: "Moverse", exact: true }).click();
-  await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
-  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
-  await page.getByRole("button", { name: "Cancelar", exact: true }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
-  await expect(page.locator("#dungeon-start-movement")).not.toContainText("Confirmar movimiento");
-  await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", String(currentPosition));
-
+  await page.getByRole("button",{name:"Moverse",exact:true}).click();
+  await page.locator("#dungeon-cancel-movement").click();
+  const cancelled=await page.evaluate(()=>({position:window.FateweaverDev.getDungeon().getMovementState().position.position,hidden:window.FateweaverDev.getDungeon().getPublicMap().filter(c=>!c.revealed).length,pending:window.FateweaverDev.getPendingDungeonReveal()}));
+  expect(cancelled).toEqual({...before,pending:null});
   await page.locator("#dungeon-grid .discoverable").first().click();
-  await page.getByRole("button", { name: "Moverse", exact: true }).click();
+  await page.getByRole("button",{name:"Moverse",exact:true}).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
-  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
-  await page.getByRole("button", { name: "Mi ubicación" }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
-  await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position", String(currentPosition));
-  const finalState = await page.evaluate(() => ({
-    pendingReveal: window.FateweaverDev.getPendingDungeonReveal(),
-    hiddenRoomCount: document.querySelectorAll("#dungeon-grid .hidden-room").length,
-    currentPosition: window.FateweaverDev.getDungeon().getMovementState().position.position
-  }));
-  expect(finalState.pendingReveal).toBeNull();
-  expect(finalState.hiddenRoomCount).toBeGreaterThan(0);
-  expect(finalState.currentPosition).toBe(currentPosition);
+  await page.getByRole("button",{name:/Confirmar movimiento/}).click();
+  const entered=await page.evaluate(()=>({position:window.FateweaverDev.getDungeon().getMovementState().position.position,hidden:window.FateweaverDev.getDungeon().getPublicMap().filter(c=>!c.revealed).length}));
+  expect(entered.hidden).toBe(before.hidden-1);expect(entered.position).not.toBe(before.position);
+  await page.getByRole("button",{name:"Mi ubicación"}).click();
+  await expect(page.locator("#dungeon-grid .current-room")).toHaveAttribute("data-position",String(entered.position));
 });
 
 test("player movement skips token animation when reduced motion is requested", async ({ page }) => {
