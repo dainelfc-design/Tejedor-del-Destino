@@ -239,7 +239,7 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
     });
     dev.pickUpRelic();
   });
-  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.locator("#fateweaver-relic-dialog .die-choice-grid button").first().click();
   await page.getByRole("button", { name: "Recoger reliquia" }).click();
   await expect(page.getByRole("heading", { name: "Reliquia encontrada" })).toBeVisible();
   await expect(page.getByText("Has encontrado la reliquia! corre de vuelta a la cámara del juez y fortalece el sello antes de que se acabe el tiempo!")).toBeVisible();
@@ -258,7 +258,7 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   await page.locator("#fateweaver-info-notification button").click();
 
   await page.evaluate(() => window.FateweaverDev.deliverRelic());
-  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.locator("#fateweaver-relic-dialog .die-choice-grid button").first().click();
   await page.getByRole("button", { name: "Entregar reliquia" }).click();
   await expect(page.getByRole("heading", { name: "Sello fortalecido" })).toBeVisible();
   await expect(page.getByText("Lo has logrado! Has conseguido fortalecer el sello!, ahora recoge tu recompensa")).toBeVisible();
@@ -402,7 +402,7 @@ test("the objective room offers the relic pickup interaction when objective one 
   await expect(page.getByRole("button", { name: "Recuperar la reliquia" })).toBeVisible();
   await page.getByRole("button", { name: "Recuperar la reliquia" }).click();
   await expect(page.getByRole("heading", { name: "Recuperar la reliquia" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Dado de valor 4 o superior" })).toBeVisible();
+  await expect(page.locator("#fateweaver-relic-dialog .die-choice-grid button")).toHaveCount(1);
 });
 
 
