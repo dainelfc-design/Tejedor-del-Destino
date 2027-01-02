@@ -212,7 +212,7 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
     return target.position;
   });
   const hpBefore = await page.evaluate(() => window.FateweaverDev.getTurn().character.hp);
-  await page.locator("#dungeon-movement-die").selectOption({ index: 1 });
+  await page.locator("#dungeon-movement-die-options .die-choice-button").nth(1).click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
