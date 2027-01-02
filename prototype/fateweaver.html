@@ -699,9 +699,11 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
       function getCell(x,y) {
         return cells.find(cell=>cell.x===x && cell.y===y) || null;
       }
+      const ORIENTATIONS=Object.freeze([0,90,180,270]);
       function openingsAt(card, rotation=0) {
-        if (rotation!==0 && rotation!==180) throw new RangeError("La orientación solo puede ser 0 o 180 grados.");
-        return rotation===0 ? card.openings.slice() : card.openings.map(side=>OPPOSITE[side]);
+        if (!ORIENTATIONS.includes(rotation)) throw new RangeError("La orientación debe ser 0°, 90°, 180° o 270°.");
+        const turns=rotation/90;
+        return card.openings.map(side=>DIRECTIONS[(DIRECTIONS.indexOf(side)+turns)%4]);
       }
       function sideBetween(a,b) {
         const dx=b.x-a.x, dy=b.y-a.y;
@@ -711,13 +713,45 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
         if (dx===-1 && dy===0) return "W";
         return null;
       }
-      function isConnected(a,b) {
-        if (!a || !b || !a.revealed || !b.revealed) return false;
+      function hasPhysicalConnection(a,b) {
+        if (!a || !b) return false;
         const side=sideBetween(a,b);
         if (!side) return false;
         const aOpenings=openingsAt(a.card,a.rotation||0);
         const bOpenings=openingsAt(b.card,b.rotation||0);
         return aOpenings.includes(side) && bOpenings.includes(OPPOSITE[side]);
+      }
+      function isFullyConnected() {
+        const visited=new Set([start.position]),queue=[start];
+        while(queue.length){
+          const current=queue.shift();
+          for(const next of cells){
+            if(!visited.has(next.position)&&hasPhysicalConnection(current,next)){
+              visited.add(next.position);queue.push(next);
+            }
+          }
+        }
+        return visited.size===cells.length;
+      }
+      function orientCompleteMap() {
+        // La semilla depende del orden ya generado; las orientaciones no alteran el azar de las pilas.
+        let seed=2166136261;
+        for(const card of drawOrder){
+          for(const char of card.id) seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
+        }
+        for(let attempt=0;attempt<10000;attempt++){
+          let state=(seed^Math.imul(attempt+1,0x9e3779b1))>>>0;
+          for(const cell of cells){
+            state=(Math.imul(state,1664525)+1013904223)>>>0;
+            cell.rotation=cell===start?0:ORIENTATIONS[state>>>30];
+          }
+          if(isFullyConnected())return;
+        }
+        throw new Error("No se pudo orientar la mazmorra sin alterar las entradas originales. La generación se ha detenido.");
+      }
+      orientCompleteMap();
+      function isConnected(a,b) {
+        return Boolean(a&&b&&a.revealed&&b.revealed&&hasPhysicalConnection(a,b));
       }
       function adjacentRevealed(x,y) {
         return cells.filter(cell=>cell.revealed && sideBetween(cell,{x,y})!==null);
@@ -725,36 +759,31 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
       function validOrientations(x,y,fromX,fromY) {
         const target=getCell(x,y), source=getCell(fromX,fromY);
         if (!target || target.revealed || !source || !source.revealed || !sideBetween(source,target)) return [];
-        return [0,180].filter(rotation=>{
-          const side=sideBetween(source,target);
-          return openingsAt(source.card,source.rotation||0).includes(side) &&
-            openingsAt(target.card,rotation).includes(OPPOSITE[side]);
-        });
+        return hasPhysicalConnection(source,target)?[target.rotation||0]:[];
       }
-      function reveal(x,y,fromX,fromY,rotation=0) {
+      function reveal(x,y,fromX,fromY,rotation) {
         const target=getCell(x,y), source=getCell(fromX,fromY);
         if (!target) throw new RangeError("La casilla de destino no existe.");
         if (target.revealed) throw new Error("La habitación ya está revelada.");
         if (!source || !source.revealed) throw new Error("La habitación de origen debe estar revelada.");
-        if (rotation!==0 && rotation!==180) throw new RangeError("La orientación solo puede ser 0 o 180 grados.");
-        const valid=validOrientations(x,y,fromX,fromY);
-        if (!valid.includes(rotation)) throw new Error("No existe una conexión válida con la habitación de origen en esa orientación.");
-        target.rotation=rotation;
+        if (rotation!==undefined&&rotation!==target.rotation) throw new Error("La orientación de esta habitación quedó fijada durante la generación.");
+        if (!validOrientations(x,y,fromX,fromY).length) throw new Error("La habitación no tiene una conexión física con la habitación de origen.");
         target.revealed=true;
+        const orientation=target.rotation||0;
         return {position:target.position,x:target.x,y:target.y,revealed:true,
           card:{id:target.card.id,name:target.card.name,kind:target.card.kind,
-            rotation,openings:openingsAt(target.card,rotation)}};
+            rotation:orientation,openings:openingsAt(target.card,orientation)}};
       }
-      function revealRemote(position,rotation=0) {
+      function revealRemote(position,rotation) {
         const target=cells.find(cell=>cell.position===position);
         if (!target) throw new RangeError("La casilla de destino no existe.");
         if (target.revealed) throw new Error("La habitación ya está revelada.");
-        if (rotation!==0 && rotation!==180) throw new RangeError("La orientación solo puede ser 0 o 180 grados.");
-        target.rotation=rotation;
+        if (rotation!==undefined&&rotation!==target.rotation) throw new Error("La orientación de esta habitación quedó fijada durante la generación.");
         target.revealed=true;
+        const orientation=target.rotation||0;
         return {position:target.position,x:target.x,y:target.y,revealed:true,
           card:{id:target.card.id,name:target.card.name,kind:target.card.kind,
-            rotation,openings:openingsAt(target.card,rotation)}};
+            rotation:orientation,openings:openingsAt(target.card,orientation)}};
       }
       let playerPosition={x:start.x,y:start.y,position:start.position};
       let movementPoints=0;
@@ -879,6 +908,14 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
         validOrientations,
         reveal,
         revealRemote,
+        getGeneratedConnections() {
+          const connections=[];
+          for(const a of cells)for(const b of cells){
+            if(a.position<b.position&&hasPhysicalConnection(a,b))connections.push([a.position,b.position]);
+          }
+          return connections;
+        },
+        isGeneratedMapConnected:isFullyConnected,
         getConnections() {
           const connections=[];
           for (const a of cells) if (a.revealed) for (const b of cells) {
