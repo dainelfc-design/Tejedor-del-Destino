@@ -3,7 +3,7 @@
 **Última actualización:** 2027-01-01  
 **Estado del bloque:** Ajustes principales implementados y pruebas adaptadas; revisión estática final pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de trabajo actualizado:** `94c5463cfadb71a22680601f8d763f96b709e314`  
+**HEAD de código revisado:** `94c5463cfadb71a22680601f8d763f96b709e314`  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
