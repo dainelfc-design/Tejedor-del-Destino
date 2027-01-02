@@ -3,7 +3,7 @@
 **Última actualización:** 2027-01-01  
 **Estado del bloque:** Ajustes principales implementados y pruebas adaptadas; revisión estática final pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de trabajo actualizado:** `d1f9fb9ba6bb5308d4d07ed815730897c6e6de51`  
+**HEAD de trabajo actualizado:** `59f6b794a77105fcad0736ef10914fe5b83d4558`  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -87,6 +87,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 2027-01-01 | Estados de dados y consulta de habitaciones | Implementación y pruebas adaptadas, pendientes de ejecución | `prototype/fateweaver.html`, `tests/ui-ux-consolidation.spec.js`, `tests/stage7-dungeon-board.spec.js` | La cruz de dado inactivo se representa mediante un elemento visual explícito en la carta del dado, no solo con pseudo-elemento CSS. Las pruebas reflejan que una consulta remota queda bloqueada mientras hay un destino provisional y que las interacciones se abren desde la habitación actual. |
 | 2027-01-01 | Registro y orientación provisional | Pruebas adaptadas, pendientes de ejecución | `tests/stage7-interface-review.spec.js` | El test de copia del registro usa Configuración; la prueba de orientación verifica el marcador neutral «Nueva sala» sin filtrar la identidad oculta. |
 
+| 2027-01-01 | Correcciones finales de pruebas de UX | Pruebas adaptadas, pendientes de ejecución | `tests/stage6-track.spec.js`, `tests/stage7-dungeon-board.spec.js`, `tests/stage7-interface-review.spec.js`, `tests/ui-ux-consolidation.spec.js` | Se alinearon los mensajes de estado vacío, la selección de dados en el tributo del predecesor, la consulta de habitación actual, el acceso al registro y la vista neutral de habitación provisional. El dado inactivo usa una cruz DOM explícita porque el pseudo-elemento no se reflejaba en la prueba de navegador. |
 ## Punto de reanudación
 
 **Siguiente paso:** terminar de reconciliar los casos restantes de la CI anterior con el flujo vigente, revisar sintaxis/estructura y confirmar que no quedan expectativas obsoletas; después ejecutar una única ronda general de integración. No se ha ejecutado todavía ninguna prueba manual de esta ronda.
