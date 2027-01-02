@@ -450,16 +450,37 @@ body[data-theme] #setup-views #view-dungeon .dungeon-room-details{padding:4px 0}
 #dungeon-grid .dungeon-room.current-room{outline:3px solid #7ce0a5;outline-offset:-4px}
 .dungeon-context-card{background:radial-gradient(circle at 50% 20%,#344963 0%,#1d2d42 68%,#111b2b 100%)}
 .dungeon-context-card .dungeon-interaction-panel{background:transparent!important;border:0!important;border-top:1px solid #60758e!important;border-radius:0!important;padding:12px 0 0!important}
-/* Supera la especificidad de los fondos globales de tema sin perder el degradado por tipo. */
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room{background:radial-gradient(circle at 50% 50%,#46546a 0%,#2b374a 62%,#1b2433 100%)!important;border-color:#68788d!important;box-shadow:none!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--judge{background:radial-gradient(circle at 50% 50%,#c18a4b 0%,#81572f 62%,#49301d 100%)!important;border-color:#e6b45e!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--enemy{background:radial-gradient(circle at 50% 50%,#bd6570 0%,#803c49 62%,#49232e 100%)!important;border-color:#df8790!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--trap{background:radial-gradient(circle at 50% 50%,#70a77d 0%,#416e50 62%,#263f31 100%)!important;border-color:#8bc99b!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--trap.is-disabled{background:radial-gradient(circle at 50% 50%,#a7b4a8 0%,#657b69 62%,#3b4b40 100%)!important;border-color:#b8cbbb!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--objective-1,body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--objective-2{background:radial-gradient(circle at 50% 50%,#80b4df 0%,#477ba7 62%,#29445f 100%)!important;border-color:#a4d5ff!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--interaction{background:radial-gradient(circle at 50% 50%,#8794aa 0%,#56647a 62%,#343f52 100%)!important;border-color:#b2bfd1!important}
+/* Degradados de habitación derivados de la paleta activa; sin superficies fijas que anulen los temas. */
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-interaction) 48%,white) 0%,var(--room-interaction) 62%,color-mix(in srgb,var(--room-interaction) 68%,black) 100%)!important;
+ border-color:var(--room-interaction-border)!important;box-shadow:none!important
+}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--judge{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-judge) 48%,white) 0%,var(--room-judge) 62%,color-mix(in srgb,var(--room-judge) 68%,black) 100%)!important;
+ border-color:var(--gold)!important
+}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--enemy{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-enemy) 48%,white) 0%,var(--room-enemy) 62%,color-mix(in srgb,var(--room-enemy) 68%,black) 100%)!important;
+ border-color:var(--room-enemy-border)!important
+}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--trap{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-trap) 48%,white) 0%,var(--room-trap) 62%,color-mix(in srgb,var(--room-trap) 68%,black) 100%)!important;
+ border-color:var(--room-trap-border)!important
+}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--trap.is-disabled{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-trap) 35%,#aeb7ae) 0%,color-mix(in srgb,var(--room-trap) 55%,#657b69) 62%,color-mix(in srgb,var(--room-trap) 65%,#3b4b40) 100%)!important;
+ border-color:var(--room-trap-border)!important
+}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--objective-1,body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--objective-2{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-objective) 48%,white) 0%,var(--room-objective) 62%,color-mix(in srgb,var(--room-objective) 68%,black) 100%)!important;
+ border-color:var(--room-objective-border)!important
+}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--interaction{
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--room-interaction) 48%,white) 0%,var(--room-interaction) 62%,color-mix(in srgb,var(--room-interaction) 68%,black) 100%)!important;
+ border-color:var(--room-interaction-border)!important
+}
 body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.hidden-room{background:radial-gradient(circle at 50% 50%,#777f8b 0%,#555d69 62%,#343b46 100%)!important;border:1px solid #aeb7c4!important;box-shadow:none!important;color:#fff!important}
-body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.hidden-room.discoverable{border:2px solid #d0e5fb!important;box-shadow:0 0 0 2px #8dbbe2!important}
+body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.hidden-room.discoverable{border:2px solid var(--gold2)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold2) 60%,transparent)!important}
 
 @media(max-width:520px){#dungeon-grid.dungeon-grid{width:560px;gap:6px}.dungeon-map-toolbar{align-items:flex-start}.dungeon-map-actions button{min-height:42px}.dungeon-map-viewport{max-height:65vh}}
 
