@@ -359,7 +359,7 @@ test("trap equipment reward equips the top deck card and preserves unique equipm
   await page.getByRole("dialog", { name: "Dardos" }).getByRole("button", { name: "Destreza · 4" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   await expect(page.locator("#dungeon-trap-message")).toContainText("Estoque");
-  await page.getByLabel("Ranura para equipar la recompensa").selectOption("primary");
+  await page.getByRole("group", { name: "Ranura para equipar la pieza" }).getByRole("button", { name: "Mano principal" }).click();
   await page.getByRole("button", { name: "Equipar pieza" }).click();
   const result = await page.evaluate(() => {
     const c = window.FateweaverDev.getTurn().character;
