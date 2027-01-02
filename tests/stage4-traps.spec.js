@@ -191,7 +191,10 @@ test("moving into a newly revealed trap interrupts and resumes the same movement
     return target.position;
   });
   await page.locator('#dungeon-grid .discoverable[data-position="' + targetPosition + '"]').click();
-  await page.locator("#dungeon-movement-die").selectOption({ value: await page.evaluate(() => window.__trapMovementDie) });
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
+  const movementDice = page.locator("#dungeon-movement-die-options .die-choice-button");
+  const movementDieIndex = await page.evaluate(id => window.FateweaverDev.getTurn().dice.filter(die => die.status === "available").findIndex(die => die.id === id), await page.evaluate(() => window.__trapMovementDie));
+  await movementDice.nth(movementDieIndex).click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
   await page.getByRole("button", { name: "Confirmar orientación y entrar" }).click();
