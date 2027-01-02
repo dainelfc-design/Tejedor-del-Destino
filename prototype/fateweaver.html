@@ -2704,7 +2704,7 @@ function renderCombatWindow(message=""){
  windowBox.append(summary);
  if(message){const note=document.createElement("p");note.className="combat-warning";note.textContent=message;windowBox.append(note)}
  const actions=document.createElement("div");actions.className="combat-actions";
-  const fight=document.createElement("button");fight.type="button";fight.textContent="Combatir";fight.disabled=!canAttack;fight.addEventListener("click",()=>openCombatWindow(enemy.id));
+ const fight=document.createElement("button");fight.type="button";fight.textContent="Combatir";fight.disabled=!preview.ok;fight.addEventListener("click",()=>{
   const result=Combat.resolve(enemy.id,state);
   if(!result.ok){renderCombatWindow(result.error.message);return}
   if(result.value.victory){
@@ -3255,7 +3255,7 @@ function renderActiveEnemiesList(){
   const counters=document.createElement("small");const counter=profile?.counterattack||{};counters.textContent="Contraataques: cuerpo a cuerpo +"+(counter.melee??"—")+" · distancia +"+(counter.ranged??"—")+" · mágico +"+(counter.magic??"—");
   info.append(name,stats,counters);card.append(token,info);
   const actions=document.createElement("div");actions.className="dungeon-enemy-card-actions";
-  const fight=document.createElement("button");fight.type="button";fight.textContent="Combatir";fight.disabled=activeTurn?.phase!=="actions"||Boolean(pendingDungeonDestination||pendingDungeonReveal)||!targets.some(target=>target.id===enemy.id);fight.addEventListener("click",()=>openCombatWindow(enemy.id));
+  const fight=document.createElement("button");fight.type="button";fight.textContent="Combatir";fight.disabled=!canAttack;fight.addEventListener("click",()=>openCombatWindow(enemy.id));
   const locate=document.createElement("button");locate.type="button";locate.className="secondary";locate.textContent="Localizar en mazmorra";locate.disabled=Boolean(pendingDungeonDestination||pendingDungeonReveal);locate.addEventListener("click",()=>focusDungeonEnemy(enemy,"list"));
   actions.append(fight,locate);card.append(actions);root.append(card);
  });
