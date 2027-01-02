@@ -4014,7 +4014,7 @@ window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,Enem
  const openButton=document.getElementById("open-credits"),dialog=document.getElementById("credits-dialog"),closeButton=document.getElementById("close-credits"),settingsMenu=document.getElementById("theme-menu"),settingsToggle=document.getElementById("theme-toggle");
  if(!openButton||!dialog||!closeButton)return;
  let returnFocus=null;
- const close=()=>{if(dialog.hidden)return;dialog.hidden=true;dialog.classList.add("hidden");document.body.style.overflow="";returnFocus?.focus()};
+ const close=()=>{if(dialog.hidden)return;dialog.hidden=true;dialog.classList.add("hidden");document.body.style.overflow="";if(settingsMenu){settingsMenu.hidden=false;settingsToggle?.setAttribute("aria-expanded","true")}returnFocus?.focus()};
  const open=()=>{returnFocus=openButton;dialog.hidden=false;dialog.classList.remove("hidden");if(settingsMenu)settingsMenu.hidden=true;settingsToggle?.setAttribute("aria-expanded","false");document.body.style.overflow="hidden";closeButton.focus()};
  openButton.addEventListener("click",open);
  closeButton.addEventListener("click",close);
