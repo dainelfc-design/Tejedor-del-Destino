@@ -589,12 +589,14 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
   <div class="theme-control">
    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Abrir configuración" aria-expanded="false" aria-controls="theme-menu"><span aria-hidden="true">⚙</span><span>Configuración</span><span id="theme-current-label" class="theme-current-label">Azul</span></button>
    <div class="theme-menu" id="theme-menu" hidden>
-    <div class="theme-menu-title">Apariencia</div>
-    <button type="button" class="theme-option" data-theme-choice="blue"><i class="theme-swatch swatch-blue"></i>Azul</button>
-    <button type="button" class="theme-option" data-theme-choice="green"><i class="theme-swatch swatch-green"></i>Verde</button>
-    <button type="button" class="theme-option" data-theme-choice="red"><i class="theme-swatch swatch-red"></i>Rojo</button>
-    <button type="button" class="theme-option" data-theme-choice="gray"><i class="theme-swatch swatch-gray"></i>Gris</button>
-    <button type="button" class="theme-option" data-theme-choice="gold"><i class="theme-swatch swatch-gold"></i>Dorado</button>
+    <div class="theme-menu-title" id="theme-appearance-title">Apariencia</div>
+    <div class="theme-options" role="group" aria-labelledby="theme-appearance-title">
+     <button type="button" class="theme-option" data-theme-choice="blue"><i class="theme-swatch swatch-blue"></i>Azul</button>
+     <button type="button" class="theme-option" data-theme-choice="green"><i class="theme-swatch swatch-green"></i>Verde</button>
+     <button type="button" class="theme-option" data-theme-choice="red"><i class="theme-swatch swatch-red"></i>Rojo</button>
+     <button type="button" class="theme-option" data-theme-choice="gray"><i class="theme-swatch swatch-gray"></i>Gris</button>
+     <button type="button" class="theme-option" data-theme-choice="gold"><i class="theme-swatch swatch-gold"></i>Dorado</button>
+    </div>
     <div class="settings-tools-title">Herramientas de partida</div>
     <details class="log-control" id="event-log-panel"><summary>☷ Registro de partida</summary><div class="log-menu"><div class="log-menu-title">Registro cronológico de acontecimientos</div><button id="copy-event-log" type="button" class="secondary log-copy-button">Copiar registro completo</button><ol id="event-log" aria-live="polite"><li class="log-empty">Todavía no hay interacciones.</li></ol></div></details>
    </div>
