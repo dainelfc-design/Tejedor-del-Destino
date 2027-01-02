@@ -790,6 +790,8 @@ Existen **20 habitaciones normales**. Cada carta conserva como propiedades fijas
 - La orientación puede cambiar la dirección espacial de las entradas originales, pero no su cantidad ni su configuración relativa. La carta completa gira; no se generan pasillos ni conexiones artificiales.
 - La posición de las cartas, el orden de las pilas y la espiral no se modifican para resolver la conectividad.
 - La asignación se valida recorriendo las conexiones reales desde la Sala del Juez. No se presenta una mazmorra si alguna de las 16 habitaciones queda inaccesible.
+- Si una distribución concreta no admite una combinación de orientaciones conectada, se descarta esa generación completa y se vuelve a ejecutar el procedimiento normal de selección, formación de pilas y colocación en espiral. El nuevo intento debe respetar las cantidades y posiciones reglamentarias; nunca se recolocan cartas individualmente ni se alteran sus entradas.
+- El generador intenta conservar la orientación original de tantas habitaciones como sea posible, girando automáticamente solo las necesarias para obtener una red conectada.
 - Las orientaciones quedan fijadas desde la generación y se mantienen durante toda la partida. Las habitaciones ocultas no revelan su identidad, orientación ni entradas en la interfaz.
 - Al descubrir una habitación, se revela con la orientación ya asignada. El jugador no gira ni confirma la orientación; conserva la confirmación normal del movimiento cuando corresponda.
 - Previsión y Previsión Lejana revelan las habitaciones usando la misma orientación preasignada, sin permitir modificarla.
