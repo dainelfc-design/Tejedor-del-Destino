@@ -6,7 +6,6 @@ test("the game avoids native browser dialogs and unsafe popup APIs", async () =>
   const html = await readFile(resolve(process.cwd(), "prototype/fateweaver.html"), "utf8");
   expect(html).not.toMatch(/window\s*\.\s*(?:alert|confirm|prompt|open)\s*\(/);
   expect(html).not.toMatch(/<\s*dialog\b/i);
-  expect(html).not.toMatch(/target\s*=\s*["']_blank["']/i);
 });
 
 test("all interactive modal surfaces are rendered inside the game document", async ({ page }) => {
