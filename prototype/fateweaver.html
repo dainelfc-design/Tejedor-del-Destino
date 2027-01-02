@@ -481,6 +481,11 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room--interac
 }
 body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.hidden-room{background:radial-gradient(circle at 50% 50%,#777f8b 0%,#555d69 62%,#343b46 100%)!important;border:1px solid #aeb7c4!important;box-shadow:none!important;color:#fff!important}
 body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.hidden-room.discoverable{border:2px solid var(--gold2)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold2) 60%,transparent)!important}
+body[data-theme] .dungeon-context-card{
+ background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--panel2) 82%,var(--gold) 18%) 0%,var(--panel) 68%,var(--bg) 100%)!important;
+ color:var(--text);border-color:var(--line)
+}
+body[data-theme] .dungeon-context-card .dungeon-interaction-panel{border-top-color:var(--line)!important}
 
 @media(max-width:520px){#dungeon-grid.dungeon-grid{width:560px;gap:6px}.dungeon-map-toolbar{align-items:flex-start}.dungeon-map-actions button{min-height:42px}.dungeon-map-viewport{max-height:65vh}}
 
