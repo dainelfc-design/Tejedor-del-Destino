@@ -85,29 +85,28 @@ test("dungeon grid cells have equal dimensions and revealed rooms show their ori
   expect(await page.locator("#dungeon-grid .dungeon-player-token").evaluate(node => node.tagName)).toBe("BUTTON");
 });
 
-test("room orientation can be inspected and changed from the map section", async ({ page }) => {
+test("generated room orientation is fixed automatically and hidden until exploration", async ({ page }) => {
   await startGame(page);
+  const hidden=await page.evaluate(()=>{
+    const dungeon=window.FateweaverDev.getDungeon();
+    return {connected:dungeon.isGeneratedMapConnected(),publicHidden:dungeon.getPublicMap().filter(cell=>!cell.revealed).every(cell=>!Object.hasOwn(cell,"card")),rotations:dungeon.cells.map(cell=>cell.rotation||0)};
+  });
+  expect(hidden.connected).toBe(true);
+  expect(hidden.publicHidden).toBe(true);
+  expect(hidden.rotations.every(rotation=>[0,90,180,270].includes(rotation))).toBe(true);
   await page.evaluate(() => {
-    const dev = window.FateweaverDev;
-    const turn = dev.getTurn();
-    turn.phase = "actions";
-    turn.dice.forEach(die => { die.status = "available"; die.value = 4; });
-    dev.show("dungeon");
-    dev.renderDiceTurn();
-    dev.renderDungeonView();
+    const dev=window.FateweaverDev,turn=dev.getTurn();
+    turn.phase="actions";turn.dice.forEach(die=>{die.status="available";die.value=4});
+    dev.show("dungeon");dev.renderDiceTurn();dev.renderDungeonView();
   });
   await page.locator("#dungeon-grid .discoverable").first().click();
-  await page.getByRole("button", { name: "Moverse", exact: true }).click();
+  await page.getByRole("button",{name:"Moverse",exact:true}).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
-  await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
-  await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
-  await expect(page.locator(".dungeon-orientation-tile")).toBeVisible();
-  expect(await page.locator(".dungeon-orientation-choice").count()).toBeGreaterThan(0);
-  await expect(page.locator("#dungeon-map-orientation")).toContainText(/Original|Girar/);
-  await expect(page.locator("#dungeon-grid .dungeon-rotate-control")).toHaveCount(0);
-  await expect(page.locator(".dungeon-orientation-tile")).toContainText("Nueva sala");
-  await expect(page.locator("#dungeon-map-orientation")).not.toContainText(/Cámara del Juez|Enemigos|Trampa|Objetivo|Interacción/);
-  await expect(page.locator("#dungeon-map-orientation")).toContainText(/Coloca la nueva habitación/);
+  await page.getByRole("button",{name:/Confirmar movimiento/}).click();
+  await expect(page.locator("#dungeon-map-orientation")).toBeHidden();
+  const revealed=await page.evaluate(()=>window.FateweaverDev.getDungeon().getPublicMap().find(cell=>cell.position===window.FateweaverDev.getDungeon().getMovementState().position.position).card);
+  expect([0,90,180,270]).toContain(revealed.rotation);
+  expect(revealed.openings.length).toBeGreaterThan(0);
 });
 
 test("Artesano reward inspection shows the new piece and equipped piece before the choice", async ({ page }) => {
