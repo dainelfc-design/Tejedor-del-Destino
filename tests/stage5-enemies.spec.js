@@ -175,6 +175,8 @@ test("revealing an enemy room with Previsión spawns an enemy without ambush dam
       dungeon.validOrientations(candidate.x, candidate.y, player.x, player.y).length > 0);
     if (!cell) throw new Error("No hay una habitación oculta adyacente válida.");
     cell.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
+    const dx=cell.x-player.x,dy=cell.y-player.y,side=dx===1?"E":dx===-1?"W":dy===1?"S":"N",opposite={N:"S",E:"W",S:"N",W:"E"}[side];
+    cell.rotation=[0,90,180,270].find(rotation=>dungeon.openingsAt(cell.card,rotation).includes(opposite));
     dev.getTurn().dice.filter(die => die.color === "blue").forEach(die => { die.value = 4; });
     dev.renderDungeonView();
     return { position: cell.position, player: player.position };
@@ -183,8 +185,6 @@ test("revealing an enemy room with Previsión spawns an enemy without ambush dam
   await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
   await page.getByRole("button", { name: "Previsión", exact: true }).click();
   await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
-  await page.getByRole("button", { name: "Elegir orientación" }).click();
-  await page.getByRole("button", { name: /Confirmar Previsión/ }).click();
   const result = await page.evaluate(position => ({
     enemies: window.FateweaverDev.Enemies.getActiveAt(position),
     hp: window.FateweaverDev.getTurn().character.hp,
