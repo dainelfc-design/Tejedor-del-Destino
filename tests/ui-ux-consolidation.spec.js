@@ -67,8 +67,9 @@ test("movement uses integrated visual dice controls rather than a native select"
 test("hidden-room placement and foresight keep the unrevealed room identity private", async () => {
   const source = readFileSync(resolve(process.cwd(), "prototype/fateweaver.html"), "utf8");
   expect(source).toContain("function openHiddenRoomChoice(cell)");
-  expect(source).toContain('movementDieId:movement.movementPoints<1?selectedMovementDieId:null');
-  expect(source).toContain('const previewCard={name:"Nueva sala",openings:[]}');
+  expect(source).toContain("function orientCompleteMap()");
+  expect(source).toContain("activeDungeon.reveal(target.x,target.y,current.x,current.y);");
+  expect(source).not.toContain('textContent="Coloca la nueva habitación"');
   expect(source).not.toContain('addInteractionButton(panel,"Previsión"');
   expect(source).toContain("function cancelDungeonOrientation()");
   expect(source).toContain("dungeon-cancel-movement");
