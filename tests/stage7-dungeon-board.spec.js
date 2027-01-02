@@ -128,6 +128,8 @@ test("room context closes with Escape and restores focus to the opening room", a
 
 test("pending movement blocks remote room consultation until cancelled", async ({ page }) => {
   await startGame(page);
+  const movementPanel=page.locator(".dungeon-movement");
+  await expect(movementPanel).toBeHidden();
   const targetPosition = await page.evaluate(() => {
     const dev = window.FateweaverDev;
     const current = dev.getDungeon().getMovementState().position;
@@ -139,6 +141,7 @@ test("pending movement blocks remote room consultation until cancelled", async (
   expect(targetPosition).not.toBeNull();
   const target = page.locator(`#dungeon-grid [data-position="${targetPosition}"]`);
   await target.click();
+  await expect(movementPanel).toBeVisible();
   await expect(page.locator("#dungeon-start-movement")).toContainText("Confirmar movimiento");
   await expect(target).toHaveClass(/selected-room/);
   const selectedOutline = await target.evaluate(element => getComputedStyle(element).outlineStyle);
@@ -149,6 +152,7 @@ test("pending movement blocks remote room consultation until cancelled", async (
   await expect(page.locator("#dungeon-status")).toContainText("Ya fijaste un destino");
 
   await page.locator("#dungeon-cancel-movement").click();
+  await expect(movementPanel).toBeHidden();
   await expect(page.locator("#dungeon-start-movement")).not.toContainText("Confirmar movimiento");
   await page.locator("#dungeon-grid .current-room").click();
   await expect(page.locator("#dungeon-room-context")).toBeVisible();
