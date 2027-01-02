@@ -90,6 +90,25 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 2027-01-01 | Correcciones finales de pruebas de UX | Pruebas adaptadas, pendientes de ejecución | `tests/stage6-track.spec.js`, `tests/stage7-dungeon-board.spec.js`, `tests/stage7-interface-review.spec.js`, `tests/ui-ux-consolidation.spec.js` | Se alinearon los mensajes de estado vacío, la selección de dados en el tributo del predecesor, la consulta de habitación actual, el acceso al registro y la vista neutral de habitación provisional. El dado inactivo usa una cruz DOM explícita porque el pseudo-elemento no se reflejaba en la prueba de navegador. |
 ## Punto de reanudación
 
-**Siguiente paso:** terminar de reconciliar los casos restantes de la CI anterior con el flujo vigente, revisar sintaxis/estructura y confirmar que no quedan expectativas obsoletas; después ejecutar una única ronda general de integración. No se ha ejecutado todavía ninguna prueba manual de esta ronda.
+**Siguiente paso:** revisar estáticamente las correcciones derivadas de Playwright #900 y, si no aparecen nuevos problemas, solicitar autorización para una segunda ronda general de integración. No se han ejecutado pruebas después de estas correcciones.
 
 **Importante:** el guardado de este plan no implica que los ajustes de interfaz estén implementados ni validados. Mantener este archivo actualizado después de cada avance real para poder recuperar el trabajo incluso si se pierde el contexto de conversación.
+
+
+## Revisión de la ronda Playwright #900
+
+- Ejecución: [Playwright #900](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53235286044), run ID `53235286044`, commit probado `47da54f82779deeda40f55aeb1d0a3b7b166b275`.
+- Resultado: **262 aprobadas, 17 fallidas**. La ejecución #897 anterior fue cancelada y no se considera evidencia.
+- La revisión de logs identificó expectativas obsoletas y errores de alcance en tests: controles de dados duplicados en la vista y en diálogos, selectores nativos de asignación de combate ya sustituidos por botones, y un flujo de movimiento que no seguía el paso explícito de seleccionar habitación y elegir Moverse.
+- También se detectó que la vista de mazmorra no recibía explícitamente el degradado de superficie del tema activo, pese a que el test lo exigía.
+- Correcciones realizadas después de #900:
+  - `tests/smoke.spec.js`: cerrar el panel del registro y Configuración antes de continuar la navegación inicial.
+  - `tests/stage3-dungeon-generation.spec.js`: hacer exacta la selección del botón Cancelar para no confundirla con Cancelar destino.
+  - `tests/stage4-traps.spec.js`: limitar la selección de dados al diálogo accesible de la trampa.
+  - `tests/stage5-combat.spec.js`: adaptar las asignaciones de combate a botones de dado dentro del grupo de ranura.
+  - `tests/stage5-enemies.spec.js`: seguir el flujo de destino provisional → Moverse → dado → confirmación antes de entrar en la habitación.
+  - `tests/stage6-fragments.spec.js`: adaptar las pruebas de Herrero a los botones de dado dentro de la ranura de combate.
+  - `prototype/fateweaver.html`: aplicar las variables de superficie del tema también a `#view-dungeon`.
+- Estos cambios son correcciones de pruebas/estilos, no cambios a reglas de juego. El Reglamento Maestro no se ha modificado.
+- Estado: **implementadas, pendientes de validación**. No se ha iniciado otra ejecución de pruebas tras estas correcciones.
+- La rama sigue siendo `work/stage-0-foundation`; PR #1 permanece Draft; no se ha fusionado ni modificado `main`.
