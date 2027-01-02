@@ -239,7 +239,7 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
     });
     dev.pickUpRelic();
   });
-  await page.getByRole("combobox", { name: "Dado de valor 4 o superior" }).selectOption({ index: 1 });
+  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
   await page.getByRole("button", { name: "Recoger reliquia" }).click();
   await expect(page.getByRole("heading", { name: "Reliquia encontrada" })).toBeVisible();
   await expect(page.getByText("Has encontrado la reliquia! corre de vuelta a la cámara del juez y fortalece el sello antes de que se acabe el tiempo!")).toBeVisible();
@@ -258,7 +258,7 @@ test("relic pickup and delivery show player notifications and grant exactly 3 XP
   await page.locator("#fateweaver-info-notification button").click();
 
   await page.evaluate(() => window.FateweaverDev.deliverRelic());
-  await page.getByRole("combobox", { name: "Dado de valor 4 o superior" }).selectOption({ index: 1 });
+  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
   await page.getByRole("button", { name: "Entregar reliquia" }).click();
   await expect(page.getByRole("heading", { name: "Sello fortalecido" })).toBeVisible();
   await expect(page.getByText("Lo has logrado! Has conseguido fortalecer el sello!, ahora recoge tu recompensa")).toBeVisible();
@@ -360,7 +360,7 @@ test("Broken Fate objective offers a 4+ predecessor tribute and equipment reward
   });
   await expect(page.getByText(/Has cumplido las tareas que tu predecesor no pudo/)).toBeVisible();
   await page.getByRole("button", { name: "Rendir respetos al predecesor" }).click();
-  await page.getByRole("combobox", { name: "Dado de valor 4 o superior" }).selectOption({ index: 1 });
+  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
   await page.getByRole("button", { name: "Ofrecer dado" }).click();
   await expect(page.getByRole("heading", { name: "Recompensa del predecesor" })).toBeVisible();
   await expect(page.getByText(/Tus respetos han sido entregados/)).toBeVisible();
