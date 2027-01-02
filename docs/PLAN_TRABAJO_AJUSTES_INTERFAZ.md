@@ -1,9 +1,9 @@
 # Tejedor del Destino — Plan de trabajo y punto de recuperación
 
-**Última actualización:** 2027-01-01  
-**Estado del bloque:** Ajustes principales implementados y pruebas adaptadas; revisión estática final pendiente.  
+**Última actualización:** 2027-01-02  
+**Estado del bloque:** Ajustes principales implementados; correcciones derivadas de CI #945 incorporadas; auditoría estática/visual y validación general pendientes.  
 **Rama de trabajo:** `work/stage-0-foundation`  
-**HEAD de código revisado:** `94c5463cfadb71a22680601f8d763f96b709e314`  
+**HEAD de código revisado:** `a618b45ac8627676c7ad4fb11282e85995793fa2` (correcciones de código; las actualizaciones documentales posteriores no modifican el prototipo).  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
 **Plan técnico relacionado:** `docs/PLAN_TECNICO_IMPLEMENTACION.md`  
 **PR:** #1 hacia `main`; no fusionar sin autorización explícita.
@@ -38,7 +38,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 3 | Separación de controles flotantes | Implementada | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
 | 4 | Estados visuales de dados | Implementada | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
 | 5 | Selectores visuales | Implementada | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
-| 6 | Movimiento y Previsión | Implementada | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
+| 6 | Movimiento y Previsión | Implementada | Intención, destino provisional, selección de dado y confirmación explícita; la orientación se asigna automáticamente durante la generación; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
 | 7 | Interacciones de habitaciones | Implementada | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
 | 8 | Temas y paletas | Implementada | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
 | 9 | Registro de partida | Implementada | Acceso desde Configuración; panel superpuesto y cerrable; no pierde estado, posición ni contexto de partida. |
@@ -112,3 +112,25 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 - Estos cambios son correcciones de pruebas/estilos, no cambios a reglas de juego. El Reglamento Maestro no se ha modificado.
 - Estado: **implementadas, pendientes de validación**. No se ha iniciado otra ejecución de pruebas tras estas correcciones.
 - La rama sigue siendo `work/stage-0-foundation`; PR #1 permanece Draft; no se ha fusionado ni modificado `main`.
+
+
+## Revisión de CI #945 y correcciones posteriores — 2027-01-02
+
+- La ejecución [Playwright #945](https://github.com/dainelfc-design/Tejedor-del-Destino/actions/runs/53243478650), sobre `acba5fdbc78de0dca1fe575bb9dd32e936374853`, terminó normalmente con **275 aprobadas, 4 fallidas y 1 inestable**. La prueba inestable fue la animación del peón: falló en el primer intento y pasó en el reintento; se mantiene como pendiente de diagnóstico.
+- **Previsión adyacente:** la prueba no preparaba un dado azul con valor mínimo 4 y seleccionaba el dado sin pulsar «Elegir dado». Se corrigió la precondición y se añadió la confirmación explícita.
+- **Previsión Lejana:** la prueba seguía buscando un selector manual de orientación, eliminado por la nueva regla de generación automática. Se retiró esa interacción obsoleta.
+- **Aparición remota de enemigos:** la prueba seleccionaba un dado para Previsión, pero no confirmaba la elección. Se añadió la confirmación antes de comprobar la aparición del enemigo.
+- **Integridad del motor:** `prototype/dungeon.js` no estaba sincronizado con el motor actualizado e integrado en el HTML. Se actualizó el archivo canónico a partir del bloque autónomo del HTML y una comparación estática posterior confirmó igualdad exacta.
+- Archivos de código/pruebas modificados: `prototype/dungeon.js`, `tests/stage4-interactions.spec.js`, `tests/stage5-enemies.spec.js`. No se cambiaron reglas ni el Reglamento Maestro.
+- El plan técnico también se actualizó para retirar descripciones obsoletas de orientación manual y vista previa provisional.
+- **No se ha ejecutado una nueva CI** después de estas correcciones. No se consideran verificadas hasta completar la auditoría y ejecutar la ronda general.
+
+## Punto de reanudación actualizado
+
+1. Completar la auditoría estática de las pruebas y del flujo de movimiento/Previsión, confirmando que las nuevas precondiciones corresponden al Reglamento.
+2. Revisar el flujo de animación del peón y las demás actualizaciones visuales de Etapa 7 en móvil y escritorio.
+3. Auditar contradicciones residuales entre Reglamento, plan técnico y código, especialmente referencias históricas a orientación manual.
+4. Revisar integración de turnos, límites de etapa, objetivos, eventos del track, enemigos y Juez. La prueba de 18 turnos no se considera cubierta por las pruebas unitarias actuales.
+5. Solo después de completar las correcciones estáticas y visuales, ejecutar una única ronda general de Playwright y revisar todos los logs.
+
+La rama permanece `work/stage-0-foundation`; PR #1 continúa Draft. No fusionar ni modificar `main` sin autorización explícita.
