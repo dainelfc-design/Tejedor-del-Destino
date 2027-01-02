@@ -33,7 +33,7 @@ async function placeCurrentRoom(page, roomId) {
     const cell = dungeon.cells.find(candidate => candidate.position !== current.position);
     const definition = window.FateweaverDungeon.rooms.find(room => room.id === id);
     cell.card = definition;
-    if (!cell.revealed) dungeon.revealRemote(cell.position, 0);
+    if (!cell.revealed) dungeon.revealRemote(cell.position);
     dungeon.teleportTo(cell.position);
     dev.getTurn().phase = "actions";
     dev.renderDungeonView();
@@ -75,7 +75,7 @@ test("Teletransportación consume un dado de valor 3 o menos y conserva puntos d
     const current = dungeon.getMovementState().position;
     const target = dungeon.cells.find(cell => cell.position !== current.position);
     target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-02");
-    if (!target.revealed) dungeon.revealRemote(target.position, 0);
+    if (!target.revealed) dungeon.revealRemote(target.position);
     dungeon.beginMovement("green");
     window.FateweaverDev.renderDungeonView();
     return target.position;
