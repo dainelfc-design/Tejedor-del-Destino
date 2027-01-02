@@ -395,7 +395,9 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
     turn.character.fragments = ["herrero"];
     turn.character.deck = ["rapier", "shortbow", "wand"];
     turn.character.discard = [];
+    dev.Random.setProvider(()=>0);
     const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
+    dev.Random.useDefault();
     dev.Enemies.damage(target.id, target.hp - 1);
     dev.openCombatWindow(target.id);
     return {id:target.id,die:turn.dice.find(die=>die.color==="red").id};
@@ -406,7 +408,7 @@ test("Smith examines up to two new equipment pieces and keeps at most one", asyn
   await page.getByRole("button", { name: "Obtener equipo" }).click();
   const options = page.getByRole("group", { name: "Piezas de equipo disponibles" }).locator(".equipment-choice-button");
   await expect(options).toHaveCount(2);
-  await options.locator('[data-item-id="shortbow"]').click();
+  await page.getByRole("group", { name: "Piezas de equipo disponibles" }).locator('[data-item-id="shortbow"]').click();
   await page.getByRole("group", { name: "Ranura para equipar la pieza" }).getByRole("button", { name: "Mano principal" }).click();
   await page.getByRole("button", { name: "Equipar" }).click();
   const result = await page.evaluate(() => {
@@ -429,7 +431,9 @@ test("Smith and an unactivated Dwarf examine only two new pieces", async ({ page
     turn.character.raceId = "dwarf";
     turn.character.fragments = ["herrero"];
     turn.character.deck = ["rapier", "shortbow", "wand", "longbow"];
+    dev.Random.setProvider(()=>0);
     const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
+    dev.Random.useDefault();
     dev.Enemies.damage(target.id, target.hp - 1);
     dev.openCombatWindow(target.id);
   });
