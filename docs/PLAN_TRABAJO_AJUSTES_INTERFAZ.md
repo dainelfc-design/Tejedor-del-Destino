@@ -37,7 +37,7 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 2 | Presentación y resolución de trampas | Implementada | Antes de resolver se identifica la trampa, prueba, dados legales y consecuencias; se evita resolver durante el renderizado antes de informar al jugador; se conservan las reglas del Reglamento. |
 | 3 | Separación de controles flotantes | Implementada | Navegación global y controles de mazmorra (desplazamiento, rotación y centrado) se distinguen por posición, forma, iconografía y separación, no solo por color. |
 | 4 | Estados visuales de dados | Implementada | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
-| 5 | Selectores visuales | Pendiente | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
+| 5 | Selectores visuales | Implementada | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
 | 6 | Movimiento y Previsión | Pendiente | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
 | 7 | Interacciones de habitaciones | Pendiente | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
 | 8 | Temas y paletas | Pendiente | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
@@ -58,6 +58,8 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 10. Hacer commit atómico solo con CI inactiva y rama confirmada, usando el HEAD esperado y actualización no forzada. No fusionar la PR ni tocar `main` sin autorización.
 
 ## Registro de avances
+
+| 2027-01-01 | Selectores visuales de dados y equipo | Pendiente → Implementada | `prototype/fateweaver.html` | El combate deja de usar desplegables para asignar dados y usa botones de dado con cara, valor, color y atributo; conserva restricciones de arma/defensa y permite quitar asignaciones. Los selectores de equipo en recompensas de Artesano, enemigos y trampas pasan a tarjetas visuales y ranuras con botones. Se conservan selects nativos para modalidad/origen y cambios numéricos que no son selección de dado. Pendiente de verificación general. |
 
 | 2027-01-01 | Separación de controles flotantes | Pendiente → Implementada | `prototype/fateweaver.html` | La navegación interna de mazmorra pasa al lateral inferior izquierdo; la navegación global permanece en el inferior derecho. En móvil se conservan lados opuestos y la forma rectangular/circular. Pendiente de revisión responsive. |
 | 2027-01-01 | Estados visuales de dados | Pendiente → Implementada | `prototype/fateweaver.html` | Los dados inactivos se oscurecen conservando su tono y muestran ✕; agotados/perdidos se oscurecen sin cruz. Los dados sin asignar durante preparación quedan como pendientes, no se confunden con inactivos confirmados. Se refresca la barra desde los renderers de dados/personaje y tras daño. Pendiente de verificación general. |

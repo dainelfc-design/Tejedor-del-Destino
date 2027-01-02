@@ -307,6 +307,10 @@ body[data-theme] button.secondary:hover:not(:disabled){background:var(--surface-
 .combat-stat,.combat-assignment{padding:.65rem;border:1px solid var(--line,#394657);border-radius:9px;background:rgba(255,255,255,.025)}
 .combat-assignment label{display:block;margin-bottom:.35rem}
 .combat-assignment select{width:100%;margin:.15rem 0}
+.combat-die-picker{gap:6px;align-items:center}
+.combat-die-picker .die-choice-button{width:62px;min-width:62px;min-height:66px}
+.combat-die-clear{min-height:36px;padding:6px 9px;font-size:.78rem}
+.combat-die-picker small{width:100%}
 .combat-summary{padding:.75rem;border:1px solid var(--line,#394657);border-radius:9px}
 .combat-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .combat-close{min-width:2.5rem}
@@ -550,6 +554,14 @@ body[data-theme] #setup-views #view-dungeon #dungeon-grid .dungeon-room.selected
 .dungeon-interaction-panel h4{margin:0 0 8px;color:var(--gold2);font:600 .95rem var(--font-display)}
 /* Jerarquía visual y selectores de dados integrados. */
 .die-choice-grid{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.equipment-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.equipment-choice-button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;text-align:left;background:var(--panel2);border:1px solid var(--line);padding:10px}
+.equipment-choice-button[aria-pressed="true"]{border:2px solid var(--gold);background:var(--surface-start);padding:9px}
+.equipment-choice-name{font-size:.9rem}
+.equipment-choice-meta{font-size:.72rem;color:var(--muted)}
+.equipment-choice-description{font-size:.78rem;color:var(--text);line-height:1.35}
+.equipment-slot-choice-grid{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.equipment-slot-choice[aria-pressed="true"]{border-color:var(--gold);background:var(--surface-start);color:var(--gold2)}
 .die-choice-button{width:72px;min-width:72px;min-height:76px;padding:7px 5px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px solid #ffffff55!important;border-radius:12px!important;color:#fff!important;background:#273447!important}
 .die-choice-button.red{background:linear-gradient(145deg,#bd454b,#85252e)!important;border-color:#e8787d!important}
 .die-choice-button.green{background:linear-gradient(145deg,#2f9862,#18553a)!important;border-color:#65c58b!important}
@@ -2194,17 +2206,13 @@ function renderDiceTurn(){
   else if(!activeTurn.character.deck.length&&!activeTurn.character.discard.length){const q=document.createElement("p");q.textContent="No quedan piezas en el mazo ni en el descarte para obtener.";box.append(q);}
   else{
    const source=document.createElement("select");source.setAttribute("aria-label","Origen de la recompensa");if(activeTurn.character.deck.length){const o=document.createElement("option");o.value="deck";o.textContent="Robar del mazo";source.append(o)}if(activeTurn.character.discard.length){const o=document.createElement("option");o.value="discard";o.textContent="Elegir del descarte";source.append(o)}
-   const itemSelect=document.createElement("select");itemSelect.setAttribute("aria-label","Pieza de recompensa");
-   const slotSelect=document.createElement("select");slotSelect.setAttribute("aria-label","Ranura para equipar");const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
+   const itemPicker=document.createElement("div"),slotPicker=document.createElement("div");let selectedItemId=null,selectedSlot=null;
    const previewBox=document.createElement("section");previewBox.className="dwarf-equipment-preview-host";previewBox.setAttribute("aria-live","polite");
-   const effectLabels={"red-attack-per-die":"Ataque adicional por dado rojo","green-attack-per-die":"Ataque adicional por dado verde","permanent-defense":"Defensa permanente","red-attack":"Ataque rojo","green-defense":"Defensa verde","blue-defense":"Defensa azul","magic":"Daño mágico","magic-pure":"Daño mágico puro","green-no-move":"El dado verde no concede movimiento adicional","red-defense":"Defensa roja","blue-five-each-pure":"Daño mágico puro por cada cinco de Intelecto","blue-five-if-any-pure":"Daño mágico puro al usar cinco de Intelecto"};
-   const makePatch=(item,slot)=>{if(!item||!slot)return null;if(item.type==="weapon")return item.hands===2?slot==="primary"?{primary:item.id,secondary:null}:null:slot==="primary"?{primary:item.id}:slot==="secondary"?{secondary:item.id}:null;if(item.type==="shield"&&slot==="secondary")return{secondary:item.id};if(item.type==="armor"&&slot==="armor")return{armor:item.id};if(item.type==="accessory"&&slot==="accessories")return{accessories:[...(activeTurn.character.equipment.accessories||[]),item.id]};return null};
-   const collectNumbers=(value,prefix,out)=>{if(!value||typeof value!=="object")return;if(Array.isArray(value))return;Object.entries(value).forEach(([key,v])=>{const path=prefix?prefix+"."+key:key;if(typeof v==="number")out[path]=v;else if(v&&typeof v==="object")collectNumbers(v,path,out)})};
-   const renderComparison=()=>{previewBox.replaceChildren();appendEquipmentComparisonPreview(previewBox,Catalogs.equipment[itemSelect.value],slotSelect.value,activeTurn.character)};
-   const refreshSlots=()=>{slotSelect.replaceChildren();const item=Catalogs.equipment[itemSelect.value],currentPrimary=Catalogs.equipment[activeTurn.character.equipment.primary],slots=item?.type==="weapon"?(item.hands===2?["primary"]:currentPrimary?.hands===2?["primary"]:["primary","secondary"]):item?.type==="shield"?(currentPrimary?.hands===2?[]:["secondary"]):item?.type==="armor"?["armor"]:item?.type==="accessory"?["accessories"]:[];slots.forEach(slot=>{const o=document.createElement("option");o.value=slot;o.textContent=labels[slot];slotSelect.append(o)});renderComparison()};
-   const fillItems=()=>{itemSelect.replaceChildren();const ids=source.value==="deck"?activeTurn.character.deck.slice(0,(activeTurn.character.fragments||[]).includes("herrero")?3:1):activeTurn.character.discard.slice();ids.forEach(id=>{const o=document.createElement("option");o.value=id;o.textContent=Catalogs.equipment[id].name;itemSelect.append(o)});refreshSlots()};source.addEventListener("change",fillItems);itemSelect.addEventListener("change",refreshSlots);slotSelect.addEventListener("change",renderComparison);fillItems();box.append(source,itemSelect,previewBox);
-   const actions=document.createElement("div");actions.className="actions";const discard=document.createElement("button");discard.className="secondary";discard.textContent="Descartar pieza";discard.addEventListener("click",()=>{const r=Dice.resolveDwarfReward(activeTurn,{source:source.value,itemId:itemSelect.value,action:"discard"});document.getElementById("turn-notice").textContent=r.ok?"Pieza descartada.":r.error.message;renderDiceTurn()});actions.append(discard);
-   const equip=document.createElement("button");equip.textContent="Equipar pieza";equip.addEventListener("click",()=>{const r=Dice.resolveDwarfReward(activeTurn,{source:source.value,itemId:itemSelect.value,action:"equip",slot:slotSelect.value});document.getElementById("turn-notice").textContent=r.ok?"Pieza equipada.":r.decision_required?"Elige qué accesorio descartar.":r.error.message;renderDiceTurn()});actions.append(slotSelect,equip);box.append(actions);
+   const renderComparison=()=>{previewBox.replaceChildren();if(selectedItemId&&selectedSlot)appendEquipmentComparisonPreview(previewBox,Catalogs.equipment[selectedItemId],selectedSlot,activeTurn.character)};
+   const refreshSlots=()=>{slotPicker.replaceChildren();const item=Catalogs.equipment[selectedItemId],currentPrimary=Catalogs.equipment[activeTurn.character.equipment.primary],slots=item?.type==="weapon"?(item.hands===2?["primary"]:currentPrimary?.hands===2?["primary"]:["primary","secondary"]):item?.type==="shield"?(currentPrimary?.hands===2?[]:["secondary"]):item?.type==="armor"?["armor"]:item?.type==="accessory"?["accessories"]:[];if(!slots.includes(selectedSlot))selectedSlot=slots[0]||null;if(slots.length)slotPicker.append(createEquipmentSlotChoiceGrid(slots,selectedSlot,slot=>{selectedSlot=slot;renderComparison()}));renderComparison()};
+   const fillItems=()=>{const ids=source.value==="deck"?activeTurn.character.deck.slice(0,(activeTurn.character.fragments||[]).includes("herrero")?3:1):activeTurn.character.discard.slice();selectedItemId=ids.includes(selectedItemId)?selectedItemId:ids[0]||null;itemPicker.replaceChildren();itemPicker.append(createEquipmentChoiceGrid(ids,selectedItemId,id=>{selectedItemId=id;fillItems()},"Piezas de recompensa de Artesano"));refreshSlots()};source.addEventListener("change",fillItems);fillItems();box.append(source,itemPicker,slotPicker,previewBox);
+   const actions=document.createElement("div");actions.className="actions";const discard=document.createElement("button");discard.className="secondary";discard.textContent="Descartar pieza";discard.disabled=!selectedItemId;discard.addEventListener("click",()=>{const r=Dice.resolveDwarfReward(activeTurn,{source:source.value,itemId:selectedItemId,action:"discard"});document.getElementById("turn-notice").textContent=r.ok?"Pieza descartada.":r.error.message;renderDiceTurn()});actions.append(discard);
+   const equip=document.createElement("button");equip.textContent="Equipar pieza";equip.disabled=!selectedItemId||!selectedSlot;equip.addEventListener("click",()=>{const r=Dice.resolveDwarfReward(activeTurn,{source:source.value,itemId:selectedItemId,action:"equip",slot:selectedSlot});document.getElementById("turn-notice").textContent=r.ok?"Pieza equipada.":r.decision_required?"Elige qué accesorio descartar.":r.error.message;renderDiceTurn()});actions.append(equip);box.append(actions);
   }
  }
  renderDungeonStatusBar();
@@ -2622,16 +2630,16 @@ function renderCombatWindow(message=""){
    mode.value=state.modes?.[slot]||"melee";mode.addEventListener("change",()=>{state.modes[slot]=mode.value;state[slot]=[];combatAssignments[enemy.id]=state;renderCombatWindow()});card.append(mode);
   }
   for(let index=0;index<count;index++){
-   const select=document.createElement("select");select.setAttribute("aria-label",item.name+" · dado "+(index+1));
-   select.append(new Option(index===0?"Sin dado":"Segundo dado (opcional)",""));
-   const current=state[slot]?.[index]||"";
+   const picker=document.createElement("div");picker.className="die-choice-grid combat-die-picker";picker.setAttribute("role","group");picker.setAttribute("aria-label",item.name+" · dado "+(index+1));
+   const current=state[slot]?.[index]||"",clear=document.createElement("button");clear.type="button";clear.className="secondary combat-die-clear";clear.textContent=index===0?"Sin dado":"Quitar segundo dado";clear.disabled=!current||index===1&&!state[slot]?.[0];clear.addEventListener("click",()=>update(slot,index,""));picker.append(clear);
    allDice.filter(die=>{if(usedByOther(slot,index).includes(die.id)&&die.id!==current)return false;const otherId=state[slot]?.[index===0?1:0],otherDie=activeTurn.dice.find(candidate=>candidate.id===otherId);const maxSum=item.mode==="dual"||!(Number(item.maxSum)>0)?null:item.maxSum+((character.fragments||[]).includes("maestro-armas")?2:0);if(kind==="weapon"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&maxSum>0&&otherDie&&die.value+otherDie.value>maxSum)return false;return true}).forEach(die=>{
     if(kind==="weapon"&&(item.mode==="magic"||item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.color!=="blue")return;
     if(kind==="weapon"&&item.mode!=="magic"&&!(item.mode==="dual"&&state.modes?.[slot]==="magic")&&die.value>(item.mode==="dual"?6:item.maxDie))return;
     if(kind==="defense"&&die.value>item.maxDie)return;
-    select.append(new Option((die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value,die.id));
+    const choice=createDieChoiceButton(die,die.id===current);choice.setAttribute("aria-label",(die.color==="red"?"Fuerza":die.color==="green"?"Destreza":"Intelecto")+" · "+die.value+(die.id===current?" · seleccionado":""));choice.dataset.dieId=die.id;choice.disabled=index===1&&!state[slot]?.[0];choice.addEventListener("click",()=>update(slot,index,die.id===current?"":die.id));picker.append(choice);
    });
-   select.value=current;select.addEventListener("change",()=>update(slot,index,select.value));card.append(select);
+   if(index===1&&!state[slot]?.[0]){const hint=document.createElement("small");hint.className="muted";hint.textContent="Selecciona primero el dado principal.";picker.append(hint)}
+   card.append(picker);
   }
   assignments.append(card);
  });
@@ -2803,19 +2811,15 @@ function renderEnemyRewardWindow(){
   const item=Catalogs.equipment[pendingEnemyReward.itemId],slots=item?getTrapEquipmentSlots(item,activeTurn.character):[];
   const setCounts=Equipment.getDerived(activeTurn.character).setCounts,setProgress=document.createElement("p");setProgress.className="muted";setProgress.textContent="Conjuntos equipados · Guerrero "+setCounts.warrior+"/3 · Ladrón "+setCounts.thief+"/3 · Mago "+setCounts.mage+"/3. Los efectos de conjunto se activan al alcanzar sus umbrales.";box.append(setProgress);
   if(pendingEnemyReward.source==="discard"||pendingEnemyReward.source==="deck"&&(pendingEnemyReward.itemOptions||[]).length>1){
-   const select=document.createElement("select");select.setAttribute("aria-label","Pieza de equipo de recompensa");
    const options=pendingEnemyReward.source==="deck"?(pendingEnemyReward.itemOptions||[]):activeTurn.character.discard;
-   options.forEach(id=>select.append(new Option(Catalogs.equipment[id]?.name||id,id)));
-   select.value=pendingEnemyReward.itemId;select.addEventListener("change",()=>{pendingEnemyReward.itemId=select.value;renderEnemyRewardWindow()});box.append(select);
+   box.append(createEquipmentChoiceGrid(options,pendingEnemyReward.itemId,id=>{pendingEnemyReward.itemId=id;renderEnemyRewardWindow()},"Piezas de equipo disponibles"));
   }
   const note=document.createElement("p");note.textContent=item?(pendingEnemyReward.source==="deck"&&(pendingEnemyReward.itemOptions||[]).length>1?"Elige una de las piezas examinadas: "+item.name+". Solo puedes conservar una; las demás se descartan.":"Equipo obtenido: "+item.name+". Puedes equiparlo o descartarlo."):"No quedan piezas disponibles.";box.append(note);
-  const select=document.createElement("select");select.setAttribute("aria-label","Ranura de equipo");
-  const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
-  slots.forEach(slot=>select.append(new Option(labels[slot],slot)));if(slots.length)box.append(select);
-  appendEquipmentComparisonPreview(box,item,slots[0]||null,activeTurn.character);
-  select.addEventListener("change",()=>{box.querySelector(".dwarf-equipment-preview")?.remove();appendEquipmentComparisonPreview(box,item,select.value,activeTurn.character)});
+  let selectedSlot=slots[0]||null;
+  if(slots.length)box.append(createEquipmentSlotChoiceGrid(slots,selectedSlot,slot=>{selectedSlot=slot;box.querySelector(".dwarf-equipment-preview")?.remove();appendEquipmentComparisonPreview(box,item,selectedSlot,activeTurn.character)}));
+  appendEquipmentComparisonPreview(box,item,selectedSlot,activeTurn.character);
   const equip=document.createElement("button");equip.type="button";equip.textContent="Equipar";equip.disabled=!slots.length;
-  equip.addEventListener("click",()=>{const result=resolveEnemyReward("equipment",null,select.value);if(!result.ok){note.textContent=result.error.message}});actions.append(equip);
+  equip.addEventListener("click",()=>{const result=resolveEnemyReward("equipment",null,selectedSlot);if(!result.ok){note.textContent=result.error.message}});actions.append(equip);
   const discard=document.createElement("button");discard.type="button";discard.className="secondary";discard.textContent="Descartar";discard.addEventListener("click",()=>resolveEnemyReward("discard"));actions.append(discard);
  }
  box.append(actions);overlay.append(box);
@@ -3090,18 +3094,14 @@ function renderDungeonTrapResolution(){
  }else if(pendingTrapActivation.status==="reward-equipment"){
   const character=activeTurn.character;
   if(pendingTrapActivation.rewardSource==="discard"){
-   const source=document.createElement("select");source.setAttribute("aria-label","Pieza de equipo de recompensa");
-   character.discard.forEach(id=>{const option=document.createElement("option");option.value=id;option.textContent=Catalogs.equipment[id]?.name||id;option.selected=id===pendingTrapActivation.rewardItem;source.append(option)});
-   source.addEventListener("change",()=>{pendingTrapActivation.rewardItem=source.value;renderDungeonTrapResolution()});
-   diceBox.append(source);
+   diceBox.append(createEquipmentChoiceGrid(character.discard,pendingTrapActivation.rewardItem,id=>{pendingTrapActivation.rewardItem=id;renderDungeonTrapResolution()},"Piezas de equipo del descarte"));
   }
   const item=Catalogs.equipment[pendingTrapActivation.rewardItem],slots=item?getTrapEquipmentSlots(item,character):[];
   message.textContent=item?"Recompensa: "+item.name+". Decide si deseas equiparla o descartarla.":"No hay una pieza de equipo disponible.";
-  const slotSelect=document.createElement("select");slotSelect.setAttribute("aria-label","Ranura para equipar la recompensa");
-  const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
-  slots.forEach(slot=>{const option=document.createElement("option");option.value=slot;option.textContent=labels[slot];slotSelect.append(option)});
-  if(slots.length)diceBox.append(slotSelect);
-  const equip=addAction("Equipar pieza",()=>resolveTrapEquipmentReward("equip",slotSelect.value));equip.disabled=!slots.length;
+  let selectedSlot=slots[0]||null;
+  if(slots.length)diceBox.append(createEquipmentSlotChoiceGrid(slots,selectedSlot,slot=>{selectedSlot=slot;diceBox.querySelector(".dwarf-equipment-preview")?.remove();appendEquipmentComparisonPreview(diceBox,item,selectedSlot,character)}));
+  if(item)appendEquipmentComparisonPreview(diceBox,item,selectedSlot,character);
+  const equip=addAction("Equipar pieza",()=>resolveTrapEquipmentReward("equip",selectedSlot));equip.disabled=!slots.length;
   addAction("Descartar pieza",()=>resolveTrapEquipmentReward("discard",null),true);
  }else if(pendingTrapActivation.status==="equipment-overflow"){
   message.textContent="Confirma qué accesorio deseas descartar para completar el cambio de equipo.";
@@ -3224,6 +3224,24 @@ function createDieChoiceButton(die,selected=false){
  const face=document.createElement("span");face.className="die-choice-face";face.textContent=String(die.value);
  const attribute=document.createElement("span");attribute.className="die-choice-attribute";attribute.textContent=({red:"FUERZA",green:"DESTREZA",blue:"INTELECTO"})[die.color]||"DADO";
  button.append(face,attribute);return button;
+}
+function createEquipmentChoiceGrid(ids,selectedId,onSelect,labelText="Piezas de equipo disponibles"){
+ const grid=document.createElement("div");grid.className="equipment-choice-grid";grid.setAttribute("role","group");grid.setAttribute("aria-label",labelText);
+ const typeLabels={weapon:"Arma",shield:"Escudo",armor:"Armadura",accessory:"Accesorio"};
+ (ids||[]).forEach(id=>{const item=Catalogs.equipment[id];if(!item)return;const button=document.createElement("button");button.type="button";button.className="equipment-choice-button";button.setAttribute("aria-pressed",String(id===selectedId));button.dataset.itemId=id;
+  const name=document.createElement("strong");name.className="equipment-choice-name";name.textContent=item.name;
+  const meta=document.createElement("small");meta.className="equipment-choice-meta";meta.textContent=(typeLabels[item.type]||item.type||"Equipo")+(item.set?" · Conjunto "+item.set:"");
+  const description=document.createElement("span");description.className="equipment-choice-description";description.textContent=item.description||item.effectText||"Consulta la comparación para ver sus propiedades.";
+  button.append(name,meta,description);button.addEventListener("click",()=>onSelect(id));grid.append(button);
+ });
+ if(!grid.children.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No hay piezas disponibles.";grid.append(empty)}
+ return grid;
+}
+function createEquipmentSlotChoiceGrid(slots,selectedSlot,onSelect){
+ const grid=document.createElement("div");grid.className="equipment-slot-choice-grid";grid.setAttribute("role","group");grid.setAttribute("aria-label","Ranura para equipar la pieza");
+ const labels={primary:"Mano principal",secondary:"Mano secundaria",armor:"Armadura",accessories:"Accesorio"};
+ (slots||[]).forEach(slot=>{const button=document.createElement("button");button.type="button";button.className="secondary equipment-slot-choice";button.textContent=labels[slot]||slot;button.setAttribute("aria-pressed",String(slot===selectedSlot));button.addEventListener("click",()=>{grid.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));onSelect(slot)});grid.append(button)});
+ return grid;
 }
 function interactionField(root,labelText,options,selectedValue=null){
  const wrap=document.createElement("div"),label=document.createElement("label");const id="room-interaction-"+labelText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");label.htmlFor=id;label.textContent=labelText;
