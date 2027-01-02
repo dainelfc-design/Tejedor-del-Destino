@@ -208,10 +208,12 @@ test("entering a newly revealed enemy room causes one HP ambush damage and inter
       dungeon.validOrientations(cell.x, cell.y, player.x, player.y).length > 0);
     if (!target) throw new Error("No hay una habitación oculta adyacente válida.");
     target.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-03");
-    dev.selectDungeonDestination({ x: target.x, y: target.y, position: target.position });
+    dev.renderDungeonView();
     return target.position;
   });
   const hpBefore = await page.evaluate(() => window.FateweaverDev.getTurn().character.hp);
+  await page.locator('#dungeon-grid .discoverable[data-position="' + targetPosition + '"]').click();
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await page.locator("#dungeon-movement-die-options .die-choice-button").nth(1).click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await page.locator("#dungeon-map-orientation .dungeon-orientation-choice").first().click();
