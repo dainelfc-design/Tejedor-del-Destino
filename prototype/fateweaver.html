@@ -3103,6 +3103,7 @@ function continueAfterTrap(){
 function renderDungeonTrapResolution(){
  const panel=document.getElementById("dungeon-trap-resolution");
  if(!panel)return;
+ if(pendingTrapActivation){const movementPanel=panel.closest(".dungeon-movement");if(movementPanel)movementPanel.hidden=false}
  const wasHidden=panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!pendingTrapActivation);
  panel.setAttribute("aria-hidden",String(!pendingTrapActivation));
