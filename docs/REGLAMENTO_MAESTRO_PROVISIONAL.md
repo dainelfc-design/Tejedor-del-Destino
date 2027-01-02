@@ -277,7 +277,9 @@ No se deben sustituir los colores de los dados agotados o no asignados por negro
 Cuando haya más de un enemigo en una misma casilla de la cuadrícula, junto a los peones enemigos debe aparecer un círculo blanco con un número que indique la cantidad total de enemigos presentes en esa habitación. El mismo indicador numérico debe mostrarse junto a los peones cuando esa habitación aparezca seleccionada en el detalle contextual.
 
 - Al tocar el círculo blanco, la interfaz muestra los nombres de todos los enemigos presentes en esa habitación.
-- Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar directamente su peón se muestra el nombre de ese enemigo.
+- Al tocar un peón individual, si ese enemigo es un objetivo legal con el equipo actual según su alcance y línea de visión, se abre directamente su ventana de combate. Si no es un objetivo legal, se localiza su ficha y se muestra su nombre sin abrir un combate que no puede iniciarse.
+- Cuando solo haya un enemigo, no se muestra el círculo numérico: al tocar su peón se aplica el mismo comportamiento. Si está al alcance, abre el combate; si no, se localiza y muestra su identidad.
+- Durante la fase de acciones, todos los enemigos que sean objetivos legales de ataque se resaltan visualmente en el mapa. El jugador debe poder reconocer el alcance mediante ese resaltado, sin depender de una notificación.
 - La consulta de un grupo muestra los nombres de los enemigos sin incrustar sus estadísticas completas en la cuadrícula; las fichas y estadísticas se consultan en el listado de enemigos activos o en su detalle contextual.
 - Las estadísticas y los detalles completos de cada enemigo se consultan en el listado de enemigos activos de la misma pestaña Mazmorra, separado visualmente del tablero.
 - El indicador debe reflejar el número real y actualizado de enemigos presentes en la habitación. No debe confundirse con la cantidad de tipos de enemigo ni con el número total de enemigos de la partida.
@@ -1412,12 +1414,14 @@ Las armas físicas a distancia reciben −1 al ataque total cuando el enemigo es
 
 - El bloqueo de movimiento y la excepción de la Capa de Sombras se rigen por la sección 6.6. En la interfaz, cuando el movimiento esté bloqueado, no se resaltan en azul las habitaciones adyacentes conectadas. Si el jugador toca una habitación adyacente, se muestra: «Estás en combate. No puedes moverte».
 - El borde del símbolo o peón del enemigo parpadea para indicar la amenaza. El símbolo completo no debe desaparecer y reaparecer: el parpadeo afecta únicamente a su borde.
-- Si hay varios enemigos en la habitación, tocar el símbolo o indicador de enemigos abre una selección con los enemigos presentes. Al elegir uno, solo ese enemigo se convierte en el objetivo de la resolución; los demás conservan sin cambios su vida, estado y posición.
+- Si hay varios enemigos en la habitación, tocar el indicador numérico de grupo abre una selección con los enemigos presentes. Al elegir uno, solo ese enemigo se convierte en el objetivo de la resolución; los demás conservan sin cambios su vida, estado y posición.
+- Tocar un peón individual abre la ventana de combate únicamente si ese enemigo es un objetivo legal según el equipo, el alcance y la línea de visión. Si no lo es, la acción se limita a localizarlo y mostrar su identidad, conforme a la sección 2.4.
+- El rango 0 corresponde a la habitación ocupada por el jugador. Por tanto, un enemigo en esa misma habitación puede ser objetivo de un ataque a distancia o mágico cuando el cálculo de alcance de esa modalidad lo permita; no se exige una transición entre habitaciones.
 - Cuando corresponda seleccionar un enemigo remoto, se mantienen los requisitos de alcance y tipo de ataque establecidos en las secciones anteriores.
 
 **Apertura y cierre de la ventana**
 
-- Al tocar el peón o símbolo del enemigo se abre la ventana de combate del enemigo seleccionado.
+- Al tocar el peón o símbolo de un enemigo que sea un objetivo legal se abre la ventana de combate de ese enemigo. Si no cumple los requisitos de alcance o línea de visión, se conserva únicamente la acción de localizarlo y mostrar su identidad descrita en la sección 2.4.
 - La ventana incluye un botón de cierre en forma de cruz, en la esquina superior derecha, y también puede cerrarse tocando fuera de sus límites.
 - Cerrar la ventana no cancela ni elimina el estado de combate, no libera el movimiento y no modifica la vida del enemigo.
 - Las asignaciones de dados realizadas y todavía no resueltas se conservan al cerrar y volver a abrir la ventana.
