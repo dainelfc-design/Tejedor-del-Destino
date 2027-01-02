@@ -113,6 +113,10 @@ test("Fuente de curación aplica 3 HP con dado rojo de valor 4 o más y respeta 
 
 test("Previsión revela una habitación adyacente sin entrar y consume un dado azul válido", async ({ page }) => {
   await startGame(page);
+  await page.evaluate(() => {
+    window.FateweaverDev.getTurn().dice.filter(die => die.color === "blue").forEach(die => { die.value = 4; });
+    window.FateweaverDev.renderDiceTurn();
+  });
   const target = await page.evaluate(() => {
     const dungeon = window.FateweaverDev.getDungeon();
     const player = dungeon.getMovementState().position;
@@ -126,6 +130,7 @@ test("Previsión revela una habitación adyacente sin entrar y consume un dado a
   await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
   await page.getByRole("button", { name: "Previsión", exact: true }).click();
   await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.getByRole("button", { name: "Elegir dado" }).click();
   const result = await page.evaluate(position => ({
     revealed: window.FateweaverDev.getDungeon().getPublicMap().find(c => c.position === position).revealed,
     player: window.FateweaverDev.getDungeon().getMovementState().position.position,
@@ -148,7 +153,6 @@ test("Previsión Lejana consume dos dados azules y revela una habitación no ady
   await page.getByRole("group", { name: "Primer dado azul" }).getByRole("button").first().click();
   await page.getByRole("group", { name: "Segundo dado azul" }).getByRole("button").nth(1).click();
   await page.getByLabel("Habitación oculta").selectOption(String(target.position));
-  await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption("180");
   await page.getByRole("button", { name: "Revelar habitación lejana" }).click();
   const result = await page.evaluate(position => ({
     revealed: window.FateweaverDev.getDungeon().getPublicMap().find(c => c.position === position).revealed,
