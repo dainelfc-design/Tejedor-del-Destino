@@ -97,7 +97,8 @@ test("room orientation can be inspected and changed from the map section", async
     dev.renderDungeonView();
   });
   await page.locator("#dungeon-grid .discoverable").first().click();
-  await page.locator("#dungeon-movement-die").selectOption({ index: 0 });
+  await page.getByRole("button", { name: "Moverse", exact: true }).click();
+  await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button", { name: /Confirmar movimiento/ }).click();
   await expect(page.locator("#dungeon-map-orientation")).toBeVisible();
   await expect(page.locator(".dungeon-orientation-tile")).toBeVisible();
