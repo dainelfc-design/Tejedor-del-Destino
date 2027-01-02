@@ -578,6 +578,14 @@ test("the room icon catalogue is embedded and watermarks remain decorative", asy
   await expect(page.locator('[data-main-tab="dungeon"] .global-nav-icon svg')).toBeAttached();
   await expect(page.locator("#theme-toggle .game-icon")).toBeAttached();
   await expect(page.locator("#event-log-panel summary .game-icon")).toBeAttached();
+  const iconColors = await page.evaluate(() => ({
+    appearance: getComputedStyle(document.querySelector("#theme-toggle .game-icon")).color,
+    appearanceParent: getComputedStyle(document.querySelector("#theme-toggle")).color,
+    log: getComputedStyle(document.querySelector("#event-log-panel summary .game-icon")).color,
+    logParent: getComputedStyle(document.querySelector("#event-log-panel summary")).color
+  }));
+  expect(iconColors.appearance).toBe(iconColors.appearanceParent);
+  expect(iconColors.log).toBe(iconColors.logParent);
 });
 
 
@@ -613,4 +621,25 @@ test("the room icon catalogue is embedded and watermarks remain decorative", asy
   await expect(page.locator('[data-main-tab="dungeon"] .global-nav-icon svg')).toBeAttached();
   await expect(page.locator("#theme-toggle .game-icon")).toBeAttached();
   await expect(page.locator("#event-log-panel summary .game-icon")).toBeAttached();
+});
+
+
+test("enemy room reveals pulse pumpkin-mask before switching to open-chest", async ({ page }) => {
+  await startGame(page);
+  const position = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const hiddenEnemyRoom = dev.getDungeon().cells.find(room => !room.revealed && room.card.kind === "enemy");
+    if (!hiddenEnemyRoom) throw new Error("No hay una habitación enemiga oculta en el mazo.");
+    dev.getDungeon().revealRemote(hiddenEnemyRoom.position);
+    dev.beginEnemyRoomRevealPresentation(hiddenEnemyRoom.position);
+    dev.show("dungeon");
+    dev.renderDungeonView();
+    return hiddenEnemyRoom.position;
+  });
+  const tile = page.locator('#dungeon-grid [data-position="' + position + '"]');
+  const watermark = tile.locator(".dungeon-room-watermark");
+  await expect(watermark).toHaveClass(/is-revealing/);
+  await expect(watermark.locator("use")).toHaveAttribute("href", "#icon-room-enemy-reveal");
+  await expect(watermark.locator("use")).toHaveAttribute("href", "#icon-interaction-search", { timeout: 2000 });
+  await expect(watermark).not.toHaveClass(/is-revealing/);
 });
