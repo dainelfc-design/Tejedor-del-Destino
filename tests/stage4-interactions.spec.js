@@ -52,7 +52,7 @@ test("Buscar recupera una pieza del descarte y aplica el cambio contextual de eq
     window.FateweaverDev.renderDungeonView();
   });
   await page.getByRole("button", { name: "Buscar" }).click();
-  await page.getByLabel("Dado para Buscar").selectOption({ index: 1 });
+  await page.getByRole("group", { name: "Dado para Buscar" }).getByRole("button").nth(1).click();
   await page.getByLabel("Pieza del descarte").selectOption("rapier");
   await page.getByLabel("Ranura compatible").selectOption("primary");
   await page.getByRole("button", { name: "Equipar pieza" }).click();
@@ -81,7 +81,7 @@ test("Teletransportación consume un dado de valor 3 o menos y conserva puntos d
     return target.position;
   });
   await page.getByRole("button", { name: "Teletransportación" }).click();
-  await page.getByLabel("Dado (valor 3 o menos)").selectOption({ index: 1 });
+  await page.getByRole("group", { name: "Dado (valor 3 o menos)" }).getByRole("button").nth(1).click();
   await page.getByLabel("Habitación de destino").selectOption(String(targetPosition));
   await page.getByRole("button", { name: "Teletransportarse" }).click();
   const result = await page.evaluate(() => ({
@@ -113,20 +113,19 @@ test("Fuente de curación aplica 3 HP con dado rojo de valor 4 o más y respeta 
 
 test("Previsión revela una habitación adyacente sin entrar y consume un dado azul válido", async ({ page }) => {
   await startGame(page);
-  await placeCurrentRoom(page, "room-04");
   const target = await page.evaluate(() => {
     const dungeon = window.FateweaverDev.getDungeon();
     const player = dungeon.getMovementState().position;
     const cell = dungeon.cells.find(candidate => !candidate.revealed &&
       dungeon.validOrientations(candidate.x, candidate.y, player.x, player.y).length);
     cell.card = window.FateweaverDungeon.rooms.find(room => room.id === "room-04");
-    return { position: cell.position, rotation: dungeon.validOrientations(cell.x, cell.y, player.x, player.y)[0], player: player.position };
+    return { position: cell.position, player: player.position };
   });
+  await page.locator('#dungeon-grid [data-position="' + target.position + '"].discoverable').click();
   await page.getByRole("button", { name: "Previsión", exact: true }).click();
-  await page.getByLabel("Dado azul (valor 4 o más)").selectOption({ index: 1 });
-  await page.getByLabel("Habitación oculta").selectOption(String(target.position));
-  await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption(String(target.rotation));
-  await page.getByRole("button", { name: "Revelar habitación" }).click();
+  await page.locator("#fateweaver-objective-die-dialog .die-choice-grid button").first().click();
+  await page.getByRole("button", { name: "Elegir orientación" }).click();
+  await page.getByRole("button", { name: /Confirmar Previsión/ }).click();
   const result = await page.evaluate(position => ({
     revealed: window.FateweaverDev.getDungeon().getPublicMap().find(c => c.position === position).revealed,
     player: window.FateweaverDev.getDungeon().getMovementState().position.position,
@@ -146,8 +145,8 @@ test("Previsión Lejana consume dos dados azules y revela una habitación no ady
     return { position: cell.position, player: player.position };
   });
   await page.getByRole("button", { name: "Previsión Lejana" }).click();
-  await page.getByLabel("Primer dado azul").selectOption({ index: 1 });
-  await page.getByLabel("Segundo dado azul").selectOption({ index: 2 });
+  await page.getByRole("group", { name: "Primer dado azul" }).getByRole("button").first().click();
+  await page.getByRole("group", { name: "Segundo dado azul" }).getByRole("button").nth(1).click();
   await page.getByLabel("Habitación oculta").selectOption(String(target.position));
   await page.locator("#dungeon-interaction-controls").getByLabel("Orientación").selectOption("180");
   await page.getByRole("button", { name: "Revelar habitación lejana" }).click();
@@ -170,7 +169,7 @@ test("Convertidor de destino puede relanzar un dado inactivo, pagando 2 HP y act
     window.FateweaverDev.renderDungeonView();
   });
   await page.getByRole("button", { name: "Convertidor de destino" }).click();
-  await page.getByLabel("Dado que deseas relanzar").selectOption({ index: 1 });
+  await page.getByRole("group", { name: "Dado que deseas relanzar" }).getByRole("button").first().click();
   await page.getByRole("button", { name: "Pagar 2 HP y relanzar" }).click();
   const result = await page.evaluate(() => {
     const turn = window.FateweaverDev.getTurn();
