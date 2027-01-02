@@ -434,7 +434,7 @@ test("a same-room in-range enemy can also open combat from the room detail pawn"
   expect(await mapToken.evaluate(node => getComputedStyle(node).boxShadow)).not.toBe("none");
   const playerToken = page.locator("#dungeon-grid .current-room .dungeon-player-token");
   expect(await playerToken.evaluate(node => node.tagName)).toBe("BUTTON");
-  await expect(playerToken.locator(".pawn-silhouette")).toHaveAttribute("src", "assets/icons/person.svg");
+  await expect(playerToken.locator(".pawn-silhouette")).toHaveAttribute("src", "../assets/icons/person.svg");
   const detailToken = page.locator('#dungeon-room-details .dungeon-enemy-token[data-enemy-id="' + setup.enemyId + '"]');
   await expect(detailToken).toHaveClass(/enemy-in-range/);
   expect(await detailToken.evaluate(node => node.tagName)).toBe("BUTTON");
