@@ -4052,6 +4052,7 @@ window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,Enem
   apply(button.dataset.themeChoice);menu.hidden=true;toggle.setAttribute("aria-expanded","false");
  }));
  document.addEventListener("click",event=>{
+  if(event.target.closest("#credits-dialog"))return;
   if(!event.target.closest(".theme-control")){menu.hidden=true;toggle.setAttribute("aria-expanded","false")}
  });
  document.addEventListener("keydown",event=>{
