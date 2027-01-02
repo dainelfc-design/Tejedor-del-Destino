@@ -982,10 +982,12 @@ test("all five color themes preserve readable contrast and consistent typography
       const lum=rgb=>{const c=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
       const ratio=(a,b)=>{const x=lum(parse(a)),y=lum(parse(b));return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
       const text=css.getPropertyValue("--text").trim(),muted=css.getPropertyValue("--muted").trim(),title=css.getPropertyValue("--gold2").trim(),panel=css.getPropertyValue("--panel").trim(),panel2=css.getPropertyValue("--panel2").trim(),room=document.querySelector("#dungeon-grid .dungeon-room--judge"),rs=getComputedStyle(room);
-      return{theme:document.body.dataset.theme,normalPanel:ratio(text,panel),normalPanel2:ratio(text,panel2),mutedPanel:ratio(muted,panel),mutedPanel2:ratio(muted,panel2),titlePanel:ratio(title,panel),room:ratio(rs.color,rs.backgroundColor),font:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector(".brand h1")).fontFamily};
+      const panelStart=parse(css.getPropertyValue("--window-start").trim()),panelBackground=getComputedStyle(document.querySelector("#view-dungeon")).backgroundImage;
+      return{theme:document.body.dataset.theme,panelUsesTheme:panelBackground.includes("rgb("+panelStart.join(", ")+")"),normalPanel:ratio(text,panel),normalPanel2:ratio(text,panel2),mutedPanel:ratio(muted,panel),mutedPanel2:ratio(muted,panel2),titlePanel:ratio(title,panel),room:ratio(rs.color,rs.backgroundColor),font:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector(".brand h1")).fontFamily};
     }));
   }
   for(const r of results){
+    expect(r.panelUsesTheme,r.theme+" panel uses theme surfaces").toBe(true);
     expect(r.normalPanel,r.theme+" normal/panel").toBeGreaterThanOrEqual(4.5);
     expect(r.normalPanel2,r.theme+" normal/panel2").toBeGreaterThanOrEqual(4.5);
     expect(r.mutedPanel,r.theme+" muted/panel").toBeGreaterThanOrEqual(4.5);
