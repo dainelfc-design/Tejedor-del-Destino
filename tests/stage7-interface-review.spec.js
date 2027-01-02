@@ -109,6 +109,81 @@ test("generated room orientation is fixed automatically and hidden until explora
   expect(revealed.openings.length).toBeGreaterThan(0);
 });
 
+test("appearance settings expose all five color palettes under the Apariencia section", async ({ page }) => {
+  await startGame(page);
+  await page.locator("#theme-toggle").click();
+  const appearance = page.locator("#theme-appearance-title");
+  await expect(appearance).toHaveText("Apariencia");
+  const options = page.locator("#theme-menu .theme-options .theme-option");
+  await expect(options).toHaveCount(5);
+  await expect(options).toHaveText(["Azul", "Verde", "Rojo", "Gris", "Dorado"]);
+  await expect(page.locator("#event-log-panel")).toBeVisible();
+});
+
+test("accumulated movement points move through a revealed room without spending a die", async ({ page }) => {
+  await startGame(page);
+  const setup = await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "available"; });
+    const start = dungeon.getMovementState().position;
+    const target = dungeon.getPublicMap().filter(cell => !cell.revealed)
+      .map(cell => dungeon.getCell(cell.x, cell.y))
+      .find(cell => cell.card.kind === "interaction" && dungeon.validOrientations(cell.x, cell.y, start.x, start.y).length);
+    if (!target) throw new Error("No hay una habitación de interacción conectada para el fixture.");
+    dungeon.reveal(target.x, target.y, start.x, start.y);
+    dungeon.addMovementPoints(2);
+    dev.show("dungeon");
+    dev.renderDiceTurn();
+    dev.renderDungeonView();
+    return {position: target.position, dice: turn.dice.map(die => ({id: die.id, status: die.status}))};
+  });
+  await page.locator('#dungeon-grid [data-position="' + setup.position + '"]').click();
+  await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
+  await expect(page.locator("#dungeon-movement-die-options .die-choice-button.selected")).toHaveCount(0);
+  await page.locator("#dungeon-start-movement").click();
+  const after = await page.evaluate(() => ({
+    movement: window.FateweaverDev.getDungeon().getMovementState(),
+    dice: window.FateweaverDev.getTurn().dice.map(die => ({id: die.id, status: die.status}))
+  }));
+  expect(after.movement.movementPoints).toBe(1);
+  expect(after.movement.position.position).toBe(setup.position);
+  expect(after.dice).toEqual(setup.dice);
+});
+
+test("accumulated movement points reveal and enter a hidden room without spending a die", async ({ page }) => {
+  await startGame(page);
+  const setup = await page.evaluate(() => {
+    const dev = window.FateweaverDev, dungeon = dev.getDungeon(), turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.dice.forEach(die => { die.status = "available"; });
+    const start = dungeon.getMovementState().position;
+    const target = dungeon.getPublicMap().filter(cell => !cell.revealed)
+      .map(cell => dungeon.getCell(cell.x, cell.y))
+      .find(cell => cell.card.kind === "interaction" && dungeon.validOrientations(cell.x, cell.y, start.x, start.y).length);
+    if (!target) throw new Error("No hay una habitación de interacción conectada para el fixture.");
+    dungeon.addMovementPoints(2);
+    dev.show("dungeon");
+    dev.renderDiceTurn();
+    dev.renderDungeonView();
+    return {position: target.position, dice: turn.dice.map(die => ({id: die.id, status: die.status}))};
+  });
+  await page.locator('#dungeon-grid [data-position="' + setup.position + '"]').click();
+  await page.getByRole("button", {name: "Moverse", exact: true}).click();
+  await expect(page.locator("#dungeon-start-movement")).toBeEnabled();
+  await expect(page.locator("#dungeon-movement-die-options .die-choice-button.selected")).toHaveCount(0);
+  await page.locator("#dungeon-start-movement").click();
+  const after = await page.evaluate(() => ({
+    movement: window.FateweaverDev.getDungeon().getMovementState(),
+    current: window.FateweaverDev.getDungeon().getPublicMap().find(cell => cell.position === window.FateweaverDev.getDungeon().getMovementState().position.position),
+    dice: window.FateweaverDev.getTurn().dice.map(die => ({id: die.id, status: die.status}))
+  }));
+  expect(after.movement.movementPoints).toBe(1);
+  expect(after.movement.position.position).toBe(setup.position);
+  expect(after.current.revealed).toBe(true);
+  expect(after.dice).toEqual(setup.dice);
+});
+
 test("Artesano reward inspection shows the new piece and equipped piece before the choice", async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => {
