@@ -263,19 +263,29 @@ test("dungeon room gradients respond to each active theme palette", async ({ pag
     dev.show("dungeon");
     dev.renderDungeonView();
   });
+  await page.locator("#dungeon-grid .current-room").click();
+  await expect(page.locator("#dungeon-room-context")).toBeVisible();
   const palettes = await page.evaluate(() => {
     const room = document.querySelector("#dungeon-grid .dungeon-room--judge");
     const hidden = document.querySelector("#dungeon-grid .dungeon-room.hidden-room");
+    const context = document.querySelector("#dungeon-room-context .dungeon-context-card");
     return ["blue", "green", "red", "gray", "gold"].map(theme => {
       document.body.dataset.theme = theme;
       const style = getComputedStyle(room);
-      return { theme, background: style.backgroundImage, border: style.borderColor, hiddenBackground: getComputedStyle(hidden).backgroundImage };
+      return {
+        theme,
+        background: style.backgroundImage,
+        border: style.borderColor,
+        hiddenBackground: getComputedStyle(hidden).backgroundImage,
+        contextBackground: getComputedStyle(context).backgroundImage
+      };
     });
   });
   expect(palettes).toHaveLength(5);
   expect(new Set(palettes.map(item => item.background)).size).toBe(5);
   expect(palettes.every(item => item.background.includes("radial-gradient"))).toBe(true);
   expect(new Set(palettes.map(item => item.hiddenBackground)).size).toBe(1);
+  expect(new Set(palettes.map(item => item.contextBackground)).size).toBe(5);
 });
 
 
