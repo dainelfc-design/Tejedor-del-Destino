@@ -1,7 +1,7 @@
 # Tejedor del Destino — Plan de trabajo y punto de recuperación
 
 **Última actualización:** 2027-01-02  
-**Estado del bloque:** Ajustes principales de interfaz implementados; CI #1000 detectó 2 fallos de pruebas (290 aprobadas); correcciones de foco y de la aserción de enlaces externos implementadas en `bcd1f33e30d9806154dde5f4cc267eb3ae130b08`; validación conjunta posterior pendiente.  
+**Estado del bloque:** Ajustes principales de interfaz implementados; CI #1000 detectó 2 fallos de pruebas (290 aprobadas); correcciones de foco y de la aserción de enlaces externos implementadas en `5075653221ac822c92442fd35bab1622361d5360`; validación conjunta posterior pendiente.  
 **Rama de trabajo:** `work/stage-0-foundation`  
 **HEAD de código revisado:** `bcd1f33e30d9806154dde5f4cc267eb3ae130b08` (correcciones de la CI #1000; las actualizaciones documentales posteriores no modifican el prototipo).  
 **Fuente normativa:** `docs/REGLAMENTO_MAESTRO_PROVISIONAL.md`  
@@ -207,7 +207,7 @@ La rama continúa siendo `work/stage-0-foundation`; PR #1 sigue Draft. No se ha 
 - Resultado: **290 pruebas aprobadas y 2 fallidas**. Preparación, instalación, Chromium y validación de sintaxis pasaron; falló el job de pruebas de navegador.
 - `tests/native-dialogs.spec.js`: la prueba prohibía cualquier `target="_blank"`, aunque las fichas externas de atribución lo usan junto con `rel="noopener noreferrer"`. La expectativa era demasiado amplia y contradecía el requisito de enlazar las fichas originales de forma segura. Se eliminó esa prohibición general; la prueba de atribuciones verifica explícitamente `target="_blank"`, `noopener` y `noreferrer` en los 31 enlaces.
 - `tests/ui-ux-consolidation.spec.js`: al abrir el modal se oculta el menú de Configuración, que contiene el botón que lo abrió. Al cerrar, el código intentaba devolver el foco a un control todavía oculto. Se corrigió el cierre para reabrir Configuración, actualizar `aria-expanded` y después devolver el foco al botón. La prueba comprueba ahora visibilidad del menú y foco restaurado.
-- Código y pruebas corregidos en los commits `55d012e52939fed4fe69d4f5d04e79af56a88c1e`, `be53cdc8ecd5689e69574d898e9e132afc292776` y `bcd1f33e30d9806154dde5f4cc267eb3ae130b08`. La CI posterior a estas correcciones debe validar el conjunto final; no se declara resuelto hasta obtener ese resultado.
+- Código y pruebas corregidos en los commits `55d012e52939fed4fe69d4f5d04e79af56a88c1e`, `be53cdc8ecd5689e69574d898e9e132afc292776`, `bcd1f33e30d9806154dde5f4cc267eb3ae130b08`, `843e611aab390415a82771e183f9e31b33aea455` y `5075653221ac822c92442fd35bab1622361d5360`. La revisión adicional detectó que el cierre por botón o fondo exterior también podía disparar el cierre global del menú; el manejador ahora ignora los clics originados en el modal y la prueba cubre Escape, botón de cierre y fondo exterior. La CI posterior a estas correcciones debe validar el conjunto final; no se declara resuelto hasta obtener ese resultado.
 
 ### Reconciliación de la auditoría visual histórica
 
