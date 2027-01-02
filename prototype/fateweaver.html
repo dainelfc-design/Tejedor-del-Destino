@@ -3225,7 +3225,7 @@ function enemyPawnPresentation(enemy){
 }
 function renderPawnIcon(iconKey,label){
  const item=IconRegistry[iconKey]||IconRegistry["enemy.generic"];
- return renderIcon(iconKey,{size:26,className:"pawn-silhouette",label:label||item?.title||"Personaje"});
+ return '<svg class="game-icon pawn-silhouette" width="26" height="26" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#'+item.id+'"></use></svg>';
 }
 function applyEnemyPawn(token,enemy){
  const presentation=enemyPawnPresentation(enemy);
