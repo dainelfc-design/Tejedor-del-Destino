@@ -71,6 +71,6 @@ test("hidden-room placement and foresight keep the unrevealed room identity priv
   expect(source).toContain("activeDungeon.reveal(target.x,target.y,current.x,current.y);");
   expect(source).not.toContain('textContent="Coloca la nueva habitación"');
   expect(source).not.toContain('addInteractionButton(panel,"Previsión"');
-  expect(source).toContain("function cancelDungeonOrientation()");
+  expect(source).toContain("function cancelDungeonMove()");
   expect(source).toContain("dungeon-cancel-movement");
 });
