@@ -2306,7 +2306,7 @@ function renderDiceTurn(){
  
 let selectedDungeonPosition=null;
 let selectedMovementDieId=null;
-let pendingDungeonDestination=null;
+let pendingDungeonDestination=null;let dungeonMovementAnimating=false;let pendingDungeonEntry=null;
 let pendingDungeonReveal=null;
 let pendingTrapActivation=null;
 let disabledDungeonTraps=new Set();
@@ -2363,6 +2363,14 @@ function enterDungeonRoom(room,options={}){
   }
  }
  return null;
+}
+function resolvePendingDungeonEntry(){
+ if(dungeonMovementAnimating||!pendingDungeonEntry)return;
+ const pending=pendingDungeonEntry;
+ pendingDungeonEntry=null;
+ enterDungeonRoom(pending.room,pending.options);
+ renderDungeonView();
+ renderDungeonTrapResolution();
 }
 function generateTrackEnemy(){
  if(!activeDungeon)return Result.fail("DUNGEON_NOT_READY","La mazmorra todavía no está generada.");
@@ -3008,7 +3016,7 @@ function resolveTrapFailure(choice=null){
     :context+" No tenías un dado válido y tampoco dispones de 2 dados para agotar. Confirma que recibes 3 de daño.";
   }
  }
- renderDiceTurn();renderDungeonView();renderDungeonTrapResolution();
+ renderDiceTurn();renderDungeonView();if(!dungeonMovementAnimating)resolvePendingDungeonEntry();renderDungeonTrapResolution();
 }
 function resolveTrapActivation(dieId){
  if(!pendingTrapActivation||pendingTrapActivation.status!=="activation"||!activeTurn||activeTurn.phase!=="actions")return;
@@ -3314,7 +3322,7 @@ function renderDungeonView(){
  if(cell.position===player.position){const token=document.createElement("button");token.type="button";token.className="dungeon-player-token";token.innerHTML=renderPawnIcon("player","Jugador");token.style.setProperty("--pawn-outline","#58d68d");token.disabled=Boolean(pendingDungeonReveal||pendingDungeonDestination);token.setAttribute("aria-label","Abrir Personajes");token.title="Abrir Personajes";token.addEventListener("click",event=>{event.stopPropagation();show("character")});tile.append(token);if(roomInteractionAvailable()&&!pendingDungeonDestination&&!pendingDungeonReveal){const interact=document.createElement("button");interact.type="button";interact.className="dungeon-room-interact";interact.textContent="✦";interact.title="Interactuar en esta habitación";interact.setAttribute("aria-label","Abrir interacciones de la habitación actual");interact.addEventListener("click",event=>{event.stopPropagation();openDungeonContext(cell.position)});tile.append(interact)}}
  if(cell.position!==player.position)tile.addEventListener("click",()=>{tile.focus();selectRevealedDungeonRoom(cell)});else tile.addEventListener("click",()=>{tile.focus();openDungeonContext(cell.position)})
  tile.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();tile.click()}});if(pendingDungeonReveal)tile.classList.toggle("is-placement-locked",tile.dataset.position!==String(pendingDungeonReveal.position))}grid.append(tile)});
- renderActiveEnemiesList();renderDungeonMovementControls();renderDungeonRoomDetails();renderDungeonRoomInteractions();const currentToken=grid.querySelector(".dungeon-player-token");if(previousRect&&previousPosition!==null&&previousPosition!==player.position&&currentToken&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches&&typeof currentToken.animate==="function"){const nextRect=currentToken.getBoundingClientRect(),dx=previousRect.left-nextRect.left,dy=previousRect.top-nextRect.top;currentToken.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"translate(0,0)"}],{duration:280,easing:"cubic-bezier(.2,.7,.25,1)",fill:"both"})}lastRenderedPlayerPosition=player.position;
+ renderActiveEnemiesList();renderDungeonMovementControls();renderDungeonRoomDetails();renderDungeonRoomInteractions();const currentToken=grid.querySelector(".dungeon-player-token");if(previousRect&&previousPosition!==null&&previousPosition!==player.position&&currentToken&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches&&typeof currentToken.animate==="function"){const nextRect=currentToken.getBoundingClientRect(),dx=previousRect.left-nextRect.left,dy=previousRect.top-nextRect.top,animation=currentToken.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"translate(0,0)"}],{duration:280,easing:"cubic-bezier(.2,.7,.25,1)",fill:"both"});if(animation){const view=document.getElementById("view-dungeon");dungeonMovementAnimating=true;if(view){view.inert=true;view.setAttribute("aria-busy","true")}let settled=false;const finish=()=>{if(settled)return;settled=true;dungeonMovementAnimating=false;if(view){view.inert=false;view.removeAttribute("aria-busy")}resolvePendingDungeonEntry()};animation.onfinish=finish;animation.oncancel=finish}}lastRenderedPlayerPosition=player.position;
 }
 function renderDungeonRoomDetails(){
  const root=document.getElementById("dungeon-room-details");if(!root||!activeDungeon)return;root.replaceChildren();
@@ -3932,7 +3940,7 @@ function spendMovementDie(){
  EventLog.append("movimiento","Dado "+die.color+" gastado para movimiento; "+result.added+" punto(s) añadidos.");
 }
 function confirmDungeonMove(){
- if(!activeTurn||activeTurn.phase!=="actions"||dungeonMovementBlocked)return;const movement=activeDungeon.getMovementState();
+ if(!activeTurn||activeTurn.phase!=="actions"||dungeonMovementBlocked||dungeonMovementAnimating)return;const movement=activeDungeon.getMovementState();
  try{
   if(!pendingDungeonDestination){if(movement.movementPoints>0&&selectedMovementDieId){spendMovementDie();renderDiceTurn();renderDungeonView()}return}
   const current=movement.position,target=pendingDungeonDestination;
@@ -3946,7 +3954,7 @@ function confirmDungeonMove(){
   }else if(movement.movementPoints<1)spendMovementDie();
   const result=activeDungeon.moveTo(target.x,target.y);selectedDungeonPosition=target.position;pendingDungeonDestination=null;
   const activeEnemies=Enemies.getActiveAt(mapCell.position);
-  if(mapCell.card.kind==="trap"||activeEnemies.length||(wasHidden&&mapCell.card.kind==="enemy"))enterDungeonRoom(mapCell,{newlyRevealed:wasHidden&&mapCell.card.kind==="enemy"});
+  pendingDungeonEntry=(mapCell.card.kind==="trap"||activeEnemies.length||(wasHidden&&mapCell.card.kind==="enemy"))?{room:mapCell,options:{newlyRevealed:wasHidden&&mapCell.card.kind==="enemy"}}:null;
   document.getElementById("dungeon-movement-note").textContent=dungeonMovementBlocked?"Movimiento detenido hasta resolver el evento de la habitación.":(wasHidden?"Habitación revelada y entrada confirmada.":"Movimiento completado.")+" Te quedan "+result.movementPoints+" punto(s).";
   EventLog.append(wasHidden?"exploración":"movimiento",wasHidden?"Habitación revelada y entrada confirmada: "+mapCell.card.name+".":"El jugador se desplazó a la habitación "+mapCell.card.name+".");
  }catch(error){document.getElementById("dungeon-movement-note").textContent=error.message}
@@ -3997,7 +4005,7 @@ function selectRevealedDungeonRoom(cell){
   selectedDungeonPosition=cell.position;pendingDungeonDestination=null;renderDungeonView();document.querySelector('#dungeon-grid [data-position="'+String(cell.position)+'"]')?.focus();openDungeonContext(cell.position);
  }
 }
-function cancelDungeonMove(){pendingDungeonReveal=null;pendingDungeonDestination=null;selectedMovementDieId=null;selectedDungeonPosition=currentDungeonPosition()?.position??null;renderDungeonView();renderDungeonMovementControls();document.querySelector("#dungeon-grid .current-room")?.focus()}
+function cancelDungeonMove(){pendingDungeonReveal=null;pendingDungeonDestination=null;pendingDungeonEntry=null;selectedMovementDieId=null;selectedDungeonPosition=currentDungeonPosition()?.position??null;renderDungeonView();renderDungeonMovementControls();document.querySelector("#dungeon-grid .current-room")?.focus()}
 // No existe navegación de regreso a la fase de dados después de confirmarla.
 document.getElementById("dungeon-rotate-map")?.addEventListener("click",()=>{window.dungeonMapRotated=!window.dungeonMapRotated;const button=document.getElementById("dungeon-rotate-map");button?.setAttribute("aria-pressed",String(window.dungeonMapRotated));renderDungeonView()});
 document.getElementById("dungeon-locate-player")?.addEventListener("click",()=>{const position=currentDungeonPosition()?.position;if(position===undefined||position===null)return;closeDungeonContext();pendingDungeonDestination=null;pendingDungeonReveal=null;selectedDungeonPosition=position;renderDungeonView();const tile=document.querySelector('#dungeon-grid [data-position="'+String(position)+'"]');tile?.focus();tile?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center",inline:"center"})});
@@ -4020,7 +4028,7 @@ window.FateweaverDev=Object.freeze({Catalogs,FragmentCatalog,FragmentSystem,Enem
  closeButton.addEventListener("click",close);
  dialog.addEventListener("click",event=>{if(event.target===dialog)close()});
  dialog.addEventListener("keydown",event=>{
-  if(event.key==="Escape"){event.preventDefault();close();return}
+  if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return}
   if(event.key!=="Tab")return;
   const focusable=[...dialog.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden);
   if(!focusable.length)return;
