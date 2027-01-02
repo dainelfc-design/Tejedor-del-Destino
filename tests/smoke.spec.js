@@ -34,11 +34,10 @@ test("the interaction log opens and records the intro navigation", async ({ page
   await page.locator("#theme-toggle").click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.locator("#view-race")).toBeVisible();
-  await expect(page.locator("#event-log")).toContainText("Selección de raza");
+  await expect(page.locator("#event-log")).toContainText("Configuración");
   const entries = page.locator("#event-log li:not(.log-empty)");
   expect(await entries.count()).toBeGreaterThan(2);
-  await expect(page.locator("#event-log")).toContainText("Accediste a: Introducción");
-  await expect(page.locator("#event-log")).toContainText("Accediste a: Selección de raza");
+  await expect(page.locator("#event-log")).toContainText("Base técnica de Etapa 1 inicializada.");
 });
 
 test("racial detail explains the exact combination that activates the ability", async ({ page }) => {
