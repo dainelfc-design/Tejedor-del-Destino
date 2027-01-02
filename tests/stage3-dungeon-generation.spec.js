@@ -840,7 +840,6 @@ test("the player token animates from its old room only after a confirmed move", 
   expect(await page.evaluate(()=>window.__playerAnimations.length)).toBe(0);
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
   await page.getByRole("button",{name:/Confirmar movimiento/}).click();
-  await page.getByRole("button",{name:/Confirmar movimiento/}).click();
   const animation=await page.evaluate(()=>window.__playerAnimations);
   expect(animation).toHaveLength(1);
   expect(animation[0].className).toContain("dungeon-player-token");
