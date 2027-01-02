@@ -105,8 +105,8 @@ test("room orientation can be inspected and changed from the map section", async
   expect(await page.locator(".dungeon-orientation-choice").count()).toBeGreaterThan(0);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Original|Girar/);
   await expect(page.locator("#dungeon-grid .dungeon-rotate-control")).toHaveCount(0);
-  await expect(page.locator("#dungeon-grid .room-orientation-preview")).not.toContainText("?");
-  await expect(page.locator("#dungeon-grid .room-orientation-preview")).toContainText(/Sala|Cámara|Enemigos|Trampa|Interacción|Objetivo/);
+  await expect(page.locator(".dungeon-orientation-tile")).toContainText("Nueva sala");
+  await expect(page.locator("#dungeon-map-orientation")).not.toContainText(/Cámara del Juez|Enemigos|Trampa|Objetivo|Interacción/);
   await expect(page.locator("#dungeon-map-orientation")).toContainText(/Coloca la nueva habitación/);
 });
 
@@ -236,9 +236,11 @@ test("selecting an enemy token locates and highlights that enemy", async ({ page
   await expect(enemyCard).toHaveClass(/enemy-token-focus/);
 });
 
-test("the activity log offers a complete copy action", async ({ page }) => {
+test("the activity log offers a complete copy action from settings", async ({ page }) => {
   await startGame(page);
-  const quickCopy = page.locator("#copy-event-log-quick");
+  await page.locator("#theme-toggle").click();
+  await page.locator("#event-log-panel > summary").click();
+  const quickCopy = page.locator("#copy-event-log");
   await expect(quickCopy).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
