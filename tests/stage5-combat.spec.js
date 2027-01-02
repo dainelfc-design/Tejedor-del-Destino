@@ -643,7 +643,7 @@ test("equipment reward uses contextual slot management and discards the replaced
   await page.getByRole("group", { name: "Espada corta · dado 1" }).getByRole("button", { name: "Fuerza · 6" }).click();
   await page.locator("#combat-overlay").getByRole("button", { name: "Combatir" }).click();
   await page.getByRole("button", { name: "Obtener equipo" }).click();
-  await page.getByLabel("Ranura de equipo").selectOption("primary");
+  await page.getByRole("group", { name: "Ranura para equipar la pieza" }).getByRole("button", { name: "Mano principal" }).click();
   await page.getByRole("button", { name: "Equipar" }).click();
   const result = await page.evaluate(() => ({ primary: window.FateweaverDev.getTurn().character.equipment.primary, discard: window.FateweaverDev.getTurn().character.discard }));
   expect(result.primary).toBe("combat-mace");
