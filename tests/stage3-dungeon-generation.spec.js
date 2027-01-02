@@ -496,15 +496,21 @@ test("movement reveals the pre-oriented room and enters after one confirmation",
   await page.locator("#pick-secondary").selectOption("light-shield");
   await page.getByRole("button", { name: "Confirmar selección" }).click();
   await page.getByRole("button", { name: "Comenzar" }).click();
-  await page.evaluate(() => {
-    const turn=window.FateweaverDev.getTurn();
-    turn.phase="actions";
-    // Aísla el escenario que esta prueba verifica: pagar el movimiento con un dado.
-    window.FateweaverDev.getDungeon().clearMovementPoints();
-    turn.dice[0].status="available";
-    window.FateweaverDev.show("dungeon");
+  const targetPosition=await page.evaluate(() => {
+    const dev=window.FateweaverDev,dungeon=dev.getDungeon(),player=dungeon.getMovementState().position;
+    const cell=dungeon.cells.find(candidate=>!candidate.revealed&&dungeon.validOrientations(candidate.x,candidate.y,player.x,player.y).length>0);
+    if(!cell)throw new Error("No hay una habitación oculta adyacente válida.");
+    const room=window.FateweaverDungeon.rooms.find(item=>item.id==="room-02");
+    if(!room)throw new Error("No se encontró la habitación segura de interacción.");
+    const dx=cell.x-player.x,dy=cell.y-player.y,side=dx===1?"E":dx===-1?"W":dy===1?"S":"N",opposite={N:"S",E:"W",S:"N",W:"E"}[side];
+    const rotation=[0,90,180,270].find(value=>dungeon.openingsAt(room,value).includes(opposite));
+    if(rotation===undefined)throw new Error("No se pudo orientar la habitación de prueba.");
+    cell.card=room;cell.rotation=rotation;
+    const turn=dev.getTurn();turn.phase="actions";dungeon.clearMovementPoints();turn.dice[0].status="available";turn.dice[0].value=5;
+    dev.show("dungeon");dev.renderDungeonView();
+    return cell.position;
   });
-  await page.locator("#dungeon-grid .discoverable").first().click();
+  await page.locator('#dungeon-grid [data-position="'+targetPosition+'"].discoverable').click();
   await page.getByRole("button", { name: "Moverse", exact: true }).click();
   await expect(page.locator("#dungeon-movement-note")).toContainText("Destino seleccionado");
   await page.locator("#dungeon-movement-die-options .die-choice-button").first().click();
