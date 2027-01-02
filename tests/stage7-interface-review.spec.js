@@ -379,6 +379,7 @@ async function expectSameRoomEnemyOpensCombat(page, weaponId, expectedMode) {
   const setup = await page.evaluate(({ weaponId, expectedMode }) => {
     const dev = window.FateweaverDev;
     const turn = dev.getTurn();
+    turn.phase = "actions";
     const position = dev.getDungeon().getMovementState().position.position;
     turn.character.equipment.primary = weaponId;
     turn.character.equipment.secondary = null;
@@ -387,6 +388,7 @@ async function expectSameRoomEnemyOpensCombat(page, weaponId, expectedMode) {
     if (!target || !target.modes.includes(expectedMode)) {
       throw new Error("El enemigo de la misma habitación no quedó dentro del alcance " + expectedMode + ".");
     }
+    dev.show("dungeon");
     dev.renderDungeonView();
     return { enemyId: enemy.id, enemyName: enemy.name, modes: target.modes };
   }, { weaponId, expectedMode });
@@ -394,6 +396,8 @@ async function expectSameRoomEnemyOpensCombat(page, weaponId, expectedMode) {
   const token = page.locator('#dungeon-grid .dungeon-enemy-token[data-enemy-id="' + setup.enemyId + '"]');
   await expect(token).toHaveClass(/enemy-in-range/);
   await expect(token).toHaveAttribute("aria-label", "Atacar a " + setup.enemyName);
+  await expect(page.locator("#dungeon-active-enemies .enemy-range-legend")).toBeVisible();
+  await expect(page.locator('#dungeon-active-enemies [data-active-enemy-id="' + setup.enemyId + '"] .dungeon-enemy-token')).toHaveClass(/enemy-in-range/);
   await token.click();
   await expect(page.locator("#combat-overlay")).toBeVisible();
   await expect(page.locator("#combat-title")).toHaveText(setup.enemyName);
@@ -405,6 +409,30 @@ test("a same-room physical ranged target is illuminated and opens combat when it
 
 test("a same-room magical target is illuminated and opens combat when its pawn is tapped", async ({ page }) => {
   await expectSameRoomEnemyOpensCombat(page, "magic-staff", "magic");
+});
+
+test("a same-room in-range enemy can also open combat from the room detail pawn", async ({ page }) => {
+  await startGame(page);
+  const setup = await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.equipment.primary = "throwing-dagger";
+    turn.character.equipment.secondary = null;
+    const position = dev.getDungeon().getMovementState().position.position;
+    const enemy = dev.Enemies.generate(position, "track").value;
+    dev.show("dungeon");
+    dev.renderDungeonView();
+    return { enemyId: enemy.id, enemyName: enemy.name };
+  });
+
+  await page.locator("#dungeon-grid .current-room .dungeon-room-interact").click();
+  const detailToken = page.locator('#dungeon-room-details .dungeon-enemy-token[data-enemy-id="' + setup.enemyId + '"]');
+  await expect(detailToken).toHaveClass(/enemy-in-range/);
+  await expect(detailToken).toHaveAttribute("aria-label", "Atacar a " + setup.enemyName);
+  await detailToken.click();
+  await expect(page.locator("#combat-overlay")).toBeVisible();
+  await expect(page.locator("#combat-title")).toHaveText(setup.enemyName);
 });
 
 test("the activity log offers a complete copy action from settings", async ({ page }) => {
