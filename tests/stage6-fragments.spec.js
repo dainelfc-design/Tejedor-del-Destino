@@ -455,7 +455,9 @@ test("Smith and an activated Dwarf Artisan examine three new pieces", async ({ p
     turn.character.fragments = ["herrero"];
     turn.character.deck = ["rapier", "shortbow", "wand", "longbow"];
     turn.racialEffects.artisanActivated = true;
+    dev.Random.setProvider(()=>0);
     const target = dev.Enemies.generate(dev.getDungeon().getMovementState().position.position, "remote").value;
+    dev.Random.useDefault();
     dev.Enemies.damage(target.id, target.hp - 1);
     dev.openCombatWindow(target.id);
   });
