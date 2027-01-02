@@ -265,13 +265,44 @@ test("dungeon room gradients respond to each active theme palette", async ({ pag
   });
   const palettes = await page.evaluate(() => {
     const room = document.querySelector("#dungeon-grid .dungeon-room--judge");
+    const hidden = document.querySelector("#dungeon-grid .dungeon-room.hidden-room");
     return ["blue", "green", "red", "gray", "gold"].map(theme => {
       document.body.dataset.theme = theme;
       const style = getComputedStyle(room);
-      return { theme, background: style.backgroundImage, border: style.borderColor };
+      return { theme, background: style.backgroundImage, border: style.borderColor, hiddenBackground: getComputedStyle(hidden).backgroundImage };
     });
   });
   expect(palettes).toHaveLength(5);
   expect(new Set(palettes.map(item => item.background)).size).toBe(5);
   expect(palettes.every(item => item.background.includes("radial-gradient"))).toBe(true);
+  expect(new Set(palettes.map(item => item.hiddenBackground)).size).toBe(1);
+});
+
+
+test("the permanent status bar remains visible across active game views and refreshes live values", async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.phase = "actions";
+    turn.character.hp = 7;
+    turn.character.xp = 2;
+    dev.show("dungeon");
+  });
+  const bar = page.locator("#dungeon-status-bar");
+  await expect(bar).toBeVisible();
+  await expect(page.locator("#status-hp")).toHaveText("7/10 ❤️");
+  for (const view of ["dice", "character", "objectives", "help", "dungeon"]) {
+    await page.evaluate(viewName => window.FateweaverDev.show(viewName), view);
+    await expect(bar).toBeVisible();
+  }
+  await page.evaluate(() => {
+    const dev = window.FateweaverDev;
+    const turn = dev.getTurn();
+    turn.character.hp = 6;
+    turn.character.xp = 4;
+    dev.show("objectives");
+  });
+  await expect(page.locator("#status-hp")).toHaveText("6/10 ❤️");
+  await expect(page.locator("#status-xp")).toHaveText("4 ⭐");
 });
