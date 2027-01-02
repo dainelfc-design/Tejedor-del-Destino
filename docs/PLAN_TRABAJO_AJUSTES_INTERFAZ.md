@@ -39,9 +39,9 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 | 4 | Estados visuales de dados | Implementada | Disponible: color original; inactivo: color reconocible oscurecido y cruz; agotado: oscurecido sin cruz. Coherencia en tiradas, barra, combate y selectores. |
 | 5 | Selectores visuales | Implementada | Dados con valor, color, atributo y estado; selectores de objetos/equipo visuales donde aporte claridad; conservar selectores nativos adecuados que no representen dados. |
 | 6 | Movimiento y Previsión | Implementada | Intención, destino provisional, selección de dado/orientación y confirmación explícita; cancelar no gasta dados ni revela contenido; bloqueo de interacciones remotas mientras haya proceso provisional. |
-| 7 | Interacciones de habitaciones | Pendiente | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
-| 8 | Temas y paletas | Pendiente | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
-| 9 | Registro de partida | Pendiente | Acceso desde Configuración; panel superpuesto y cerrable; no pierde estado, posición ni contexto de partida. |
+| 7 | Interacciones de habitaciones | Implementada | Acciones de la sala actual en su casilla; enemigos remotos solo si son objetivos legales; ventanas contextuales; sin panel inferior duplicado. |
+| 8 | Temas y paletas | Implementada | Cinco temas coherentes; sin overrides CSS accidentales; persistencia; tema activo identificable; menú accesible en móvil. |
+| 9 | Registro de partida | Implementada | Acceso desde Configuración; panel superpuesto y cerrable; no pierde estado, posición ni contexto de partida. |
 | 10 | Pruebas y documentación | Pendiente | Pruebas alineadas con la interfaz actual y el Reglamento; plan técnico actualizado; ninguna expectativa normativa alterada para hacer pasar tests. |
 
 ## Secuencia de ejecución
@@ -58,6 +58,10 @@ Una tarea no se marca como verificada solo porque el código haya sido escrito o
 10. Hacer commit atómico solo con CI inactiva y rama confirmada, usando el HEAD esperado y actualización no forzada. No fusionar la PR ni tocar `main` sin autorización.
 
 ## Registro de avances
+
+| 2027-01-01 | Interacciones de habitaciones | Pendiente → Implementada | `prototype/fateweaver.html` | Auditoría estática confirma que el acceso de interacción está dentro de la casilla actual; los detalles/acciones viven en un modal superpuesto, no en un panel inferior persistente. Las salas remotas no ofrecen interacciones normales; los enemigos remotos solo pasan por la validación de objetivos legales. Cerrar el modal restaura el foco. Pendiente de verificación general. |
+| 2027-01-01 | Temas y paletas | Pendiente → Implementada | `prototype/fateweaver.html` | Se conservan cinco temas, persistencia y etiqueta activa. Se saca Configuración de la zona inferior flotante para evitar colisión con navegación; el menú se abre debajo del control, centrado y con altura máxima desplazable en móvil. Pendiente de verificación visual general. |
+| 2027-01-01 | Registro de partida | Pendiente → Implementada | `prototype/fateweaver.html` | El único acceso está dentro de Configuración; el historial se abre/cierra en panel superpuesto sin botón suelto en cabecera ni cambio del estado de partida. Pendiente de verificación general. |
 
 | 2027-01-01 | Movimiento y Previsión | Pendiente → Implementada | `prototype/fateweaver.html` | El destino provisional bloquea nuevas casillas, el contexto de la casilla seleccionada y los accesos a información/localización de enemigos. La selección informativa permanece en la posición actual hasta confirmar; Previsión conserva selección de dado/orientación y consumo solo al confirmar. Pendiente de verificación general. |
 
